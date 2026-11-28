@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T20:32:26.794674+00:00",
+  "reviewedAt": "2026-11-28T20:45:39.219213+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -2775,6 +2775,91 @@
         "Existing dimension/text DXF limitations apply to whole affected block export; native/SVG/PDF retain full data",
         "Nested/XREF/attribute/negative-or-nonuniform instances reported unsupported, not flattened silently",
         "Legacy v1/v2/v3 and real M16 v4 fixtures migrate with empty definitions and primitive facts intact"
+      ]
+    },
+    {
+      "id": "blocks.placement-fidelity",
+      "feature": "blocks.basic",
+      "basis": "Observed coordinate-rounding regressions and independent analytic controls",
+      "inputs": {
+        "basePoint": [
+          0,
+          0
+        ],
+        "insert": [
+          1e+16,
+          0
+        ],
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "nearCircleCenters": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "farFromBaseCircleCenters": [
+          [
+            100000001,
+            0
+          ],
+          [
+            100000002,
+            0
+          ]
+        ],
+        "circleRadius": 4
+      },
+      "oracle": {
+        "unitScale": "refuse atomically because source length/spacing is not representable",
+        "lineScale2": "placed length6 remains representable",
+        "circleScale4": "placed center spacing4 remains representable",
+        "insertAt100": "unit scale spacing1 remains representable"
+      },
+      "checks": [
+        "Per-member and nearby geometry placement checks share local similarity semantics",
+        "Distant authored base does not loosen local geometry fidelity",
+        "Reversing definition member order preserves admission/refusal",
+        "Repeated source points do not create spurious zero-distance nearest neighbors",
+        "Invalid placement/redefinition leaves document/revision/redo unchanged; frozen projected groups cannot mutate validated geometry"
+      ]
+    },
+    {
+      "id": "blocks.name-identity-and-omissions",
+      "feature": "blocks.basic",
+      "basis": "Observed padded-name self-export collision and declared native/exchange naming policy",
+      "inputs": {
+        "names": [
+          "Door",
+          "West Door",
+          " Door "
+        ],
+        "paddedDefinitionReferences": 2
+      },
+      "oracle": {
+        "native": "preserve exact spelling, including outer spaces",
+        "lookup": "stable case-insensitive key without silently trimming identity",
+        "export": "portable Door/West Door definitions and references retained; padded definition and both dependent references omitted with explicit reason/count2",
+        "import": "BLOCK_RECORD/BLOCK/INSERT names parsed consistently as raw identity text"
+      },
+      "checks": [
+        "Case-only duplicate definition names reject",
+        "Quoted command names and native names share same owner policy",
+        "No successful export may silently rename two native definitions into one DXF name",
+        "Unsupported primitive whole-definition omissions also count dependent references",
+        "Other valid definitions/references remain usable and independent ezdxf reads output"
       ]
     }
   ]
