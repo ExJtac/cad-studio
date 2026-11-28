@@ -1,4 +1,7 @@
-import { angleComponents, arcEndpoints, extentPoints, normalizeAngle, rectangleShape, samePoint, shapeSnapPoints } from "./geometry.ts";
+import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapPoints } from "./geometry.ts";
+import { angleComponents, normalizeAngle } from "./angles.ts";
+import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
+import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
 export const unitMillimetres = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 } as const;
@@ -8,11 +11,13 @@ export type Shape =
   | Readonly<{ kind: "line"; start: Point; end: Point }>
   | Readonly<{ kind: "polyline"; points: readonly Point[]; closed: boolean }>
   | Readonly<{ kind: "circle"; center: Point; radius: number }>
-  | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>;
+  | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>
+  | (Readonly<{ kind: "text" }> & TextStyle)
+  | (Readonly<{ kind: "dimension" }> & DimensionStyle);
 export type Entity = Shape & Readonly<{ id: string; layerId: string }>;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 2;
+  version: 3;
   name: string;
   units: Unit;
   activeLayerId: string;
@@ -27,6 +32,7 @@ export type CadCommand =
   | { type: "copy"; copies: readonly { id: string; newId: string }[]; delta: Point }
   | { type: "rotate"; ids: readonly string[]; base: Point; angle: number }
   | { type: "scale"; ids: readonly string[]; base: Point; factor: number }
+  | { type: "edit-text"; id: string; text: string }
   | { type: "put-layer"; layer: Layer }
   | { type: "activate-layer"; id: string }
   | { type: "set-units"; units: Unit }
@@ -34,7 +40,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 2, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 3, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     entities: [],
   });
@@ -96,14 +102,14 @@ function radialGeometry(data: Record<string, unknown>) {
   return { center, radius };
 }
 
-function entity(value: unknown, legacy: boolean): Entity {
+function entity(value: unknown, version: 1 | 2 | 3): Entity {
   const data = record(value, "entity");
   const identity = { id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID") };
   const common = ["id", "layerId", "kind"];
   switch (data.kind) {
     case "line":
     case "rectangle": {
-      if (data.kind === "rectangle" && !legacy) throw new Error("Rectangles must be stored as closed polylines.");
+      if (data.kind === "rectangle" && version !== 1) throw new Error("Rectangles must be stored as closed polylines.");
       fields(data, [...common, "start", "end"], data.kind);
       const start = point(data.start);
       const end = point(data.end);
@@ -118,7 +124,7 @@ function entity(value: unknown, legacy: boolean): Entity {
       return Object.freeze({ ...identity, kind: "circle", ...radialGeometry(data) });
     }
     case "arc": {
-      if (legacy) throw new Error("DXF-style arcs require CAD Studio document version 2.");
+      if (version === 1) throw new Error("Arcs require CAD Studio document version 2 or later.");
       fields(data, [...common, "center", "radius", "startAngle", "sweepAngle"], "arc");
       const startAngle = number(data.startAngle, "arc start angle");
       const sweepAngle = number(data.sweepAngle, "arc sweep angle");
@@ -128,6 +134,44 @@ function entity(value: unknown, legacy: boolean): Entity {
       const [start, end] = arcEndpoints(arc);
       if (samePoint(start, end)) throw new Error("Arc ends coincide at the available coordinate precision.");
       return Object.freeze(arc);
+    }
+    case "text": {
+      if (version < 3) throw new Error("Text requires CAD Studio document version 3.");
+      fields(data, [...common, "position", "text", "height", "rotation", "fontId"], "text");
+      if (data.fontId !== CAD_TEXT_FONT) throw new Error("Unsupported text font ID.");
+      const height = number(data.height, "text height");
+      const rotation = number(data.rotation, "text rotation");
+      if (height <= 0) throw new Error("Text height must be positive.");
+      if (rotation < 0 || rotation >= 360) throw new Error("Text rotation must be in [0°, 360°).");
+      if (typeof data.text !== "string") throw new Error("Invalid text content.");
+      const text = Object.freeze({
+        ...identity, kind: "text" as const, position: point(data.position), text: data.text,
+        height, rotation, fontId: CAD_TEXT_FONT,
+      });
+      layoutText(text);
+      return text;
+    }
+    case "dimension": {
+      if (version < 3) throw new Error("Dimensions require CAD Studio document version 3.");
+      if (data.mode !== "aligned" && data.mode !== "linear") throw new Error("Unsupported dimension mode.");
+      const angleFields = data.mode === "linear" ? ["angle"] : [];
+      fields(data, [...common, "mode", "start", "end", "placement", "textHeight", "fontId", ...angleFields], "dimension");
+      if (data.fontId !== CAD_TEXT_FONT) throw new Error("Unsupported dimension font ID.");
+      const facts = {
+        start: point(data.start), end: point(data.end), placement: point(data.placement),
+        textHeight: number(data.textHeight, "dimension text height"), fontId: CAD_TEXT_FONT,
+      } as const;
+      let shape: DimensionStyle;
+      if (data.mode === "linear") {
+        const angle = number(data.angle, "dimension axis angle");
+        if (angle < 0 || angle >= 180) throw new Error("Dimension axis angle must be in [0°, 180°).");
+        shape = { ...facts, mode: "linear", angle };
+      } else {
+        shape = { ...facts, mode: "aligned" };
+      }
+      const dimension = Object.freeze({ ...shape, ...identity, kind: "dimension" as const });
+      dimensionLayout(dimension);
+      return dimension;
     }
     case "polyline": {
       fields(data, [...common, "points", "closed"], "polyline");
@@ -148,7 +192,8 @@ function entity(value: unknown, legacy: boolean): Entity {
 
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
-  if (data.format !== "cad-studio" || (data.version !== 1 && data.version !== 2)) throw new Error("Unsupported CAD Studio document format or version.");
+  const version = data.version;
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3)) throw new Error("Unsupported CAD Studio document format or version.");
   fields(data, ["format", "version", "name", "units", "activeLayerId", "layers", "entities"], "document");
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
@@ -161,11 +206,11 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(layers.map(item => item.name.toLowerCase())).size !== layers.length) throw new Error("Duplicate layer name.");
   const activeLayerId = nonempty(data.activeLayerId, "active layer ID");
   if (!layerIds.has(activeLayerId)) throw new Error("Active layer does not exist.");
-  const entities = data.entities.map(item => entity(item, data.version === 1));
+  const entities = data.entities.map(item => entity(item, version));
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   return Object.freeze({
-    format: "cad-studio", version: 2, name, units, activeLayerId,
+    format: "cad-studio", version: 3, name, units, activeLayerId,
     layers: Object.freeze(layers), entities: Object.freeze(entities),
   });
 }
@@ -192,6 +237,14 @@ function transform(
     case "line": return { ...item, start: project(item.start), end: project(item.end) };
     case "polyline": return { ...item, points: item.points.map(project) };
     case "circle": return { ...item, center: project(item.center), radius: item.radius * factor };
+    case "text": return {
+      ...item, position: project(item.position), height: item.height * factor,
+      rotation: normalizeAngle(item.rotation + angle),
+    };
+    case "dimension": {
+      const changed = { start: project(item.start), end: project(item.end), placement: project(item.placement), textHeight: item.textHeight * factor };
+      return item.mode === "linear" ? { ...item, ...changed, angle: normalizeAngle(item.angle + angle) % 180 } : { ...item, ...changed };
+    }
     case "arc": return {
       ...item, center: project(item.center), radius: item.radius * factor,
       startAngle: normalizeAngle(item.startAngle + angle),
@@ -223,6 +276,12 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     case "add":
       requireEditable(command.entity.layerId);
       return { ...document, entities: [...document.entities, command.entity] };
+    case "edit-text": {
+      const item = editableEntities(new Set([command.id])).get(command.id)!;
+      if (item.kind !== "text") throw new Error("Select one text entity to edit.");
+      if (item.text === command.text) return document;
+      return { ...document, entities: document.entities.map(candidate => candidate === item ? { ...item, text: command.text } : candidate) };
+    }
     case "copy": {
       if (!command.copies.length) return document;
       const project = offsetBy(point(command.delta));

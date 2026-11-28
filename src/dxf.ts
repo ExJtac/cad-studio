@@ -1,6 +1,8 @@
 import { createDocument, validateDocument, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit } from "./cad.ts";
 
 import { arcEndAngle, arcFromAngles } from "./geometry.ts";
+import { normalizeAngle } from "./angles.ts";
+import { CAD_TEXT_FONT, layoutText, UnsupportedTextError } from "./typography.ts";
 
 type Pair = readonly [code: number, text: string];
 const units: Readonly<Record<number, Unit>> = { 1: "in", 2: "ft", 4: "mm", 5: "cm", 6: "m" };
@@ -8,7 +10,7 @@ const palette: Readonly<Record<number, string>> = {
   1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff",
   5: "#0000ff", 6: "#ff00ff", 7: "#ffffff", 8: "#808080", 9: "#c0c0c0",
 };
-export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC and straight LWPOLYLINE in model space, with supported units and basic layer settings."
+export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, straight LWPOLYLINE and basic TEXT in model space, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 function scan(source: string): Pair[] {
@@ -20,7 +22,7 @@ function scan(source: string): Pair[] {
   for (let i = 0; i < lines.length; i += 2) {
     const code = lines[i].trim();
     if (!/^\d{1,4}$/.test(code) || Number(code) > 1071) throw new Error(`Invalid DXF group code at line ${i + 1}.`);
-    if (Number(code) !== 999) pairs.push([Number(code), lines[i + 1].trim()]);
+    if (Number(code) !== 999) pairs.push([Number(code), lines[i + 1]]);
   }
   return pairs;
 }
@@ -29,15 +31,16 @@ function sections(pairs: Pair[]): Map<string, Pair[]> {
   const result = new Map<string, Pair[]>();
   let i = 0;
   while (i < pairs.length) {
-    const [code, value] = pairs[i++];
+    const [code, rawValue] = pairs[i++];
+    const value = rawValue.trim();
     if (code === 0 && value === "EOF" && i === pairs.length) return result;
     const header = pairs[i++];
-    if (code !== 0 || value !== "SECTION" || header?.[0] !== 2 || !header[1]) throw new Error("Malformed DXF section.");
-    const name = header[1];
+    if (code !== 0 || value !== "SECTION" || header?.[0] !== 2 || !header[1].trim()) throw new Error("Malformed DXF section.");
+    const name = header[1].trim();
     if (result.has(name)) throw new Error(`Duplicate DXF ${name} section.`);
     const start = i;
-    while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC")) {
-      if (pairs[i][0] === 0 && (pairs[i][1] === "SECTION" || pairs[i][1] === "EOF")) throw new Error(`Unclosed DXF ${name} section.`);
+    while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1].trim() === "ENDSEC")) {
+      if (pairs[i][0] === 0 && (pairs[i][1].trim() === "SECTION" || pairs[i][1].trim() === "EOF")) throw new Error(`Unclosed DXF ${name} section.`);
       i++;
     }
     if (i >= pairs.length) throw new Error(`Unclosed DXF ${name} section.`);
@@ -52,17 +55,22 @@ function* records(pairs: Pair[]) {
     if (pairs[start][0] !== 0) throw new Error("Malformed DXF record.");
     let next = start + 1;
     while (next < pairs.length && pairs[next][0] !== 0) next++;
-    yield { type: pairs[start][1], groups: pairs.slice(start + 1, next) };
+    yield { type: pairs[start][1].trim(), groups: pairs.slice(start + 1, next) };
     start = next;
   }
 }
 
-function text(groups: Pair[], code: number): string | undefined {
+function rawText(groups: Pair[], code: number): string | undefined {
   return groups.find(pair => pair[0] === code)?.[1];
+}
+
+function text(groups: Pair[], code: number): string | undefined {
+  return rawText(groups, code)?.trim();
 }
 
 function value(raw: string | undefined, code: number, fallback?: number): number {
   if (raw === undefined && fallback !== undefined) return fallback;
+  raw = raw?.trim();
   const number = Number(raw);
   if (raw === undefined || !decimal.test(raw) || !Number.isFinite(number)) throw new Error(`Invalid or missing DXF group ${code} value.`);
   return number;
@@ -79,9 +87,9 @@ function coordinate(groups: Pair[], x: number, y: number): Point {
 }
 
 function headerValue(groups: Pair[], name: string, code: number): string | undefined {
-  const i = groups.findIndex(pair => pair[0] === 9 && pair[1] === name);
+  const i = groups.findIndex(pair => pair[0] === 9 && pair[1].trim() === name);
   if (i < 0) return;
-  for (let j = i + 1; j < groups.length && groups[j][0] !== 9; j++) if (groups[j][0] === code) return groups[j][1];
+  for (let j = i + 1; j < groups.length && groups[j][0] !== 9; j++) if (groups[j][0] === code) return groups[j][1].trim();
 }
 
 function polyline(groups: Pair[]): Shape {
@@ -101,6 +109,10 @@ function polyline(groups: Pair[]): Shape {
   return { kind: "polyline", points, closed: Boolean(integer(text(groups, 70), 70, 0) & 1) };
 }
 
+function usesDxfTextCodes(content: string): boolean {
+  return /%%|\\U\+|\^/i.test(content);
+}
+
 export function readDxf(source: string, name = "Imported DXF"): { document: CadDocument; warnings: string[] } {
   const sets = sections(scan(source));
   const body = sets.get("ENTITIES");
@@ -109,10 +121,12 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const skipped = new Map<string, number>();
   const skip = (reason: string) => skipped.set(reason, (skipped.get(reason) ?? 0) + 1);
   const header = sets.get("HEADER") ?? [];
+  const version = /^AC(\d{4})$/.exec(headerValue(header, "$ACADVER", 1) ?? "");
+  const supportsUtf8 = version !== null && Number(version[1]) >= 1021;
   const unitCode = integer(headerValue(header, "$INSUNITS", 70), 70, 0);
   const unit = units[unitCode] ?? "mm";
   if (!Object.hasOwn(units, unitCode)) warnings.add(`DXF units (${unitCode}) are unspecified or unsupported. Millimeters were assumed.`);
-  if (header.some(([code, name]) => code === 9 && !["$ACADVER", "$DWGCODEPAGE", "$INSUNITS", "$CLAYER"].includes(name))) {
+  if (header.some(([code, name]) => code === 9 && !["$ACADVER", "$DWGCODEPAGE", "$INSUNITS", "$CLAYER"].includes(name.trim()))) {
     warnings.add("Additional DXF drawing settings were omitted.");
   }
   const base = createDocument(name, unit);
@@ -120,6 +134,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   let nextLayer = 1;
   let nextEntity = 1;
   let table: string | undefined;
+  let standardStyleIsBasic = true;
   const tables = new Set<string>();
   for (const { type, groups } of records(sets.get("TABLES") ?? [])) {
     if (type === "TABLE") {
@@ -136,6 +151,11 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       continue;
     }
     if (table === undefined || type !== table) throw new Error(`Unexpected DXF table record "${type}".`);
+    if (table === "STYLE" && text(groups, 2)?.toUpperCase() === "STANDARD") {
+      standardStyleIsBasic = (integer(text(groups, 70), 70, 0) & 5) === 0 &&
+        integer(text(groups, 71), 71, 0) === 0 && value(text(groups, 41), 41, 1) === 1 &&
+        value(text(groups, 50), 50, 0) === 0 && !text(groups, 4);
+    }
     if (table !== "LAYER") continue;
     const name = text(groups, 2);
     if (!name) throw new Error("DXF layer has no name.");
@@ -163,7 +183,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const entities: Entity[] = [];
   const usedHandles = new Set<string>();
   for (const { type, groups } of records(body)) {
-    if (!["LINE", "CIRCLE", "ARC", "LWPOLYLINE"].includes(type)) { skip(type || "unnamed entity"); continue; }
+    if (!["LINE", "CIRCLE", "ARC", "LWPOLYLINE", "TEXT"].includes(type)) { skip(type || "unnamed entity"); continue; }
     if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { skip("paper-space entities"); continue; }
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
       skip(`non-planar ${type} geometry`);
@@ -174,6 +194,30 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       continue;
     }
     if (type === "LWPOLYLINE" && (integer(text(groups, 70), 70, 0) & ~1)) warnings.add("Polyline linetype flags were omitted.");
+
+    let importedText: Extract<Shape, { kind: "text" }> | undefined;
+    if (type === "TEXT") {
+      if (
+        !standardStyleIsBasic || (text(groups, 7) ?? "STANDARD").toUpperCase() !== "STANDARD" ||
+        [71, 72, 73].some(code => integer(text(groups, code), code, 0) !== 0) ||
+        value(text(groups, 41), 41, 1) !== 1 || value(text(groups, 51), 51, 0) !== 0
+      ) { skip("TEXT with unsupported style, alignment, width, or mirroring"); continue; }
+      const content = rawText(groups, 1);
+      if (content === undefined) throw new Error("DXF TEXT has no content (group 1).");
+      if (!supportsUtf8 && /[^\x00-\x7F]/.test(content)) { skip("non-ASCII TEXT without a UTF-8 DXF version"); continue; }
+      if (usesDxfTextCodes(content)) { skip("TEXT with unsupported DXF control sequences"); continue; }
+      importedText = {
+        kind: "text", position: coordinate(groups, 10, 20), text: content, height: value(text(groups, 40), 40),
+        rotation: normalizeAngle(value(text(groups, 50), 50, 0)), fontId: CAD_TEXT_FONT,
+      };
+      if (importedText.height <= 0) throw new Error("DXF TEXT height must be positive.");
+      try { layoutText(importedText); }
+      catch (error) {
+        if (!(error instanceof UnsupportedTextError)) throw error;
+        skip("TEXT with unsupported glyphs or content");
+        continue;
+      }
+    }
     if (integer(text(groups, 60), 60, 0) !== 0) { skip("invisible entities"); continue; }
     if (
       groups.some(([code]) => [420, 430, 440, 347, 390, 48, 284].includes(code) || code >= 1000) ||
@@ -193,10 +237,11 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     const id = handle ? `dxf-h-${handle.toUpperCase()}` : `dxf-entity-${nextEntity++}`;
     if (usedHandles.has(id)) throw new Error("Duplicate DXF entity handle.");
     usedHandles.add(id);
-    const shape: Shape = type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
+    const shape: Shape = importedText ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
       type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } :
       type === "ARC" ? arcFromAngles(coordinate(groups, 10, 20), value(text(groups, 40), 40), value(text(groups, 50), 50), value(text(groups, 51), 51)) :
-      polyline(groups);
+      polyline(groups));
+    if (importedText) warnings.add("DXF text was rendered with the bundled Noto Sans font. Source font metrics may differ.");
     entities.push({ ...shape, id, layerId: layer.id });
   }
 
@@ -226,6 +271,23 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   const coords = (point: Point, index = 0) => add(10 + index, point.x, 20 + index, point.y);
   const layerNames = new Map<string, string>();
   const warnings = new Set<string>();
+  const encoder = new TextEncoder();
+  let omittedDimensions = 0;
+  const entities = document.entities.filter((item): item is Exclude<Entity, { kind: "dimension" }> => {
+    if (item.kind === "dimension") {
+      omittedDimensions++;
+      return false;
+    }
+    if (item.kind !== "text") return true;
+    if (usesDxfTextCodes(item.text) || encoder.encode(item.text).length > 255) {
+      warnings.add("Some text was omitted because it exceeded 255 UTF-8 bytes or contained DXF text control syntax.");
+      return false;
+    }
+    warnings.add("DXF text uses the receiver’s Standard font. Appearance can differ from Noto Sans.");
+    return true;
+  });
+  if (omittedDimensions) warnings.add(`DXF export omitted ${omittedDimensions} dimension ${omittedDimensions === 1 ? "annotation" : "annotations"}. Native, SVG and PDF retain them.`);
+  const hasText = entities.some(item => item.kind === "text");
   const unit = Object.entries(units).find(([, unit]) => unit === document.units)?.[0];
   const active = document.layers.find(layer => layer.id === document.activeLayerId)!;
   if (document.layers.length > 32767) throw new Error("DXF supports at most 32767 layers in this export.");
@@ -243,6 +305,7 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   const layerHandle = handle();
   const typeTableHandle = handle();
   const blockTableHandle = handle();
+  const styleTableHandle = hasText ? handle() : "";
   const modelRecordHandle = handle();
   const paperRecordHandle = handle();
   start("HEADER");
@@ -253,6 +316,12 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   add(0, "LTYPE", 5, handle(), 330, typeTableHandle, 100, "AcDbSymbolTableRecord", 100, "AcDbLinetypeTableRecord",
     2, "CONTINUOUS", 70, 0, 3, "Solid line", 72, 65, 73, 0, 40, 0);
   add(0, "ENDTAB");
+  if (hasText) {
+    add(0, "TABLE", 2, "STYLE", 5, styleTableHandle, 100, "AcDbSymbolTable", 70, 1);
+    add(0, "STYLE", 5, handle(), 330, styleTableHandle, 100, "AcDbSymbolTableRecord", 100, "AcDbTextStyleTableRecord",
+      2, "STANDARD", 70, 0, 40, 0, 41, 1, 50, 0, 71, 0, 42, 2.5, 3, "txt", 4, "");
+    add(0, "ENDTAB");
+  }
   add(0, "TABLE", 2, "LAYER", 5, layerHandle, 100, "AcDbSymbolTable", 70, layers.length);
   for (const layer of layers) {
     add(0, "LAYER", 5, handle(), 330, layerHandle, 100, "AcDbSymbolTableRecord", 100, "AcDbLayerTableRecord",
@@ -272,7 +341,7 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   }
   end();
   start("ENTITIES");
-  for (const item of document.entities) {
+  for (const item of entities) {
     const type = item.kind === "polyline" ? "LWPOLYLINE" : item.kind.toUpperCase();
     add(0, type, 5, handle(), 330, modelRecordHandle, 100, "AcDbEntity", 8, layerNames.get(item.layerId)!);
     if (item.kind === "line") {
@@ -280,6 +349,9 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     } else if (item.kind === "circle" || item.kind === "arc") {
       add(100, "AcDbCircle"); coords(item.center); add(30, 0, 40, item.radius);
       if (item.kind === "arc") add(100, "AcDbArc", 50, item.startAngle, 51, arcEndAngle(item));
+    } else if (item.kind === "text") {
+      add(100, "AcDbText"); coords(item.position);
+      add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 100, "AcDbText", 73, 0);
     } else {
       add(100, "AcDbPolyline", 90, item.points.length, 70, item.closed ? 1 : 0);
       for (const point of item.points) coords(point);

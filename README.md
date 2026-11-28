@@ -2,7 +2,7 @@
 
 An open source CAD application for browser and desktop. **Early alpha: this is not yet an AutoCAD replacement or a production-ready drafting system.** CAD Studio is a provisional project name.
 
-The current checkpoint supports precision lines, straight polylines, circles, counterclockwise arcs and rectangles; copy, move, rotate and positive uniform scale; layers; basic snapping; undo/redo; native files; bounded planar DXF exchange; and vector SVG/PDF output at a chosen physical scale. Rectangles are stored as closed polylines so they remain correct when rotated.
+The current checkpoint supports precision lines, straight polylines, circles, counterclockwise arcs, rectangles, editable single-line text and basic dimensions; copy, move, rotate and positive uniform scale; layers; basic snapping; undo/redo; native files; bounded planar DXF exchange; and vector SVG/PDF output at a chosen physical scale. Rectangles are stored as closed polylines so they remain correct when rotated.
 
 The browser and desktop application share the same document and geometry implementation. Independent tests currently cover selected Chrome and macOS arm64 workflows. Windows, Linux and other browsers remain unverified. DWG, advanced 2D workflows, 3D modeling, specialist toolsets and broad automation compatibility remain future work.
 
@@ -33,15 +33,21 @@ line 0,0 100,0
 rectangle 0,0 100,60
 circle 20,20 5
 arc 0,0 10 350 30
+text 10,15 2.5 0 "Mounting plate Ω"
+dimension horizontal 0,0 100,0 0,-12 2.5
 ```
 
 Select geometry before entering `copy 10,0`, `move 10,0`, `rotate 0,0 90` or `scale 0,0 2`. `help` lists the implemented command syntax. Angles are degrees counterclockwise. An arc's end angle determines its counterclockwise sweep; use a circle for a full turn.
 
-Native `.cadstudio` files preserve the application's document model. Version 1 files migrate to version 2 without changing entity identities, units or coordinates. Browser saving is confirmed only after a file handle write completes; fallback downloads remain marked unsaved because download completion cannot be observed. Desktop saving uses a native dialog and atomic file replacement.
+Text starts at the left end of its baseline. Height is the uppercase cap height in model units. Select a text entity and edit it in Properties or use `textedit "New label"`. The bundled Noto Sans Regular covers supported Latin, Greek and Cyrillic glyphs. The editor rejects unmapped characters and multiline input. SVG/PDF text is stored as vector outlines.
+
+The Dimension tool creates aligned, horizontal and vertical annotations from two extension origins and a dimension-line placement point. The origins are independent of other drawing geometry. Labels show up to 10 significant digits in drawing units, and Properties also shows the unrounded model measurement. Move, copy, rotate and positive uniform scale apply to dimensions as a whole. Direct origin and style editing remain future work.
+
+Native `.cadstudio` files preserve the application's document model. Versions 1 and 2 migrate to version 3 and retain entity identities, units and coordinates. Browser saving is confirmed only after a file handle write completes; fallback downloads remain marked unsaved because download completion cannot be observed. Desktop saving uses a native dialog and atomic file replacement.
 
 Changing drawing units currently **reinterprets the existing coordinate values**. It does not convert them. SVG/PDF plotting uses physical units and a scale denominator: 1 is full size, 2 is half size. PDF/SVG are monochrome vector outputs with a page fitted to visible geometry and margins.
 
-DXF support currently covers planar model-space LINE, CIRCLE, ARC and straight LWPOLYLINE, supported units and basic layers. Import reports unsupported content. Inspect those reports before using an imported drawing; this is not lossless general DXF support.
+DXF exchange covers planar model-space LINE, CIRCLE, ARC, straight LWPOLYLINE and baseline-left Standard TEXT, with supported units and basic layers. ASCII and UTF-8 files are accepted. Non-ASCII TEXT requires DXF 2007 or later. DXF text appearance can vary with the receiving font. Formatting controls, overlength export text and dimensions are reported as DXF omissions. Native files and SVG/PDF retain dimension annotations. Inspect the import or export report before relying on the result.
 
 ## Build and verify
 

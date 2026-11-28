@@ -1,10 +1,14 @@
 import "./style.css";
 import {
   History, bounds, createDocument, parseDocument, serializeDocument,
-  snapPoints, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
+  snapPoints, unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
-import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, svgArcPath } from "./geometry.ts";
+import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, svgArcPath, type OutlinePrimitive } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
+import { normalizeAngle } from "./angles.ts";
+import { commandHelp, noArgumentCommands, parsePoint, scalar, tokenizeCommand } from "./command-input.ts";
+import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
+import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from "./dimensions.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number> = {}) => {
@@ -23,6 +27,14 @@ const gridInput = html<HTMLInputElement>("grid-spacing");
 const nameInput = html<HTMLInputElement>("drawing-name");
 const unitsInput = html<HTMLSelectElement>("units");
 const exportDialog = html<HTMLDialogElement>("export-dialog");
+const textDialog = html<HTMLDialogElement>("text-dialog");
+const textPosition = html<HTMLInputElement>("text-position");
+const textHeight = html<HTMLInputElement>("text-height");
+const textRotation = html<HTMLInputElement>("text-rotation");
+const textContent = html<HTMLInputElement>("text-content");
+const dimensionMode = html<HTMLSelectElement>("dimension-mode");
+const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
+textContent.maxLength = TEXT_LIMIT;
 const toolDefinitions = {
   select: ["Select", "V", "M5 3l13 10-6 1-2 6z"],
   line: ["Line", "L", "M5 18L18 5M4 18h2m11-13h2"],
@@ -30,6 +42,8 @@ const toolDefinitions = {
   circle: ["Circle", "C", "M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM12 12h.1"],
   arc: ["Arc", "A", "M20 16a8 8 0 1 0-13 2"],
   rectangle: ["Rectangle", "R", "M4 6h16v12H4z"],
+  text: ["Text", "X", "M5 7h14M12 7v13m-4 0h8"],
+  dimension: ["Dimension", "D", "M4 5v14m16-14v14M4 10h16M7 7l-3 3 3 3m10-6 3 3-3 3"],
   move: ["Move", "M", "M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"],
   copy: ["Copy", "O", "M8 8h12v12H8zM16 8V4H4v12h4"],
   rotate: ["Rotate", "T", "M19 9a8 8 0 1 0 .5 7M19 4v5h-5"],
@@ -82,6 +96,10 @@ function instructions() {
     line: count ? "Line · Specify endpoint." : "Line · Specify start point.",
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
+    text: "Text · Specify the left end of the baseline.",
+    dimension: count === 2 ? "Dimension · Specify the dimension line position." : count
+      ? "Dimension · Specify the second extension origin."
+      : "Dimension · Choose an orientation and specify the first extension origin.",
     circle: count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.",
     polyline: count ? `Polyline · ${count} vertices. Add a vertex, or enter “finish” or “close”.` : "Polyline · Specify first vertex.",
     move: !selected.size ? "Move · Select geometry first." : count ? "Move · Specify destination." : "Move · Specify base point, or type “move dX,dY” in Command.",
@@ -99,6 +117,8 @@ function setTool(next: Tool, announce = true) {
   snapMarker = undefined;
   canvas.dataset.tool = tool;
   coordinateForm.hidden = tool === "select" || tool === "pan";
+  html("dimension-settings").hidden = tool !== "dimension";
+  if (tool === "dimension") dimensionHeight.value = defaultCapHeight();
   coordinateInput.value = "";
   updateCoordinatePlaceholder();
   for (const [key, button] of toolButtons) button.setAttribute("aria-pressed", String(key === tool));
@@ -135,8 +155,7 @@ const toScreen = (p: Point): Point => ({ x: width / 2 + (p.x - center.x) * scale
 const toModel = (x: number, y: number): Point => ({ x: center.x + (x - width / 2) / scale, y: center.y - (y - height / 2) / scale });
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-function geometry(item: Shape): SVGElement | undefined {
-  const shape = shapeOutline(item);
+function projectPrimitive(shape: OutlinePrimitive): SVGElement | undefined {
   if (shape.kind === "circle") {
     const p = toScreen(shape.center);
     const r = shape.radius * scale;
@@ -150,9 +169,28 @@ function geometry(item: Shape): SVGElement | undefined {
     if (![start.x, start.y, end.x, end.y, radius].every(Number.isFinite) || radius <= 0) return;
     return svg("path", { d: svgArcPath(start, end, radius, shape.sweepAngle) });
   }
+  if (shape.kind === "glyphs") {
+    const path = projectTextPaths(shape.paths, toScreen);
+    return path ? svg("path", { d: path, "data-filled": "" }) : undefined;
+  }
   const positions = shape.points.map(toScreen);
   if (!positions.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return;
-  return svg(shape.closed ? "polygon" : "polyline", { points: positions.map(p => `${p.x},${p.y}`).join(" ") });
+  const node = svg(shape.closed ? "polygon" : "polyline", { points: positions.map(p => `${p.x},${p.y}`).join(" ") });
+  if (shape.filled) node.setAttribute("data-filled", "");
+  return node;
+}
+
+function geometry(item: Shape): SVGElement | undefined {
+  const nodes: SVGElement[] = [];
+  for (const primitive of shapeOutline(item)) {
+    const node = projectPrimitive(primitive);
+    if (!node) return;
+    nodes.push(node);
+  }
+  if (nodes.length === 1) return nodes[0];
+  const group = svg("g");
+  group.append(...nodes);
+  return group;
 }
 
 function renderViewport() {
@@ -163,10 +201,13 @@ function renderViewport() {
     const shape = geometry(item);
     if (!shape) continue;
     const layer = layers.get(item.layerId)!;
-    const hit = shape.cloneNode() as SVGElement;
+    const hit = shape.cloneNode(true) as SVGElement;
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     shape.setAttribute("class", selected.has(item.id) ? "geometry selected" : "geometry");
     shape.setAttribute("stroke", layer.color);
+    shape.style.color = layer.color;
+    if (item.kind === "text") group.setAttribute("aria-label", item.text);
+    if (item.kind === "dimension") group.setAttribute("aria-label", `Dimension ${dimensionLayout(item).label.text}`);
     hit.setAttribute("class", "hit-target");
     group.append(shape, hit);
     fragment.append(group);
@@ -203,7 +244,7 @@ function renderPreview() {
   const first = points[0];
   let draft: Shape | undefined;
   if (first && cursor) {
-    if (tool === "line" || tool === "move" || tool === "copy" || tool === "rotate") draft = { kind: "line", start: first, end: cursor };
+    if (tool === "line" || tool === "move" || tool === "copy" || tool === "rotate" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
     if (tool === "rectangle" && first.x !== cursor.x && first.y !== cursor.y) draft = rectangleShape(first, cursor);
     if (tool === "arc" && !samePoint(first, cursor)) {
       const start = points[1];
@@ -283,6 +324,19 @@ function renderProperties() {
       pairs.set("Start angle", `${item.startAngle}°`);
       pairs.set("Sweep", `${item.sweepAngle}°`);
     }
+  } else if (item.kind === "text") {
+    pairs.set("Baseline", formatPoint(item.position));
+    pairs.set("Cap height", String(item.height));
+    pairs.set("Rotation", `${item.rotation}°`);
+    pairs.set("Font", "Noto Sans Regular");
+  } else if (item.kind === "dimension") {
+    const dimension = dimensionLayout(item);
+    pairs.set("Mode", item.mode === "aligned" ? "Aligned" : item.angle === 0 ? "Horizontal" : item.angle === 90 ? "Vertical" : `Linear ${item.angle}°`);
+    pairs.set("First origin", formatPoint(item.start));
+    pairs.set("Second origin", formatPoint(item.end));
+    pairs.set("Placement", formatPoint(item.placement));
+    pairs.set("Measurement", `${dimension.measurement} ${history.document.units}`);
+    pairs.set("Label", dimension.label.text);
   } else if (item.kind === "polyline") {
     pairs.set("Vertices", String(item.points.length));
     pairs.set("Closed", item.closed ? "Yes" : "No");
@@ -299,6 +353,38 @@ function renderProperties() {
     list.append(term, desc);
   }
   properties.replaceChildren(list);
+  if (item.kind === "dimension") {
+    const note = document.createElement("p");
+    note.className = "drafting-note";
+    note.textContent = "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
+    properties.append(note);
+  }
+  if (item.kind === "text") {
+    const form = document.createElement("form");
+    form.className = "text-editor";
+    const label = document.createElement("label");
+    label.htmlFor = "edit-text-content";
+    label.textContent = "Text content";
+    const input = document.createElement("input");
+    input.id = "edit-text-content";
+    input.dataset.testid = "edit-text-content";
+    input.value = item.text;
+    input.maxLength = TEXT_LIMIT;
+    input.disabled = layer.locked;
+    const submit = document.createElement("button");
+    submit.textContent = "Apply text";
+    submit.dataset.testid = "apply-text-edit";
+    submit.disabled = layer.locked;
+    form.append(label, input, submit);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      run(() => {
+        editText(input.value);
+        html<HTMLInputElement>("edit-text-content").focus();
+      });
+    });
+    properties.append(form);
+  }
 }
 
 function updateSelection() {
@@ -392,10 +478,35 @@ function finishPolyline(closed: boolean) {
   message(closed ? "Closed polyline created." : "Polyline created.");
 }
 
+function defaultCapHeight() {
+  return String(Number((2.5 / unitMillimetres[history.document.units]).toPrecision(8)));
+}
+
 function pointInput(position: Point) {
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error("Coordinates exceed the numeric range.");
   const first = points[0];
-  if (tool === "polyline") {
+  if (tool === "text") {
+    textPosition.value = formatPoint(position);
+    textHeight.value = defaultCapHeight();
+    textRotation.value = "0";
+    textContent.value = "";
+    html("text-error").textContent = "";
+    textDialog.showModal();
+    textContent.focus();
+    return;
+  }
+  if (tool === "dimension") {
+    const second = points[1];
+    if (first && second) {
+      appendShape(dimensionFromPoints(dimensionMode.value as DimensionOrientation, first, second, position, scalar(dimensionHeight.value)));
+      points = [];
+      renderViewport();
+      message("Dimension created.");
+      return;
+    }
+    if (first && samePoint(first, position)) throw new Error("Dimension extension origins must differ.");
+    points.push(position);
+  } else if (tool === "polyline") {
     const last = points.at(-1);
     if (last && last.x === position.x && last.y === position.y) throw new Error("Polyline has a duplicate vertex.");
     points.push(position);
@@ -466,17 +577,19 @@ function deleteSelection() {
   message("Selection deleted.");
 }
 
-const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-function scalar(text: string) {
-  const value = Number(text);
-  if (!decimal.test(text) || !Number.isFinite(value)) throw new Error(`Invalid number "${text}".`);
-  return value;
+function createText(position: Point, height: number, rotation: number, content: string) {
+  appendShape({ kind: "text", position, height, rotation: normalizeAngle(rotation), text: content, fontId: CAD_TEXT_FONT });
+  setTool("select", false);
+  message("Text created.");
 }
-function parsePoint(token: string): Point {
-  const parts = token.split(",").map(part => part.trim());
-  if (parts.length !== 2) throw new Error(`Expected X,Y coordinates, received "${token}".`);
-  return { x: scalar(parts[0]), y: scalar(parts[1]) };
+
+function editText(content: string) {
+  if (selected.size !== 1) throw new Error("Select one text entity to edit.");
+  const [id] = selected;
+  const changed = execute({ type: "edit-text", id, text: content });
+  message(changed ? "Text updated." : "Text is unchanged.");
 }
+
 function coordinate(source: string) {
   if (source === "finish" || source === "close") {
     if (tool !== "polyline") throw new Error("Choose Polyline first.");
@@ -497,15 +610,32 @@ function coordinate(source: string) {
 }
 
 function command(source: string) {
-  const [name, ...args] = source.trim().replace(/\s*,\s*/g, ",").split(/\s+/);
+  const [nameToken, ...tokens] = tokenizeCommand(source);
+  if (!nameToken) return;
+  if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
+  const name = nameToken.value;
   const keyword = name.toLowerCase();
-  if (!keyword) return;
+  if (keyword === "text" && tokens.length) {
+    if (tokens.length !== 4 || tokens.slice(0, 3).some(token => token.quoted) || !tokens[3].quoted) {
+      throw new Error('Use text X,Y height degrees "content".');
+    }
+    createText(parsePoint(tokens[0].value), scalar(tokens[1].value), scalar(tokens[2].value), tokens[3].value);
+    return;
+  }
+  if (keyword === "textedit") {
+    if (tokens.length !== 1 || !tokens[0].quoted) throw new Error('Use textedit "content".');
+    editText(tokens[0].value);
+    return;
+  }
+  if (tokens.some(token => token.quoted)) throw new Error("Quoted arguments are supported for text content.");
+  const args = tokens.map(token => token.value);
+  if (args.length && noArgumentCommands.has(keyword)) throw new Error(`“${keyword}” takes no arguments.`);
   if (keyword === "undo" || keyword === "redo") { undoOrRedo(keyword); return; }
   if (keyword === "delete") { deleteSelection(); return; }
   if (keyword === "fit") { fit(); return; }
   if (keyword === "finish" || keyword === "close") { coordinate(keyword); return; }
   if (keyword === "help") {
-    message("line X,Y X,Y · polyline X,Y X,Y … [close] · circle X,Y radius · arc X,Y radius startDeg endDeg · rectangle X,Y X,Y · move dX,dY · copy dX,dY · rotate X,Y degrees · scale X,Y factor · delete · fit · undo · redo");
+    message(commandHelp);
     return;
   }
   if (Object.hasOwn(toolDefinitions, keyword) && !args.length) { setTool(keyword as Tool); return; }
@@ -523,6 +653,8 @@ function command(source: string) {
     const start = parsePoint(args[0]);
     const end = parsePoint(args[1]);
     appendShape(keyword === "rectangle" ? rectangleShape(start, end) : { kind: "line", start, end });
+  } else if (keyword === "dimension" && args.length === 5) {
+    appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, parsePoint(args[1]), parsePoint(args[2]), parsePoint(args[3]), scalar(args[4])));
   } else if (keyword === "arc" && args.length === 4) {
     appendShape(arcFromAngles(parsePoint(args[0]), scalar(args[1]), scalar(args[2]), scalar(args[3])));
   } else if (keyword === "circle" && args.length === 2) {
@@ -732,8 +864,16 @@ fileInput.addEventListener("change", async () => {
   if (!file) return;
   try {
     if (file.size > 32 * 1024 * 1024) throw new Error("Open supports files up to 32 MiB.");
-    const source = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-    if (/\.dxf$/i.test(file.name)) {
+    const dxf = /\.dxf$/i.test(file.name);
+    const bytes = await file.arrayBuffer();
+    let source: string;
+    try { source = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch {
+      throw new Error(dxf
+        ? "Open supports ASCII and UTF-8 DXF. Re-export legacy drawings as UTF-8 DXF (2007 or later)."
+        : "Native drawings must use UTF-8 encoding.");
+    }
+    if (dxf) {
       const { document: drawing, warnings } = readDxf(source, file.name.replace(/\.dxf$/i, ""));
       if (!allowDiscard()) return;
       replace(drawing, false);
@@ -812,6 +952,16 @@ html("zoom-in").addEventListener("click", () => zoom(1.35));
 html("zoom-out").addEventListener("click", () => zoom(1 / 1.35));
 html("fit").addEventListener("click", () => run(fit));
 html("export").addEventListener("click", () => exportDialog.showModal());
+html("cancel-text").addEventListener("click", () => textDialog.close());
+html("text-form").addEventListener("submit", event => {
+  event.preventDefault();
+  try {
+    createText(parsePoint(textPosition.value), scalar(textHeight.value), scalar(textRotation.value), textContent.value);
+    textDialog.close();
+  } catch (error) {
+    html("text-error").textContent = error instanceof Error ? error.message : String(error);
+  }
+});
 
 for (const format of ["dxf", "svg", "pdf"] as const) {
   html(`export-${format}`).addEventListener("click", async event => {
@@ -842,7 +992,7 @@ for (const format of ["dxf", "svg", "pdf"] as const) {
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
-  if (exportDialog.open) return;
+  if (exportDialog.open || textDialog.open) return;
   if (key === "escape") {
     setTool("select");
     return;

@@ -218,6 +218,124 @@
         "Declare font substitution when source style cannot be reproduced",
         "Independent external producer/consumer checks include Unicode and control code policy"
       ]
+    },
+    {
+      "id": "coordinates.relative-cartesian",
+      "feature": "input.relative-polar",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F64F8008-E1C0-49CC-A268-A6B8C6E9B566.htm",
+      "inputs": {
+        "anchor": [
+          -2,
+          1
+        ],
+        "tokens": [
+          "@5,0",
+          "@0,3",
+          "@-5,-3"
+        ]
+      },
+      "oracle": {
+        "resolvedPoints": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            -2,
+            1
+          ]
+        ]
+      },
+      "checks": [
+        "Resolve against explicit previous accepted point; never cursor location",
+        "No anchor means actionable rejection, not implicit origin",
+        "Numeric entry bypasses grid and object snaps",
+        "Failed command and cancellation must not update accepted anchor"
+      ]
+    },
+    {
+      "id": "coordinates.relative-polar",
+      "feature": "input.relative-polar",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-58C1D97C-A9B3-4C3C-AC1B-95BE3DF2EDB9.htm",
+      "inputs": {
+        "anchor": [
+          10,
+          20
+        ],
+        "token": "@5<90"
+      },
+      "oracle": {
+        "point": [
+          10,
+          25
+        ]
+      },
+      "checks": [
+        "Degrees CCW from positive X in initial world plane",
+        "Absolute 5<90 resolves to 0,5 independently of prior anchor",
+        "Negative angles and angles over one revolution are equivalent after normalization",
+        "Scalar arguments such as radii must not silently consume point expressions"
+      ]
+    },
+    {
+      "id": "selection.region-direction",
+      "feature": "edit.selection-regions",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm",
+      "checks": [
+        "Left-to-right window requires complete containment",
+        "Right-to-left crossing includes contained or intersected visible geometry",
+        "Bounding-box overlap alone cannot prove curve intersection",
+        "A crossing box entirely inside a circle but not touching its boundary must not select the circle",
+        "Hidden layers excluded; locked geometry cannot become editable through regional selection",
+        "Cancellation restores selection, without document history changes"
+      ]
+    },
+    {
+      "id": "snap.typed-midpoints",
+      "feature": "input.object-snap-full",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-CF5780AD-D1AB-4526-9608-83D7952749E7.htm",
+      "inputs": {
+        "arcCenter": [
+          0,
+          0
+        ],
+        "arcRadius": 10,
+        "arcStart": 0,
+        "arcSweep": 90
+      },
+      "oracle": {
+        "arcMidpoint": [
+          7.0710678118654755,
+          7.0710678118654755
+        ]
+      },
+      "checks": [
+        "Arc midpoint follows curve parameter, not chord center",
+        "Polyline midpoint candidates belong to individual segments",
+        "Visible marker identifies selected snap type",
+        "Typed snap candidates remain distinct from bounds and measurement points",
+        "Selection uses screen-space tolerance independent of zoom, returning model-space coordinates"
+      ]
+    },
+    {
+      "id": "commands.strict-arity",
+      "feature": "automation.commands",
+      "basis": "CAD Studio command contract and source review",
+      "inputs": [
+        "delete 5",
+        "undo 1",
+        "fit unexpected"
+      ],
+      "checks": [
+        "Reject arguments unsupported by the named command before execution",
+        "Rejection preserves document, selection and history",
+        "Working no-argument controls still perform their documented action",
+        "Quoted text grammar preserves content separately from command token whitespace"
+      ]
     }
   ]
 }

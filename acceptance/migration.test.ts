@@ -5,7 +5,7 @@ import { parseDocument, serializeDocument } from '../src/cad.ts';
 const source=readFileSync('acceptance/fixtures/m1-v1.cadstudio','utf8');
 test('actual M1 v1 file migrates rectangle preserving geometry, IDs, layers and units',()=>{
  const d=parseDocument(source);
- assert.equal(d.version,2); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
+ assert.equal(d.version,3); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
  assert.deepEqual(d.layers[1],{id:'survey',name:'Survey',color:'#12ab34',visible:true,locked:false});
  assert.deepEqual(d.entities,[
   {id:'rect-1',layerId:'survey',kind:'polyline',closed:true,points:[{x:-2.5,y:1.25},{x:4.75,y:1.25},{x:4.75,y:3.5},{x:-2.5,y:3.5}]},
@@ -18,7 +18,7 @@ test('v1 rejects future arc and v2 rejects unknown fields and legacy rectangles'
  const v1=JSON.parse(source);
  v1.entities.push({id:'a',layerId:'survey',kind:'arc',center:{x:0,y:0},radius:10,startAngle:350,sweepAngle:40});
  assert.throws(()=>parseDocument(JSON.stringify(v1)));
- const v2=JSON.parse(serializeDocument(parseDocument(source)));
+ const v2={...JSON.parse(serializeDocument(parseDocument(source))),version:2};
  assert.throws(()=>parseDocument(JSON.stringify({...v2,unknown:'important data'})));
  assert.throws(()=>parseDocument(JSON.stringify({...v2,entities:[JSON.parse(source).entities[0]]})));
 });

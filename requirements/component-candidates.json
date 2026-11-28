@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T17:34:29.380662+00:00",
+  "reviewedAt": "2026-11-28T17:46:07.521973+00:00",
   "status": "research_only_not_integrated",
   "candidates": [
     {
@@ -44,20 +44,31 @@
         "Test independent real DWG fixtures by entity and version",
         "Treat proprietary solid payloads and proxy objects as distinct coverage gaps",
         "Verify identity/property preservation through read-edit-write",
-        "Publish omissions before claiming interoperability"
-      ]
+        "Publish omissions before claiming interoperability",
+        "Pin build mode: release/debug flags change enabled unstable object coverage",
+        "Compare identity, Unicode/codepages, properties and geometry against an independent consumer, not only self-roundtrip"
+      ],
+      "coverageSource": "https://github.com/LibreDWG/libredwg/blob/master/README",
+      "coverageObservation": "Current upstream README claims readers/writers across DWG versions but separately notes advanced objects and converter omissions; these are upstream claims, not verified CAD Studio support."
     },
     {
       "component": "libdxfrw",
       "purpose": "Candidate broader DXF/DWG interoperability",
       "source": "https://github.com/LibreCAD/libdxfrw",
-      "candidateVersion": null,
+      "candidateVersion": "2.0.0 declared by current source; commit pin pending",
       "remainingChecks": [
         "Inspect current maintained implementation rather than old project summaries",
         "Verify exact source license and version",
         "Compare input preservation and loss reporting to bounded current parser",
-        "Use independent reader controls and malformed fixtures"
-      ]
+        "Use independent reader controls and malformed fixtures",
+        "Pin source commit and reconcile build documentation",
+        "Verify independent evidence for each advertised entity/version rather than adopting upstream recognition counts"
+      ],
+      "documentedLicense": "GPL-2.0-or-later",
+      "licenseSource": "https://github.com/LibreCAD/libdxfrw/blob/master/src/drw_base.h",
+      "coverageSource": "https://github.com/LibreCAD/libdxfrw/blob/master/docs/UPGRADE_SUPPORT.md",
+      "coverageObservation": "Upstream distinguishes recognized routes from qualified format support; do not infer interoperability from dispatch tables.",
+      "buildObservation": "README and upgrade-support document disagree on maintained Conan/Autotools path; resolve against pinned source and actual build before integration."
     },
     {
       "component": "IfcOpenShell",
@@ -67,7 +78,10 @@
         "Version/license audit",
         "Does not substitute for Architecture/MEP authoring workflows",
         "Independent IFC semantics and geometry controls"
-      ]
+      ],
+      "documentedLicense": "LGPL-3.0-or-later for main library; other repository components include GPL-3.0-or-later",
+      "licenseSource": "https://github.com/IfcOpenShell/IfcOpenShell#contents",
+      "coverageObservation": "IFC parsing, geometry conversion and authoring APIs are separate capabilities; selecting library does not implement a CAD building toolset."
     },
     {
       "component": "GDAL",
@@ -78,7 +92,9 @@
         "Coordinate reference and datum-transform correctness",
         "Raster/vector capability mapping",
         "Browser build and resource bounds if applicable"
-      ]
+      ],
+      "documentedLicense": "Primarily MIT; file and configured dependency licenses vary",
+      "licenseSource": "https://gdal.org/en/stable/license.html"
     }
   ]
 }

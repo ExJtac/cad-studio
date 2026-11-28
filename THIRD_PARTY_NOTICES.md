@@ -4,6 +4,8 @@ CAD Studio uses the following direct dependencies. The package lock pins their v
 
 | Component | Version | License | Use |
 | --- | --- | --- | --- |
+| [FontKit](https://github.com/foliojs/fontkit) | 3.0.0 | MIT | Shapes and outlines text in the model |
+| [Noto Sans Regular](https://github.com/notofonts/latin-greek-cyrillic) packaged by [Fontsource](https://fontsource.org/fonts/noto-sans) | 5.3.0 | OFL-1.1 | Embedded Latin, Greek and Cyrillic font subsets |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | Client-side vector PDF output |
 | [Electron](https://github.com/electron/electron) | 45.5.0 | MIT | Desktop runtime |
 | [Electron Packager](https://github.com/electron/packager) | 20.3.1 | BSD-2-Clause | Desktop packaging |

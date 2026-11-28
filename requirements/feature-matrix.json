@@ -761,8 +761,8 @@
     {
       "id": "annotation.text",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Text with explicit insertion, size, orientation, font and Unicode-preserving persistence.",
       "referenceCommands": [
         {
@@ -776,13 +776,17 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m3-checkpoint.json"
+      ],
+      "implementedScope": "Single-line baseline-left text with fixed Noto Sans font identity, explicit Latin/Greek/Cyrillic glyph coverage, exact source persistence, content editing, transforms and shared vector outlines. MTEXT, other fonts/styles and justification remain pending."
     },
     {
       "id": "annotation.dimensions",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "verified",
+      "verification": "targeted_subcases_passed",
       "requirement": "Measured geometry drives aligned/linear dimensions and correctly scaled vector output.",
       "referenceCommands": [
         {
@@ -796,7 +800,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m3-checkpoint.json"
+      ],
+      "implementedScope": "Independent origin points produce aligned/horizontal/vertical dimensions and up-to-10 significant digit labels. Whole-entity transforms retain measurement axis. Native/SVG/PDF carry annotations; DXF omission is explicit. Association, direct origin editing and configurable styles remain pending."
     },
     {
       "id": "annotation.dimension-types",
@@ -1748,6 +1756,51 @@
       "verification": "not_verified",
       "requirement": "Raster calibration, cleanup, transformations, vectorization and image management.",
       "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "properties.geometry",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Edit type-specific geometry numerically while retaining identity and enforcing transaction/history rules; mixed selection exposes only meaningful common values.",
+      "referenceCommands": [
+        {
+          "name": "PROPERTIES",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-DC3674C5-A4C7-4CF6-9148-9B124DF29B78.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "properties.match",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Copy selected appearance/style properties from a source to explicit destinations without changing geometry or identities.",
+      "referenceCommands": [
+        {
+          "name": "MATCHPROP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-BD476C7C-2CA4-4FB2-8A9E-EAAD5A072445.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.lengthen",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Change open curve length or arc sweep by delta, percent or total while keeping the chosen opposite endpoint fixed.",
+      "referenceCommands": [
+        {
+          "name": "LENGTHEN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-76C74C62-DBAA-41E7-8422-F0EE7E769638.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
       "acceptanceEvidence": []
     }
   ]

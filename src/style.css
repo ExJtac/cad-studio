@@ -91,3 +91,13 @@ dialog p{color:var(--muted);font-size:12px}
 .export-actions{display:flex;gap:7px}
 @media(max-width:800px){main{grid-template-columns:55px minmax(0,1fr) 181px}.toolbox button{width:45px}.topbar{gap:8px;padding:0 8px}.doc-tab{padding-left:6px}.panel{padding:8px}}
 .drafting-note{font-size:10px;color:var(--muted);margin:1px 0 7px}
+.geometry[data-filled],.geometry [data-filled]{fill:currentColor;stroke:none}
+.geometry.selected[data-filled],.geometry.selected [data-filled]{fill:#85f3c8;stroke:none}
+.hit-target[data-filled],.hit-target [data-filled]{fill:transparent;pointer-events:visiblePainted}
+#dimension-settings{border-top:1px solid var(--edge);margin-top:4px;padding-top:4px}
+#dimension-settings select,#dimension-settings input{width:100px;padding:3px 5px}
+.text-editor{display:grid;gap:5px;margin-top:10px}
+.text-editor button{justify-self:start}
+.dialog-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:center}
+.dialog-fields label{font-size:12px;color:var(--muted)}
+#text-error:not(:empty){font-size:12px;color:#ffc397;margin-bottom:9px}

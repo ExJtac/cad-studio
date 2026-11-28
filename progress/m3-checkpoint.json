@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M3 execution slice",
+  "testedAt": "2026-11-28T17:56:05.420587+00:00",
+  "scope": "Editable single-line LGC text and basic independent dimensions; bounded alpha only",
+  "validation": {
+    "combinedSourceTests": {
+      "passed": 44,
+      "failed": 0,
+      "log": "verification/m3-combined-tests.log"
+    },
+    "independentSourceTests": {
+      "passed": 31,
+      "failed": 0
+    },
+    "independentReport": "verification/status.json",
+    "packagedBuild": "verification/programmer/m3-desktop-build.log",
+    "packagedSmoke": "verification/programmer/m3-desktop-smoke.log",
+    "distributionLicenses": "verification/programmer/m3-license.log"
+  },
+  "sourceFiles": [
+    {
+      "path": ".nvmrc",
+      "sha256": "4c42fb8d6334c5cdcac68b93f96c581fb83b1f58cda898cff115e5e941ef717d"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ba962ecceecf34e70ad6c074cca2a5d5214da18caa5b6c1f0df5be12a0b55e20"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "4ec698ddda49e2ddec6439e688c976174c42f93ff9421863594c3784b5160a9d"
+    },
+    {
+      "path": "acceptance/.gitignore",
+      "sha256": "5569f0392030ebdb540ffbca7ec05b8f60d0e2403a613edf165b0f876c60481d"
+    },
+    {
+      "path": "acceptance/README.md",
+      "sha256": "65705e660e5760e38b7795ee450dea2f4cb37d533c42235e0ff72cafc74c9fa6"
+    },
+    {
+      "path": "acceptance/arc.test.ts",
+      "sha256": "5c07099aa41578d6b242a900de74d702c60d65bdccbb8fb264b7351a80d97c2f"
+    },
+    {
+      "path": "acceptance/browser.mjs",
+      "sha256": "c7556109a11151c75135ad7b4ec167027baeabc56a90e8224d2546b0567ecf9a"
+    },
+    {
+      "path": "acceptance/core.test.ts",
+      "sha256": "1d4d4214420320c3eb104cfe706d93ae3880ad0e21227d88420581c388692f21"
+    },
+    {
+      "path": "acceptance/desktop.mjs",
+      "sha256": "d9d7eb7297eef9ea0ec0ae6b89f5d906f2d2b43f87edef040f85398833fb9ca5"
+    },
+    {
+      "path": "acceptance/dimension-browser.mjs",
+      "sha256": "4b4d1b4bd8ca793ce86961fbe7c9556ac3dbbb8dfa1ced0d297732e0b7a1ead1"
+    },
+    {
+      "path": "acceptance/dimension.test.ts",
+      "sha256": "6fc704893bf0cc027e08b54de82f0217a87a867db2dc5a551ac06fcfdc2b1c9e"
+    },
+    {
+      "path": "acceptance/dxf-encoding-browser.mjs",
+      "sha256": "7c909d0d117efc3ac025ad241e4c557d6eeca73912cdf4221c686569b3888b64"
+    },
+    {
+      "path": "acceptance/dxf.test.ts",
+      "sha256": "a0d17e6b460ff8629321f9eb66ac00d60bb86d6d76e536e773bcd16026174c1a"
+    },
+    {
+      "path": "acceptance/external_arc.py",
+      "sha256": "92ce8c57f20ee4e57a5cc912c5e1daa18ccf227fd5baff9a16f75de16da4a47d"
+    },
+    {
+      "path": "acceptance/external_dxf.py",
+      "sha256": "8634fac2be8062e89e2673376d4b2835d19ca2209229c738d8b9b7c4f4712f2f"
+    },
+    {
+      "path": "acceptance/external_text.py",
+      "sha256": "b2b4a6d4d7ee4eee1c22a3abdd6bafba049cdd1fd98bde5b2d48047df842cd5c"
+    },
+    {
+      "path": "acceptance/fixtures/ezdxf-arc.dxf",
+      "sha256": "f3771e7f65e8f56fb4757d78779179dcd6361eda7231a8899ef37ed15b02d249"
+    },
+    {
+      "path": "acceptance/fixtures/ezdxf-text.dxf",
+      "sha256": "4007afc24b01346f34f860ab7659e2ba7acbeb056c95e80bb5da9a906c58235b"
+    },
+    {
+      "path": "acceptance/fixtures/known-geometry.dxf",
+      "sha256": "c7debbfd38a6bccb4a209ed5c3bb009efc00b5a5ed633497b00842e82cc55648"
+    },
+    {
+      "path": "acceptance/fixtures/known-geometry.expected.json",
+      "sha256": "3197356bb5b1ba68682e38b9d8d0d19c4bf07d7156f7f5002ca90c4875ca56d3"
+    },
+    {
+      "path": "acceptance/fixtures/m1-v1.cadstudio",
+      "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+    },
+    {
+      "path": "acceptance/fixtures/m2-v2.cadstudio",
+      "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+    },
+    {
+      "path": "acceptance/generate_external_arc.py",
+      "sha256": "a9b9f9bb0ace5f775caa3b00fab281fac6b05bcbb41db73faa2d61f27334d9b5"
+    },
+    {
+      "path": "acceptance/generate_external_text.py",
+      "sha256": "9f8305dfba4425998209241e355bf010050d39fe3715bdf2370e4168bf175a2b"
+    },
+    {
+      "path": "acceptance/m2-browser.mjs",
+      "sha256": "cace65d2c2c193fb1d050eb629c7f279a77d69abbb9f7bd43dcf881811e627e2"
+    },
+    {
+      "path": "acceptance/m2-desktop.mjs",
+      "sha256": "d0c66f7ab556f8aba2009a5a3def6cbfb5d8234992fccc2e6b78cb36872db1ea"
+    },
+    {
+      "path": "acceptance/m3-desktop.mjs",
+      "sha256": "de23a1901682ddd2ccf1cd48bb7cd47332a6f1033f8e63d2d1b54e4d6c405dbb"
+    },
+    {
+      "path": "acceptance/measure_arc.py",
+      "sha256": "77b8420c3ad04c2e8c76053fc11cc6eaeaffdb12cc19d085be5c01d0637b2521"
+    },
+    {
+      "path": "acceptance/measure_pdf.py",
+      "sha256": "561fba5cb01d152bf86201b3586e4b5dcd1eec80537347426f93dd0560db2516"
+    },
+    {
+      "path": "acceptance/measure_text.py",
+      "sha256": "f79a8fb6d959cbae1be805ab67928044f9cc8b30631b91a105a830791aa2f08f"
+    },
+    {
+      "path": "acceptance/migration.test.ts",
+      "sha256": "5ed6c85b688baabb2d986bc09d6f843fb9e292f2d61aa7b348d1d05d5b6deba6"
+    },
+    {
+      "path": "acceptance/package-lock.json",
+      "sha256": "6f1848445f60c1aff3790d83db85561f7f7ed293ceb9e1afcf18128d6ec4df0e"
+    },
+    {
+      "path": "acceptance/package.json",
+      "sha256": "2d4da73fc5ea5df2d2b1b20fc445e541edfa32fc334dbb54d04b1d6f7f370c34"
+    },
+    {
+      "path": "acceptance/plan.json",
+      "sha256": "eb27d36ad053f055e15b764e700f27350bdbfdb60781871ac8fd01dba5bdbec6"
+    },
+    {
+      "path": "acceptance/plot.test.ts",
+      "sha256": "c7412b49905c1112c3c0d37750356bf2bc91f1c63e4d3559b35795cb69f7758a"
+    },
+    {
+      "path": "acceptance/render-arc.ts",
+      "sha256": "3257f4ed674088647e3ca40e36fbdf6ca8323e62765f52ffe8df00bc05210d25"
+    },
+    {
+      "path": "acceptance/render-pdf.ts",
+      "sha256": "8d18e540788aa0f8c980d6047f3a585b8ac9df450abe9be74bb38ca514d0132d"
+    },
+    {
+      "path": "acceptance/render-svg.mjs",
+      "sha256": "d6ad371672aa1d97412335304180120a455f1a08cbf2ede25581e3a0ed9b0d19"
+    },
+    {
+      "path": "acceptance/render-text-svg.mjs",
+      "sha256": "9b7228498b9fa946ef2cd57cedbed26606beeec80c327f550f9cbc7ade7a5fb2"
+    },
+    {
+      "path": "acceptance/render-text.ts",
+      "sha256": "05887eb80f0dad6eb8704c9912e11278984c3420ed3e40148b8e8cd3e4340ca3"
+    },
+    {
+      "path": "acceptance/requirements.txt",
+      "sha256": "e5c3c47f23d93e761687789fbe6e5b13528a0157df997455568dd90ec73d9676"
+    },
+    {
+      "path": "acceptance/text-browser.mjs",
+      "sha256": "ad06297268e9bf2fde7a27d1921b81db98ad2a0ebcd70d5202df389cf0fa7f00"
+    },
+    {
+      "path": "acceptance/text.test.ts",
+      "sha256": "c72e1538ebbca0367bffc355bc389b2b26e5cddaf4f0b6eb4660ba6711dd639d"
+    },
+    {
+      "path": "acceptance/transforms.test.ts",
+      "sha256": "715191ab15b57b460e17f03d33f65387f9511b2363449ae33586e65a6d527c2a"
+    },
+    {
+      "path": "desktop/main.cjs",
+      "sha256": "75dbd5e9c801648ca165d1d6398acb44ddb1973c21b199c65b5ad0d3d07c23f1"
+    },
+    {
+      "path": "desktop/preload.cjs",
+      "sha256": "484800919d005241a5976fd1aac4413881b96d04c36dd709e11a2d7942b81050"
+    },
+    {
+      "path": "index.html",
+      "sha256": "115e9c68cc8ee1158a17456bcff351ab04b5c90ff4972199caa1a854b4c6d372"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "e833d398dfb73951c7553ec7bd1d8b8c0f161421f3ab5864450e91410750e02a"
+    },
+    {
+      "path": "package.json",
+      "sha256": "09b8852ce501d8774caf6a69eb0a721fd10a9b7858670b95271bee89ab68aa12"
+    },
+    {
+      "path": "scripts/smoke-desktop.mjs",
+      "sha256": "630c3f87beda4714edddaea22af34682d3668caf5bef0d78f095fadffcf4076f"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5dafecdb70a5a31d36f8ee55a734570b6625ca1cdbb44bb7f9e3578cd5d8cac8"
+    },
+    {
+      "path": "src/app.ts",
+      "sha256": "37d99fa36b2c497ddc825ded2ddd63b93ee0f4a34aba27041aad1c96a397d759"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "24d8902a972ef07d5c0d9b4f80a964997f3d20ed60f752295e082612951026f0"
+    },
+    {
+      "path": "src/command-input.ts",
+      "sha256": "63a7735e379f7b6de4d613c25f7c8f7071b835bbf39cb13ff58028b291646949"
+    },
+    {
+      "path": "src/dimensions.ts",
+      "sha256": "fe10481f2510934a1f284c65655b23b86fd1ae520bbfe678d3a490da16604f56"
+    },
+    {
+      "path": "src/dxf.ts",
+      "sha256": "d49a852026930b956f7e35d74e6972503b0cf784d216ee8a098c04a78c5ddcfb"
+    },
+    {
+      "path": "src/font-assets.browser.ts",
+      "sha256": "1b0d16650eebca579ae513c51ae200569f59fb8d1f06290d90c8d5ebc5c59ef5"
+    },
+    {
+      "path": "src/font-assets.node.mjs",
+      "sha256": "adf560e1d6f40f3405cab59eae73c5feb535118c1e01e9ed7e486937a0eb790f"
+    },
+    {
+      "path": "src/fontkit-modular.d.ts",
+      "sha256": "784afe21880192d2430a88574ab525c282148d95155ffe59e86c20ab7627d6fb"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "adf4a1dd45e8d20c8b618b178aad4bcd53629cb49d0f0d86b5a67e940c2c9729"
+    },
+    {
+      "path": "src/plot.ts",
+      "sha256": "67bde219b9aa7c15e2ee6c945959aeace267ee1a7ae79eac9a5f97c64060abae"
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "209e6068388d00c1ce3c266a0ef1ee9bf55d3581318ab881b30c3d6a1716d239"
+    },
+    {
+      "path": "src/typography.ts",
+      "sha256": "6b5af24182996e099a6f53292d2d196071ae3b6753e9b7e69b3367494a0a23fc"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "tests/cad.test.ts",
+      "sha256": "be0b621d76d46b96fd7fa9e750040a37c3b96c5154c2a3fc5d86be37272c10dd"
+    },
+    {
+      "path": "tests/dimensions.test.ts",
+      "sha256": "49673c401dd80d12c04466136872b5f5d1560023e4249ecf8162ff8fa5d39bcf"
+    },
+    {
+      "path": "tests/exchange.test.ts",
+      "sha256": "f195e1dc4eb7c0a62978c4a7e32a6ca04d9db262eae1b10275d4c6c59a90dbb1"
+    },
+    {
+      "path": "tests/text.test.ts",
+      "sha256": "89984ec8e84b3c34d4600786c2f6f2e1c10cd7fc0084e73fe0ffc663edb17f8c"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "9d437833b5e771f6bb6f3c2dca749311c723cf4fa7af649aeb7c6e1e72021e31"
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "10f66b465e10eb0143c4070c999ce476f35ca2ee72e93907d0e7df1a1a278c7a"
+    }
+  ],
+  "limitations": [
+    "Targeted alpha workflows, not AutoCAD feature parity",
+    "OS dialogs and browser file handles simulated; desktop IPC/filesystem real",
+    "Windows/Linux and non-Chrome browsers unverified",
+    "Fixed font and Latin/Greek/Cyrillic glyph subset; multiline/bidi and other fonts pending",
+    "Dimensions independent of source objects; direct origin/style editing pending",
+    "DXF omits dimensions and unsupported text controls with reports",
+    "DWG and advanced features absent"
+  ],
+  "packagedArtifact": {
+    "path": "release/CAD Studio-darwin-arm64/CAD Studio.app/Contents/Resources/app.asar",
+    "sha256": "600a22c5ac98be675513d6ac8b94b5c0735cb4d98a5fa75b4f0c7c08dd3efcf2"
+  }
+}

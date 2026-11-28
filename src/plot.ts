@@ -1,7 +1,7 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import { bounds, unitMillimetres, visibleEntities, type CadDocument, type Point } from "./cad.ts";
-
 import { shapeOutline, svgArcPath } from "./geometry.ts";
+import { projectTextPaths } from "./typography.ts";
 
 function plot(document: CadDocument, denominator: number) {
   if (!Number.isFinite(denominator) || denominator <= 0) throw new Error("Scale denominator must be positive.");
@@ -22,14 +22,19 @@ function plot(document: CadDocument, denominator: number) {
 export function plotSvg(document: CadDocument, denominator: number): string {
   const { entities, width, height, scale, x, y } = plot(document, denominator);
   const position = (p: Point) => ({ x: x(p.x), y: height - y(p.y) });
-  const shapes = entities.map(item => {
-    const outline = shapeOutline(item);
+  const shapes = entities.flatMap(shapeOutline).map(outline => {
     if (outline.kind === "circle") {
       const center = position(outline.center);
       return `<circle cx="${center.x}" cy="${center.y}" r="${outline.radius * scale}"/>`;
     }
     if (outline.kind === "arc") return `<path d="${svgArcPath(position(outline.start), position(outline.end), outline.radius * scale, outline.sweepAngle)}"/>`;
+    if (outline.kind === "glyphs") {
+      const path = projectTextPaths(outline.paths, position);
+      if (!path) throw new Error("Text projection exceeds the numeric range.");
+      return `<path d="${path}" fill="#000" stroke="none"/>`;
+    }
     const points = outline.points.map(position).map(p => `${p.x},${p.y}`).join(" ");
+    if (outline.filled) return `<polygon points="${points}" fill="#000" stroke="none"/>`;
     return outline.closed ? `<polygon points="${points}"/>` : `<polyline points="${points}"/>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">
@@ -49,16 +54,23 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
   pdf.setTitle(document.name);
   const page = pdf.addPage([pageWidth, pageHeight]);
   const position = (p: Point) => ({ x: x(p.x) * pointsPerMm, y: y(p.y) * pointsPerMm });
+  const svgPosition = (p: Point) => ({ x: x(p.x) * pointsPerMm, y: -y(p.y) * pointsPerMm });
   const color = rgb(0, 0, 0);
   const thickness = 0.25 * pointsPerMm;
-  for (const item of entities) {
-    const outline = shapeOutline(item);
+  for (const outline of entities.flatMap(shapeOutline)) {
     if (outline.kind === "circle") {
       page.drawCircle({ ...position(outline.center), size: outline.radius * scale * pointsPerMm, borderWidth: thickness, borderColor: color });
     } else if (outline.kind === "arc") {
-      const svgPosition = (p: Point) => ({ x: x(p.x) * pointsPerMm, y: -y(p.y) * pointsPerMm });
       const path = svgArcPath(svgPosition(outline.start), svgPosition(outline.end), outline.radius * scale * pointsPerMm, outline.sweepAngle);
       page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
+    } else if (outline.kind === "glyphs") {
+      const path = projectTextPaths(outline.paths, svgPosition);
+      if (!path) throw new Error("Text projection exceeds the numeric range.");
+      page.drawSvgPath(path, { x: 0, y: 0, color });
+    } else if (outline.filled) {
+      const [first, ...remaining] = outline.points.map(svgPosition);
+      const rest = remaining.map(point => `L ${point.x} ${point.y}`).join(" ");
+      page.drawSvgPath(`M ${first.x} ${first.y} ${rest} Z`, { x: 0, y: 0, color });
     } else {
       const { points } = outline;
       const segments = outline.closed ? points.length : points.length - 1;

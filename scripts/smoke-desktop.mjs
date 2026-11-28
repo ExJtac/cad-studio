@@ -94,10 +94,25 @@ try {
     submit('rotate 0,0 90');
     const rotated = angle();
     document.querySelector('#undo').click();
-    return { sweptPath: arc.querySelector('path').getAttribute('d').includes(' A '), before, rotated, undone: angle() };
+    const undone = angle();
+    submit('text 2,3 4 0 "Panel Ω Я"');
+    const label = document.querySelector('[data-kind=text]');
+    submit('dimension aligned 0,0 3,4 0,5 1');
+    const dimension = document.querySelector('[data-kind=dimension]');
+    return {
+      sweptPath: arc.querySelector('path').getAttribute('d').includes(' A '),
+      before, rotated, undone,
+      textOutline: label?.querySelector('path[data-filled]')?.getAttribute('d').startsWith('M '),
+      textContent: label?.getAttribute('aria-label'),
+      dimensionLabel: dimension?.getAttribute('aria-label'),
+      dimensionHitParts: dimension?.querySelector('.hit-target')?.children.length,
+    };
   })()`);
-  assert.deepEqual(transforms, { sweptPath: true, before: '350°', rotated: '80°', undone: '350°' });
-  console.log('PASS packaged macOS window loaded, exact line and arc commands worked, rotation and undo/redo worked, save bridge exposed without renderer Node access.');
+  assert.deepEqual(transforms, {
+    sweptPath: true, before: '350°', rotated: '80°', undone: '350°',
+    textOutline: true, textContent: 'Panel Ω Я', dimensionLabel: 'Dimension 5', dimensionHitParts: 6,
+  });
+  console.log('PASS packaged macOS window loaded, exact line/arc/text/dimension commands worked, rotation and undo/redo worked, save bridge exposed without renderer Node access.');
 } finally {
   socket?.close();
   child.kill('SIGTERM');

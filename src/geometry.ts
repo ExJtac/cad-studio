@@ -1,4 +1,7 @@
 import type { Point, Shape } from "./cad.ts";
+import { angleComponents, normalizeAngle } from "./angles.ts";
+import { layoutText } from "./typography.ts";
+import { dimensionLayout } from "./dimensions.ts";
 
 export type Arc = Extract<Shape, { kind: "arc" }>;
 
@@ -6,29 +9,9 @@ export function samePoint(a: Point, b: Point) {
   return a.x === b.x && a.y === b.y;
 }
 
-export function normalizeAngle(degrees: number): number {
-  const remainder = degrees % 360;
-  const angle = remainder < 0 ? remainder + 360 : remainder;
-  return angle === 360 || angle === 0 ? 0 : angle;
-}
-
 export function direction(from: Point, to: Point): number {
   if (samePoint(from, to)) throw new Error("Direction needs two distinct points.");
   return normalizeAngle(Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI);
-}
-
-export function angleComponents(degrees: number): Point {
-  const angle = normalizeAngle(degrees);
-  switch (angle) {
-    case 0: return { x: 1, y: 0 };
-    case 90: return { x: 0, y: 1 };
-    case 180: return { x: -1, y: 0 };
-    case 270: return { x: 0, y: -1 };
-    default: {
-      const radians = angle * (Math.PI / 180);
-      return { x: Math.cos(radians), y: Math.sin(radians) };
-    }
-  }
 }
 
 export function arcFromAngles(center: Point, radius: number, start: number, end: number): Arc {
@@ -70,19 +53,29 @@ function curveExtrema(shape: Extract<Shape, { kind: "arc" | "circle" }>): readon
   return points;
 }
 
-type ShapeOutline =
-  | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean }>
+export type OutlinePrimitive =
+  | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean; filled?: true }>
   | Extract<Shape, { kind: "circle" }>
-  | (Arc & Readonly<{ start: Point; end: Point }>);
+  | (Arc & Readonly<{ start: Point; end: Point }>)
+  | Readonly<{ kind: "glyphs"; paths: ReturnType<typeof layoutText>["paths"] }>;
 
-export function shapeOutline(shape: Shape): ShapeOutline {
+export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
   switch (shape.kind) {
-    case "line": return { kind: "path", points: [shape.start, shape.end], closed: false };
-    case "polyline": return { kind: "path", points: shape.points, closed: shape.closed };
-    case "circle": return shape;
+    case "line": return [{ kind: "path", points: [shape.start, shape.end], closed: false }];
+    case "polyline": return [{ kind: "path", points: shape.points, closed: shape.closed }];
+    case "circle": return [shape];
+    case "text": return [{ kind: "glyphs", paths: layoutText(shape).paths }];
     case "arc": {
       const [start, end] = arcEndpoints(shape);
-      return { ...shape, start, end };
+      return [{ ...shape, start, end }];
+    }
+    case "dimension": {
+      const { line, extensions, arrows, label } = dimensionLayout(shape);
+      return [
+        ...[line, ...extensions].map((points): OutlinePrimitive => ({ kind: "path", points, closed: false })),
+        ...arrows.map((points): OutlinePrimitive => ({ kind: "path", points, closed: true, filled: true })),
+        { kind: "glyphs", paths: label.paths },
+      ];
     }
   }
 }
@@ -91,13 +84,24 @@ export function extentPoints(shape: Shape): readonly Point[] {
   switch (shape.kind) {
     case "line": return [shape.start, shape.end];
     case "polyline": return shape.points;
+    case "text": {
+      const { min, max } = layoutText(shape);
+      return [min, max];
+    }
+    case "dimension": {
+      const { line, extensions, arrows, label } = dimensionLayout(shape);
+      return [...line, ...extensions.flat(), ...arrows.flat(), label.min, label.max];
+    }
     case "circle":
     case "arc": return curveExtrema(shape);
   }
 }
 
 export function shapeSnapPoints(shape: Shape): readonly Point[] {
-  return shape.kind === "circle" || shape.kind === "arc" ? [shape.center, ...curveExtrema(shape)] : extentPoints(shape);
+  if (shape.kind === "circle" || shape.kind === "arc") return [shape.center, ...curveExtrema(shape)];
+  if (shape.kind === "text") return [shape.position];
+  if (shape.kind === "dimension") return [shape.start, shape.end, ...dimensionLayout(shape).line];
+  return extentPoints(shape);
 }
 
 export function svgArcPath(start: Point, end: Point, radius: number, sweepAngle: number): string {

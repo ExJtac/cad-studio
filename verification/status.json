@@ -84,5 +84,43 @@
       "Pointer-driven M2 tools and broader arc DXF corpus",
       "Windows, Linux and non-Chrome browsers"
     ]
+  },
+  "m3": {
+    "status": "targeted-checkpoint-passed",
+    "passed": [
+      {
+        "area": "source regression and native migration",
+        "evidence": "verification/m3-regression.log",
+        "details": "31 independent tests; M1 and M2 fixtures migrate with preserved geometry, IDs, layers and units."
+      },
+      {
+        "area": "Unicode text and physical output",
+        "evidence": "verification/text-test.log, verification/text-render.log, verification/text-browser.log",
+        "details": "Exact whitespace and mixed Latin/Greek/Cyrillic/decomposed source retained; unsupported glyphs rejected; PDF 10.0 mm and SVG 9.9 mm measured cap height and 90-degree rotation; numeric UI create/edit/undo and fractional position."
+      },
+      {
+        "area": "DXF text and encoding",
+        "evidence": "verification/external-text.log, verification/dxf-encoding-browser.log",
+        "details": "ezdxf independently verified exported TEXT and generated import; unsupported DXF control syntax omitted with explicit warning; invalid UTF-8 preserves drawing/history with guidance, ASCII control imports."
+      },
+      {
+        "area": "dimensions",
+        "evidence": "verification/dimension-test.log and verification/dimension-browser.log",
+        "details": "3-4-5 aligned/horizontal/vertical values 5/3/4, nonassociativity, rotate/scale/undo, DXF omission warning, actual mouse line selection and move."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m3-desktop.log",
+        "details": "Unicode text and actual mouse dimension selection, native v3 save via real Electron IPC and filesystem, reopen and resave identical facts; OS save dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Actual OS save and open dialog interactions and cancellation",
+      "Windows, Linux and other browsers",
+      "Complex text scripts and glyphs outside supported font coverage",
+      "Associative dimensions; DXF dimension export is explicitly omitted",
+      "Physical printer output",
+      "General DXF fidelity and production readiness"
+    ]
   }
 }

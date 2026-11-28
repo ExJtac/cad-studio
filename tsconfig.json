@@ -6,9 +6,18 @@
     "allowImportingTsExtensions": true,
     "strict": true,
     "noEmit": true,
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "types": [],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "customConditions": [
+      "browser"
+    ]
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

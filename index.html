@@ -63,7 +63,11 @@
       <div class="setting"><label for="units" title="Changes physical interpretation while keeping coordinate values">Drawing units</label><select id="units" data-testid="units"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
       <p class="drafting-note">Changing units keeps coordinate values.</p><div class="setting"><label for="grid-spacing">Grid spacing</label><input id="grid-spacing" aria-label="Grid spacing" type="number" value="10" min="0.000001" step="any"></div>
       <div class="setting"><label for="grid-snap">Grid snap</label><input id="grid-snap" data-testid="grid-snap" type="checkbox" checked></div>
-      <div class="setting"><label for="object-snap" title="Snaps to endpoints, vertices, circle and arc centers and quadrants">Object snap</label><input id="object-snap" data-testid="object-snap" type="checkbox" checked></div>
+      <div id="dimension-settings" hidden>
+        <div class="setting"><label for="dimension-mode">Dimension mode</label><select id="dimension-mode" data-testid="dimension-mode"><option value="aligned">Aligned</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></div>
+        <div class="setting"><label for="dimension-text-height">Label cap height</label><input id="dimension-text-height" data-testid="dimension-text-height" value="2.5" inputmode="decimal"></div>
+      </div>
+      <div class="setting"><label for="object-snap" title="Snaps to endpoints, vertices, circle and arc centers and quadrants, text baselines, and dimension origins and line endpoints">Object snap</label><input id="object-snap" data-testid="object-snap" type="checkbox" checked></div>
     </section>
   </aside>
 </main>
@@ -72,8 +76,22 @@
   <form method="dialog">
     <header><h2>Export drawing</h2><button value="cancel" aria-label="Close export">×</button></header>
     <label for="export-scale">Drawing scale</label><select id="export-scale"><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option></select>
-    <p>SVG and PDF use physical dimensions. Print at actual size to keep the selected scale.</p>
+    <p>SVG and PDF use physical dimensions and store text as vector outlines. Print at actual size to keep the selected scale.</p>
     <div class="export-actions"><button type="button" id="export-dxf" data-testid="export-dxf">DXF</button><button type="button" id="export-svg" data-testid="export-svg">Scaled SVG</button><button type="button" id="export-pdf" data-testid="export-pdf">Scaled PDF</button></div>
+  </form>
+</dialog>
+<dialog id="text-dialog" aria-labelledby="text-dialog-title">
+  <form id="text-form">
+    <header><h2 id="text-dialog-title">Add text</h2></header>
+    <div class="dialog-fields">
+      <label for="text-position">Baseline position</label><input id="text-position" data-testid="text-position" spellcheck="false" required>
+      <label for="text-height">Cap height</label><input id="text-height" data-testid="text-height" inputmode="decimal" required>
+      <label for="text-rotation">Rotation in degrees</label><input id="text-rotation" data-testid="text-rotation" inputmode="decimal" required>
+      <label for="text-content">Text content</label><input id="text-content" data-testid="text-content" required>
+    </div>
+    <p>Noto Sans Regular with supported Latin, Greek and Cyrillic glyphs.</p>
+    <div id="text-error" role="alert"></div>
+    <div class="export-actions"><button type="submit" data-testid="add-text">Add text</button><button type="button" id="cancel-text">Cancel</button></div>
   </form>
 </dialog>
 <script type="module" src="/src/app.ts"></script>

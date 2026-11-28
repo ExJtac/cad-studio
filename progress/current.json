@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T17:40:25.423618+00:00",
+  "updatedAt": "2026-11-28T17:56:05.420587+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M3 execution slice: single-line Unicode text and derived dimensions (capability backlog M2)",
+  "currentMilestone": "M4 execution slice: explicit relative/polar input, continuous lines and typed midpoint snapping",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -43,7 +43,14 @@
     "Native v1 fixture migrated to strict v2 with IDs/layers/units preserved",
     "Copy/rotate/positive uniform scale verified atomically",
     "28 combined source tests passed",
-    "Independent M2 browser, packaged macOS, ezdxf and rendered arc checks passed"
+    "Independent M2 browser, packaged macOS, ezdxf and rendered arc checks passed",
+    "M3 single-line text with stable bundled font identity and exact source preservation",
+    "Aligned/horizontal/vertical independent dimensions derive measurements and shared output primitives",
+    "44 combined source tests passed; independent source suite31/31",
+    "M3 browser and packaged macOS save/reopen workflows passed, including real pointer dimension selection",
+    "Independent ezdxf text and physical cap-height raster measurements passed",
+    "Source review corrected malformed no-argument command execution and multi-primitive hit cloning",
+    "Pinned toolchain and verified complete font/code licenses in built distributions"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -52,11 +59,11 @@
     "Usage resets cannot be applied by the agents"
   ],
   "next": [
-    "Implement single-line text using pinned font metrics and glyph outlines",
-    "Preserve DXF text whitespace at scanner boundary and verify TEXT exchange",
-    "Implement derived aligned/horizontal/vertical dimensions with explicit association scope",
-    "Extend independent annotation, physical output and native migration controls",
-    "Continue unmet 2D, platform and advanced requirements from feature inventory"
+    "Implement explicit active-workflow relative Cartesian/polar coordinates",
+    "Continue line segments with close/undo/cancel semantics and numeric multi-segment transactions",
+    "Add typed midpoint snaps with visible selected mode and zoom-independent screen tolerance",
+    "Then expand regional selection, numeric property editing and remaining 2D workflows",
+    "Continue platform verification, exchange and advanced features from inventory"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
