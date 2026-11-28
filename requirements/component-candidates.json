@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T21:00:16.214144+00:00",
+  "reviewedAt": "2026-11-28T21:43:34.015899+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -562,6 +562,10 @@
         {
           "path": "verification/research/libredwg-inventory-independent-initial.log",
           "sha256": "2ab85dcd2a047d94e7b07de7b172369797ec46fc63b7ca2a569199b98619627e"
+        },
+        {
+          "path": "verification/research/libredwg-memory-declaration.log",
+          "sha256": "9e04057488a8780965533ee12bb3ab638527df5340c666ae3ba907720503ff17"
         }
       ],
       "browserWorkerProbe": {
@@ -604,6 +608,14 @@
           "No independent block producer comparison or insertion transform in this probe"
         ],
         "harnessNote": "Initial probe passed the wrong pointer category to dwg_entity_owner, then checked only explicit owner references. Corrected using documented package implementation: entity TIO resolves owner block TIO, which maps to an object; explicit raw owner stored separately. Initial logs retained."
+      },
+      "memoryDeclaration": {
+        "artifactSha256": "a5054f3451cd8a9976e52705f0b5fd4914f7a2f15fe8a1952e96aabeb4317b34",
+        "wasmBytes": 7858623,
+        "initialLinearMemoryBytes": 1073741824,
+        "maximumLinearMemoryBytes": 4294967296,
+        "scope": "Parsed WASM memory section of pinned npm artifact. Memory is defined/exported by module; glue adopts it and exposes no INITIAL_MEMORY option. These are linear-address-space declarations, not measured resident memory.",
+        "remaining": "Evaluate browser/device feasibility and rebuild configuration before integration; worker disposal/cancellation and process-memory costs still require measurement."
       }
     }
   ]
