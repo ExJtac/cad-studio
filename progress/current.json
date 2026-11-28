@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:52:53.778863+00:00",
+  "updatedAt": "2026-11-28T23:03:10.013726+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M23 implementation: arc and curved-polyline radial dimension sources",
+  "currentMilestone": "M23 verification: arc and curved-polyline radial dimension sources",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -194,9 +194,9 @@
     "Radialdimensions currentlycopy standalonecircle geometry independently; arc/polyline sources, association andfullDIMSTYLE/fit/exchange remain unfinished. M22Linux/WebKitunverified."
   ],
   "next": [
-    "Review Sol M23 native/layout/source-span design then implement with independent Terra controls",
-    "Preserve historical fixtures and exact current checkpoints",
-    "Continue fullfeatureinventory and remaining platforms/3D/layout/annotation work"
+    "Complete M23 browser/output/macOS package verification and checkpoint",
+    "Review angular and ordinate dimension contracts against researched reference inventory",
+    "Preserve historical fixtures and platform limitations while continuing remaining features"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -208,7 +208,7 @@
   "lastCheckpoint": "1546351",
   "activeSlice": {
     "id": "M23",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "host_source_gate_passed_browser_and_package_pending",
     "scope": [
       "StandaloneARC and actual curvedpolyline segments, including signed/major/closedseam bulges",
       "Independent sourcegeometry snapshot including source span, with offarc radius extension behavior",
@@ -216,9 +216,9 @@
       "Strict existing native migrations and preservedDWGreport"
     ],
     "pendingReview": [
-      "Implementation source/consumer audit includingBreak andprojection",
-      "Independentanalytic/browser/plot/native/package controls",
-      "Linuxplatformgate remains unavailable"
+      "Independent Chrome/Firefox pointer, Properties, gap and draft flows",
+      "SVG/PDF, nested reflection and native package IPC controls",
+      "Final exact-source/package checkpoint; Linux platform gate remains unavailable"
     ],
     "deferred": [
       "Associativity",

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-28T23:03:00.875063+00:00",
+  "milestone": "M23",
+  "status": "implementation_and_review_in_progress",
+  "baselineCheckpoint": "1546351",
+  "contractCommit": "9f26ba3",
+  "scope": "Independent radial dimensions for standalone arcs and actual curved polyline segments, with shared arc extension geometry and strict native v11 migration.",
+  "findings": [
+    {
+      "id": "endpoint-roundoff",
+      "status": "fixed_in_working_source_verified_by_coordinator",
+      "rootCause": "Absolute angle span classification treated an endpoint direction displaced by floating arithmetic as a positive missing arc, then extension-local fidelity rejected the spurious tiny geometry.",
+      "fix": "Owning continuation classification compares boundary and placement directions using cross/dot atan2 and a placement-lattice arithmetic uncertainty.",
+      "before": {
+        "passed": 490,
+        "failed": 22,
+        "log": "verification/coordinator/m23-endpoint-review.log"
+      },
+      "after": {
+        "passed": 512,
+        "failed": 0,
+        "log": "verification/coordinator/m23-endpoint-review-fixed.log"
+      },
+      "coverage": "Both original endpoints; signed sweeps \u00b117/73/180/270; eight starts; origin and translated center; placement at radius and twice radius. Genuine small outside controls independently maintained by Terra."
+    },
+    {
+      "id": "consumed-gap-roundoff",
+      "status": "fixed_in_working_source_verified_by_coordinator",
+      "rootCause": "An intended exactly consumed continuation can leave a few floating-point ulps of positive sweep after gap conversion, producing a spurious unrepresentable extension.",
+      "evidence": {
+        "passed": 139,
+        "failed": 85,
+        "log": "verification/coordinator/m23-gap-review.log"
+      },
+      "reproduction": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10,
+        "startAngle": 0,
+        "signedSweepAngle": 180,
+        "placementDirection": 288,
+        "placementRadius": 20,
+        "gap": 12.566370614359172
+      },
+      "required": "Handle equality within justified arithmetic uncertainty while retaining meaningful positive remaining extensions and their own local precision validation.",
+      "after": {
+        "passed": 224,
+        "failed": 0,
+        "log": "verification/coordinator/m23-gap-review-fixed.log"
+      },
+      "fix": "Consume unresolved residual only within recovered direction and gap-conversion arithmetic uncertainty; nonzero generated geometry retains its local fidelity checks."
+    },
+    {
+      "id": "hidden-circle-gap",
+      "status": "source_fix_reviewed_browser_regression_pending",
+      "rootCause": "After changing dimension mode an invalid arc gap remains in the control, becomes hidden for a circle source, but pointInput still parses it.",
+      "required": "Circle creation must use its irrelevant default extension style without consulting hidden arc-only controls; invalid authored native styles still reject."
+    },
+    {
+      "id": "polyline-source-properties",
+      "status": "source_fix_reviewed_browser_regression_pending",
+      "required": "Show derived center/radius read-only from the shared source-frame owner alongside editable source endpoints/bulge."
+    }
+  ],
+  "reviewedStructure": [
+    "Native v11 discriminated source parser rejects variant extras and retains v10 circle migration; trusted primitive shortcut is limited to current version.",
+    "Break reuses extracted finite-edge projection facts while retaining its own station normalization and ambiguity policy; regression execution pending.",
+    "Analytic arc extensions feed shared shape outline/extrema/snaps for downstream selection and vector output; independent output checks pending.",
+    "Signed source traversal survives transforms; source geometry witness checks cover block projection and reflection."
+  ],
+  "pending": [
+    "Full source integration and exact final-source test gate",
+    "Independent browser interactions and output geometry",
+    "macOS packaged IPC save/reopen and renderer asset parity",
+    "Native v1\u2013v10 migration and current-schema rejection controls",
+    "Final source hash checkpoint"
+  ],
+  "platformLimitations": [
+    "Linux/WebKit and Linux package remain unverified because the shared runtime is unavailable and prior isolated runtime attempt exceeded available disk. No shared VM changes authorized."
+  ],
+  "claim": "No full AutoCAD parity or product readiness declaration. Working-source probes are review evidence, not a pinned release gate.",
+  "reportedCombinedGate": {
+    "total": 331,
+    "producer": 101,
+    "independent": 230,
+    "log": "verification/programmer/m23-macos-combined-tests.log",
+    "status": "passed_reported_by_programmer"
+  }
+}

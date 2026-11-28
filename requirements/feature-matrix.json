@@ -893,7 +893,7 @@
         {
           "name": "DIMANGULAR",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6AB63ECB-BBCB-4D0F-B7BE-1674349A1FF9.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         },
         {
           "name": "DIMRADIUS",
@@ -908,7 +908,7 @@
         {
           "name": "DIMORDINATE",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7F5C4A2C-117A-486B-A26E-6F8AC2BD9D8A.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         }
       ],
       "acceptanceEvidence": [
@@ -2991,7 +2991,61 @@
       "acceptanceEvidence": [],
       "plannedScope": "Keep DIMCENTER behavior distinct from associative center objects; size/type follow the applicable dimension style and DIMCEN setting.",
       "verificationScope": "Public2027reference reviewed; no implementation or reference-runtime behavior verified."
+    },
+    {
+      "id": "annotation.angular-construction",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Angular dimensions from three points, arcs, circles and pairs of straight segments.",
+      "referenceCommands": [
+        {
+          "name": "DIMANGULAR",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6AB63ECB-BBCB-4D0F-B7BE-1674349A1FF9.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Arc endpoints and center define the angle; a circle uses the picked point plus a second endpoint. Two-line dimensions use the supporting-line intersection and an arc below 180 degrees. Three-point mode takes a vertex and two endpoints. Preserve distinct source modes and define placement/reflex behavior explicitly.",
+      "unresolvedSemantics": "The reference allows a coincident three-point vertex/endpoint, but the associated direction semantics are unresolved. Do not invent a direction or claim that case supported without runtime evidence.",
+      "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified."
+    },
+    {
+      "id": "annotation.angular-placement",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Angular dimension arc placement and quadrant locking.",
+      "referenceCommands": [
+        {
+          "name": "DIMANGULAR",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6AB63ECB-BBCB-4D0F-B7BE-1674349A1FF9.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Placement determines the dimension arc and extension direction. Quadrant locking can extend the dimension arc when text is outside the measured sector. Text angle, formatted overrides and style inheritance remain separately tracked annotation features.",
+      "unresolvedSemantics": "Reference text alone does not settle every boundary, reflex-sector or crossing behavior. Independent geometry and user-flow contracts are required before implementation.",
+      "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified."
+    },
+    {
+      "id": "annotation.ordinate",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Datum-based X and Y ordinate dimensions with automatic or explicit axis selection.",
+      "referenceCommands": [
+        {
+          "name": "DIMORDINATE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7F5C4A2C-117A-486B-A26E-6F8AC2BD9D8A.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Measure a feature offset from a datum. Automatic selection measures X when the leader displacement has greater absolute Y extent; otherwise it measures Y, including an equal-displacement tie. Explicit Xdatum/Ydatum choose the measured axis. Leader orientation, text angle and formatted overrides need independent validation.",
+      "unresolvedSemantics": "Datum frame/UCS persistence, signed measurement behavior and transform semantics require further reference review and concrete contracts. No implementation evidence yet.",
+      "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified."
     }
   ],
-  "reviewedAt": "2026-11-28T22:46:25.087462+00:00"
+  "reviewedAt": "2026-11-28T23:03:00.875063+00:00"
 }

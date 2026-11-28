@@ -3669,7 +3669,10 @@
         "Validate tinyextension/gap usingitsown geometry ratherthan parentcirclewideerrorbudget",
         "Inside-span andexactendpoint tip emitno extension",
         "Signedminor/major, reflectednestedblock andonelevelExplode retain source-spanmeaning",
-        "DIMSTYLE inheritance, doglegs/joggedradius/center-stylebehavior remain separateunfinishedscope"
+        "DIMSTYLE inheritance, doglegs/joggedradius/center-stylebehavior remain separateunfinishedscope",
+        "Endpoint classification accounts for direction arithmetic uncertainty without hiding representable short outside extensions.",
+        "Exactly consumed gaps do not fabricate residual arcs; genuinely short positive remainders retain local geometry validation.",
+        "Circle creation does not parse hidden arc-only settings; native stored invalid extension values still reject."
       ]
     }
   ]
