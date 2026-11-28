@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:00:23.931445+00:00",
+  "updatedAt": "2026-11-28T22:08:42.256335+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M21a Open ownership verified; M21b DWG import design and packaging",
+  "currentMilestone": "M21b implementation: audited DWG import with durable coverage report",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -192,25 +192,28 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "3855ba7",
+  "lastCheckpoint": "8ed4a95",
   "activeSlice": {
-    "id": "M21",
-    "sourceStatus": "decoder_rebuild_research_passed_import_design_in_progress",
+    "id": "M21b",
+    "sourceStatus": "implementation_in_progress",
     "contract": [
-      "Pinned OSS decoder source and complete license/build provenance before integration",
-      "Measure linear memory declaration separately from observed resident process memory; validate chosen rebuild resource configuration",
-      "Independently reconcile raw object/entity handles, explicit/derived ownership and structural records against imported content; preserve uncertainty and counted omissions",
-      "Classify native decoder diagnostics and cleanup safety; OUTOFMEM partial graph cannot be assumed safe for ordinary free",
-      "Disposable worker import owner with cancellation, stale-result rejection and atomic document replacement; preserve original DWG",
-      "No DWG read/write parity claim from converted fixture samples; DWG write and unsupported payloads remain separate scope"
+      "Native v9 optional immutable import-time dwgImport snapshot: exact source filename/size/SHA, decoder build identity, format/read diagnostics, source index/handle/explicit+resolved ownership, historical imported IDs, per-row disposition and issues; summary derived from rows; strict realv1-v8 migration",
+      "Scoped raw-first decoder-visible inventory and admitted per-entity mapping; never infer completeness from converterunknownEntityCount or silently adopt ownerless records into modelspace",
+      "Only clean0 or exactUNHANDLEDCLASS4 can produce a reviewed candidate;4alwayspartial. Otherdiagnostics/traps/capacity failures abort without active-document mutation or unsafe partial-graph cleanup",
+      "Shared Openjob owns one disposable moduleWorker, byte transfer, cancellation/stale-result suppression, error/messageerror and final termination; originalDWG untouched",
+      "Explicit report review/accept/cancel, downloadable JSON and later access through native save/reopen; report describes import-timecoverage, not current editedgeometry",
+      "Unsupported geometry/OCS/attributes/nonuniform transforms and incomplete definitions are explicitly omitted with dependency closure; appearance/property losses counted separately",
+      "64MiB provisional weightedadapter planningbudget, preflightknowncounts/strings beforematerialization; exact32MiBUTF8 native reopen ceiling includesreport. No arbitraryrawcount cap or truncatedcandidate",
+      "Rebuiltdecoder initially128MiBlinear memory/256MiBcompiledceiling, separatelyreported from JS/native/processmemory; measuredscope andfuturetuning explicit",
+      "Package verifiedrebuiltassets, complete relevant notices and correspondingsource/buildmaterials; preserveElectron sandbox/contextisolation and staticfilemoduleworker behavior"
     ],
     "pendingReview": [
-      "Real placed/nested/reflected INSERT and TEXT fixtures across versions with independent references",
-      "Native status-bit/partial-graph ownership and worker cancellation/recovery",
-      "Application import contract, supported mapping and durable omission report",
-      "Browser and packaged desktop worker loading/execution",
-      "Fresh independent rebuild reproducibility, full corresponding source/linked notices distribution",
-      "Durable import-time provenance/coverage report and native save/reopen semantics"
+      "Independentfreshfullrebuild underway rootexecsession37405; recipe2ee1127",
+      "Integrated memorycost and planningweights: row256, retainedowner128, vertex160, geometry/table1024, authoredstring4/codeunit provisional",
+      "Raw field/default/units/layers/style normalization and complete decoder-visible outcome reconciliation",
+      "Native report parser/immutable sharing and history/migration semantics",
+      "Actual browser/packaged worker lifecycle, partialreportreview/save/reopen and independentgeometry",
+      "Distribution linkedlicenseinventory and correspondingsource package"
     ]
   }
 }

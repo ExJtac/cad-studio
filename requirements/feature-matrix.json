@@ -1237,7 +1237,7 @@
     },
     {
       "id": "files.dwg",
-      "milestone": "M4",
+      "milestone": "M21b",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Versioned DWG read/edit/write fidelity, proxy preservation and audited limitations using independent reference tools.",
@@ -1253,7 +1253,13 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "plannedScope": "First DWG editable import through rebuilt OSS decoder, with raw-first inventory, explicit partial/status reporting, supported planar geometry and blocks, atomic worker lifecycle and durable native import-time provenance. DWG writing, untouched proxy/payload roundtrip and full fidelity remain separate unfinished requirements.",
+      "researchEvidence": [
+        "verification/research/m21-fixtures.json",
+        "verification/research/libredwg-rebuild.json",
+        "requirements/component-candidates.json"
+      ]
     },
     {
       "id": "files.other-formats",
@@ -2789,5 +2795,5 @@
       "plannedScope": "Separate exact measurement from display formatting. Preserve styles/overrides and alternate-unit conversion; verify decimal/fractional/scientific/engineering/architectural formats, linear/angular precision, dimensional tolerances and boundary rounding. Full subcase specification remains pending."
     }
   ],
-  "reviewedAt": "2026-11-28T22:00:23.931445+00:00"
+  "reviewedAt": "2026-11-28T22:08:42.256335+00:00"
 }
