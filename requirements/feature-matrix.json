@@ -2311,11 +2311,16 @@
       "milestone": "M2",
       "status": "planned",
       "verification": "not_verified",
-      "requirement": "Join arcs sharing center and radius by counterclockwise extension from the selected source; handle gaps and full-circle closure explicitly.",
+      "requirement": "Source-selected co-circular arcs extend counterclockwise; explicit Close converts source to circle. Distinguish source-less joining, whose command reference permits automatic full-circle results. Verify overlap/anchor and selection-order behavior separately.",
       "referenceCommands": [
         {
           "name": "JOIN",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "Joining 2D Objects",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DidYouKnow/files/GUID-29D46150-7550-420A-B151-73BE44146665.htm",
           "lookupStatus": "behavior_reviewed"
         }
       ],
@@ -2335,7 +2340,27 @@
         }
       ],
       "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.join-multiple",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Without a selected source, JOIN groups compatible selected objects into lines, arcs/circles or polylines; support multiple disconnected result groups with explicit residual reporting. Result-type precedence and source inheritance require separate tests.",
+      "referenceCommands": [
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "Joining 2D Objects",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DidYouKnow/files/GUID-29D46150-7550-420A-B151-73BE44146665.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T19:48:38.054934+00:00"
+  "reviewedAt": "2026-11-28T19:51:40.842163+00:00"
 }

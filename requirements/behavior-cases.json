@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T19:45:39.810024+00:00",
+  "reviewedAt": "2026-11-28T19:51:40.842163+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1877,6 +1877,95 @@
         "Swapping first and second removes the other directed interval",
         "Off-curve picks project to target before operation",
         "Single-point splitting is a separate workflow; no zero-sweep invented entity"
+      ]
+    },
+    {
+      "id": "join.arc-source-gap-and-close",
+      "feature": "edit.join-arcs",
+      "basis": "2027 JOIN source-object rules; companion distinguishes explicit Close; anchor-overlap policy not reference-runtime verified",
+      "inputs": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10,
+        "sourceAngles": [
+          0,
+          45
+        ],
+        "candidateAngles": [
+          90,
+          135
+        ]
+      },
+      "oracle": {
+        "joinedArc": {
+          "startAngle": 0,
+          "sweepAngle": 135
+        },
+        "explicitClose": {
+          "kind": "circle",
+          "radius": 10
+        }
+      },
+      "checks": [
+        "Source ID/layer retained; gaps filled by CCW extension",
+        "Candidate0\u219220 contained by source still consumed without shrinking source",
+        "Candidate350\u219210 cannot fit sub360 source anchor: retain/report with explicitClose recovery under current declared policy",
+        "No automatic source-mode circle claim; source-less completion separately planned",
+        "Selection-order and wrapped-overlap reference runtime behavior remain unverified"
+      ]
+    },
+    {
+      "id": "join.polyline-reverse-and-dormant",
+      "feature": "edit.join-polylines",
+      "basis": "Analytic connected traversal and explicit CAD Studio preservation policy",
+      "inputs": {
+        "source": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "candidateReverse": [
+          [
+            20,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "oracle": {
+        "resultPoints": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      },
+      "checks": [
+        "Preserve source identity/layer and direction while reversing candidate",
+        "Reverse outgoing bulge ownership and sign; dormant terminal is never activated",
+        "Report dormant source fact disposal when it cannot remain terminal",
+        "Closed unique cycle retains segment geometry without redundant final vertex",
+        "Authored small gaps remain disconnected; projected arc endpoint matching independently verifies whole curve",
+        "Branches and ambiguous projection matches abort without partial deletion",
+        "Incompatible selections remain with reasons; accepted connected candidates commit once"
       ]
     }
   ]
