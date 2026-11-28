@@ -33,8 +33,8 @@
     {
       "id": "draw.line-sequence",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "verified",
+      "verification": "targeted_subcases_passed",
       "requirement": "Continue, close, and undo a line sequence with separately editable segment identities.",
       "referenceCommands": [
         {
@@ -43,7 +43,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m4-checkpoint.json"
+      ],
+      "implementedScope": "Interactive independent line segments, close/finish, draft cancellation and guarded sequence undo. Numeric multi-segment input commits atomically. Enter-to-resume latest entity/tangent continuation remain pending."
     },
     {
       "id": "draw.polyline",
@@ -242,8 +246,8 @@
     {
       "id": "input.relative-polar",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "verified",
+      "verification": "targeted_subcases_passed",
       "requirement": "Parse relative Cartesian and polar coordinates against explicit command anchors.",
       "referenceCommands": [
         {
@@ -252,7 +256,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m4-checkpoint.json"
+      ],
+      "implementedScope": "Absolute/relative Cartesian and signed polar coordinates resolve from explicit active-operation anchors. Numeric input bypasses snapping; missing anchors/nonfinite results reject atomically. Global LASTPOINT and dynamic input conventions remain pending."
     },
     {
       "id": "input.tracking",
@@ -288,14 +296,16 @@
         }
       ],
       "acceptanceEvidence": [
-        "verification/status.json"
-      ]
+        "verification/status.json",
+        "progress/m4-checkpoint.json"
+      ],
+      "implementedScope": "Typed endpoint, center, quadrant, insertion and node candidates plus independently selectable mode combinations. Endpoint pointer behavior verified at two zooms; broader individual mode workflows remain pending."
     },
     {
       "id": "input.object-snap-full",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Midpoint, intersection, extension, tangent, perpendicular, nearest, apparent intersection and tracking.",
       "referenceCommands": [
         {
@@ -304,7 +314,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m4-checkpoint.json"
+      ],
+      "implementedScope": "Added line/polyline segment and circular-arc midpoint candidates with exact model coordinates and visible mode; pointer midpoint tested at two zooms. Intersection, nearest, perpendicular, tangent, extension and apparent intersection remain pending."
     },
     {
       "id": "input.grid",
@@ -1637,7 +1651,8 @@
       "referenceCommands": [],
       "acceptanceEvidence": [
         "verification/status.json"
-      ]
+      ],
+      "implementedScope": "Targeted workflows tested in Chrome158 and Playwright Firefox146 on macOS14.2. WebKit26.0 fails to launch with SIGBUS before app load; cause unresolved."
     },
     {
       "id": "platform.desktop-macos",

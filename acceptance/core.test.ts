@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDocument, History, parseDocument, serializeDocument, snapPoints, visibleEntities } from '../src/cad.ts';
+import { createDocument, History, parseDocument, serializeDocument, snapCandidates, visibleEntities } from '../src/cad.ts';
 
 test('exact drawing facts, layer identity and round-trip', () => {
   const h = new History(createDocument('Survey', 'mm'));
@@ -15,7 +15,7 @@ test('exact drawing facts, layer identity and round-trip', () => {
     {id:'l1',layerId:'survey',kind:'line',start:{x:-10.5,y:2.25},end:{x:20,y:32.75}},
     {id:'c1',layerId:'survey',kind:'circle',center:{x:5.5,y:-8.25},radius:3.75},
   ]);
-  assert.deepEqual(snapPoints(reopened.entities[0]), [{x:-10.5,y:2.25},{x:20,y:32.75}]);
+  assert.deepEqual(snapCandidates(reopened.entities[0]).filter(c=>c.mode==='endpoint').map(c=>c.point), [{x:-10.5,y:2.25},{x:20,y:32.75}]);
   h.execute({type:'put-layer',layer:{id:'survey',name:'Survey',color:'#00aa00',visible:false,locked:false}});
   assert.equal(visibleEntities(h.document).length, 0);
 });

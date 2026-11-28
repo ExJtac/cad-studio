@@ -29,13 +29,19 @@ npm run desktop
 Use the tools and coordinate input, or enter commands such as:
 
 ```text
-line 0,0 100,0
+line 0,0 @100,0 @60<90
 rectangle 0,0 100,60
 circle 20,20 5
 arc 0,0 10 350 30
 text 10,15 2.5 0 "Mounting plate Ω"
 dimension horizontal 0,0 100,0 0,-12 2.5
 ```
+
+Points accept `X,Y` or `distance<angle`. Prefix either form with `@` to measure from the previous point in the active tool or command. A relative first point requires an active reference point. Polar distances can be signed. Move and Copy command arguments are Cartesian displacement vectors.
+
+The Line tool commits each segment as its own entity. Press Enter or enter `finish` to end the sequence, `close` to add a return segment after two segments, or `undo` to step back while the current change belongs to the active line. Escape ends the tool and keeps committed segments. A multi-point `line` command commits its validated segments together. Continuation from the latest entity, tangent continuation and dynamic input remain future work.
+
+Object Snap can combine Endpoint, Midpoint, Center, Quadrant, Insertion and Node. Use the Snap modes panel to enable the modes you need. Midpoint follows the arc sweep or the selected straight segment, including a closed polyline’s return segment. The marker indicates the selected snap mode.
 
 Select geometry before entering `copy 10,0`, `move 10,0`, `rotate 0,0 90` or `scale 0,0 2`. `help` lists the implemented command syntax. Angles are degrees counterclockwise. An arc's end angle determines its counterclockwise sweep; use a circle for a full turn.
 

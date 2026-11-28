@@ -1,12 +1,12 @@
 import "./style.css";
 import {
   History, bounds, createDocument, parseDocument, serializeDocument,
-  snapPoints, unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
+  snapCandidates, unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
-import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, svgArcPath, type OutlinePrimitive } from "./geometry.ts";
+import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
-import { commandHelp, noArgumentCommands, parsePoint, scalar, tokenizeCommand } from "./command-input.ts";
+import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
 import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from "./dimensions.ts";
 
@@ -34,6 +34,9 @@ const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
+const allSnapModes = Object.keys(snapModeLabels) as SnapMode[];
+const enabledSnapModes = new Set(allSnapModes);
+const snapModeInputs = new Map<SnapMode, HTMLInputElement>();
 textContent.maxLength = TEXT_LIMIT;
 const toolDefinitions = {
   select: ["Select", "V", "M5 3l13 10-6 1-2 6z"],
@@ -59,8 +62,10 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
+let lineRevisions: number[] = [];
+let textAnchor: Point | undefined;
 let cursor: Point | undefined;
-let snapMarker: Point | undefined;
+let snapMarker: SnapCandidate | undefined;
 let width = 0;
 let height = 0;
 let scale = 4;
@@ -93,7 +98,8 @@ function instructions() {
   const count = points.length;
   return {
     select: "Select geometry. Shift-click to add to the selection. Scroll to zoom. Middle-drag to pan.",
-    line: count ? "Line · Specify endpoint." : "Line · Specify start point.",
+    line: count > 1 ? `Line · ${count - 1} ${count === 2 ? "segment" : "segments"}. Add a point, press Enter to finish, or use “undo”${count > 2 ? " or “close”" : ""}.`
+      : count ? "Line · Specify the first endpoint." : "Line · Specify start point.",
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
     text: "Text · Specify the left end of the baseline.",
@@ -110,11 +116,21 @@ function instructions() {
   }[tool];
 }
 
-function setTool(next: Tool, announce = true) {
-  tool = next;
-  points = [];
+function clearPointerPreview() {
   cursor = undefined;
   snapMarker = undefined;
+  html("snap-readout").textContent = "";
+}
+
+function resetDraft() {
+  points = [];
+  lineRevisions = [];
+  clearPointerPreview();
+}
+
+function setTool(next: Tool, announce = true) {
+  tool = next;
+  resetDraft();
   canvas.dataset.tool = tool;
   coordinateForm.hidden = tool === "select" || tool === "pan";
   html("dimension-settings").hidden = tool !== "dimension";
@@ -127,12 +143,16 @@ function setTool(next: Tool, announce = true) {
 }
 
 function updateCoordinatePlaceholder() {
-  const toolInput: Partial<Record<Tool, string>> = { circle: "radius or x,y", rotate: "degrees or x,y", scale: "factor" };
-  coordinateInput.placeholder = points.length ? toolInput[tool] ?? "x,y" : "x,y";
+  const toolInput: Partial<Record<Tool, string>> = { circle: "radius or point", rotate: "degrees or point", scale: "factor" };
+  coordinateInput.placeholder = points.length ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
+}
+
+function addShapeCommand(shape: Shape): CadCommand {
+  return { type: "add", entity: { ...shape, id: id("entity"), layerId: history.document.activeLayerId } };
 }
 
 function appendShape(shape: Shape) {
-  execute({ type: "add", entity: { ...shape, id: id("entity"), layerId: history.document.activeLayerId } });
+  execute(addShapeCommand(shape));
 }
 
 function execute(command: CadCommand | readonly CadCommand[]): boolean {
@@ -142,10 +162,13 @@ function execute(command: CadCommand | readonly CadCommand[]): boolean {
 }
 
 function undoOrRedo(which: "undo" | "redo") {
+  if (which === "undo" && tool === "line" && points.length) {
+    undoLineSegment();
+    return;
+  }
   if (history[which]()) {
-    points = [];
-    cursor = undefined;
-    snapMarker = undefined;
+    resetDraft();
+    updateCoordinatePlaceholder();
     render();
     message(which === "undo" ? "Change undone." : "Change redone.");
   }
@@ -244,7 +267,8 @@ function renderPreview() {
   const first = points[0];
   let draft: Shape | undefined;
   if (first && cursor) {
-    if (tool === "line" || tool === "move" || tool === "copy" || tool === "rotate" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
+    if (tool === "line") draft = { kind: "line", start: points.at(-1)!, end: cursor };
+    if (tool === "move" || tool === "copy" || tool === "rotate" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
     if (tool === "rectangle" && first.x !== cursor.x && first.y !== cursor.y) draft = rectangleShape(first, cursor);
     if (tool === "arc" && !samePoint(first, cursor)) {
       const start = points[1];
@@ -263,8 +287,11 @@ function renderPreview() {
     }
   }
   if (snapMarker) {
-    const p = toScreen(snapMarker);
-    preview.append(svg("rect", { x: p.x - 4, y: p.y - 4, width: 8, height: 8, class: "snap-indicator" }));
+    const target = toScreen(snapMarker.point);
+    preview.append(svg("rect", {
+      x: target.x - 4, y: target.y - 4, width: 8, height: 8, class: "snap-indicator",
+      "data-testid": "snap-marker", "data-snap-mode": snapMarker.mode,
+    }));
   }
 }
 
@@ -441,23 +468,29 @@ function zoom(factor: number, x = width / 2, y = height / 2) {
 function snapped(raw: Point): Point {
   snapMarker = undefined;
   if (html<HTMLInputElement>("object-snap").checked) {
-    let tolerance = 9 / scale;
+    let tolerance = 9;
     for (const item of visibleEntities(history.document)) {
-      for (const p of snapPoints(item)) {
-        const gap = distance(p, raw);
+      for (const candidate of snapCandidates(item)) {
+        if (!enabledSnapModes.has(candidate.mode)) continue;
+        const gap = distance(candidate.point, raw) * scale;
         if (gap <= tolerance) {
-          snapMarker = p;
+          snapMarker = candidate;
           tolerance = gap;
         }
       }
     }
-    if (snapMarker) return snapMarker;
+    if (snapMarker) return snapMarker.point;
   }
   if (html<HTMLInputElement>("grid-snap").checked) {
     const snapped = { x: Math.round(raw.x / gridSpacing) * gridSpacing, y: Math.round(raw.y / gridSpacing) * gridSpacing };
     if (Number.isFinite(snapped.x) && Number.isFinite(snapped.y)) return snapped;
   }
   return raw;
+}
+
+function cursorReadout(position: Point) {
+  html("cursor-coordinates").textContent = `X ${position.x.toFixed(3)}   Y ${position.y.toFixed(3)}`;
+  html("snap-readout").textContent = snapMarker ? ` · ${snapModeLabels[snapMarker.mode]}` : "";
 }
 
 function selectAt(event: PointerEvent) {
@@ -469,6 +502,38 @@ function selectAt(event: PointerEvent) {
   }
   updateSelection();
   message(instructions());
+}
+
+function finishLine(closed: boolean) {
+  if (closed) {
+    if (points.length < 3) throw new Error("Close needs at least two line segments.");
+    const first = points[0];
+    const last = points.at(-1)!;
+    if (!samePoint(first, last)) appendShape({ kind: "line", start: last, end: first });
+  }
+  setTool("select", false);
+  message(closed ? "Line sequence closed." : "Line sequence finished.");
+}
+
+function undoLineSegment() {
+  const revision = lineRevisions.at(-1);
+  if (revision === undefined) throw new Error("This line sequence has no segment to undo.");
+  if (history.revision !== revision) throw new Error("The current change is outside this line sequence. Finish the line before undoing other changes.");
+  if (!history.undo(revision)) throw new Error("This segment is beyond the retained Undo history.");
+  lineRevisions.pop();
+  points.pop();
+  clearPointerPreview();
+  render();
+  message(`Line segment undone. ${instructions()}`);
+}
+
+function createLines(vertices: readonly Point[], closed: boolean) {
+  if (vertices.length < (closed ? 3 : 2)) throw new Error(closed ? "Close needs at least two line segments." : "Line needs at least two points.");
+  const commands = vertices.slice(1).map((end, index) => addShapeCommand({ kind: "line", start: vertices[index], end }));
+  if (closed && !samePoint(vertices[0], vertices.at(-1)!)) {
+    commands.push(addShapeCommand({ kind: "line", start: vertices.at(-1)!, end: vertices[0] }));
+  }
+  execute(commands);
 }
 
 function finishPolyline(closed: boolean) {
@@ -486,6 +551,7 @@ function pointInput(position: Point) {
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error("Coordinates exceed the numeric range.");
   const first = points[0];
   if (tool === "text") {
+    textAnchor = position;
     textPosition.value = formatPoint(position);
     textHeight.value = defaultCapHeight();
     textRotation.value = "0";
@@ -495,7 +561,15 @@ function pointInput(position: Point) {
     textContent.focus();
     return;
   }
-  if (tool === "dimension") {
+  if (tool === "line") {
+    const last = points.at(-1);
+    if (last) {
+      history.execute(addShapeCommand({ kind: "line", start: last, end: position }));
+      lineRevisions.push(history.revision);
+    }
+    points.push(position);
+    if (last) render();
+  } else if (tool === "dimension") {
     const second = points[1];
     if (first && second) {
       appendShape(dimensionFromPoints(dimensionMode.value as DimensionOrientation, first, second, position, scalar(dimensionHeight.value)));
@@ -530,11 +604,11 @@ function pointInput(position: Point) {
     }
     if (first && samePoint(first, position)) throw new Error("Arc start must differ from its center.");
     points.push(position);
-  } else if (tool === "line" || tool === "rectangle" || tool === "circle") {
+  } else if (tool === "rectangle" || tool === "circle") {
     if (!first) points = [position];
     else {
       const shape = tool === "circle" ? { kind: "circle" as const, center: first, radius: distance(first, position) }
-        : tool === "rectangle" ? rectangleShape(first, position) : { kind: "line" as const, start: first, end: position };
+        : rectangleShape(first, position);
       appendShape(shape);
       points = [];
       renderViewport();
@@ -591,21 +665,25 @@ function editText(content: string) {
 }
 
 function coordinate(source: string) {
-  if (source === "finish" || source === "close") {
-    if (tool !== "polyline") throw new Error("Choose Polyline first.");
-    finishPolyline(source === "close");
-  } else if (tool === "circle" && points.length && !source.includes(",")) {
+  if (source === "finish" || source === "close" || (!source && tool === "line")) {
+    if (tool === "line") finishLine(source === "close");
+    else if (tool === "polyline") finishPolyline(source === "close");
+    else throw new Error("Choose Line or Polyline first.");
+  } else if (source === "u" || source === "undo") {
+    if (tool !== "line") throw new Error("Choose Line to undo a segment in its sequence.");
+    undoLineSegment();
+  } else if (tool === "circle" && points.length && !isPointToken(source)) {
     appendShape({ kind: "circle", center: points[0], radius: scalar(source) });
     points = [];
-    coordinateInput.placeholder = "x,y";
+    updateCoordinatePlaceholder();
     renderViewport();
     message("Circle created.");
-  } else if (tool === "rotate" && points.length && !source.includes(",")) {
+  } else if (tool === "rotate" && points.length && !isPointToken(source)) {
     editSelection({ type: "rotate", base: points[0], angle: scalar(source) });
   } else if (tool === "scale" && points.length) {
     editSelection({ type: "scale", base: points[0], factor: scalar(source) });
   } else {
-    pointInput(parsePoint(source));
+    pointInput(resolvePoint(source, points.at(-1)));
   }
 }
 
@@ -615,11 +693,12 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  const reference = keyword === tool ? points.at(-1) : undefined;
   if (keyword === "text" && tokens.length) {
     if (tokens.length !== 4 || tokens.slice(0, 3).some(token => token.quoted) || !tokens[3].quoted) {
       throw new Error('Use text X,Y height degrees "content".');
     }
-    createText(parsePoint(tokens[0].value), scalar(tokens[1].value), scalar(tokens[2].value), tokens[3].value);
+    createText(resolvePoint(tokens[0].value, reference), scalar(tokens[1].value), scalar(tokens[2].value), tokens[3].value);
     return;
   }
   if (keyword === "textedit") {
@@ -631,38 +710,41 @@ function command(source: string) {
   const args = tokens.map(token => token.value);
   if (args.length && noArgumentCommands.has(keyword)) throw new Error(`“${keyword}” takes no arguments.`);
   if (keyword === "undo" || keyword === "redo") { undoOrRedo(keyword); return; }
+  if (keyword === "u") { coordinate(keyword); return; }
   if (keyword === "delete") { deleteSelection(); return; }
   if (keyword === "fit") { fit(); return; }
   if (keyword === "finish" || keyword === "close") { coordinate(keyword); return; }
   if (keyword === "help") {
-    message(commandHelp);
+    message(`${pointHelp} ${commandHelp}`);
     return;
   }
   if (Object.hasOwn(toolDefinitions, keyword) && !args.length) { setTool(keyword as Tool); return; }
-  if (keyword === "move" && args.length === 1) { editSelection({ type: "move", delta: parsePoint(args[0]) }); return; }
-  if (keyword === "copy" && args.length === 1) { editSelection({ type: "copy", delta: parsePoint(args[0]) }); return; }
+  if (keyword === "move" && args.length === 1) { editSelection({ type: "move", delta: parseDisplacement(args[0]) }); return; }
+  if (keyword === "copy" && args.length === 1) { editSelection({ type: "copy", delta: parseDisplacement(args[0]) }); return; }
   if (keyword === "rotate" && args.length === 2) {
-    editSelection({ type: "rotate", base: parsePoint(args[0]), angle: scalar(args[1]) });
+    editSelection({ type: "rotate", base: resolvePoint(args[0], reference), angle: scalar(args[1]) });
     return;
   }
   if (keyword === "scale" && args.length === 2) {
-    editSelection({ type: "scale", base: parsePoint(args[0]), factor: scalar(args[1]) });
+    editSelection({ type: "scale", base: resolvePoint(args[0], reference), factor: scalar(args[1]) });
     return;
   }
-  if ((keyword === "line" || keyword === "rectangle") && args.length === 2) {
-    const start = parsePoint(args[0]);
-    const end = parsePoint(args[1]);
-    appendShape(keyword === "rectangle" ? rectangleShape(start, end) : { kind: "line", start, end });
-  } else if (keyword === "dimension" && args.length === 5) {
-    appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, parsePoint(args[1]), parsePoint(args[2]), parsePoint(args[3]), scalar(args[4])));
-  } else if (keyword === "arc" && args.length === 4) {
-    appendShape(arcFromAngles(parsePoint(args[0]), scalar(args[1]), scalar(args[2]), scalar(args[3])));
-  } else if (keyword === "circle" && args.length === 2) {
-    appendShape({ kind: "circle", center: parsePoint(args[0]), radius: scalar(args[1]) });
-  } else if (keyword === "polyline" && args.length >= 2) {
+  if ((keyword === "line" || keyword === "polyline") && args.length >= 2) {
     const closed = args.at(-1)?.toLowerCase() === "close";
-    appendShape({ kind: "polyline", points: (closed ? args.slice(0, -1) : args).map(parsePoint), closed });
-  } else if (args.length === 0 && name.includes(",") && !coordinateForm.hidden) {
+    const vertices = resolvePoints(closed ? args.slice(0, -1) : args, reference);
+    if (keyword === "line") createLines(vertices, closed);
+    else appendShape({ kind: "polyline", points: vertices, closed });
+  } else if (keyword === "rectangle" && args.length === 2) {
+    const [start, end] = resolvePoints(args, reference);
+    appendShape(rectangleShape(start, end));
+  } else if (keyword === "dimension" && args.length === 5) {
+    const [start, end, place] = resolvePoints(args.slice(1, 4), reference);
+    appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, start, end, place, scalar(args[4])));
+  } else if (keyword === "arc" && args.length === 4) {
+    appendShape(arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3])));
+  } else if (keyword === "circle" && args.length === 2) {
+    appendShape({ kind: "circle", center: resolvePoint(args[0], reference), radius: scalar(args[1]) });
+  } else if (args.length === 0 && isPointToken(name) && !coordinateForm.hidden) {
     coordinate(name);
     return;
   } else {
@@ -750,6 +832,7 @@ canvas.addEventListener("pointerdown", event => {
     return;
   }
   if (event.button !== 0) return;
+  canvas.focus({ preventScroll: true });
   if (tool === "select") { selectAt(event); return; }
   const rect = canvas.getBoundingClientRect();
   run(() => pointInput(snapped(toModel(event.clientX - rect.x, event.clientY - rect.y))));
@@ -766,10 +849,13 @@ canvas.addEventListener("pointermove", event => {
   }
   const rect = canvas.getBoundingClientRect();
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
-  html("cursor-position").textContent = `X ${raw.x.toFixed(3)}   Y ${raw.y.toFixed(3)}`;
   if (!panStart && tool !== "select" && tool !== "pan") {
     cursor = snapped(raw);
+    cursorReadout(cursor);
     renderPreview();
+  } else {
+    snapMarker = undefined;
+    cursorReadout(raw);
   }
 });
 
@@ -780,11 +866,45 @@ function stopPan(event: PointerEvent) {
 }
 canvas.addEventListener("lostpointercapture", stopPan);
 canvas.addEventListener("pointercancel", stopPan);
-canvas.addEventListener("pointerleave", () => {
-  cursor = undefined;
-  snapMarker = undefined;
+function clearSnapPreview() {
+  clearPointerPreview();
   renderPreview();
+}
+canvas.addEventListener("pointerleave", clearSnapPreview);
+html("object-snap").addEventListener("change", clearSnapPreview);
+
+function syncSnapModes() {
+  for (const [mode, control] of snapModeInputs) control.checked = enabledSnapModes.has(mode);
+  const count = enabledSnapModes.size;
+  const picked = count === allSnapModes.length ? "All"
+    : count === 1 ? snapModeLabels[[...enabledSnapModes][0]] : count > 1 ? `${count} enabled` : "None";
+  html("snap-mode-summary").textContent = `Snap modes · ${picked}`;
+  clearSnapPreview();
+}
+
+for (const mode of allSnapModes) {
+  const label = document.createElement("label");
+  const control = document.createElement("input");
+  control.type = "checkbox";
+  control.dataset.testid = `snap-mode-${mode}`;
+  label.append(control, document.createTextNode(snapModeLabels[mode]));
+  html("snap-mode-options").append(label);
+  snapModeInputs.set(mode, control);
+  control.addEventListener("change", () => {
+    if (control.checked) enabledSnapModes.add(mode);
+    else enabledSnapModes.delete(mode);
+    syncSnapModes();
+  });
+}
+html("snap-modes-all").addEventListener("click", () => {
+  for (const mode of allSnapModes) enabledSnapModes.add(mode);
+  syncSnapModes();
 });
+html("snap-modes-none").addEventListener("click", () => {
+  enabledSnapModes.clear();
+  syncSnapModes();
+});
+syncSnapModes();
 canvas.addEventListener("contextmenu", event => {
   if (tool !== "polyline" || points.length < 2) return;
   event.preventDefault();
@@ -946,17 +1066,18 @@ async function saveNative() {
 }
 html("save-native").addEventListener("click", () => void saveNative());
 html("delete").addEventListener("click", () => run(deleteSelection));
-html("undo").addEventListener("click", () => undoOrRedo("undo"));
+html("undo").addEventListener("click", () => run(() => undoOrRedo("undo")));
 html("redo").addEventListener("click", () => undoOrRedo("redo"));
 html("zoom-in").addEventListener("click", () => zoom(1.35));
 html("zoom-out").addEventListener("click", () => zoom(1 / 1.35));
 html("fit").addEventListener("click", () => run(fit));
 html("export").addEventListener("click", () => exportDialog.showModal());
 html("cancel-text").addEventListener("click", () => textDialog.close());
+textDialog.addEventListener("close", () => { textAnchor = undefined; });
 html("text-form").addEventListener("submit", event => {
   event.preventDefault();
   try {
-    createText(parsePoint(textPosition.value), scalar(textHeight.value), scalar(textRotation.value), textContent.value);
+    createText(resolvePoint(textPosition.value, textAnchor), scalar(textHeight.value), scalar(textRotation.value), textContent.value);
     textDialog.close();
   } catch (error) {
     html("text-error").textContent = error instanceof Error ? error.message : String(error);
@@ -1006,13 +1127,16 @@ window.addEventListener("keydown", event => {
   if (editing) return;
   if ((event.metaKey || event.ctrlKey) && key === "z") {
     event.preventDefault();
-    undoOrRedo(event.shiftKey ? "redo" : "undo");
+    run(() => undoOrRedo(event.shiftKey ? "redo" : "undo"));
   } else if ((event.metaKey || event.ctrlKey) && key === "y") {
     event.preventDefault();
     undoOrRedo("redo");
   } else if (key === "delete" || key === "backspace") {
     event.preventDefault();
     run(deleteSelection);
+  } else if (key === "enter" && tool === "line" && !(event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    finishLine(false);
   } else if (key === "enter" && tool === "polyline" && points.length && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     run(() => finishPolyline(false));
@@ -1020,6 +1144,11 @@ window.addEventListener("keydown", event => {
     event.preventDefault();
     spaceHeld = true;
   } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (key === "u" && tool === "line") {
+      event.preventDefault();
+      run(undoLineSegment);
+      return;
+    }
     const match = (Object.keys(toolDefinitions) as Tool[]).find(item => toolDefinitions[item][1].toLowerCase() === key);
     if (match) setTool(match);
   }

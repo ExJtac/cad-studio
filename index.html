@@ -67,11 +67,19 @@
         <div class="setting"><label for="dimension-mode">Dimension mode</label><select id="dimension-mode" data-testid="dimension-mode"><option value="aligned">Aligned</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></div>
         <div class="setting"><label for="dimension-text-height">Label cap height</label><input id="dimension-text-height" data-testid="dimension-text-height" value="2.5" inputmode="decimal"></div>
       </div>
-      <div class="setting"><label for="object-snap" title="Snaps to endpoints, vertices, circle and arc centers and quadrants, text baselines, and dimension origins and line endpoints">Object snap</label><input id="object-snap" data-testid="object-snap" type="checkbox" checked></div>
+      <div class="setting"><label for="object-snap" title="Snap to model points using the selected mode">Object snap</label><input id="object-snap" data-testid="object-snap" type="checkbox" checked></div>
+      <details id="object-snap-mode" data-testid="object-snap-mode">
+        <summary id="snap-mode-summary">Snap modes</summary>
+        <div id="snap-mode-options"></div>
+        <div class="snap-mode-actions">
+          <button id="snap-modes-all" data-testid="snap-modes-all" type="button">All</button>
+          <button id="snap-modes-none" data-testid="snap-modes-none" type="button">None</button>
+        </div>
+      </details>
     </section>
   </aside>
 </main>
-<footer class="statusbar"><span id="cursor-position" data-testid="cursor-position">X 0.000 &nbsp; Y 0.000</span><span id="entity-count" data-testid="entity-count">0 entities</span><span>XY plane</span><span id="footer-unit">mm</span></footer>
+<footer class="statusbar"><span id="cursor-position" data-testid="cursor-position"><span id="cursor-coordinates">X 0.000 &nbsp; Y 0.000</span><span id="snap-readout"></span></span><span id="entity-count" data-testid="entity-count">0 entities</span><span>XY plane</span><span id="footer-unit">mm</span></footer>
 <dialog id="export-dialog">
   <form method="dialog">
     <header><h2>Export drawing</h2><button value="cancel" aria-label="Close export">×</button></header>

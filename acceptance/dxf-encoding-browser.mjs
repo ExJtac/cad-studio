@@ -1,8 +1,7 @@
-import {chromium} from 'playwright';
+import {launchBrowser} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const executablePath=process.env.CAD_CHROME_PATH||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
-const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+const browser=await launchBrowser();
 try {
  const ctx=await browser.newContext();const p=await ctx.newPage();await p.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5173/');
  await p.locator('#command-input').fill('line 0,0 100,0');await p.locator('#command-input').press('Enter');

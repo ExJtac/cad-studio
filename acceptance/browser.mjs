@@ -1,9 +1,8 @@
-import { chromium } from 'playwright';
+import {launchBrowser} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-const executablePath = process.env.CAD_CHROME_PATH || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined);
 const baseURL = process.env.CAD_BASE_URL || 'http://127.0.0.1:5173/';
-const browser = await chromium.launch({headless:true,...(executablePath ? {executablePath} : {})});
+const browser=await launchBrowser();
 try {
 async function context(mode) {
   const ctx = await browser.newContext({acceptDownloads:true});
@@ -65,13 +64,14 @@ for (const zoom of [0,3]) {
  const [ctx,p]=await context('success'); await draw(p);
  await p.locator('#grid-snap').uncheck();
  for(let i=0;i<zoom;i++) await p.locator('#zoom-in').click();
+ await p.getByTestId('tool-line').click();
+ await p.waitForTimeout(150); // Allow ResizeObserver to project the changed workspace.
  const start=await p.locator('#entities polyline.geometry').first().getAttribute('points');
  const [x,y]=start.split(' ')[0].split(',').map(Number);
  const box=await p.locator('#drawing').boundingBox();
- await p.getByTestId('tool-line').click();
  await p.mouse.click(box.x+x+4,box.y+y+3);
  await p.locator('#coordinate-input').fill('10,20'); await p.locator('#coordinate-input').press('Enter');
- await p.getByText('Line created.',{exact:true}).waitFor();
+ await p.getByText('2 entities',{exact:true}).waitFor();
  await p.locator('#save-native').click(); await p.getByText('Drawing saved.',{exact:true}).waitFor();
  const saved=JSON.parse(await p.evaluate(()=>window.testSaved));
  assert.deepEqual(saved.entities[1].start,{x:0,y:0});

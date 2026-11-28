@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T17:40:25.424243+00:00",
+  "reviewedAt": "2026-11-28T17:58:05.468311+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -335,6 +335,61 @@
         "Rejection preserves document, selection and history",
         "Working no-argument controls still perform their documented action",
         "Quoted text grammar preserves content separately from command token whitespace"
+      ]
+    },
+    {
+      "id": "line.continuous-ownership",
+      "feature": "draw.line-sequence",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+      "checks": [
+        "Each completed segment is an independently editable line entity",
+        "Next segment starts at the prior accepted endpoint",
+        "Close connects last point to first without creating a zero-length segment when already closed",
+        "In-sequence Undo removes most recent owned segment and restores its predecessor anchor",
+        "A line sequence cannot undo an unrelated layer/name/entity transaction as though it were a segment",
+        "Redo and history branching reconcile workflow anchors with document state",
+        "Escape discards draft state and preserves completed segments",
+        "Numeric multi-point command resolves and validates all points before a single atomic transaction"
+      ],
+      "pending": [
+        "Enter-to-continue most recent entity and tangent continuation from arc",
+        "Dynamic-input default relative mode and global LASTPOINT compatibility"
+      ]
+    },
+    {
+      "id": "snap.mode-selection",
+      "feature": "input.object-snap-basic",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-CF5780AD-D1AB-4526-9608-83D7952749E7.htm",
+      "checks": [
+        "User can enable/disable implemented snap modes individually",
+        "Selected candidate reports its mode and owning entity with exact model point",
+        "Disabled candidates cannot attract pointer; grid and explicit numeric input remain independent",
+        "A 5-pixel offset at different zooms resolves to the same true model point",
+        "Snap candidates are not reused as visible entity bounds",
+        "Circle center, arc center, text insertion and dimension nodes retain distinct semantic modes"
+      ]
+    },
+    {
+      "id": "coordinates.signed-polar",
+      "feature": "input.relative-polar",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DidYouKnow/files/GUID-683349C0-E5C2-4E16-8846-5523E71172A9.htm",
+      "inputs": {
+        "anchor": [
+          10,
+          20
+        ],
+        "token": "@-5<90"
+      },
+      "oracle": {
+        "point": [
+          10,
+          15
+        ]
+      },
+      "checks": [
+        "Signed polar distance is a directed coordinate vector, not an invalid negative radius",
+        "Absolute -5<90 resolves to 0,-5",
+        "Negative angular values and signed distances compose without rounding by snapping"
       ]
     }
   ]

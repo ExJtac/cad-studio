@@ -1,4 +1,4 @@
-import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapPoints } from "./geometry.ts";
+import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
@@ -63,7 +63,7 @@ function nonempty(value: unknown, context: string): string {
 
 function number(value: unknown, context: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`Invalid ${context}. Expected a finite number.`);
-  return value;
+  return value === 0 ? 0 : value;
 }
 
 function boolean(value: unknown, context: string): boolean {
@@ -343,57 +343,61 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
   }
 }
 
-export class History {
-  #document: CadDocument;
-  #past: CadDocument[] = [];
-  #future: CadDocument[] = [];
+type Revision = Readonly<{ document: CadDocument; id: number }>;
 
-  constructor(document = createDocument()) { this.#document = validateDocument(document); }
-  get document() { return this.#document; }
+export class History {
+  #current: Revision;
+  #nextRevision = 1;
+  #past: Revision[] = [];
+  #future: Revision[] = [];
+
+  constructor(document = createDocument()) { this.#current = { document: validateDocument(document), id: 0 }; }
+  get document() { return this.#current.document; }
+  get revision() { return this.#current.id; }
   get canUndo() { return this.#past.length > 0; }
   get canRedo() { return this.#future.length > 0; }
 
   execute(command: CadCommand | readonly CadCommand[]): boolean {
     const commands: readonly CadCommand[] = Array.isArray(command) ? command : [command as CadCommand];
-    let next = this.#document;
+    let next = this.document;
     for (const step of commands) {
       const candidate = apply(next, step);
       if (candidate !== next) next = validateDocument(candidate);
     }
-    if (next === this.#document) return false;
-    this.#past.push(this.#document);
+    if (next === this.document) return false;
+    this.#past.push(this.#current);
     if (this.#past.length > 100) this.#past.shift();
-    this.#document = next;
+    this.#current = { document: next, id: this.#nextRevision++ };
     this.#future = [];
     return true;
   }
 
-  undo(): boolean {
+  undo(expectedRevision?: number): boolean {
+    if (expectedRevision !== undefined && expectedRevision !== this.revision) return false;
     const previous = this.#past.pop();
     if (!previous) return false;
-    this.#future.push(this.#document);
-    this.#document = previous;
+    this.#future.push(this.#current);
+    this.#current = previous;
     return true;
   }
 
   redo(): boolean {
     const next = this.#future.pop();
     if (!next) return false;
-    this.#past.push(this.#document);
-    this.#document = next;
+    this.#past.push(this.#current);
+    this.#current = next;
     return true;
   }
 
   replace(document: CadDocument) {
-    const validated = validateDocument(document);
-    this.#document = validated;
+    this.#current = { document: validateDocument(document), id: this.#nextRevision++ };
     this.#past = [];
     this.#future = [];
   }
 }
 
-export function snapPoints(item: Entity): readonly Point[] {
-  return shapeSnapPoints(item);
+export function snapCandidates(item: Entity): readonly SnapCandidate[] {
+  return shapeSnapCandidates(item);
 }
 
 export function visibleEntities(document: CadDocument): readonly Entity[] {

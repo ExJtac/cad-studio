@@ -112,7 +112,30 @@ try {
     sweptPath: true, before: '350°', rotated: '80°', undone: '350°',
     textOutline: true, textContent: 'Panel Ω Я', dimensionLabel: 'Dimension 5', dimensionHitParts: 6,
   });
-  console.log('PASS packaged macOS window loaded, exact line/arc/text/dimension commands worked, rotation and undo/redo worked, save bridge exposed without renderer Node access.');
+  const drafting = await evaluate(`(() => {
+    const lineTool = document.querySelector('[data-testid=tool-line]');
+    lineTool.click();
+    const input = document.querySelector('#coordinate-input');
+    const enter = value => {
+      input.value = value;
+      input.form.requestSubmit();
+    };
+    const count = () => document.querySelectorAll('[data-kind=line]').length;
+    enter('20,20');
+    enter('@5<90');
+    enter('@-5<0');
+    const before = count();
+    document.querySelector('#undo').click();
+    const undone = count();
+    const sequenceActive = lineTool.getAttribute('aria-pressed');
+    enter('finish');
+    document.querySelector('#snap-modes-none').click();
+    document.querySelector('[data-testid=snap-mode-midpoint]').click();
+    document.querySelector('[data-testid=snap-mode-endpoint]').click();
+    return { before, undone, sequenceActive, finished: lineTool.getAttribute('aria-pressed'), mode: document.querySelector('#snap-mode-summary').textContent };
+  })()`);
+  assert.deepEqual(drafting, { before: 3, undone: 2, sequenceActive: 'true', finished: 'false', mode: 'Snap modes · 2 enabled' });
+  console.log('PASS packaged macOS window loaded, exact line/arc/text/dimension commands worked, drafting and undo/redo worked, save bridge exposed without renderer Node access.');
 } finally {
   socket?.close();
   child.kill('SIGTERM');

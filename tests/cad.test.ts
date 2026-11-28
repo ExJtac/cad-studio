@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bounds, History, parseDocument, serializeDocument, snapPoints, type Entity } from "../src/cad.ts";
+import { bounds, History, parseDocument, serializeDocument, snapCandidates, type Entity } from "../src/cad.ts";
 
 const circle: Entity = { id: "circle", layerId: "0", kind: "circle", center: { x: 5.375, y: -1.25 }, radius: 2.125 };
 const line: Entity = { id: "line", layerId: "0", kind: "line", start: { x: -5, y: 4.5 }, end: { x: 7.5, y: 3.25 } };
@@ -30,7 +30,7 @@ test("native format preserves geometry and rejects unknown fields before replace
   const source = serializeDocument(history.document);
   assert.deepEqual(parseDocument(source), history.document);
   assert.deepEqual(bounds(history.document.entities), { minX: 3.25, minY: -3.375, maxX: 7.5, maxY: 0.875 });
-  assert.deepEqual(snapPoints(circle)[4], { x: 5.375, y: -3.375 });
+  assert.ok(snapCandidates(circle).some(candidate => candidate.mode === "quadrant" && candidate.point.x === 5.375 && candidate.point.y === -3.375));
   assert.throws(() => parseDocument(source.replace('"radius": 2.125', '"radius": 2.125, "style": {}')), /Unsupported field/);
   const previous = history.document;
   assert.throws(() => history.replace({ ...previous, activeLayerId: "missing" }), /Active layer/);

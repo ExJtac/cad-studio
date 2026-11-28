@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bounds, History, parseDocument, serializeDocument, snapPoints, type Entity } from "../src/cad.ts";
+import { bounds, History, parseDocument, serializeDocument, snapCandidates, type Entity } from "../src/cad.ts";
 import { parsePoint, tokenizeCommand } from "../src/command-input.ts";
 import { readDxf, writeDxf } from "../src/dxf.ts";
 import { plotSvg } from "../src/plot.ts";
@@ -28,7 +28,7 @@ test("text cap height, baseline, rotation, selection edits and rollback share mo
   const extent = bounds(initial.entities)!;
   assert.equal(extent.minY, 7);
   assert.equal(extent.maxY, 17);
-  assert.deepEqual(snapPoints(initial.entities[0]), [{ x: 5, y: 7 }]);
+  assert.deepEqual(snapCandidates(initial.entities[0]), [{ mode: "insertion", point: { x: 5, y: 7 } }]);
   history.execute({ type: "rotate", ids: ["label"], base: { x: 5, y: 7 }, angle: 90 });
   const rotated = bounds(history.document.entities)!;
   assert.equal(rotated.minX, -5);

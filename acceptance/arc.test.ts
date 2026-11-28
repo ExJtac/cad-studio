@@ -1,7 +1,7 @@
 // M2 contract: canonical CCW angles in degrees. Run after implementation lands.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { History, bounds, snapPoints, serializeDocument, parseDocument } from '../src/cad.ts';
+import { History, bounds, snapCandidates, serializeDocument, parseDocument } from '../src/cad.ts';
 import { readDxf, writeDxf } from '../src/dxf.ts';
 import { plotSvg } from '../src/plot.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ test('CCW arc crossing zero has exact analytic bounds and snap coverage',()=>{
  const b=bounds(h.document.entities)!;
  close(b.minX,10*Math.cos(Math.PI/6)); close(b.maxX,10);
  close(b.minY,-10*Math.sin(Math.PI/18)); close(b.maxY,5);
- const snaps=snapPoints(h.document.entities[0]);
+ const snaps=snapCandidates(h.document.entities[0]).filter(c=>['endpoint','center','quadrant'].includes(c.mode)).map(c=>c.point);
  assert.ok(snaps.some(p=>Math.hypot(p.x,p.y)<1e-9));
  assert.ok(snaps.some(p=>Math.hypot(p.x-10,p.y)<1e-9));
  assert.ok(snaps.some(p=>Math.hypot(p.x-10*Math.cos(Math.PI/18),p.y+10*Math.sin(Math.PI/18))<1e-9));
@@ -32,7 +32,7 @@ test('major CCW arc includes opposite quadrants and excludes +X',()=>{
  const h=new History();h.execute({type:'add',entity:{...arc,startAngle:30,sweepAngle:320}});
  const b=bounds(h.document.entities)!;
  close(b.minX,-10);close(b.maxX,10*Math.cos(Math.PI/18));close(b.minY,-10);close(b.maxY,10);
- const snaps=snapPoints(h.document.entities[0]);
+ const snaps=snapCandidates(h.document.entities[0]).filter(c=>['endpoint','center','quadrant'].includes(c.mode)).map(c=>c.point);
  for(const q of [{x:0,y:10},{x:-10,y:0},{x:0,y:-10}]) assert.ok(snaps.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<1e-9));
  assert.ok(!snaps.some(p=>Math.hypot(p.x-10,p.y)<1e-9));
 });

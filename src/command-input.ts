@@ -1,3 +1,4 @@
+import { angleComponents } from "./angles.ts";
 import type { Point } from "./cad.ts";
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -14,9 +15,47 @@ export function parsePoint(token: string): Point {
   return { x: scalar(parts[0]), y: scalar(parts[1]) };
 }
 
+export function isPointToken(token: string): boolean {
+  return token.includes(",") || token.includes("<");
+}
+
+export function resolvePoint(token: string, previous?: Point): Point {
+  const input = token.trim();
+  const relative = input.startsWith("@");
+  if (relative && !previous) throw new Error("Relative coordinates need a preceding point in this drawing operation.");
+  const body = relative ? input.slice(1).trim() : input;
+  let delta: Point;
+  if (body.includes("<")) {
+    const parts = body.split("<").map(part => part.trim());
+    if (parts.length !== 2) throw new Error("Use polar coordinates in distance<angle form.");
+    const length = scalar(parts[0]);
+    const axis = angleComponents(scalar(parts[1]));
+    delta = { x: length * axis.x, y: length * axis.y };
+  } else {
+    delta = parsePoint(body);
+  }
+  if (!relative || !previous) return delta;
+  const point = { x: previous.x + delta.x, y: previous.y + delta.y };
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) throw new Error("Relative coordinates exceed the numeric range.");
+  return point;
+}
+
+export function resolvePoints(tokens: readonly string[], previous?: Point): readonly Point[] {
+  return tokens.map(token => {
+    const point = resolvePoint(token, previous);
+    previous = point;
+    return point;
+  });
+}
+
+export function parseDisplacement(token: string): Point {
+  if (token.startsWith("@") || token.includes("<")) throw new Error("Move and Copy take a Cartesian displacement in dX,dY form.");
+  return parsePoint(token);
+}
+
 export function tokenizeCommand(source: string): readonly { value: string; quoted: boolean }[] {
   const tokens: { value: string; quoted: boolean }[] = [];
-  const pattern = /"(?:[^"\\\n\r]|\\.)*"|[^\s",]+(?:\s*,\s*[^\s",]+)?/y;
+  const pattern = /"(?:[^"\\\n\r]|\\.)*"|(?:@\s*)?[^\s",<@]+(?:\s*[,<]\s*[^\s",<@]+)?/y;
   const whitespace = /\s*/y;
   let position = 0;
   while (position < source.length) {
@@ -42,6 +81,7 @@ export function tokenizeCommand(source: string): readonly { value: string; quote
   return tokens;
 }
 
-export const noArgumentCommands: ReadonlySet<string> = new Set(["undo", "redo", "delete", "fit", "finish", "close", "help"]);
+export const noArgumentCommands: ReadonlySet<string> = new Set(["undo", "u", "redo", "delete", "fit", "finish", "close", "help"]);
 
-export const commandHelp = 'line X,Y X,Y · polyline X,Y X,Y … [close] · circle X,Y radius · arc X,Y radius startDeg endDeg · rectangle X,Y X,Y · text X,Y height degrees "content" · textedit "content" · dimension aligned|horizontal|vertical X,Y X,Y X,Y height · move dX,dY · copy dX,dY · rotate X,Y degrees · scale X,Y factor · delete · fit · undo · redo';
+export const pointHelp = "Points use X,Y or distance<angle. Prefix @ to use the previous point.";
+export const commandHelp = 'line P1 P2 … [close] · polyline P1 P2 … [close] · circle P radius · arc P radius startDeg endDeg · rectangle P1 P2 · text P height degrees "content" · textedit "content" · dimension aligned|horizontal|vertical P1 P2 P3 height · move dX,dY · copy dX,dY · rotate P degrees · scale P factor · delete · fit · undo · redo';

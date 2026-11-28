@@ -122,5 +122,53 @@
       "Physical printer output",
       "General DXF fidelity and production readiness"
     ]
+  },
+  "m4": {
+    "status": "targeted-verification-passed",
+    "environment": {
+      "host": "macOS 14.2 arm64",
+      "chrome": "158.0.8127.37",
+      "firefox": "Playwright Firefox 146.0.1",
+      "webkit": "Playwright WebKit 26.0 build 2248 failed to launch with SIGBUS; cause unresolved"
+    },
+    "passed": [
+      {
+        "area": "source regression and typed snap candidates",
+        "evidence": "verification/m4-regression.log",
+        "details": "32 independent tests, including curved arc midpoint and polyline segment midpoints."
+      },
+      {
+        "area": "relative coordinates and continuous line",
+        "evidence": "verification/m4-browser.log, verification/m4-firefox.log, verification/m4-interactive.log, verification/m4-interactive-firefox.log",
+        "details": "Sequential relative triangle, positive and negative polar, failed batch rollback, escape preserves segments, local undo protects unrelated history."
+      },
+      {
+        "area": "typed pointer snapping",
+        "evidence": "verification/m4-interactive.log and verification/m4-interactive-firefox.log",
+        "details": "Chrome and Firefox: exact arc midpoint at two zoom levels, endpoint+midpoint combined modes, excluded circle center, mode filtering, marker and master off."
+      },
+      {
+        "area": "bounded history",
+        "evidence": "verification/m4-history-cap.log",
+        "details": "101 segments followed by 100 undos reports retained-history exhaustion rather than unrelated change."
+      },
+      {
+        "area": "packaged macOS",
+        "evidence": "verification/m4-desktop.log",
+        "details": "Continuous line, signed polar and sequence undo, real IPC filesystem save/reopen; OS save dialog stubbed."
+      },
+      {
+        "area": "earlier browser workflows",
+        "evidence": "verification/m4-browser-regression.log",
+        "details": "Chrome earlier numeric/edit, text, DXF encoding, scaled SVG, native save and dimension selection checks."
+      }
+    ],
+    "unverified": [
+      "Playwright WebKit launch fails SIGBUS on this host; cause unresolved",
+      "Actual OS file dialogs and cancellation",
+      "Windows and Linux runtime",
+      "Complete snapping modes and geometry combinations",
+      "Physical printer output and general CAD feature parity"
+    ]
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T17:56:05.420587+00:00",
+  "updatedAt": "2026-11-28T18:09:07.314926+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M4 execution slice: explicit relative/polar input, continuous lines and typed midpoint snapping",
+  "currentMilestone": "M5 execution slice: model-space window/crossing selection and numeric geometry editing",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -50,20 +50,27 @@
     "M3 browser and packaged macOS save/reopen workflows passed, including real pointer dimension selection",
     "Independent ezdxf text and physical cap-height raster measurements passed",
     "Source review corrected malformed no-argument command execution and multi-primitive hit cloning",
-    "Pinned toolchain and verified complete font/code licenses in built distributions"
+    "Pinned toolchain and verified complete font/code licenses in built distributions",
+    "M4 explicit relative Cartesian and signed polar coordinates",
+    "Continuous independently editable line segments with guarded Undo and draft cancellation",
+    "Typed midpoint snaps and independent snap-mode combinations",
+    "49 combined source tests passed; independent source suite32/32",
+    "Chrome158 and Playwright Firefox146 targeted M4 workflows passed",
+    "Exact macOS package build/smoke and independent IPC save/reopen passed",
+    "Verified exhausted history message after101 segments/100 undos"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
     "Reference entries are not reviewed behavior specifications",
     "No AutoCAD reference execution yet",
-    "Usage resets cannot be applied by the agents"
+    "Usage resets cannot be applied by the agents",
+    "WebKit26.0 build2248 failed before app load with SIGBUS on macOS14.2; root cause unresolved"
   ],
   "next": [
-    "Implement explicit active-workflow relative Cartesian/polar coordinates",
-    "Continue line segments with close/undo/cancel semantics and numeric multi-segment transactions",
-    "Add typed midpoint snaps with visible selected mode and zoom-independent screen tolerance",
-    "Then expand regional selection, numeric property editing and remaining 2D workflows",
-    "Continue platform verification, exchange and advanced features from inventory"
+    "Implement model-space window/crossing selection for existing geometry and annotation primitives",
+    "Add numeric Properties editing for current entity kinds with one validated same-kind transaction",
+    "Verify real drag selection, cancellation, locked/hidden layers and undo/redo",
+    "Continue remaining 2D workflows, exchange and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -72,5 +79,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "0c58da2"
+  "lastCheckpoint": "3e94b36"
 }

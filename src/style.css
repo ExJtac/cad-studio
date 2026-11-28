@@ -101,3 +101,11 @@ dialog p{color:var(--muted);font-size:12px}
 .dialog-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:center}
 .dialog-fields label{font-size:12px;color:var(--muted)}
 #text-error:not(:empty){font-size:12px;color:#ffc397;margin-bottom:9px}
+
+#object-snap-mode{border-top:1px solid var(--edge);margin-top:4px;padding-top:7px;color:#c2d1cf;font-size:12px}
+#snap-mode-summary{cursor:pointer}
+#snap-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px}
+#snap-mode-options label{display:flex;align-items:center;gap:4px;cursor:pointer}
+#snap-mode-options input{width:13px;height:13px;margin:2px}
+.snap-mode-actions{display:flex;gap:4px;margin-top:6px}
+.snap-mode-actions button{font-size:11px;padding:2px 6px}

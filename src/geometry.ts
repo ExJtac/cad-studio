@@ -43,14 +43,13 @@ export function arcEndpoints(shape: Arc): readonly [Point, Point] {
   return [pointOnCircle(shape.center, shape.radius, shape.startAngle), pointOnCircle(shape.center, shape.radius, arcEndAngle(shape))];
 }
 
+function quadrantPositions(shape: Extract<Shape, { kind: "arc" | "circle" }>): readonly Point[] {
+  return quadrants.filter(angle => shape.kind !== "arc" || normalizeAngle(angle - shape.startAngle) <= shape.sweepAngle)
+    .map(angle => pointOnCircle(shape.center, shape.radius, angle));
+}
+
 function curveExtrema(shape: Extract<Shape, { kind: "arc" | "circle" }>): readonly Point[] {
-  const points = shape.kind === "arc" ? [...arcEndpoints(shape)] : [];
-  for (const angle of quadrants) {
-    if (shape.kind === "arc" && normalizeAngle(angle - shape.startAngle) > shape.sweepAngle) continue;
-    const point = pointOnCircle(shape.center, shape.radius, angle);
-    if (!points.some(existing => samePoint(existing, point))) points.push(point);
-  }
-  return points;
+  return shape.kind === "arc" ? [...arcEndpoints(shape), ...quadrantPositions(shape)] : quadrantPositions(shape);
 }
 
 export type OutlinePrimitive =
@@ -97,11 +96,48 @@ export function extentPoints(shape: Shape): readonly Point[] {
   }
 }
 
-export function shapeSnapPoints(shape: Shape): readonly Point[] {
-  if (shape.kind === "circle" || shape.kind === "arc") return [shape.center, ...curveExtrema(shape)];
-  if (shape.kind === "text") return [shape.position];
-  if (shape.kind === "dimension") return [shape.start, shape.end, ...dimensionLayout(shape).line];
-  return extentPoints(shape);
+export type SnapMode = "endpoint" | "midpoint" | "center" | "quadrant" | "insertion" | "node";
+export type SnapCandidate = Readonly<{ mode: SnapMode; point: Point }>;
+
+export const snapModeLabels: Readonly<Record<SnapMode, string>> = {
+  endpoint: "Endpoint", midpoint: "Midpoint", center: "Center", quadrant: "Quadrant", insertion: "Insertion", node: "Node",
+};
+
+function midpoint(a: Point, b: Point): Point {
+  const half = (start: number, end: number) => {
+    const delta = end - start;
+    return Number.isFinite(delta) ? start + delta / 2 : start / 2 + end / 2;
+  };
+  return { x: half(a.x, b.x), y: half(a.y, b.y) };
+}
+
+export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
+  const candidates = (mode: SnapMode, points: readonly Point[]): SnapCandidate[] => points.map(point => ({ mode, point }));
+  switch (shape.kind) {
+    case "line":
+      return [...candidates("endpoint", [shape.start, shape.end]), { mode: "midpoint", point: midpoint(shape.start, shape.end) }];
+    case "polyline": {
+      const target = candidates("endpoint", shape.points);
+      const segments = shape.closed ? shape.points.length : shape.points.length - 1;
+      for (let index = 0; index < segments; index++) {
+        target.push({ mode: "midpoint", point: midpoint(shape.points[index], shape.points[(index + 1) % shape.points.length]) });
+      }
+      return target;
+    }
+    case "circle":
+      return [{ mode: "center", point: shape.center }, ...candidates("quadrant", quadrantPositions(shape))];
+    case "arc":
+      return [
+        { mode: "center", point: shape.center },
+        ...candidates("endpoint", arcEndpoints(shape)),
+        ...candidates("quadrant", quadrantPositions(shape)),
+        { mode: "midpoint", point: pointOnCircle(shape.center, shape.radius, normalizeAngle(shape.startAngle + shape.sweepAngle / 2)) },
+      ];
+    case "text":
+      return [{ mode: "insertion", point: shape.position }];
+    case "dimension":
+      return [...candidates("node", [shape.start, shape.end]), ...candidates("endpoint", dimensionLayout(shape).line)];
+  }
 }
 
 export function svgArcPath(start: Point, end: Point, radius: number, sweepAngle: number): string {
