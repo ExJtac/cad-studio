@@ -4,7 +4,8 @@ import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
 import { offsetGeometry } from "./offset.ts";
-import { cornerGeometry, type CornerPick } from "./line-corner.ts";
+import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
+import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
 import { polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
@@ -37,6 +38,7 @@ type CornerCommandFacts = Readonly<{
 
 export type CadCommand =
   | { type: "add"; entity: Entity }
+  | { type: "add-many"; entities: readonly Entity[] }
   | { type: "delete"; ids: readonly string[] }
   | { type: "move"; ids: readonly string[]; delta: Point }
   | { type: "copy"; copies: readonly { id: string; newId: string }[]; delta: Point }
@@ -308,8 +310,11 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
   };
   switch (command.type) {
     case "add":
-      requireEditable(command.entity.layerId);
-      return { ...document, entities: [...document.entities, command.entity] };
+    case "add-many": {
+      const additions = command.type === "add" ? [command.entity] : command.entities;
+      for (const layerId of new Set(additions.map(item => item.layerId))) requireEditable(layerId);
+      return additions.length ? { ...document, entities: [...document.entities, ...additions] } : document;
+    }
     case "edit-geometry": {
       const item = editableEntities(new Set([command.id])).get(command.id)!;
       if (command.geometry.kind !== item.kind) throw new Error("Properties editing preserves the entity type.");
@@ -470,6 +475,28 @@ export class History {
     this.#current = { document: next, id: this.#nextRevision++ };
     this.#future = [];
     return true;
+  }
+
+  applyPolylineCorners(
+    id: string, operation: CornerOperation, selection: PolylineCornerSelection, trim: boolean, createId: () => string,
+  ) {
+    const start = this.#current;
+    const item = start.document.entities.find(candidate => candidate.id === id);
+    if (!item || item.kind !== "polyline") throw new Error("Choose an existing polyline.");
+    if (!start.document.layers.find(layer => layer.id === item.layerId)?.visible) {
+      throw new Error(`Entity "${id}" is on a hidden layer.`);
+    }
+    const result = polylineCornerGeometry(item, operation, selection, trim);
+    const commands: CadCommand[] = [];
+    if (result.polyline !== item) {
+      commands.push({ type: "edit-geometry", id, geometry: result.polyline });
+    }
+    if (result.joins.length) {
+      const entities = result.joins.map(join => ({ ...join, id: createId(), layerId: item.layerId }));
+      commands.push({ type: "add-many", entities });
+    }
+    if (start !== this.#current) throw new Error("The drawing changed while preparing the corners.");
+    return { ...result, changed: this.execute(commands) };
   }
 
   undo(expectedRevision?: number): boolean {

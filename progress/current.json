@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:22:17.225807+00:00",
+  "updatedAt": "2026-11-28T19:31:33.334749+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "Linux WebKit verification of M9; M10 polyline-corner design",
+  "currentMilestone": "M10 verified checkpoint; existing polyline round replacement/removal next",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -92,7 +92,14 @@
     "131 combined source tests passed on macOS/Linux arm64;90 independent acceptance tests",
     "Chrome/Firefox and final macOS/Linux package corner workflows passed;11 packaged application/renderer/license files match",
     "Pinned WebKit26.0 build2248 runs on Debian12 arm64; held M9 production workflows pass fillet/chamfer/recovery, native file API simulations, scaled SVG, snaps, Unicode text, dimensions and bulged Properties",
-    "Independent WebKit preview/browser process cleanup verified; native Safari/macOS SIGBUS gap remains distinct"
+    "Independent WebKit preview/browser process cleanup verified; native Safari/macOS SIGBUS gap remains distinct",
+    "M10 One/All polyline Fillet/Chamfer with finite-edge fit, source identity, signed bulges and atomic applied/skipped report",
+    "Trim skips both original candidates on shared-edge setback conflicts; No Trim adds independent standalone joins without changing source",
+    "Only intentional geometry refusals become skips; unexpected exceptions abort rather than appear as partial success",
+    "Review exposed shallow radius drift in ARC-to-bulge conversion; local ray sweep and resulting-radius validation fix it with independent ezdxf controls",
+    "146 combined source tests passed on macOS/Linux arm64;101 independent acceptance tests",
+    "Chrome/Firefox and fresh macOS/Linux package polyline-corner workflows pass;11 package files match",
+    "Fresh M10 production polyline-corner and prior line-corner workflows pass Linux WebKit with owned process cleanup"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -106,12 +113,12 @@
     "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
     "Curved polyline creation currently uses numeric Properties or DXF; interactive tangent/angle/radius modes and widths pending",
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
-    "Fillet/Chamfer currently support nonparallel line pairs; polyline corners, general curves, parallel-line fillets and angle-method chamfers pending"
+    "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners; existing rounded polyline corner replacement/removal, general curves, parallel-line fillets and angle-method chamfers pending",
+    "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified"
   ],
   "next": [
-    "Investigate WebKit on isolated Linux with pinned Playwright, separate from unresolved macOS launch failure",
-    "Expand Fillet/Chamfer to polyline corner workflows with explicit short-edge and topology behavior",
-    "Continue remaining 2D workflows, DWG fidelity, exact3D and platform gaps"
+    "Add replacement/removal of existing polyline rounded corners with zero-radius and changed-radius workflows",
+    "Continue broader 2D editing, blocks/layouts, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -120,21 +127,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "4128705",
-  "activeSlice": {
-    "id": "M10",
-    "sourceStatus": "design_in_progress",
-    "parallelVerification": {
-      "sourceCheckpoint": "4128705",
-      "environment": "cad-studio-linux-m6 /work/cad-studio held M9 production dist",
-      "browser": "Playwright1.58.2 WebKit26.0 build2248 Debian12 arm64",
-      "installLog": "verification/linux-webkit-install.log",
-      "status": "targeted workflows passed; owned browser/preview cleaned up"
-    },
-    "pendingReview": [
-      "Polyline corner eligibility, stable traversal and source facts",
-      "Short-edge and adjacent-corner overlap reports",
-      "Trim vs No Trim and corner replacement history"
-    ]
-  }
+  "lastCheckpoint": "4128705"
 }

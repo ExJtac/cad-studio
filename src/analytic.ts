@@ -1,12 +1,14 @@
 import type { Point } from "./cad.ts";
 
+export class GeometryDomainError extends Error {}
+
 export const roundoff = 16 * Number.EPSILON;
 export type LineFrame = Readonly<{ origin: Point; end: Point; axis: Point; length: number }>;
 export const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
 export const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
 
 export function finite(value: number): number {
-  if (!Number.isFinite(value)) throw new Error("Geometry exceeds available numeric range.");
+  if (!Number.isFinite(value)) throw new GeometryDomainError("Geometry exceeds available numeric range.");
   return value;
 }
 
@@ -21,7 +23,7 @@ export function alongAxis(base: Point, axis: Point, amount: number): Point {
 export function lineFrame(line: Readonly<{ start: Point; end: Point }>): LineFrame {
   const delta = difference(line.end, line.start);
   const length = finite(Math.hypot(delta.x, delta.y));
-  if (!length) throw new Error("The segment has zero length.");
+  if (!length) throw new GeometryDomainError("The segment has zero length.");
   return { origin: line.start, end: line.end, axis: { x: delta.x / length, y: delta.y / length }, length };
 }
 
@@ -53,7 +55,7 @@ export function latticeLength(numerator: bigint, denominator: bigint): number {
   const exponent = (n.scale - d.scale) / 2 - 1074;
   const base = Math.sqrt(n.value / d.value);
   const length = exponent < -1074 ? base * 2 ** (exponent + 1074) * Number.MIN_VALUE : base * 2 ** exponent;
-  if (length === 0) throw new Error("The intersection is below available coordinate precision.");
+  if (length === 0) throw new GeometryDomainError("The intersection is below available coordinate precision.");
   return finite(length);
 }
 
@@ -96,7 +98,7 @@ export function supportingLineIntersection(first: LineFrame, second: LineFrame):
   if (determinant === 0) {
     return { kind: "parallel", coincident: orientation(first.origin, first.end, second.origin) === 0 };
   }
-  if (Math.abs(determinant) <= roundoff) throw new Error("The near-parallel supporting lines have no reliable intersection at this coordinate precision.");
+  if (Math.abs(determinant) <= roundoff) throw new GeometryDomainError("The near-parallel supporting lines have no reliable intersection at this coordinate precision.");
   return {
     kind: "crossing",
     first: finite(cross(arm, second.axis) / determinant),

@@ -1539,6 +1539,143 @@
         "Verify both radius vectors are perpendicular to their source support lines",
         "Scaled equivalent source geometry preserves normalized results; actual finite-coordinate collapse fails atomically"
       ]
+    },
+    {
+      "id": "polyline-corners.closed-square",
+      "feature": "edit.fillet-polyline",
+      "basis": "Independent tangent quarter-circle and traversal oracle",
+      "inputs": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            0,
+            10
+          ]
+        ],
+        "closed": true,
+        "radius": 2,
+        "target": "all"
+      },
+      "oracle": {
+        "points": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            0,
+            8
+          ]
+        ],
+        "bulges": [
+          "sqrt(2)-1",
+          0,
+          "sqrt(2)-1",
+          0,
+          "sqrt(2)-1",
+          0,
+          "sqrt(2)-1",
+          0
+        ],
+        "appliedVertices": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "checks": [
+        "One closed polyline retains source ID/layer with four tangent circular joins",
+        "No Trim adds four standalone arcs and leaves original source exact",
+        "Reverse traversal changes signed bulges without changing geometric contour",
+        "Single chosen vertex changes only its corner and adjacent endpoints"
+      ]
+    },
+    {
+      "id": "polyline-corners.conflict-report",
+      "feature": "edit.fillet-polyline",
+      "basis": "Declared symmetric CAD Studio candidate policy, not runtime-verified AutoCAD priority",
+      "inputs": {
+        "closedSquareSide": 10,
+        "radius": 6,
+        "target": "all"
+      },
+      "oracle": {
+        "changed": false,
+        "conflictingVertices": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "checks": [
+        "Two adjacent setbacks may not consume or reverse their shared finite edge",
+        "Mark both original conflicting candidates; do not choose arbitrary traversal priority or clamp requested radius",
+        "Report skipped indices/reasons and actual material changes only after atomic success",
+        "A separate unaffected corner still applies when other candidates conflict; unchanged source sections and dormant bulges remain exact",
+        "Zero size and zero No Trim report unchanged and preserve undo/redo"
+      ]
+    },
+    {
+      "id": "polyline-corners.shallow-radius",
+      "feature": "edit.fillet-polyline",
+      "basis": "Coordinator failure reproduction and independent ezdxf radius control",
+      "inputs": {
+        "verticesFormula": "(-10,0), (0,0), (10*cos(theta),10*sin(theta))",
+        "thetaDegrees": [
+          1e-08,
+          1e-10,
+          -1e-08,
+          -1e-10
+        ],
+        "radius": 2
+      },
+      "oracle": {
+        "resultingBulgeArcRadius": 2
+      },
+      "checks": [
+        "Derive sweep from local ray dot/cross rather than subtraction of near-equal absolute angles",
+        "Verify resulting bulge geometry retains requested radius, not merely that initial standalone ARC did",
+        "Keep positive/negative and rotated working controls",
+        "External DXF consumer independently reconstructs stored bulge radius",
+        "Initial incorrect positive-turn radii1.9999984134350453 and2.0002485553628198 must not recur"
+      ]
     }
   ]
 }

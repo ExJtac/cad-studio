@@ -607,7 +607,7 @@
         "verification/m9-regression.log",
         "verification/external-corner.log"
       ],
-      "implementedScope": "Two nonparallel line entities with explicit retained endpoint or real pointer side; radius fillets and ordered-distance chamfers. Trim/No Trim, zero-size corner/no-op, same-layer/current-layer join policy and atomic identity/history verified. General curved operands, parallel-line fillets, polyline-corner modes and angle-method chamfers remain pending."
+      "implementedScope": "Nonparallel line pairs with retained endpoint or pointer side, radius fillets and ordered-distance chamfers; polyline One/All eligible straight corners. Trim/No Trim, zero-size corner/no-op, join-layer policy and atomic identity/history verified. General curved operands, existing rounded-corner replacement, parallel-line fillets and angle-method chamfers remain pending."
     },
     {
       "id": "edit.break-join",
@@ -2163,8 +2163,8 @@
     {
       "id": "edit.fillet-polyline",
       "milestone": "M3",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Polyline fillets retain single-entity segments, process eligible corners, and report skipped short edges. Existing intervening curve replacement and No Trim behavior need distinct tests.",
       "referenceCommands": [
         {
@@ -2173,7 +2173,12 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "verification/m10-regression.log",
+        "verification/external-polycorner.log"
+      ],
+      "implementedScope": "One vertex or All eligible straight/straight corners in open/closed mixed polylines. Trim retains source identity with signed bulge joins; No Trim adds standalone arcs. Finite-edge fit and symmetric adjacent-conflict skips are reported after atomic commit; No Trim candidates remain independent. Existing arc replacement/removal and AutoCAD-specific conflict priority remain pending. Shallow resulting radius checked against requested radius."
     },
     {
       "id": "edit.chamfer-methods",
@@ -2238,6 +2243,25 @@
       ],
       "supportingReference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-MAC-Core/files/GUID-357499AE-7EF5-4228-8DE9-7FA6A8F11C27.htm",
       "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.chamfer-polyline",
+      "milestone": "M3",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Bevel one or all polyline corners with ordered incoming/outgoing distances, explicit fit/skip results and Trim/No Trim source policy.",
+      "referenceCommands": [
+        {
+          "name": "CHAMFER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1DCF991-90A7-4DB0-96FC-BDA3FB76337C.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "verification/m10-regression.log"
+      ],
+      "implementedScope": "Eligible straight/straight corners in open/closed mixed polylines; finite-edge fits, shared-edge conflict skips in Trim, standalone independent No Trim joins, one atomic history step. Intervening-segment replacement and angle method remain pending."
     }
   ],
   "reviewedAt": "2026-11-28T18:57:04.937280+00:00"

@@ -1,4 +1,4 @@
-import { alongAxis, dot, finite, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
+import { alongAxis, dot, finite, GeometryDomainError, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 
@@ -26,7 +26,7 @@ function curveFromBulge(start: Point, end: Point, bulge: number): CurvedPolyline
   const quarter = length / 4;
   const signedSweep = 4 * Math.atan(bulge) * (180 / Math.PI);
   const sweepAngle = Math.abs(signedSweep);
-  if (!(sweepAngle > 0 && sweepAngle < 360)) throw new Error("Polyline bulge sweep exceeds available angular precision.");
+  if (!(sweepAngle > 0 && sweepAngle < 360)) throw new GeometryDomainError("Polyline bulge sweep exceeds available angular precision.");
 
   const magnitude = Math.abs(bulge);
   const radius = finite(Math.max(length / 2, quarter * magnitude + quarter / magnitude));
@@ -37,7 +37,7 @@ function curveFromBulge(start: Point, end: Point, bulge: number): CurvedPolyline
   const apex = alongAxis(middle, normal, sagitta);
   const achieved = dot({ x: apex.x - middle.x, y: apex.y - middle.y }, normal);
   if (radius <= 0 || sagitta === 0 || !Number.isFinite(achieved) || Math.abs((achieved - sagitta) / sagitta) > chordPrecision) {
-    throw new Error("The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge.");
+    throw new GeometryDomainError("The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge.");
   }
 
   const first = bulge > 0 ? start : end;
@@ -101,7 +101,7 @@ export function intersectionArc(segment: CurvedPolylineSegment): ArcGeometry {
   if (arc.startAngle === endAngle || differenceMagnitude(first, derivedFirst) > tolerance ||
       differenceMagnitude(last, derivedLast) > tolerance ||
       differenceMagnitude(midpoint, derivedMiddle) > sagitta * chordPrecision) {
-    throw new Error("This curved boundary exceeds Trim or Extend precision at these coordinates. Move it nearer the origin or choose a different boundary.");
+    throw new GeometryDomainError("This curved boundary exceeds Trim or Extend precision at these coordinates. Move it nearer the origin or choose a different boundary.");
   }
   return arc;
 }

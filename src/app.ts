@@ -13,6 +13,7 @@ import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
 import { straightPolyline } from "./polyline.ts";
+import type { PolylineCornerSelection } from "./polyline-corner.ts";
 import type { CornerEnd, CornerOperation, CornerPick } from "./line-corner.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -40,6 +41,7 @@ const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const cornerScope = html<HTMLSelectElement>("corner-scope");
 const cornerTrim = html<HTMLInputElement>("corner-trim");
 const filletRadius = html<HTMLInputElement>("fillet-radius");
 const chamferFirstDistance = html<HTMLInputElement>("chamfer-first-distance");
@@ -118,6 +120,15 @@ function run(action: () => void) {
   catch (error) { message(error instanceof Error ? error.message : String(error), true); }
 }
 
+function cornerInstructions(kind: "fillet" | "chamfer") {
+  const label = kind === "fillet" ? "Fillet" : "Chamfer";
+  if (cornerScope.value === "vertex") return `${label} · Pick a polyline vertex where two straight segments meet.`;
+  if (cornerScope.value === "all") return `${label} · Pick a polyline to apply the settings to all eligible corners.`;
+  if (cornerFirst) return `${label} · Pick the part of the second line to retain.`;
+  const size = kind === "fillet" ? "a radius" : "the two distances";
+  return `${label} · Enter ${size} and pick the part of the first line to retain.`;
+}
+
 function instructions() {
   const count = points.length;
   return {
@@ -139,8 +150,8 @@ function instructions() {
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
     offset: selected.size === 1 ? "Offset · Enter a distance and click the side for the new geometry." : "Offset · Select one source entity before choosing Offset.",
-    fillet: cornerFirst ? "Fillet · Pick the part of the second line to retain." : "Fillet · Enter a radius and pick the part of the first line to retain.",
-    chamfer: cornerFirst ? "Chamfer · Pick the part of the second line to retain." : "Chamfer · Enter the two distances and pick the part of the first line to retain.",
+    fillet: cornerInstructions("fillet"),
+    chamfer: cornerInstructions("chamfer"),
     pan: "Pan · Drag to move the view.",
   }[tool];
 }
@@ -786,7 +797,51 @@ function applyCorner(operation: CornerOperation, first: CornerOperand, second: C
   message(changed ? `${operation.kind === "fillet" ? "Fillet" : "Chamfer"} applied.` : "The corner geometry is unchanged.");
 }
 
-function pickCornerLine(kind: "fillet" | "chamfer", event: PointerEvent, position: Point) {
+function applyPolylineCorner(sourceId: string, operation: CornerOperation, selection: PolylineCornerSelection, trim: boolean) {
+  const result = history.applyPolylineCorners(sourceId, operation, selection, trim, () => id("entity"));
+  cornerFirst = undefined;
+  if (result.changed) render();
+  else renderViewport();
+  const status = result.applied.length ? `${result.applied.length} polyline ${result.applied.length === 1 ? "corner" : "corners"} applied.` :
+    "The polyline geometry is unchanged.";
+  const skipped = result.skipped.slice(0, 8).map(({ vertex, reason }) => `Vertex ${vertex}: ${reason}`);
+  if (result.skipped.length > skipped.length) skipped.push(`And ${result.skipped.length - skipped.length} more skipped.`);
+  message([status, ...skipped].join(" "));
+}
+
+function pickPolylineCorner(operation: CornerOperation, event: PointerEvent, position: Point) {
+  const targetId = entityAt(event);
+  const polylines = visibleEntities(history.document).filter(item => item.kind === "polyline");
+  if (cornerScope.value === "all") {
+    const target = polylines.find(item => item.id === targetId);
+    if (!target) throw new Error("Pick a visible polyline.");
+    applyPolylineCorner(target.id, operation, "all", cornerTrim.checked);
+    return;
+  }
+  let nearest: { id: string; vertex: number } | undefined;
+  let distance = 12 / scale;
+  // Prefer the hit polyline when the pointer is on its stroke.
+  for (const item of polylines) {
+    if (targetId && item.id !== targetId) continue;
+    for (const [index, vertex] of item.vertices.entries()) {
+      const candidate = Math.hypot(vertex.point.x - position.x, vertex.point.y - position.y);
+      if (candidate < distance) {
+        distance = candidate;
+        nearest = { id: item.id, vertex: index + 1 };
+      }
+    }
+  }
+  if (!nearest) throw new Error("Pick near a visible polyline vertex.");
+  applyPolylineCorner(nearest.id, operation, nearest.vertex, cornerTrim.checked);
+}
+
+function pickCorner(kind: "fillet" | "chamfer", event: PointerEvent, position: Point) {
+  const parameters = (): CornerOperation => kind === "fillet" ? { kind, radius: scalar(filletRadius.value.trim()) } :
+    { kind, firstDistance: scalar(chamferFirstDistance.value.trim()), secondDistance: scalar(chamferSecondDistance.value.trim()) };
+  if (cornerScope.value !== "lines") {
+    pickPolylineCorner(parameters(), event, position);
+    return;
+  }
   const targetId = entityAt(event);
   const target = history.document.entities.find(item => item.id === targetId);
   if (!target || target.kind !== "line") throw new Error("Pick a visible straight line.");
@@ -797,9 +852,13 @@ function pickCornerLine(kind: "fillet" | "chamfer", event: PointerEvent, positio
     message(instructions());
     return;
   }
-  const operation: CornerOperation = kind === "fillet" ? { kind, radius: scalar(filletRadius.value.trim()) } :
-    { kind, firstDistance: scalar(chamferFirstDistance.value.trim()), secondDistance: scalar(chamferSecondDistance.value.trim()) };
-  applyCorner(operation, cornerFirst, operand, cornerTrim.checked);
+  applyCorner(parameters(), cornerFirst, operand, cornerTrim.checked);
+}
+
+function cornerTrimMode(source = "trim") {
+  const mode = source.toLowerCase();
+  if (mode !== "trim" && mode !== "no-trim") throw new Error("Choose trim or no-trim.");
+  return mode === "trim";
 }
 
 function retainedEndpoint(source: string): CornerEnd {
@@ -837,19 +896,31 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (keyword === "pfillet" || keyword === "pchamfer") {
+    const size = keyword === "pfillet" ? 3 : 4;
+    if (tokens.length < size || tokens.length > size + 1 || tokens.slice(1).some(token => token.quoted)) {
+      throw new Error(keyword === "pfillet" ? "Use pfillet id vertex|all radius [trim|no-trim]." :
+        "Use pchamfer id vertex|all d1 d2 [trim|no-trim].");
+    }
+    const mode = cornerTrimMode(tokens[size]?.value);
+    const selection = tokens[1].value.toLowerCase() === "all" ? "all" : scalar(tokens[1].value);
+    const operation: CornerOperation = keyword === "pfillet" ? { kind: "fillet", radius: scalar(tokens[2].value) } :
+      { kind: "chamfer", firstDistance: scalar(tokens[2].value), secondDistance: scalar(tokens[3].value) };
+    applyPolylineCorner(tokens[0].value, operation, selection, mode);
+    return;
+  }
   if (isCornerTool(keyword) && tokens.length) {
     const size = keyword === "fillet" ? 5 : 6;
     if (tokens.length < size || tokens.length > size + 1 || tokens.some((token, i) => token.quoted && i !== 0 && i !== 2)) {
       throw new Error(keyword === "fillet" ? "Use fillet id1 start|end id2 start|end radius [trim|no-trim]." :
         "Use chamfer id1 start|end id2 start|end d1 d2 [trim|no-trim].");
     }
-    const mode = tokens[size]?.value.toLowerCase() ?? "trim";
-    if (mode !== "trim" && mode !== "no-trim") throw new Error("Choose trim or no-trim.");
+    const trim = cornerTrimMode(tokens[size]?.value);
     const first = { id: tokens[0].value, pick: { endpoint: retainedEndpoint(tokens[1].value) } };
     const second = { id: tokens[2].value, pick: { endpoint: retainedEndpoint(tokens[3].value) } };
     const operation: CornerOperation = keyword === "fillet" ? { kind: keyword, radius: scalar(tokens[4].value) } :
       { kind: keyword, firstDistance: scalar(tokens[4].value), secondDistance: scalar(tokens[5].value) };
-    applyCorner(operation, first, second, mode === "trim");
+    applyCorner(operation, first, second, trim);
     return;
   }
   if (keyword === "offset" && tokens.length) {
@@ -1001,6 +1072,12 @@ canvas.addEventListener("wheel", event => {
   zoom(Math.exp(-Math.max(-160, Math.min(160, event.deltaY)) / 350), event.clientX - rect.x, event.clientY - rect.y);
 }, { passive: false });
 
+cornerScope.addEventListener("change", () => {
+  cornerFirst = undefined;
+  renderViewport();
+  message(instructions());
+});
+
 canvas.addEventListener("pointerdown", event => {
   if (selectionDrag || panStart) return;
   if (event.button === 1 || (event.button === 0 && (tool === "pan" || spaceHeld))) {
@@ -1025,7 +1102,7 @@ canvas.addEventListener("pointerdown", event => {
   }
   if (isCornerTool(tool)) {
     const operation = tool;
-    run(() => pickCornerLine(operation, event, position));
+    run(() => pickCorner(operation, event, position));
     return;
   }
   if (tool === "offset") {

@@ -399,5 +399,53 @@
       "General parity and production readiness remain unverified"
     ],
     "harnessNote": "First preview attempt used Vite default port 4173 while readiness checked 5173; owned npm child survived wrapper shutdown and was explicitly stopped. Direct Vite process with explicit port and trap then passed; no product defect. Final process table had only container init and sleep."
+  },
+  "m10": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "polyline corners and transactions",
+        "evidence": "verification/polycorner-core.log, verification/m10-regression.log",
+        "details": "11 focused and 101 independent source tests: single/all, signed tangent bulges, ordered chamfer, preserved existing curves/dormant bulges, conflict reporting, Trim vs independent No Trim, identity/history/native; ±1e-10° and ±1e-8° shallow radius controls at two rotations."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-polycorner.log",
+        "details": "ezdxf bulge_radius and bulge_to_arc independently read exported shallow and quarter fillet radii of 2."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/polycorner-browser.log, verification/polycorner-firefox.log",
+        "details": "Chrome and Firefox actual vertex fillet and conflict report with unchanged source."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m10-desktop.log",
+        "details": "Actual pointer polyline fillet and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m10-linux-desktop.log, verification/m10-linux-source.log",
+        "details": "Debian 12 arm64 Xvfb: actual pointer polyline fillet with real IPC save/reopen; 101 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      },
+      {
+        "area": "Linux WebKit production preview",
+        "evidence": "verification/m10-linux-webkit.log",
+        "details": "Playwright 1.58.2 WebKit 26.0 build2248, Debian12 arm64: actual polyline vertex/report and line-pair fillet/chamfer/recovery workflows; direct Vite preview with bounded cleanup; mocked browser picker."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "shallow fillet radius",
+        "evidence": "verification/polycorner-core.log and verification/external-polycorner.log",
+        "details": "Small turns could encode materially inaccurate arc radii; stable sweep now tested for both signs, rotations and independent DXF reading."
+      }
+    ],
+    "unverified": [
+      "Existing intervening-arc replacement and zero-radius removal of old fillets are unsupported",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }
