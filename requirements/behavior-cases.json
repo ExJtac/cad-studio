@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T21:52:48.777856+00:00",
+  "reviewedAt": "2026-11-28T22:33:12.181722+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3435,6 +3435,105 @@
         "Known unsupported entities/definitions propagate dependency omissions; no partially drawn block presented as complete",
         "Original DWG remains untouched; retain source filename/digest and reproducible per-handle coverage report",
         "Unknown/fatal diagnostic combinations and unsafe partial-graph cleanup stay explicit; OUTOFMEM cannot blindly call dwg_free"
+      ]
+    },
+    {
+      "id": "annotation.radial-measurement-snapshot",
+      "feature": "annotation.dimension-types",
+      "basis": "Reviewed2027DIMRADIUS/DIMDIAMETER public documentation; first increment deliberately circle-only and nonassociative",
+      "inputs": {
+        "center": [
+          3,
+          4
+        ],
+        "radius": 5,
+        "placement": [
+          13,
+          4
+        ],
+        "textHeight": 1
+      },
+      "oracle": {
+        "radiusMeasurement": 5,
+        "diameterMeasurement": 10,
+        "selectedRim": [
+          8,
+          4
+        ],
+        "oppositeRim": [
+          -2,
+          4
+        ],
+        "labels": [
+          "R5",
+          "\u230010"
+        ],
+        "sourceSemantics": "Copy center/radius into independent dimension; later source edits/deletion do not change it"
+      },
+      "checks": [
+        "Nativev10 strict radial variants own center/radius/placement; preserve older aligned/linear fields",
+        "Properties changes recompute measurement and shared output without stored stale label strings",
+        "Uniformscale2 yields radius10/diameter20; translation/rotation/Mirror/nestedblocks preserve intended measurement and readable semantic labels",
+        "True diameter symbol has declared vector ownership; do not silently substitute a Latin letter or missing glyph"
+      ]
+    },
+    {
+      "id": "annotation.radial-layout-policy",
+      "feature": "annotation.dimension-types",
+      "basis": "Explicit CAD Studio default layout; exact AutoCAD fit/style equivalence unverified",
+      "inputs": {
+        "modes": [
+          "radius",
+          "diameter"
+        ],
+        "placement": [
+          "inside radius",
+          "outside radius",
+          "at center",
+          "near rim"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical",
+          "oblique",
+          "reflected nested block"
+        ]
+      },
+      "oracle": {
+        "radius": "One arrow at chosen rim; line center to rim, extended to outside placement",
+        "diameter": "Arrows at antipodal rims; line across diameter, extended to outside placement",
+        "label": "Placement anchors readable baseline with declared normal offset; radius/diameter prefix and numeric shaping share one layout owner"
+      },
+      "checks": [
+        "Declare arrow direction and symbol metrics once; renderer/SVG/PDF/selection/bounds consume same geometry",
+        "At-center placement and unrepresentable rim/annotation geometry fail atomically with recovery",
+        "Check physical SVG/PDF dimensions and label prefixes independently",
+        "FullDIMSTYLE, fitting, textoverrides, arc/polyline sources and associativity remain explicitly unfinished"
+      ]
+    },
+    {
+      "id": "annotation.radial-boundaries-migration",
+      "feature": "annotation.dimension-types",
+      "basis": "Nativeformat and immutableownership requirements applied to new dimension variants",
+      "inputs": {
+        "historicalFixture": "acceptance/fixtures/m21b-produced-v9.cadstudio",
+        "invalid": [
+          "nonpositive/nonfinite radius",
+          "overflow of2radius",
+          "collapsed placement/rim",
+          "radial primitive wrapped in nativev9 including alreadytrustedv10object"
+        ]
+      },
+      "oracle": {
+        "failure": "Prior document/history/source remain unchanged",
+        "migration": "Realv1\u2013v9 identity, units, geometry and immutableDWGreport retained",
+        "interaction": "Circle selection then placement belongs to current revision; incompatible document/source change clears or rejects stale draft"
+      },
+      "checks": [
+        "Pointer, numeric command and Properties use same validated owner",
+        "Nativev9 rejects radial shape despite trustedprimitive cache; newversion admission cannot be bypassed",
+        "Unsupported source kinds remain explicit",
+        "DXF/DWG dimension omission reports remain accurate; native/SVG/PDF preserve radial annotations"
       ]
     }
   ]

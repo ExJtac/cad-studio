@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:31:46.790335+00:00",
+  "updatedAt": "2026-11-28T22:33:12.181722+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M22 contract design: circle radius and diameter dimensions",
+  "currentMilestone": "M22 implementation: independent circle radius and diameter dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -202,21 +202,28 @@
   "lastCheckpoint": "4a58c73",
   "activeSlice": {
     "id": "M22",
-    "sourceStatus": "contract_design",
+    "sourceStatus": "implementation_in_progress",
     "proposedScope": [
       "Independent circle-source radius/diameter dimensions with shared measurement and layout owner",
       "Pointer source selection and placement, numeric command, Properties, nativev10, transforms/Mirror/nestedblocks, SVG/PDF",
       "Preserve genuinev1\u2013v9migration and immutableDWGreport; no source-associativityclaim"
     ],
     "pendingReview": [
-      "Native variant representation and declared arrow/leader/text placement policy",
-      "Actual font diameter-symbol support and projection/precision rules",
-      "Independent acceptance cases before source freeze"
+      "Source implementation/consumer audit and precision validation",
+      "Independent source/browser/macOS/raster tests and immutable v9report migration",
+      "Linux execution remains deferred environmentgap"
     ],
     "deferred": [
       "Arc/polyline source dimensions",
       "Associativity, fullDIMSTYLE, fit/text overrides",
       "DXF/DWG dimension support"
+    ],
+    "contract": [
+      "Nativev10 strict radial/diameter variant center/radius/placement/textHeight/fontId; independent source snapshot",
+      "One layout owner for numeric measurement, technicalsymbol, leader/arrows, bounds/selection and SVG/PDF",
+      "Declared CAD Studio inside/outside placement policy; exactAutoCADfit/associativity notclaimed",
+      "Circlepicker/numeric/Properties, transforms/Mirror/nestedblocks, atomicHistory and strict realv1\u2013v9migration",
+      "ActualdiameterU+2300 semanticlabel with authoredtechnicalvector because bundledfont lacks glyph"
     ]
   },
   "previousSlice": {
