@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T21:36:10.696670+00:00",
+  "updatedAt": "2026-11-28T21:38:02.230746+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M19 verified; M20 reflected blocks and text design",
+  "currentMilestone": "M20 implementation: reflected uniform blocks and true text glyph reflection",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -184,19 +184,24 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "28b4bcb",
+  "lastCheckpoint": "0202bf4",
   "activeSlice": {
-    "id": "M19",
-    "sourceStatus": "verified_checkpoint",
+    "id": "M20",
+    "sourceStatus": "implementation_in_progress",
     "contract": [
-      "Native v7 definitions may contain primitive or nested positive-uniform insert entities; real v1-v6 migration and version-specific validation",
-      "One dependency graph owner validates missing/cyclic references including unused definitions and supplies transitive redefine closure",
-      "Composed local similarities apply once per leaf; immutable projection carries member occurrence path, effective layer and ancestor gates under outer selection owner",
-      "One-level Explode retains nested references and refuses if resulting native placement cannot preserve prior world geometry",
-      "Genuine nested DXF shared definitions support forward reference resolution and dependency-aware whole-definition omissions",
-      "64MiB weighted expansion planning budget with measured leaf/occurrence/vertex/glyph weights, saturating preflight before materialization and explicit atomic recovery",
-      "Bound derived projection/text/dimension caching independently from archived history; trusted version-aware immutable reuse may avoid duplicate source layouts"
+      "Native v8 explicit INSERT/TEXT handedness1/-1 and drawing mirrorText Boolean, strict version-aware v1-v7 migration",
+      "Uniform planar frame R(theta)diag(1,h), positive scale and compensated translation; closed nested composition and one-level Explode",
+      "Standalone MIRRTEXT0 retains readable policy;1 reflects ink; block TEXT reflects regardless setting",
+      "One typography owner applies orientation to glyph paths and shaping offsets for every consumer",
+      "DXF equal-magnitude signed XY INSERT normalization, TEXT flags0/2/4/6 and drawing header70",
+      "Semantic dimensions retain existing auto-readable labels; no exact reflected dimension ink or AutoCAD DIMSTYLE equivalence claim"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Legacy presentation/migration and immutable trust boundary",
+      "Canonical curve orientation, compensated coordinates and Explode closure",
+      "Glyph placement/bounds/selection and independent SVG/PDF raster comparison",
+      "DXF negative scales/flags/header ownership and loss reporting",
+      "Combined source and browser/desktop independent gates"
+    ]
   }
 }

@@ -879,7 +879,8 @@
         "progress/m3-checkpoint.json",
         "progress/m5-checkpoint.json"
       ],
-      "implementedScope": "Aligned/linear independent dimensions with measured labels, whole-entity transforms and editable origins/placement/label height/mode/axis. Nonassociative; other dimension types and styles pending."
+      "implementedScope": "Aligned/linear independent dimensions with measured labels, whole-entity transforms and editable origins/placement/label height/mode/axis. Nonassociative; other dimension types and styles pending.",
+      "remainingScope": "Dimension styles, text placement/orientation controls, associativity and AutoCAD runtime equivalence remain pending. Current semantic labels are regenerated readable after transforms, including inside reflected blocks."
     },
     {
       "id": "annotation.dimension-types",
@@ -1023,9 +1024,10 @@
         "progress/m17-checkpoint.json",
         "verification/status.json",
         "verification/external-block.log",
-        "verification/block-plot.log"
+        "verification/block-plot.log",
+        "progress/m19-checkpoint.json"
       ],
-      "scopeDecision": "Reusable primitive-only definitions and positive uniform planar instances in native v5, atomic create/insert/redefine, shared projection, one-level Explode and bounded DXF BLOCK/INSERT exchange. Nested/dynamic/attribute/XREF blocks, independent block units, nonuniform/negative scale and instance Mirror remain pending.",
+      "scopeDecision": "M17 primitive definitions extended by M19 nested references and graph validation. Remaining block capabilities tracked independently.",
       "behaviorReferences": [
         {
           "title": "Block Definition Dialog Box",
@@ -1048,7 +1050,7 @@
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm"
         }
       ],
-      "implementedScope": "Native v6 primitive-only (including ellipses/elliptical arcs) named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
+      "implementedScope": "Native v7 primitive and nested shared positive-uniform planar definitions/references; create/keep/convert, Properties, transforms, transitive redefine, inherited layers/visibility and one-level Explode. Validated shared projection feeds all outputs. DXF forward references and dependency-aware omissions supported. Reflected/nonuniform transforms, dynamic/attribute/XREF blocks, independent insertion units and instance edge edits remain pending."
     },
     {
       "id": "blocks.attributes",
@@ -2513,10 +2515,11 @@
         "progress/m17-checkpoint.json",
         "verification/status.json",
         "verification/external-block.log",
-        "verification/block-plot.log"
+        "verification/block-plot.log",
+        "progress/m19-checkpoint.json"
       ],
-      "scopeDecision": "Redefine from selected primitive geometry; source selection retained. Existing instance layers must be visible/unlocked per CAD Studio editability convention. Block Editor/in-place editing and exact AutoCAD lock behavior equivalence pending.",
-      "implementedScope": "Native v5 primitive-only named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
+      "scopeDecision": "Redefine from selected primitive or nested geometry; source selection retained. Affected transitive instance layers must be visible/unlocked. Block Editor/in-place editing and exact AutoCAD lock equivalence pending.",
+      "implementedScope": "Native v7 primitive and nested shared positive-uniform planar definitions/references; create/keep/convert, Properties, transforms, transitive redefine, inherited layers/visibility and one-level Explode. Validated shared projection feeds all outputs. DXF forward references and dependency-aware omissions supported. Reflected/nonuniform transforms, dynamic/attribute/XREF blocks, independent insertion units and instance edge edits remain pending."
     },
     {
       "id": "draw.ellipse-construction",
@@ -2605,7 +2608,59 @@
         "progress/m19-checkpoint.json"
       ],
       "implementedScope": "Native v7 nested positive-uniform planar references; complete dependency validation, composed geometry with occurrence identity and inherited visibility/layers, transitive redefine, one-level Explode, forward DXF references and dependency-aware omissions. Measured 64 MiB weighted expansion planning limit and bounded derived caches. Nonuniform/reflected transforms, attributes, dynamic blocks and XREF remain pending."
+    },
+    {
+      "id": "blocks.reflection",
+      "milestone": "M20",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Mirror shared planar block instances, including nested geometry and actual TEXT glyph orientation, with closed transform composition and one-level Explode.",
+      "referenceCommands": [
+        {
+          "name": "About Mirroring Objects",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-54B774E9-EDB1-468D-8F5C-4A1B010F173A.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "INSERT DXF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "M20 positive uniform scale plus explicit orientation handedness, shared definitions retained; native v8 migration, signed DXF INSERT scales and original precision/resource safeguards. Semantic dimension labels retain declared readable policy."
+    },
+    {
+      "id": "annotation.text-reflection",
+      "milestone": "M20",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Control true single-line glyph reflection separately from readable standalone text; preserve mirrored block text regardless of drawing MIRRTEXT.",
+      "referenceCommands": [
+        {
+          "name": "About Mirroring Objects",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-54B774E9-EDB1-468D-8F5C-4A1B010F173A.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "MIRRTEXT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D55D2D18-B26E-4525-B5E4-03A2A07FB5F6.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "TEXT DXF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-62E5383D-8A14-47B4-BFC4-35824CAE8363.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "HEADER DXF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-A85E8E67-27CD-4C59-BE61-4DC9FADBE74A.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "M20 drawing-saved MIRRTEXT0/1 (default0), explicit text handedness, unchanged source Unicode, shared bounds/selection/SVG/PDF glyph frame; DXF flags0/2/4/6 and header70 normalization. Attributes/MTEXT and other alignment modes remain separate."
     }
   ],
-  "reviewedAt": "2026-11-28T21:36:10.696670+00:00"
+  "reviewedAt": "2026-11-28T21:38:02.230746+00:00"
 }

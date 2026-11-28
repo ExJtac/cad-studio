@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T21:27:02.622889+00:00",
+  "reviewedAt": "2026-11-28T21:38:17.569242+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1910,8 +1910,8 @@
       },
       "checks": [
         "Source ID/layer retained; gaps filled by CCW extension",
-        "Candidate0→20 contained by source still consumed without shrinking source",
-        "Candidate350→10 cannot fit sub360 source anchor: retain/report with explicitClose recovery under current declared policy",
+        "Candidate0\u219220 contained by source still consumed without shrinking source",
+        "Candidate350\u219210 cannot fit sub360 source anchor: retain/report with explicitClose recovery under current declared policy",
         "No automatic source-mode circle claim; source-less completion separately planned",
         "Selection-order and wrapped-overlap reference runtime behavior remain unverified"
       ]
@@ -2527,7 +2527,7 @@
           ],
           "rotation": 0,
           "height": 2,
-          "content": "AβЖ",
+          "content": "A\u03b2\u0416",
           "advance": "w from pinned font metrics"
         },
         "verticalAxis": [
@@ -2574,7 +2574,7 @@
             3
           ],
           "rotation": 0,
-          "content": "AβЖ",
+          "content": "A\u03b2\u0416",
           "height": 2
         },
         "dimensionDiagonalReflection": {
@@ -2896,7 +2896,7 @@
           11.5,
           18
         ],
-        "bounds": "x=10±sqrt(18.25), y=20±sqrt(13)",
+        "bounds": "x=10\u00b1sqrt(18.25), y=20\u00b1sqrt(13)",
         "quarterArc": "start0/sweep pi/2 retains only swept extrema; endpoints are [14,23] and [8.5,22]"
       },
       "checks": [
@@ -3175,7 +3175,7 @@
       },
       "oracle": {
         "redefineA": "every transitive placed occurrence updates from same new A definition",
-        "cycle": "A→B→A and A→A reject, including unused definitions",
+        "cycle": "A\u2192B\u2192A and A\u2192A reject, including unused definitions",
         "missing": "missing referenced definition remains an error even in unused graph branch"
       },
       "checks": [
@@ -3260,7 +3260,7 @@
         ],
         "nestedInsertion": "Mathematical x=1e16+1 cannot be stored as a binary64 world point; no fabricated insertion snap",
         "oneLevelExplode": "Refuse atomically if storing rounded world INSERT changes resulting leaf geometry",
-        "control": "Outer x=100 yields leaf100→104 and available nested insertion snap101, with valid one-level Explode"
+        "control": "Outer x=100 yields leaf100\u2192104 and available nested insertion snap101, with valid one-level Explode"
       },
       "checks": [
         "Retain faithful nested geometry instead of blanket coordinate rejection",
@@ -3326,6 +3326,61 @@
         "Already rounded root-local coordinates cannot serve as the only expected placement oracle",
         "Coincident intended source points remain valid; distinct points that collapse or drift are not deduplicated into false equivalence",
         "Failure preserves document/history and gives coordinate/scale recovery"
+      ]
+    },
+    {
+      "id": "blocks.reflected-similarity-composition",
+      "feature": "blocks.reflection",
+      "basis": "Primary MIRROR/INSERT references and independent affine algebra",
+      "inputs": {
+        "frame": "T(p)=insertion+s*R(theta)*diag(1,h)*(p-base), s>0,h in {-1,+1}",
+        "nested": "Nonzero bases, noncardinal rotations, unequal positive magnitudes and both parities"
+      },
+      "oracle": {
+        "composition": "theta=thetaOuter+hOuter*thetaInner; h=hOuter*hInner; s=sOuter*sInner; translate using the same compensated affine owner",
+        "signedDxf": "s=abs(sx)=abs(sy); theta+=180 if sx<0; h=sign(sx)*sign(sy)",
+        "reflection": "Reflect insertion and basis, toggle parity, retain shared definition identity"
+      },
+      "checks": [
+        "Compare independent matrix-projected points, circles, active/dormant bulges, canonical arcs and full/partial ellipses",
+        "Two distinct reflections compose to a rotation; same-axis double reflection restores source geometry and glyph ink",
+        "Nested definition bases and translation residuals remain accurate; M19 cross-frame precision controls still apply",
+        "One-level Explode retains child references and projected visual facts; failed placement remains atomic",
+        "Layer visibility, source locks, keep/erase identity and resource preflight remain shared",
+        "Dimension geometry/measurements preserved; labels retain documented auto-readable semantic policy, not exact reflected-ink or AutoCAD DIMSTYLE parity"
+      ]
+    },
+    {
+      "id": "annotation.glyph-reflection-and-mirrtext",
+      "feature": "annotation.text-reflection",
+      "basis": "Autodesk2027 mirror-text distinction, drawing default0 and DXF TEXT/header contracts",
+      "inputs": {
+        "glyphs": "Asymmetric text with descenders, nonzero rotation and shaping offsets",
+        "standaloneModes": [
+          0,
+          1
+        ],
+        "dxfTextFlags": [
+          0,
+          2,
+          4,
+          6
+        ]
+      },
+      "oracle": {
+        "mode0": "Retain established standalone readable-baseline policy and source existing handedness",
+        "mode1": "Geometrically reflect original glyph ink; do not reverse string characters",
+        "block": "TEXT follows block orientation regardless of drawing MIRRTEXT",
+        "flags": "2 => rotation+180,h=-1;4 => same rotation,h=-1;6 => rotation+180,h=+1; emit canonical0 or4",
+        "setting": "Native Boolean; command0/1; DXF group70 integer nonzero true; default0"
+      },
+      "checks": [
+        "Independent SVG and PDF raster comparison to mirrored original image, including rotated asymmetric text; inspect source text equality separately",
+        "Shared glyph frame controls ink bounds, hit/window selection, snaps and both outputs",
+        "Changing MIRRTEXT is an undoable document preference and does not retroactively change existing text",
+        "Real guarded v7 producer migrates with h=+1 and mirrorText=false; strict old schemas do not accept new orientation accidentally",
+        "Malformed native orientation and unsupported DXF flags/scale/OCS remain explicit failures or coverage reports",
+        "Actual browser and packaged desktop two-point Mirror, preference persistence, save/reopen, undo and recovery"
       ]
     }
   ]
