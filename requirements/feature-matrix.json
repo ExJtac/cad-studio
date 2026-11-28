@@ -524,18 +524,24 @@
     },
     {
       "id": "edit.mirror",
-      "milestone": "M2",
+      "milestone": "M16",
       "status": "planned",
       "verification": "not_verified",
-      "requirement": "Reflect geometry around an axis with correct orientation and optional source retention.",
+      "requirement": "Reflect current planar geometry around a two-point axis, retain or erase source atomically, preserve layer/identity policies and signed orientation. Define readable-text placement and independent dimensions explicitly.",
       "referenceCommands": [
         {
           "name": "MIRROR",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-595277C8-9B87-4CFB-A3AF-769537A22F3D.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "MIRRTEXT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D55D2D18-B26E-4525-B5E4-03A2A07FB5F6.htm",
+          "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "scopeDecision": "M16 covers current six entity types and readable baseline text; glyph reversal/MIRRTEXT=1, blocks and 3D mirror remain pending. Readable rotation and baseline anchoring are declared CAD Studio policy; exact AutoCAD rotated-text alignment is not reference-runtime verified."
     },
     {
       "id": "edit.trim-extend",
@@ -2438,5 +2444,5 @@
       "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T20:19:59.050238+00:00"
+  "reviewedAt": "2026-11-28T20:21:12.964533+00:00"
 }

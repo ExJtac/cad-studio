@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T20:09:26.572396+00:00",
+  "reviewedAt": "2026-11-28T20:21:12.964533+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -2322,6 +2322,284 @@
         "Reverse ordered cuts retain opposite interval",
         "Same closed station and BreakAtPoint on closed input reject non-destructively",
         "Partial closing curved segment retains signed traversal and source geometry"
+      ]
+    },
+    {
+      "id": "mirror.axes-and-identity",
+      "feature": "edit.mirror",
+      "basis": "Analytic Euclidean reflection; public MIRROR retain/erase options",
+      "inputs": {
+        "line": [
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        "axes": {
+          "x": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "y": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "diagonal": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "translatedVertical": [
+            [
+              10,
+              -5
+            ],
+            [
+              10,
+              8
+            ]
+          ]
+        }
+      },
+      "oracle": {
+        "x": [
+          [
+            2,
+            -3
+          ],
+          [
+            5,
+            -7
+          ]
+        ],
+        "y": [
+          [
+            -2,
+            3
+          ],
+          [
+            -5,
+            7
+          ]
+        ],
+        "diagonal": [
+          [
+            3,
+            2
+          ],
+          [
+            7,
+            5
+          ]
+        ],
+        "translatedVertical": [
+          [
+            18,
+            3
+          ],
+          [
+            15,
+            7
+          ]
+        ]
+      },
+      "checks": [
+        "Axis point reversal yields same geometry",
+        "Keep leaves original exact plus fresh IDs on source layers; erase retains source IDs/order",
+        "Erase of unchanged on-axis line is no-op and preserves redo",
+        "One undo restores complete multi-selection; collision/locked/hidden/zero-axis/nonfinite failure preserves all input",
+        "Representable translated controls and explicit unrepresentable output rejection"
+      ]
+    },
+    {
+      "id": "mirror.signed-curves",
+      "feature": "edit.mirror",
+      "basis": "Reflection reverses orientation with invariant radius and sweep magnitude",
+      "inputs": {
+        "axis": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "polyline": {
+          "vertices": [
+            {
+              "point": [
+                0,
+                0
+              ],
+              "bulge": 1
+            },
+            {
+              "point": [
+                10,
+                0
+              ],
+              "bulge": 0.25
+            }
+          ],
+          "closed": false
+        },
+        "arc": {
+          "center": [
+            2,
+            3
+          ],
+          "radius": 5,
+          "startAngle": 30,
+          "sweepAngle": 120
+        }
+      },
+      "oracle": {
+        "polyline": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ],
+          "bulges": [
+            -1,
+            -0.25
+          ],
+          "activeMidpoint": [
+            5,
+            5
+          ]
+        },
+        "arc": {
+          "center": [
+            2,
+            -3
+          ],
+          "radius": 5,
+          "startAngle": 210,
+          "sweepAngle": 120
+        }
+      },
+      "checks": [
+        "Major signed b2 and shallow signed b1e-8 cases use independent chord-relative midpoints",
+        "Closed final bulge reflects; open dormant bulge negates and stays dormant",
+        "Double reflection restores supported geometric facts within local numeric error",
+        "Canonical ARC start is reflected original end; midpoint and both endpoints agree",
+        "Independent DXF consumer confirms bulge signs/arc angles"
+      ]
+    },
+    {
+      "id": "mirror.readable-text-dimensions",
+      "feature": "edit.mirror",
+      "basis": "Declared CAD Studio readable-baseline policy; MIRRTEXT0 concept documented, exact rotated alignment not runtime verified",
+      "inputs": {
+        "text": {
+          "position": [
+            2,
+            3
+          ],
+          "rotation": 0,
+          "height": 2,
+          "content": "A\u03b2\u0416",
+          "advance": "w from pinned font metrics"
+        },
+        "verticalAxis": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "dimension": {
+          "mode": "linear",
+          "angle": 0,
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            10,
+            0
+          ],
+          "placement": [
+            0,
+            3
+          ]
+        },
+        "diagonalAxis": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "oracle": {
+        "textVerticalReflection": {
+          "position": [
+            "-2-w",
+            3
+          ],
+          "rotation": 0,
+          "content": "A\u03b2\u0416",
+          "height": 2
+        },
+        "dimensionDiagonalReflection": {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            10
+          ],
+          "placement": [
+            3,
+            0
+          ],
+          "angle": 90,
+          "measurement": 10
+        }
+      },
+      "checks": [
+        "Preserve text characters/font/height and reflected baseline span; use reflected end if readable rotation requires180 flip",
+        "Readable rule normalizes then flips angles>90 and<=270; no glyph reversal represented",
+        "Reflected dimension retains measurement/style and regenerated readable label; aligned and linear checked",
+        "Text native/DXF reopen and SVG/PDF output remain usable",
+        "Actual two-axis-point UI preview, keep/erase option, invalid-axis retry and Escape cancellation"
       ]
     }
   ]

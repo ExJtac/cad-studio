@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:19:59.050238+00:00",
+  "updatedAt": "2026-11-28T20:21:12.964533+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M15 verified: Break and Break at Point; M16 Mirror contract preparation",
+  "currentMilestone": "M16 execution slice: planar Mirror",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -156,23 +156,23 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "03b8e42",
+  "lastCheckpoint": "c343224",
   "activeSlice": {
-    "id": "M15",
-    "sourceStatus": "targeted_verification_passed",
+    "id": "M16",
+    "sourceStatus": "implementation_in_progress_not_yet_verified",
     "contract": [
-      "BREAK projects two model picks to nearest finite stations on LINE/ARC/CIRCLE or straight/bulged POLYLINE",
-      "Open path removes sorted interval; equal interior stations split with no gap; endpoint-only point cut is unchanged",
-      "BREAKATPOINT supports only open lines/arcs/polylines; closed objects reject single-station cuts",
-      "CIRCLE gap removes CCW first\u2192second; closed POLYLINE removes stored traversal first\u2192second and retains an open complementary path",
-      "Canonicalize adjacent vertex and closing-seam stations by topology; distinct equally nearest stations or center projection refuse with recovery",
-      "Use chord-relative bulge projection/slicing without flattening or unnecessary standalone-arc conversion",
-      "Whole untouched segments/vertices exact; sliced signed bulges validated against source curve; original dormant retained only at unchanged forward terminal",
-      "Atomic current-History edit: original ID first survivor, new IDs additional survivors, source layer retained, zero pieces delete original",
-      "ID callback reentrancy guarded; failures/no-op preserve undo/redo",
-      "UI projected first-cut marker, validated first-point override, Escape cancellation and retry after failure; AtPoint source selection then cut",
-      "Numeric break targetId P1 P2 and breakatpoint targetId P"
+      "Two distinct finite axis points; UI snapped/typed two-point workflow and preview, CLI mirror P1 P2 [keep|erase]",
+      "Keep default adds fresh IDs on source layers; erase replaces in place preserving source IDs/order",
+      "All selections validate atomically with layer editability, no-op/failure redo preservation",
+      "Reflection owns orientation parity: signed active/dormant bulges negate, canonical arc swaps reflected endpoints and retains sweep/radius",
+      "Dimensions reflect origins/placement/linear axis, retain measured values and regenerate readable annotation",
+      "Text reflects baseline advance span with readable direction/anchor policy; glyph reversal and exact AutoCAD alignment equivalence pending"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Reflection coordinate precision and shared transform ownership",
+      "Signed curve radius/endpoints/midpoint and reflected dimensions",
+      "Readable text baseline anchor, source identities and no-op behavior",
+      "Independent browser/package/DXF evidence and exact build/test checkpoint"
+    ]
   }
 }
