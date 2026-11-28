@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T21:38:17.569242+00:00",
+  "reviewedAt": "2026-11-28T21:52:48.777856+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3381,6 +3381,60 @@
         "Real guarded v7 producer migrates with h=+1 and mirrorText=false; strict old schemas do not accept new orientation accidentally",
         "Malformed native orientation and unsupported DXF flags/scale/OCS remain explicit failures or coverage reports",
         "Actual browser and packaged desktop two-point Mirror, preference persistence, save/reopen, undo and recovery"
+      ]
+    },
+    {
+      "id": "exchange.open-job-ownership",
+      "feature": "files.native",
+      "basis": "Coordinator reproduced stale native Open completion in heldM20Chrome; verification/coordinator/m21-open-race-initial.log",
+      "inputs": {
+        "ordering": "Start fileA read and stall; OpenB completes; then releaseA",
+        "otherReplacements": [
+          "New drawing",
+          "Sample",
+          "another native/DXF/DWG import"
+        ],
+        "mutation": "Current drawing edited or saved during a pending import"
+      },
+      "oracle": {
+        "latestOpen": "B remains active; A cannot replace it or overwrite its current status",
+        "cancellation": "One owning import job cancels/disposes reader/worker, invalidates publication authority and permits a fresh import",
+        "currentEdits": "Import publication must account for the current drawing/revision, not only state captured before parsing"
+      },
+      "checks": [
+        "Start ownership at file selection before asynchronous byte read, across native/DXF/DWG paths",
+        "Newer open/replacement/cancel invalidates earlier completion and error callbacks",
+        "Worker lifetime and source-read cancellation belong to job; normal/failure/cancel/stale completion cannot leak or publish partial documents",
+        "Failed import retains current document, dirty state and undo/redo; current edits require explicit discard/replace decision",
+        "Independent browser and packaged desktop delayed-read/decode controls, cancellation/retry and late-error test"
+      ]
+    },
+    {
+      "id": "exchange.dwg-inventory-completeness",
+      "feature": "files.dwg",
+      "basis": "Independent rawDWG vs paired ezdxf facts for pinned example2000/2007/2018; verification/research/m21-comparison.log",
+      "inputs": {
+        "examples": "68 model entity handles including10INSERT; raw decode status4 UNHANDLEDCLASS",
+        "converterOmissions": [
+          "2 REGION",
+          "ARC_DIMENSION",
+          "LIGHT",
+          "POLYLINE"
+        ],
+        "reportedUnknownEntityCount": 0
+      },
+      "oracle": {
+        "coverage": "Enumerate raw object/entity handles and ownership before mapping; classify every source entity as mapped, omitted or unresolved",
+        "warning": "Known UNHANDLEDCLASS status may admit explicitly partial import only after inventory reconciliation; zero unknown count cannot establish completeness",
+        "pairedFiles": "600 unmatched DXF block-member handles in Dynblocks are fixture discrepancies, not proven decoder omissions"
+      },
+      "checks": [
+        "Preserve explicit ownerhandle separately from derived owner and absent/unresolved facts",
+        "Distinguish structuralBLOCK/ENDBLK from drawable content and model-space from unplaced definitions/paper space",
+        "Report geometry coverage separately from appearance/property and drawing-setting losses; imported kind does not prove all fields preserved",
+        "Known unsupported entities/definitions propagate dependency omissions; no partially drawn block presented as complete",
+        "Original DWG remains untouched; retain source filename/digest and reproducible per-handle coverage report",
+        "Unknown/fatal diagnostic combinations and unsafe partial-graph cleanup stay explicit; OUTOFMEM cannot blindly call dwg_free"
       ]
     }
   ]
