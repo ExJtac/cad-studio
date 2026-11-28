@@ -980,7 +980,7 @@
     },
     {
       "id": "blocks.basic",
-      "milestone": "M3",
+      "milestone": "M17",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Reusable named definitions and instances, transforms and insertion units.",
@@ -988,12 +988,12 @@
         {
           "name": "BLOCK",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B03434BE-0F68-4E31-BA8D-640EEC1D7FC9.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "INSERT",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B840AB4A-91E2-4FEC-900A-33E40D1E1925.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "WBLOCK",
@@ -1001,7 +1001,30 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "scopeDecision": "Reusable primitive-only definitions and positive uniform planar instances in native v5, atomic create/insert/redefine, shared projection, one-level Explode and bounded DXF BLOCK/INSERT exchange. Nested/dynamic/attribute/XREF blocks, independent block units, nonuniform/negative scale and instance Mirror remain pending.",
+      "behaviorReferences": [
+        {
+          "title": "Block Definition Dialog Box",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENG/AutoCAD-Core/files/GUID-03B61417-F040-4EB0-AFEA-B229AD303D91.htm"
+        },
+        {
+          "title": "Block Object Properties Reference",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-25E9F20C-D146-426C-8815-37DF48D2D33F.htm"
+        },
+        {
+          "title": "Create and Insert Blocks",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-OnBoarding/files/ACD_FOUNDATIONS_MAIN11.html"
+        },
+        {
+          "title": "BLOCK DXF (2024 primary reference;2027 URL retrieval unavailable)",
+          "url": "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-66D32572-005A-4E23-8B8B-8726E8C14302.htm"
+        },
+        {
+          "title": "INSERT DXF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm"
+        }
+      ]
     },
     {
       "id": "blocks.attributes",
@@ -2447,7 +2470,23 @@
         "verification/external-break.log"
       ],
       "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
+    },
+    {
+      "id": "blocks.redefine",
+      "milestone": "M17",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Explicitly replace shared definition content while preserving definition and instance identity; all references update atomically, with validated transformed geometry and scoped layer editability.",
+      "referenceCommands": [
+        {
+          "name": "-BLOCK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-816B2D9C-F518-4E8B-971F-08E0E43006E7.htm",
+          "lookupStatus": "behavior_reviewed_via_2027_view_topic"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "scopeDecision": "Redefine from selected primitive geometry; source selection retained. Existing instance layers must be visible/unlocked per CAD Studio editability convention. Block Editor/in-place editing and exact AutoCAD lock behavior equivalence pending."
     }
   ],
-  "reviewedAt": "2026-11-28T20:30:03.443382+00:00"
+  "reviewedAt": "2026-11-28T20:32:26.794674+00:00"
 }

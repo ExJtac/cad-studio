@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T20:21:12.964533+00:00",
+  "reviewedAt": "2026-11-28T20:32:26.794674+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -2600,6 +2600,181 @@
         "Reflected dimension retains measurement/style and regenerated readable label; aligned and linear checked",
         "Text native/DXF reopen and SVG/PDF output remain usable",
         "Actual two-axis-point UI preview, keep/erase option, invalid-axis retry and Escape cancellation"
+      ]
+    },
+    {
+      "id": "blocks.basepoint-transform-reuse",
+      "feature": "blocks.basic",
+      "basis": "Analytic planar similarity p=insert+R*scale*(member-base); native shared references and DXF BLOCK base-point semantics",
+      "inputs": {
+        "definition": {
+          "name": "Fixture A",
+          "basePoint": [
+            5,
+            7
+          ],
+          "members": [
+            {
+              "id": "member-line",
+              "layer": "0",
+              "kind": "line",
+              "start": [
+                5,
+                7
+              ],
+              "end": [
+                9,
+                7
+              ]
+            },
+            {
+              "id": "member-circle",
+              "layer": "Fixtures",
+              "kind": "circle",
+              "center": [
+                7,
+                9
+              ],
+              "radius": 1
+            }
+          ]
+        },
+        "instances": [
+          {
+            "id": "first",
+            "layer": "Furniture",
+            "position": [
+              100,
+              200
+            ],
+            "rotation": 90,
+            "scale": 2
+          },
+          {
+            "id": "second",
+            "layer": "Furniture",
+            "position": [
+              -10,
+              0
+            ],
+            "rotation": 0,
+            "scale": 0.5
+          }
+        ]
+      },
+      "oracle": {
+        "first": {
+          "line": [
+            [
+              100,
+              200
+            ],
+            [
+              100,
+              208
+            ]
+          ],
+          "circle": {
+            "center": [
+              96,
+              204
+            ],
+            "radius": 2
+          }
+        },
+        "second": {
+          "line": [
+            [
+              -10,
+              0
+            ],
+            [
+              -8,
+              0
+            ]
+          ],
+          "circle": {
+            "center": [
+              -9,
+              1
+            ],
+            "radius": 0.5
+          }
+        },
+        "layer0MemberEffectiveLayer": "Furniture",
+        "namedMemberEffectiveLayer": "Fixtures"
+      },
+      "checks": [
+        "Stored definition geometry/base are unchanged; two references share one definition",
+        "Rendering/bounds/snaps/window/crossing/plot agree on expanded geometry and retain instance owner selection",
+        "Instance layer visibility gates all members; named-member visibility gates that member",
+        "Insertion snap belongs to reference; member endpoint/center snaps retain model precision",
+        "Native reopen retains definition/instance IDs; DXF emits actual BLOCK/INSERT and independent ezdxf virtual geometry agrees",
+        "Keep definition mode retains selected primitives; convert mode replaces them with one first reference atomically"
+      ]
+    },
+    {
+      "id": "blocks.redefine-all-atomic",
+      "feature": "blocks.redefine",
+      "basis": "Public shared redefinition semantics and explicit CAD Studio transactional/editability policy",
+      "inputs": {
+        "sourceCase": "blocks.basepoint-transform-reuse",
+        "replacementLineEnd": [
+          11,
+          7
+        ]
+      },
+      "oracle": {
+        "firstLineEnd": [
+          100,
+          212
+        ],
+        "secondLineEnd": [
+          -7,
+          0
+        ],
+        "unchanged": [
+          "definition ID",
+          "instance IDs",
+          "instance transforms",
+          "selected primitive sources used for redefine"
+        ]
+      },
+      "checks": [
+        "One undo restores definition and all appearances, redo restores replacement",
+        "Duplicate name without explicit redefine refuses; matching is stable case-insensitive while spelling retained",
+        "Invalid replacement or any locked/hidden affected instance layer refuses entire operation",
+        "All transformed references validate even when not visible; invalid geometry never hides behind layer visibility",
+        "Missing definition and malformed native references fail before active document replacement"
+      ]
+    },
+    {
+      "id": "blocks.explode-and-coverage",
+      "feature": "blocks.basic",
+      "basis": "One-level compound decomposition and explicit unsupported exchange accounting",
+      "inputs": {
+        "sourceCase": "blocks.basepoint-transform-reuse"
+      },
+      "oracle": {
+        "explodeFirstKinds": [
+          "line",
+          "circle"
+        ],
+        "explodeFirstLayers": [
+          "Furniture",
+          "Fixtures"
+        ],
+        "remainingSecond": "still an insert referencing original definition"
+      },
+      "checks": [
+        "Fresh primitive IDs, original insert removed, source definition retained, one undo restores exact source",
+        "Contained polyline remains a polyline after one-level block Explode",
+        "All members including hidden ones are considered; any effective output layer failing visible/unlocked write policy refuses all rather than dropping members",
+        "ID collision or transformed member failure leaves document/history unchanged",
+        "Unsupported DXF member causes entire definition and dependent inserts omitted with explicit reasons/counts; no incomplete fake reusable definition",
+        "Existing dimension/text DXF limitations apply to whole affected block export; native/SVG/PDF retain full data",
+        "Nested/XREF/attribute/negative-or-nonuniform instances reported unsupported, not flattened silently",
+        "Legacy v1/v2/v3 and real M16 v4 fixtures migrate with empty definitions and primitive facts intact"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:30:03.443382+00:00",
+  "updatedAt": "2026-11-28T20:32:26.794674+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M16 verified: planar Mirror; M17 reusable blocks contract preparation",
+  "currentMilestone": "M17 execution slice: reusable primitive block definitions and instances",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -162,18 +162,27 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "c343224",
+  "lastCheckpoint": "0fde4b1",
   "activeSlice": {
-    "id": "M16",
-    "sourceStatus": "targeted_verification_passed",
+    "id": "M17",
+    "sourceStatus": "implementation_in_progress_not_yet_verified",
     "contract": [
-      "Two distinct finite axis points; UI snapped/typed two-point workflow and preview, CLI mirror P1 P2 [keep|erase]",
-      "Keep default adds fresh IDs on source layers; erase replaces in place preserving source IDs/order",
-      "All selections validate atomically with layer editability, no-op/failure redo preservation",
-      "Reflection owns orientation parity: signed active/dormant bulges negate, canonical arc swaps reflected endpoints and retains sweep/radius",
-      "Dimensions reflect origins/placement/linear axis, retain measured values and regenerate readable annotation",
-      "Text reflects baseline advance span with readable direction/anchor policy; glyph reversal and exact AutoCAD alignment equivalence pending"
+      "Native v5 definitions preserve original primitive geometry and explicit basePoint; positive uniform planar insert references carry definition identity and transform",
+      "Shared projection owner supplies world geometry/effective layers/member provenance to render, hits, bounds, snaps, region selection and plot; source owner remains instance",
+      "Create definition from selected primitives with convert default or keep; explicit redefine keeps definition ID and source selection and atomically updates every instance",
+      "Redefine requires all affected instance layers visible/unlocked; projection validity covers all references regardless visibility",
+      "Layer0 members inherit instance layer; named members retain own layer; instance layer visibility gates all",
+      "Insert repeatedly, edit instance position/rotation/scale, move/copy/rotate/scale/delete; insertion and member snaps",
+      "Native v1-v4 migration adds empty definitions; preserve real producer fixture facts and strict unsupported-field handling",
+      "Genuine bounded DXF BLOCK_RECORD/BLOCK/INSERT exchange uses shared primitive parser/serializer; unsupported definition members invalidate whole definition and dependent insert coverage with reports",
+      "One-level instance Explode creates fresh primitive members/effective layers, includes every member and refuses unwritable outputs atomically",
+      "Primitive-only definitions initially; nested/dynamic/attribute/XREF blocks, independent block units, nonuniform/negative scale, instance Mirror and edge editing remain explicit gaps"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Definition/reference identity, shared transform/projection ownership and no per-consumer flattening",
+      "Atomic redefine/all-instance validation and layer inheritance/editability",
+      "Strict migration and unsupported DXF definition/reference coverage accounting",
+      "Independent analytic/ezdxf oracles and actual browser/package/native/SVG/PDF flows"
+    ]
   }
 }
