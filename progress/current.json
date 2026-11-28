@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:46:25.087462+00:00",
+  "updatedAt": "2026-11-28T22:48:43.292933+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M22 verified browser/macOS checkpoint; Linux execution pending",
+  "currentMilestone": "M23 contract design: arc and curved-polyline radial dimension sources",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -194,9 +194,9 @@
     "Radialdimensions currentlycopy standalonecircle geometry independently; arc/polyline sources, association andfullDIMSTYLE/fit/exchange remain unfinished. M22Linux/WebKitunverified."
   ],
   "next": [
-    "Extend radial dimension source coverage to arcs and curvedpolyline segments with declared boundary/extension semantics",
-    "Retain Linuxexecutiongap and retry only withhealthyresources",
-    "Continue exact3D/layout/annotation and broadfeatureinventory work"
+    "Review Sol M23 native/layout/source-span design then implement with independent Terra controls",
+    "Preserve historical fixtures and exact current checkpoints",
+    "Continue fullfeatureinventory and remaining platforms/3D/layout/annotation work"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -205,8 +205,29 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "4a58c73",
+  "lastCheckpoint": "1546351",
   "activeSlice": {
+    "id": "M23",
+    "sourceStatus": "contract_design",
+    "scope": [
+      "StandaloneARC and actual curvedpolyline segments, including signed/major/closedseam bulges",
+      "Independent sourcegeometry snapshot including source span, with offarc radius extension behavior",
+      "Pointer segment selection, compatible numeric syntax, Properties, transforms/Mirror/nestedblocks and vectoroutput",
+      "Strict existing native migrations and preservedDWGreport"
+    ],
+    "pendingReview": [
+      "Native source snapshot and extensiongeometry ownership",
+      "Existing bulge/canonicalarc fidelity constraints and explicit numericalrefusals",
+      "Independent analytic source/extension controls before implementation"
+    ],
+    "deferred": [
+      "Associativity",
+      "FullDIMSTYLE/fit/text overrides",
+      "DWG/DXF dimension exchange"
+    ],
+    "environment": "Host/browser/macOS only; existingLinuxruntime/resourcegap retained"
+  },
+  "previousSlice": {
     "id": "M22",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "proposedScope": [
@@ -230,24 +251,16 @@
       "ActualdiameterU+2300 semanticlabel with authoredtechnicalvector because bundledfont lacks glyph"
     ]
   },
-  "previousSlice": {
-    "id": "M21b",
-    "sourceStatus": "reviewed_browser_and_macos_verified_linux_pending",
-    "contract": [
-      "Native v9 optional immutable import-time dwgImport snapshot: exact source filename/size/SHA, decoder build identity, format/read diagnostics, source index/handle/explicit+resolved ownership, historical imported IDs, per-row disposition and issues; summary derived from rows; strict realv1-v8 migration",
-      "Scoped raw-first decoder-visible inventory and admitted per-entity mapping; never infer completeness from converterunknownEntityCount or silently adopt ownerless records into modelspace",
-      "Only clean0 or exactUNHANDLEDCLASS4 can produce a reviewed candidate;4alwayspartial. Otherdiagnostics/traps/capacity failures abort without active-document mutation or unsafe partial-graph cleanup",
-      "Shared Openjob owns one disposable moduleWorker, byte transfer, cancellation/stale-result suppression, error/messageerror and final termination; originalDWG untouched",
-      "Explicit report review/accept/cancel, downloadable JSON and later access through native save/reopen; report describes import-timecoverage, not current editedgeometry",
-      "Unsupported geometry/OCS/attributes/nonuniform transforms and incomplete definitions are explicitly omitted with dependency closure; appearance/property losses counted separately",
-      "64MiB provisional weightedadapter planningbudget, preflightknowncounts/strings beforematerialization; exact32MiBUTF8 native reopen ceiling includesreport. No arbitraryrawcount cap or truncatedcandidate",
-      "Rebuiltdecoder initially128MiBlinear memory/256MiBcompiledceiling, separatelyreported from JS/native/processmemory; measuredscope andfuturetuning explicit",
-      "Package verifiedrebuiltassets, complete relevant notices and correspondingsource/buildmaterials; preserveElectron sandbox/contextisolation and staticfilemoduleworker behavior"
-    ],
-    "pendingReview": [
-      "Integrated Linux/WebKit and Linux packaged DWG execution when healthy runtime resources are available",
-      "Fresh full patched decoder rebuild remains unverified; independent full baseline rebuild and actual patched BT controls are distinct evidence",
-      "Retain exact source/asset parity before any later package gate"
-    ]
-  }
+  "pendingPlatformGates": [
+    {
+      "milestone": "M21b",
+      "scope": "IntegratedLinuxWebKit andLinuxpackage DWGimport",
+      "record": "progress/m21b-review.json"
+    },
+    {
+      "milestone": "M22",
+      "scope": "LinuxWebKit andLinuxpackage radialdimensions",
+      "record": "progress/m22-checkpoint.json"
+    }
+  ]
 }
