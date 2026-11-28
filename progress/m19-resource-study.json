@@ -58,6 +58,25 @@
     {
       "path": "verification/programmer/m19-resource-weights.log",
       "sha256": "83bc64a36f5adaf226c231e018573aa37552cc6b163c5aa7502e2ac5a55cf378"
+    },
+    {
+      "path": "verification/coordinator/m19-direct-text-history.log",
+      "sha256": "1204276cebf5bf4f19c90d2393f2b829e8b3af4526cea6aed60669de2f52b15e"
+    },
+    {
+      "path": "verification/coordinator/m19-direct-text-history-reviewed.log",
+      "sha256": "c93143505490526517ddefe309731204cb91c31b2cf050b8c2cc59a79b8435a7"
     }
-  ]
+  ],
+  "followup": {
+    "sourceStage": "M19 implementation before final checkpoint",
+    "directTextHistory": {
+      "entities": 24,
+      "batchTextEdits": 6,
+      "baselineRetainedDeltaBytes": 35522472,
+      "afterBoundedLayoutsRetainedDeltaBytes": 501840,
+      "sourceUndo": "six revisions restore original text"
+    },
+    "scope": "Same bounded Node retained-heap procedure; no claim about speed, peak process-family memory, or all workloads"
+  }
 }

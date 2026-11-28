@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T21:14:19.535412+00:00",
+  "reviewedAt": "2026-11-28T21:27:02.622889+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3217,6 +3217,115 @@
         "Bound caches for block projection and text/dimension derived geometry; source snapshot retention alone must not pin repeated full materializations",
         "Reuse validated immutable objects only through trusted owner admission and applicable native version; arbitrary frozen input must still validate",
         "Undo/redo and failed import/edit cannot return geometry from another drawing or stale definition revision"
+      ]
+    },
+    {
+      "id": "blocks.nested-insertion-precision-coverage",
+      "feature": "blocks.nested",
+      "basis": "Observed intermediate nested insertion snap rounded onto outer origin while leaf geometry was faithful",
+      "inputs": {
+        "innerLine": [
+          [
+            -1,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "innerBase": [
+          0,
+          0
+        ],
+        "nestedPosition": [
+          1,
+          0
+        ],
+        "outerPosition": [
+          1e+16,
+          0
+        ]
+      },
+      "oracle": {
+        "geometry": [
+          [
+            1e+16,
+            0
+          ],
+          [
+            1.0000000000000004e+16,
+            0
+          ]
+        ],
+        "nestedInsertion": "Mathematical x=1e16+1 cannot be stored as a binary64 world point; no fabricated insertion snap",
+        "oneLevelExplode": "Refuse atomically if storing rounded world INSERT changes resulting leaf geometry",
+        "control": "Outer x=100 yields leaf100→104 and available nested insertion snap101, with valid one-level Explode"
+      },
+      "checks": [
+        "Retain faithful nested geometry instead of blanket coordinate rejection",
+        "Projection carries insertion representability; snap producer excludes unavailable candidate and Properties explains precision recovery",
+        "Preserve outer-instance snap and available leaf snaps",
+        "Refusal retains source graph/revision/redo and all dependent references"
+      ]
+    },
+    {
+      "id": "blocks.nested-sibling-placement-fidelity",
+      "feature": "blocks.nested",
+      "basis": "Observed M19 cross-frame spacing distortion after each child frame independently passed precision checks",
+      "inputs": {
+        "D1": {
+          "basePoint": [
+            0,
+            0
+          ],
+          "circleCenter": [
+            100000001,
+            0
+          ],
+          "radius": 4
+        },
+        "D2": {
+          "basePoint": [
+            0,
+            0
+          ],
+          "circleCenter": [
+            100000002,
+            0
+          ],
+          "radius": 4
+        },
+        "parentReferences": {
+          "D1Position": [
+            1e+16,
+            0
+          ],
+          "D2Position": [
+            1e+16,
+            0
+          ]
+        },
+        "outerPosition": [
+          0,
+          0
+        ]
+      },
+      "oracle": {
+        "expectedCenterSpacing": 1,
+        "observedBeforeFix": 2,
+        "admission": "Must not accept distorted spacing; explicit faithful placement or atomic precision refusal",
+        "controls": [
+          "Parent reference positions100 preserve spacing1",
+          "Representable source spacing4 remains accepted",
+          "Reversing sibling order does not alter admission/refusal"
+        ]
+      },
+      "checks": [
+        "Global nearby-placement checks retain pre-rounding composed affine facts across different child definitions",
+        "Already rounded root-local coordinates cannot serve as the only expected placement oracle",
+        "Coincident intended source points remain valid; distinct points that collapse or drift are not deduplicated into false equivalence",
+        "Failure preserves document/history and gives coordinate/scale recovery"
       ]
     }
   ]
