@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:56:49.834789+00:00",
+  "updatedAt": "2026-11-28T23:58:24.425462+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M26 verified; M27 arc-length contract preparation",
+  "currentMilestone": "M27 implementation: full and partial arc-length dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -206,8 +206,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Define M27 arc-length full/partial source traversal and symbol contracts",
-    "Implement and independently verify source-radius measurement, curved-source picking and output",
+    "Review M27 sourceinterval, label and sharedlayout ownership",
+    "Independently verify full/partial curve measurement and actualGUI workflows",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -217,8 +217,42 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "906fe89",
+  "lastCheckpoint": "c5b329a",
   "activeSlice": {
+    "id": "M27",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Independent signedARC and curved-polyline arc-length dimensions with full/partial source spans",
+      "Nativev15, actualsource picking, editableProperties, three arc-symbol choices and shared truearc vectoroutput"
+    ],
+    "contract": [
+      "Persist distinct ARC or polyline-arc source snapshot with authoritative ordered span0<=start<end<=1, displayplacement, symbolbefore/above/none, capheight andfont. Source traversal and originalpolyline endpoints remain authoritative throughreflection.",
+      "Measure source radius times absolute source sweep in radians times selected span fraction. Display arc radius does not affect measurement. Choose arithmetic order to avoid unnecessary intermediate overflow/underflow when final selected length is representable.",
+      "Display is the concentric subarc corresponding to measured source interval; do not reinterpret placement as complementary angular sector. Placement distance from source center determines displayradius.",
+      "Radial extensions connect actual selected source stations to displayarc intersections when different. Reuse curved source frame and localgeometry validation; extract shared arc/arrow layout ownership where it removes real duplication.",
+      "Full source default interval0..1. Partial pointer flow projects two picks onto the alreadyselected finite edge, normalizes their interval order along authored traversal and retains exact resulting spanfacts. This is explicitCADStudio policy, not assertedAutoCAD pointer equivalence.",
+      "Reject coincident/ambiguous source picks, centerplacement, zero span and unrepresentable curve/labelgeometry atomically. Failedlater picks retain usable earlier draft; successfulunrelated edits, Open andmodechanges invalidate revision-owned source drafts.",
+      "Numeric dimarc SOURCE_ID P HEIGHT [SEGMENT] supports named partial T1 T2 and symbol before|above|none options. Polyline segment indices remain1based; parser must separate optionalindex from namedoptions and rejectduplicates/missing/extraargs. Relativeplacement anchors tosourcecenter.",
+      "Properties expose sourcefacts, partialspan, displayplacement, capheight andsymbolchoice. Source edit/delete does not mutate annotation snapshot. Similarities preserve physical measuredsubspan; scale changes lengths andglyphheight while fractions remain unchanged.",
+      "An authored technicalarc cap provides before/above symbolink independent of fontcoverage; semanticlabel and sharedglyphbounds/cost/selection/SVG/PDF agree. None suppresses symbol. Do not substitute a decorative unrelated character.",
+      "All shape consumers use shared truearc geometry plus radialextensions/arrows/label. Include selectedarc cardinalbounds and meaningful source/end/midpoint snaps, not a fakechord.",
+      "Strict nativev15 gate; preservegenuinev1-v14fixtures and structuredDWGreport. Dimensionexchange remains explicitly unsupported. Recheck sharedangle/arc helperconsumers afterrefactor."
+    ],
+    "deferred": [
+      "Orthogonal extensions for includedangles below90degrees: exactplacement rules unresolved",
+      "Optional center-directed radialleader for spans above90degrees: attachment andpartialscope basis unresolved",
+      "FullDIMSTYLE, formatting/overrides and associativity",
+      "DimensionDWG/DXF exchange"
+    ],
+    "pendingReview": [
+      "Source traversal and partialparameter ownership for ARC/negative/majorbulges/closedseams",
+      "Source-length arithmetic separate fromdisplayradius and sourcepoint rounding",
+      "Technicalarc symbolink/bounds, sharedarc/arrows andprecision",
+      "Independent source/history/native/browser/vector andfreshMacpackagegates"
+    ],
+    "environment": "Host/browser/macOS only. SharedLinuxVM remains untouched. Preserve1GiBfree floor and sequentialpackage/browser resource windows."
+  },
+  "previousSlice": {
     "id": "M26",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -250,38 +284,6 @@
       "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only; shared Linux VM remains untouched. Sequential packaging after disk reserve check."
-  },
-  "previousSlice": {
-    "id": "M25",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Circle-picked first ray with independent second endpoint for angular dimensions",
-      "Two-line and actual straight polyline-segment angular dimensions with finite-source extension semantics",
-      "Native v13, multi-step pointer/numeric inputs, source-aware Properties, transforms/nested projection and vector outputs"
-    ],
-    "contract": [
-      "Distinct circle-angle source stores center/radius/firstAngle/second; distinct line-pair stores both finite segment endpoints. No hidden associative IDs or flattened derived-point substitute.",
-      "Circle first pick projects along its center direction to the rim; reject center pick and unrepresentable projection. Second endpoint may lie off-circle. Preserve authored firstAngle across similarities.",
-      "Circle numeric form: dimangular circle ID FIRST_PICK SECOND P HEIGHT. All relative points anchor to selected circle center in numeric and pointer Coordinates flows.",
-      "Line numeric form: dimangular lines ID1 ID2 P HEIGHT [SEGMENTS...]. Require one 1-based segment index per polyline operand in operand order; standalone lines take no index or sentinel.",
-      "Line pointer uses nearest actual finite edge across all kinds before accepting a straight edge; reject ambiguity and a winning curve. Different edges of one polyline are valid operands.",
-      "Reuse owning supporting-line intersection facts, retaining exact direction deltas and finite stations. Four unique strict-open sectors below180 degrees; parallel/coincident, on-boundary or unresolved intersection refuses atomically.",
-      "Line placement relative point anchors to virtual intersection; pointer and command agree. No reflex fallback for line-pair sources.",
-      "If dimension arc meets the selected finite segment, no extension is emitted. Otherwise extend from the nearest original endpoint along the supporting line, including across the virtual vertex where appropriate.",
-      "Shared named angular frame owns source semantics and geometry. Snap nodes must consume named source anchors, not positional interpretation of precision-witness lists.",
-      "Source transforms preserve physical selected sector, including equal-measure90-degree quadrants underMirror. Source edit/delete remains independent; multi-step drafts are revision-owned with invalid-second-pick recovery.",
-      "Preserve all genuine nativev1\u2013v12 fixtures and DWG report; strict new-source version gates and current-version trust. Verify browser/desktop/selection/SVG/PDF through shared owners."
-    ],
-    "deferred": [
-      "Associativity",
-      "Full quadrant-lock, DIMSTYLE/fit/text overrides",
-      "Dimension DWG/DXF exchange",
-      "Coincident three-point vertex/endpoint reference behavior"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only; preserve existing Linux runtime gap. Check available disk before packaging and retain1GiB free floor."
   },
   "pendingPlatformGates": [
     {

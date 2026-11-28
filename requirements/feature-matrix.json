@@ -3105,7 +3105,7 @@
     },
     {
       "id": "annotation.arc-length",
-      "milestone": "future-annotation",
+      "milestone": "M27",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Arc length dimensions for ARC and curved polyline segments, including partial spans and symbol/leader options.",
@@ -3142,7 +3142,9 @@
         "arcSymbol": "DIMARCSYM values0/1/2 mean preceding/above/suppressed symbol, per historical primary documentation. Current2027 direct page was unavailable.",
         "partialSpan": "Current DIMARC documents reduced partial arc length, but exact pointer-to-parameter interpretation remains unresolved.",
         "leaderEligibility": "Current DIMARC offers a center-directed radial leader only for source spans greater than90degrees."
-      }
+      },
+      "implementationStatus": "full_partial_radial_extension_slice_in_progress",
+      "proposedFirstSlice": "Independent ARC and signedpolylinearc snapshots with orderedsourceinterval, source-radius length, concentricdisplayarc, radialextensions, before/above/suppressed technicalsymbol, nativev15 andsource-aware UI. Orthogonalextensions, optionalradialleader andfullstyles remainfuture."
     },
     {
       "id": "annotation.jogged-radius",
