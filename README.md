@@ -2,9 +2,9 @@
 
 An open source CAD application for browser and desktop. **Early alpha: this is not yet an AutoCAD replacement or a production-ready drafting system.** CAD Studio is a provisional project name.
 
-The current checkpoint supports precision lines, straight polylines, circles, counterclockwise arcs, rectangles, editable single-line text and basic dimensions; copy, move, rotate and positive uniform scale; layers; basic snapping; undo/redo; native files; bounded planar DXF exchange; and vector SVG/PDF output at a chosen physical scale. Rectangles are stored as closed polylines so they remain correct when rotated.
+The current checkpoint supports precision lines, straight polylines, circles, counterclockwise arcs, rectangles, editable single-line text and basic dimensions; copy, move, rotate and positive uniform scale, and planar Trim/Extend; layers; basic snapping; undo/redo; native files; bounded planar DXF exchange; and vector SVG/PDF output at a chosen physical scale. Rectangles are stored as closed polylines so they remain correct when rotated.
 
-The browser and desktop application share the same document and geometry implementation. Independent tests currently cover selected Chrome and macOS arm64 workflows. Windows, Linux and other browsers remain unverified. DWG, advanced 2D workflows, 3D modeling, specialist toolsets and broad automation compatibility remain future work.
+The browser and desktop application share the same document and geometry implementation. Targeted workflows are independently tested in Chrome and Firefox on macOS, the packaged macOS arm64 app, and the Linux arm64 app on Debian 12 under Xvfb. Linux container tests use a test-only `--no-sandbox` flag; normal Linux desktop integration and OS sandbox behavior remain unverified. Windows remains unverified, and WebKit currently fails to launch in the test environment. DWG, advanced 2D workflows, 3D modeling, specialist toolsets and broad automation compatibility remain future work.
 
 ## Run locally
 
@@ -52,6 +52,10 @@ Text starts at the left end of its baseline. Height is the uppercase cap height 
 The Dimension tool creates aligned, horizontal and vertical annotations from two extension origins and a dimension-line placement point. The origins are independent of other drawing geometry. Labels show up to 10 significant digits in drawing units, and Properties also shows the unrounded model measurement. Move, copy, rotate and positive uniform scale apply to dimensions as a whole. Properties can edit origins, placement, label height, and the mode and axis of a linear dimension.
 
 Select one entity to edit its numeric geometry in Properties, then click Apply. Polyline vertices use one point per line. Point fields accept Cartesian or polar input and use the field's current point as its relative reference. The first vertex of a polyline uses its current value as the reference, and later vertices follow the preceding entered point. Apply preserves the entity's identity and layer. It commits the change in one undo step. A selection or drawing change refreshes Properties and discards unapplied input. Locked layers display read-only geometry.
+
+Select visible boundary entities, then choose Trim or Extend. Trim removes the interval you pick on a line, arc or circle. A middle cut can split a line or arc into two entities. A trimmed circle becomes an arc. Extend uses the endpoint nearest your pick and stops at the first forward intersection on a line or arc. Both tools use the actual finite boundary geometry of lines, arcs, circles and straight polylines. A locked, visible entity can serve as a boundary.
+
+For precise picks, enter `trim targetId X,Y boundaryId …` or `extend targetId start|end boundaryId …`. The Properties panel shows the entity ID. Quote any ID that contains spaces. Pick away from cutting boundaries. Ambiguous overlaps, missing intersections and unsupported shapes produce a message and preserve the drawing. Trim and Extend each commit one undoable change.
 
 Native `.cadstudio` files preserve the application's document model. Versions 1 and 2 migrate to version 3 and retain entity identities, units and coordinates. Browser saving is confirmed only after a file handle write completes; fallback downloads remain marked unsaved because download completion cannot be observed. Desktop saving uses a native dialog and atomic file replacement.
 

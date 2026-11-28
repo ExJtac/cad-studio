@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T18:13:29.353771+00:00",
+  "reviewedAt": "2026-11-28T18:26:43.044720+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -655,6 +655,258 @@
         "Source erase option and offset creation are one transaction",
         "Through-point and repeated-offset workflows are separately tested",
         "Polyline corners, loops, split results and gap options remain separate coverage"
+      ]
+    },
+    {
+      "id": "trim.line-circle-two-pieces",
+      "feature": "edit.trim-extend",
+      "basis": "Analytic geometry oracle for the declared planar trim contract",
+      "inputs": {
+        "line": [
+          [
+            -10,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "boundaryCircle": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 5
+        },
+        "pick": [
+          0,
+          0
+        ]
+      },
+      "oracle": {
+        "remainingLines": [
+          [
+            [
+              -10,
+              0
+            ],
+            [
+              -5,
+              0
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        ]
+      },
+      "checks": [
+        "Ordered intersections delimit the picked middle interval",
+        "Original ID remains on start-side piece; second piece has fresh unique ID",
+        "One Undo restores the single source entity and exact boundaries"
+      ]
+    },
+    {
+      "id": "trim.circle-circle-complement",
+      "feature": "edit.trim-extend",
+      "basis": "Analytic geometry oracle; same-ID circle-to-arc replacement is CAD Studio identity policy",
+      "inputs": {
+        "targetCircle": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 5
+        },
+        "boundaryCircle": {
+          "center": [
+            6,
+            0
+          ],
+          "radius": 5
+        },
+        "pick": [
+          5,
+          0
+        ]
+      },
+      "oracle": {
+        "intersections": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            -4
+          ]
+        ],
+        "remainingArc": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 5,
+          "startDegrees": 53.13010235415598,
+          "sweepDegrees": 253.73979529168804
+        }
+      },
+      "checks": [
+        "Complementary major arc is retained rather than the picked minor interval",
+        "Native/DXF retain analytic circle center and radius with the correct arc angles",
+        "One tangent intersection cannot split a closed circle into a removable interval"
+      ]
+    },
+    {
+      "id": "extend.arc-finite-boundary",
+      "feature": "edit.trim-extend",
+      "basis": "Analytic geometry oracle for finite boundaries",
+      "inputs": {
+        "targetArc": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 10,
+          "startDegrees": 0,
+          "sweepDegrees": 90
+        },
+        "boundaryLine": [
+          [
+            -5,
+            1
+          ],
+          [
+            -5,
+            20
+          ]
+        ],
+        "endpoint": "end"
+      },
+      "oracle": {
+        "resultStartDegrees": 0,
+        "resultSweepDegrees": 120
+      },
+      "checks": [
+        "Ignore complementary 240-degree circle intersection outside finite boundary segment",
+        "Keep start endpoint and radius fixed",
+        "No implicit boundary extrapolation or full-turn arc conversion"
+      ]
+    },
+    {
+      "id": "trim.intersection-scale",
+      "feature": "edit.trim-extend",
+      "basis": "Concrete third-party default-tolerance probe and CAD Studio precision contract",
+      "inputs": {
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            1e-08,
+            0
+          ]
+        ],
+        "boundaryLine": [
+          [
+            5e-09,
+            -1
+          ],
+          [
+            5e-09,
+            1
+          ]
+        ],
+        "pick": [
+          2.5e-09,
+          0
+        ]
+      },
+      "oracle": {
+        "resultLine": [
+          [
+            5e-09,
+            0
+          ],
+          [
+            1e-08,
+            0
+          ]
+        ]
+      },
+      "checks": [
+        "Do not snap the computed cut to the source endpoint using a fixed model-unit tolerance",
+        "Geometrically scaled controls preserve normalized intersection parameters",
+        "Coincident supporting curves and unresolvable numeric intersections return a specific failure without mutation"
+      ]
+    },
+    {
+      "id": "trim.disjoint-cosupport",
+      "feature": "edit.trim-extend",
+      "basis": "Finite boundary geometry contract",
+      "inputs": {
+        "targetLine": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "boundaries": [
+          [
+            [
+              5,
+              -1
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            [
+              20,
+              0
+            ],
+            [
+              30,
+              0
+            ]
+          ]
+        ],
+        "pick": [
+          2,
+          0
+        ]
+      },
+      "oracle": {
+        "resultLine": [
+          [
+            5,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "checks": [
+        "Distant collinear finite boundary is not physical overlap",
+        "Removing unrelated disjoint boundary does not change the result",
+        "Actual overlapping intervals require explicit handling, not fabricated unique intersection"
       ]
     }
   ]

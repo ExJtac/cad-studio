@@ -11,6 +11,7 @@ import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
 import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
+import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number> = {}) => {
@@ -53,9 +54,12 @@ const toolDefinitions = {
   copy: ["Copy", "O", "M8 8h12v12H8zM16 8V4H4v12h4"],
   rotate: ["Rotate", "T", "M19 9a8 8 0 1 0 .5 7M19 4v5h-5"],
   scale: ["Scale", "S", "M5 5h14v14H5zM5 13h6v6M13 11l5-5m-5 0h5v5"],
+  trim: ["Trim", "I", "M4 18l11-11m-8 2 2 2m3 3 2 2m3-3V6h-6m-5 9 2 2"],
+  extend: ["Extend", "E", "M4 12h15m-5-4 4 4-4 4M20 5v14"],
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
+const isEdgeTool = (value: string): value is "trim" | "extend" => value === "trim" || value === "extend";
 
 const history = new History();
 let savedDocument = history.document;
@@ -119,6 +123,8 @@ function instructions() {
     copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
     rotate: !selected.size ? "Rotate · Select geometry first." : count ? "Rotate · Enter degrees counterclockwise, or pick a direction from +X." : "Rotate · Specify base point.",
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
+    trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
+    extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
     pan: "Pan · Drag to move the view.",
   }[tool];
 }
@@ -140,7 +146,7 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
-  coordinateForm.hidden = tool === "select" || tool === "pan";
+  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool);
   html("dimension-settings").hidden = tool !== "dimension";
   if (tool === "dimension") dimensionHeight.value = defaultCapHeight();
   coordinateInput.value = "";
@@ -352,7 +358,7 @@ function renderProperties() {
   }
   const item = items[0];
   const layer = history.document.layers.find(entry => entry.id === item.layerId)!;
-  const pairs = new Map<string, string>([["Type", item.kind], ["Layer", layer.name]]);
+  const pairs = new Map<string, string>([["Type", item.kind], ["Layer", layer.name], ["Entity ID", item.id]]);
   if (item.kind === "text" || item.kind === "dimension") pairs.set("Font", "Noto Sans Regular");
   if (item.kind === "dimension") {
     const dimension = dimensionLayout(item);
@@ -367,6 +373,10 @@ function renderProperties() {
     const desc = document.createElement("dd");
     term.textContent = label;
     desc.textContent = value;
+    if (label === "Entity ID") {
+      desc.dataset.testid = "entity-id";
+      desc.style.userSelect = "all";
+    }
     list.append(term, desc);
   }
   properties.replaceChildren(list);
@@ -494,11 +504,15 @@ function renderSelectionRegion() {
   }));
 }
 
+function entityAt(event: PointerEvent): string | undefined {
+  return (event.target as Element).closest<SVGElement>("[data-entity-id]")?.dataset.entityId;
+}
+
 function beginSelectionDrag(event: PointerEvent, position: Point) {
   selectionDrag = {
     pointer: event.pointerId, startX: event.clientX, startY: event.clientY, anchor: position, position,
     mode: "window", moved: false, toggle: event.shiftKey,
-    hitId: (event.target as Element).closest<SVGElement>("[data-entity-id]")?.dataset.entityId,
+    hitId: entityAt(event),
   };
   canvas.setPointerCapture(event.pointerId);
 }
@@ -701,6 +715,29 @@ function editText(content: string) {
   applyGeometry(item, { ...item, text: content }, "Text");
 }
 
+function trimTarget(targetId: string, boundaryIds: readonly string[], pick: Point) {
+  execute({ type: "trim", targetId, boundaryIds, pick, splitId: id("entity") });
+  message("Target trimmed.");
+}
+
+function extendTarget(targetId: string, boundaryIds: readonly string[], endpoint: ExtendEndpoint) {
+  execute({ type: "extend", targetId, boundaryIds, endpoint });
+  message("Target extended.");
+}
+
+function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, position: Point) {
+  const targetId = entityAt(event);
+  if (!targetId) throw new Error("Pick the visible target geometry.");
+  const boundaryIds = [...selected];
+  if (operation === "trim") {
+    trimTarget(targetId, boundaryIds, position);
+  } else {
+    const target = history.document.entities.find(item => item.id === targetId);
+    if (!target) throw new Error("The target no longer exists.");
+    extendTarget(targetId, boundaryIds, chooseExtendEndpoint(target, position));
+  }
+}
+
 function coordinate(source: string) {
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
@@ -730,6 +767,20 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (isEdgeTool(keyword) && tokens.length) {
+    if (tokens.length < 3 || tokens[1].quoted) {
+      throw new Error(keyword === "trim" ? "Use trim targetId P boundaryId …" : "Use extend targetId start|end boundaryId …");
+    }
+    const targetId = tokens[0].value;
+    const boundaryIds = tokens.slice(2).map(token => token.value);
+    if (keyword === "trim") trimTarget(targetId, boundaryIds, resolvePoint(tokens[1].value));
+    else {
+      const endpoint = tokens[1].value.toLowerCase();
+      if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the start or end endpoint to extend.");
+      extendTarget(targetId, boundaryIds, endpoint);
+    }
+    return;
+  }
   const reference = keyword === tool ? points.at(-1) : undefined;
   if (keyword === "text" && tokens.length) {
     if (tokens.length !== 4 || tokens.slice(0, 3).some(token => token.quoted) || !tokens[3].quoted) {
@@ -877,6 +928,11 @@ canvas.addEventListener("pointerdown", event => {
     beginSelectionDrag(event, position);
     return;
   }
+  if (isEdgeTool(tool)) {
+    const operation = tool;
+    run(() => editEdgeFromPointer(operation, event, position));
+    return;
+  }
   run(() => pointInput(snapped(position)));
 });
 
@@ -892,7 +948,7 @@ canvas.addEventListener("pointermove", event => {
   const rect = canvas.getBoundingClientRect();
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
   moveSelectionDrag(event, raw);
-  if (!panStart && tool !== "select" && tool !== "pan") {
+  if (!panStart && tool !== "select" && tool !== "pan" && !isEdgeTool(tool)) {
     cursor = snapped(raw);
     cursorReadout(cursor);
     renderPreview();

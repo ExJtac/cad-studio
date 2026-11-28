@@ -202,5 +202,49 @@
       "Windows and Linux runtime",
       "General CAD parity and production readiness"
     ]
+  },
+  "m6": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "analytic trim and extend",
+        "evidence": "verification/m6-core.log and verification/m6-regression.log",
+        "details": "10 focused and 59 total independent tests: line/circle/arc finite intersections, tiny scales, tangent/disjoint and 80-digit Decimal near-tangent oracle, 0° wrap, identity/undo, locked boundary and failure rollback."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-trim.log",
+        "details": "ezdxf validates trimmed circle ARC angle facts."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/trim-browser.log, verification/trim-firefox.log, verification/m6-browser-regression.log",
+        "details": "Chrome 158 and Firefox 146 actual boundary and target pointer trim/extend, split/undo; previous Chrome workflows rerun."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m6-desktop.log",
+        "details": "Actual pointer trim and real IPC filesystem save/reopen, OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m6-linux-desktop.log and verification/m6-linux-source.log",
+        "details": "Debian 12 arm64 container under Xvfb, Node 22.22.2/npm 10.9.7: 59 source tests and actual packaged pointer trim with IPC save/reopen; OS dialog stubbed, root test uses --no-sandbox. Owned test processes exited."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "near-tangent disjoint line-circle",
+        "evidence": "verification/m6-near-tangent-initial.log and verification/m6-core.log",
+        "details": "Representably disjoint line previously produced fabricated cut; corrected and retested with tangent and near-interior controls."
+      }
+    ],
+    "unverified": [
+      "Linux OS sandbox, physical display/window manager and other Linux architectures",
+      "Actual OS file dialogs/cancellation on desktop and native browser file pickers",
+      "WebKit launch SIGBUS on macOS 14.2; cause unresolved",
+      "Windows runtime",
+      "Complete CAD/DXF parity, production readiness and physical printer output"
+    ]
   }
 }

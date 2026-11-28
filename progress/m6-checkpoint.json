@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M6 execution slice",
+  "testedAt": "2026-11-28T18:41:15.834854+00:00",
+  "scope": "Planar analytic Trim/Extend and first targeted Linux arm64 package verification",
+  "validation": {
+    "combinedSourceTests": {
+      "passed": 84,
+      "failed": 0,
+      "macosLog": "verification/m6-combined-tests.log",
+      "linuxLog": "verification/m6-linux-combined-tests.log"
+    },
+    "independentSourceTests": {
+      "passed": 59,
+      "failed": 0
+    },
+    "independentReport": "verification/status.json",
+    "packagedBuilds": [
+      "verification/programmer/m6-desktop-build.log",
+      "verification/linux-desktop-build.log"
+    ],
+    "packagedSmoke": "verification/programmer/m6-desktop-smoke.log",
+    "packagedParity": "verification/m6-package-parity.log"
+  },
+  "reviewFixes": [
+    "Positive geometric separation is not rounded into a tangent cut; exact dyadic classification and chord calculation only within arithmetic error band",
+    "Finite disjoint co-supported boundaries no longer poison valid cuts",
+    "Current document owns target/boundary identity, locks and atomic split replacement",
+    "Smoke verifier owns and terminates disposable process group, avoiding unsaved-dialog shutdown hang"
+  ],
+  "sourceFiles": [
+    {
+      "path": ".nvmrc",
+      "sha256": "4c42fb8d6334c5cdcac68b93f96c581fb83b1f58cda898cff115e5e941ef717d"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "1c30c63e711d3d7e6da581286fb1e306df36c545276227eb7729ded0e0f849e3"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "README.md",
+      "sha256": "93df4616c50af6bc1d6ae55a09eb41902c4747015457422803b096bd24bdf30f"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "4f571364010efea22677f7b7dca280358d677de1af0966d7a4842845bfd92e8f"
+    },
+    {
+      "path": "acceptance/.gitignore",
+      "sha256": "5569f0392030ebdb540ffbca7ec05b8f60d0e2403a613edf165b0f876c60481d"
+    },
+    {
+      "path": "acceptance/README.md",
+      "sha256": "95f72f9158bfe353891d092900b877bde9584d95450b170245638a522c03dea8"
+    },
+    {
+      "path": "acceptance/arc.test.ts",
+      "sha256": "649db945d31822d15c1bc49606e2ff83571672d233003e32a0265424522199c3"
+    },
+    {
+      "path": "acceptance/browser-launch.mjs",
+      "sha256": "fc07eef8d572ad27882031b412e9250c10d612034c47295aec31d060bfca6d1c"
+    },
+    {
+      "path": "acceptance/browser.mjs",
+      "sha256": "d21bfb248f8aaad00d44bbc3522d055fed1542c656c4aa20b2c482a37ed6872b"
+    },
+    {
+      "path": "acceptance/core.test.ts",
+      "sha256": "bd3585cc2a335dc5cf277f2c7144b75056fc77e9cb61ea957875f6c4db73222f"
+    },
+    {
+      "path": "acceptance/desktop.mjs",
+      "sha256": "d9d7eb7297eef9ea0ec0ae6b89f5d906f2d2b43f87edef040f85398833fb9ca5"
+    },
+    {
+      "path": "acceptance/dimension-browser.mjs",
+      "sha256": "5300bb30992bff63bfc1b054fe4bc366c9e28330b28dd41827c3f1cfa3ff96a0"
+    },
+    {
+      "path": "acceptance/dimension.test.ts",
+      "sha256": "6fc704893bf0cc027e08b54de82f0217a87a867db2dc5a551ac06fcfdc2b1c9e"
+    },
+    {
+      "path": "acceptance/dxf-encoding-browser.mjs",
+      "sha256": "060191d4d04dcd03bcf1a3abc378f33488a752b42345df9befe797bc6f5c73d6"
+    },
+    {
+      "path": "acceptance/dxf.test.ts",
+      "sha256": "a0d17e6b460ff8629321f9eb66ac00d60bb86d6d76e536e773bcd16026174c1a"
+    },
+    {
+      "path": "acceptance/external_arc.py",
+      "sha256": "92ce8c57f20ee4e57a5cc912c5e1daa18ccf227fd5baff9a16f75de16da4a47d"
+    },
+    {
+      "path": "acceptance/external_dxf.py",
+      "sha256": "8634fac2be8062e89e2673376d4b2835d19ca2209229c738d8b9b7c4f4712f2f"
+    },
+    {
+      "path": "acceptance/external_text.py",
+      "sha256": "b2b4a6d4d7ee4eee1c22a3abdd6bafba049cdd1fd98bde5b2d48047df842cd5c"
+    },
+    {
+      "path": "acceptance/external_trim.py",
+      "sha256": "028d699def40b5823e76cae286a790422f55171c06a149b2835103dafb0e2a21"
+    },
+    {
+      "path": "acceptance/fixtures/ezdxf-arc.dxf",
+      "sha256": "f3771e7f65e8f56fb4757d78779179dcd6361eda7231a8899ef37ed15b02d249"
+    },
+    {
+      "path": "acceptance/fixtures/ezdxf-text.dxf",
+      "sha256": "4007afc24b01346f34f860ab7659e2ba7acbeb056c95e80bb5da9a906c58235b"
+    },
+    {
+      "path": "acceptance/fixtures/known-geometry.dxf",
+      "sha256": "c7debbfd38a6bccb4a209ed5c3bb009efc00b5a5ed633497b00842e82cc55648"
+    },
+    {
+      "path": "acceptance/fixtures/known-geometry.expected.json",
+      "sha256": "3197356bb5b1ba68682e38b9d8d0d19c4bf07d7156f7f5002ca90c4875ca56d3"
+    },
+    {
+      "path": "acceptance/fixtures/m1-v1.cadstudio",
+      "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+    },
+    {
+      "path": "acceptance/fixtures/m2-v2.cadstudio",
+      "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+    },
+    {
+      "path": "acceptance/generate_external_arc.py",
+      "sha256": "a9b9f9bb0ace5f775caa3b00fab281fac6b05bcbb41db73faa2d61f27334d9b5"
+    },
+    {
+      "path": "acceptance/generate_external_text.py",
+      "sha256": "9f8305dfba4425998209241e355bf010050d39fe3715bdf2370e4168bf175a2b"
+    },
+    {
+      "path": "acceptance/m2-browser.mjs",
+      "sha256": "55d4e27ceaa785ec7276edce500d46598a10b9d585536ee030741a50132e766c"
+    },
+    {
+      "path": "acceptance/m2-desktop.mjs",
+      "sha256": "d0c66f7ab556f8aba2009a5a3def6cbfb5d8234992fccc2e6b78cb36872db1ea"
+    },
+    {
+      "path": "acceptance/m3-desktop.mjs",
+      "sha256": "de23a1901682ddd2ccf1cd48bb7cd47332a6f1033f8e63d2d1b54e4d6c405dbb"
+    },
+    {
+      "path": "acceptance/m4-browser.mjs",
+      "sha256": "01631b6a9c611ae24c1d390bec0ea5a340e356cdfd214c98efd195c271c6c396"
+    },
+    {
+      "path": "acceptance/m4-desktop.mjs",
+      "sha256": "a6d3b990ed1e59e6392af2e915c005cedceb6415f388cc685890bc99e93a81d9"
+    },
+    {
+      "path": "acceptance/m4-history-cap.mjs",
+      "sha256": "6718267abf7359e065df27193aa629aeb46284a3281782badef3f0871df746c7"
+    },
+    {
+      "path": "acceptance/m4-interactive.mjs",
+      "sha256": "cf172547590fa0c1e8906e5609b7a38d6234e7ae25baf322f5a4efe96aff31f9"
+    },
+    {
+      "path": "acceptance/m5-desktop.mjs",
+      "sha256": "cf3a1fed2b6e4ea7c35461898da6625f1fa6dc503cfd986cf1212b26cf773f5c"
+    },
+    {
+      "path": "acceptance/m6-desktop.mjs",
+      "sha256": "82df4fedd88845b0abc3e5183fb7d8bb8050d62189caea4eb02adbfff935cc2a"
+    },
+    {
+      "path": "acceptance/measure_arc.py",
+      "sha256": "77b8420c3ad04c2e8c76053fc11cc6eaeaffdb12cc19d085be5c01d0637b2521"
+    },
+    {
+      "path": "acceptance/measure_pdf.py",
+      "sha256": "561fba5cb01d152bf86201b3586e4b5dcd1eec80537347426f93dd0560db2516"
+    },
+    {
+      "path": "acceptance/measure_text.py",
+      "sha256": "f79a8fb6d959cbae1be805ab67928044f9cc8b30631b91a105a830791aa2f08f"
+    },
+    {
+      "path": "acceptance/migration.test.ts",
+      "sha256": "5ed6c85b688baabb2d986bc09d6f843fb9e292f2d61aa7b348d1d05d5b6deba6"
+    },
+    {
+      "path": "acceptance/package-lock.json",
+      "sha256": "6f1848445f60c1aff3790d83db85561f7f7ed293ceb9e1afcf18128d6ec4df0e"
+    },
+    {
+      "path": "acceptance/package.json",
+      "sha256": "2d4da73fc5ea5df2d2b1b20fc445e541edfa32fc334dbb54d04b1d6f7f370c34"
+    },
+    {
+      "path": "acceptance/plan.json",
+      "sha256": "eb27d36ad053f055e15b764e700f27350bdbfdb60781871ac8fd01dba5bdbec6"
+    },
+    {
+      "path": "acceptance/plot.test.ts",
+      "sha256": "c7412b49905c1112c3c0d37750356bf2bc91f1c63e4d3559b35795cb69f7758a"
+    },
+    {
+      "path": "acceptance/properties-browser.mjs",
+      "sha256": "aa6e5a94f258c6329966f0cc5cf3525062926f3e1523879eca12eab9389f8404"
+    },
+    {
+      "path": "acceptance/properties.test.ts",
+      "sha256": "1c3934462b31ff109cfefb03ff0465ac1dab9078f888888f8defbe6f796affd4"
+    },
+    {
+      "path": "acceptance/region-browser.mjs",
+      "sha256": "a81e2c17dcba57c5a415ad8f0ccdef623bd253301db090747597b3f33c14dd94"
+    },
+    {
+      "path": "acceptance/region.test.ts",
+      "sha256": "e929e91e4a239108952f2b130dd039eddb9caba4d32b3506cce8d0f9dae12f66"
+    },
+    {
+      "path": "acceptance/render-arc.ts",
+      "sha256": "3257f4ed674088647e3ca40e36fbdf6ca8323e62765f52ffe8df00bc05210d25"
+    },
+    {
+      "path": "acceptance/render-pdf.ts",
+      "sha256": "8d18e540788aa0f8c980d6047f3a585b8ac9df450abe9be74bb38ca514d0132d"
+    },
+    {
+      "path": "acceptance/render-svg.mjs",
+      "sha256": "d6ad371672aa1d97412335304180120a455f1a08cbf2ede25581e3a0ed9b0d19"
+    },
+    {
+      "path": "acceptance/render-text-svg.mjs",
+      "sha256": "9b7228498b9fa946ef2cd57cedbed26606beeec80c327f550f9cbc7ade7a5fb2"
+    },
+    {
+      "path": "acceptance/render-text.ts",
+      "sha256": "05887eb80f0dad6eb8704c9912e11278984c3420ed3e40148b8e8cd3e4340ca3"
+    },
+    {
+      "path": "acceptance/requirements.txt",
+      "sha256": "e5c3c47f23d93e761687789fbe6e5b13528a0157df997455568dd90ec73d9676"
+    },
+    {
+      "path": "acceptance/snap.test.ts",
+      "sha256": "2a9177295d4f0bcd29357093dc4ea70c147ca4d4c3f6afadd6128c8737e10d16"
+    },
+    {
+      "path": "acceptance/text-browser.mjs",
+      "sha256": "d2bdad8c41e8fe5c44aa2217bbbadda1493debc3134f4d1e7c5a6060d6ac0042"
+    },
+    {
+      "path": "acceptance/text.test.ts",
+      "sha256": "c72e1538ebbca0367bffc355bc389b2b26e5cddaf4f0b6eb4660ba6711dd639d"
+    },
+    {
+      "path": "acceptance/transforms.test.ts",
+      "sha256": "715191ab15b57b460e17f03d33f65387f9511b2363449ae33586e65a6d527c2a"
+    },
+    {
+      "path": "acceptance/trim-browser.mjs",
+      "sha256": "f860bae9e71f647c301b80be3cbe0d5828c8f474830d1c31ddce841b0fe7ce5a"
+    },
+    {
+      "path": "acceptance/trim-extend.test.ts",
+      "sha256": "2b76bd215df6ce020e79c96274901e4f8a57976b3402446aa5f0a1eed68daec3"
+    },
+    {
+      "path": "desktop/main.cjs",
+      "sha256": "75dbd5e9c801648ca165d1d6398acb44ddb1973c21b199c65b5ad0d3d07c23f1"
+    },
+    {
+      "path": "desktop/preload.cjs",
+      "sha256": "484800919d005241a5976fd1aac4413881b96d04c36dd709e11a2d7942b81050"
+    },
+    {
+      "path": "index.html",
+      "sha256": "277c791f74f4b5c4bc74a6a28622a48291a229c92a2646ebcb5c91eafb9458d9"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "9957ed9e7ff5d1053b2473be23fcde763bf2917dbb8aa92c35cb4e6c11ff2ab5"
+    },
+    {
+      "path": "package.json",
+      "sha256": "ce204c7ffbdb9863a0df2b0845582181cf8ad3abcf1aba07c8f62fb04dd2628e"
+    },
+    {
+      "path": "scripts/smoke-desktop.mjs",
+      "sha256": "db450f705f43b0b19d897e44c181726d0b535dc2d3e0f3a4fe7ebffb87ce1a58"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5dafecdb70a5a31d36f8ee55a734570b6625ca1cdbb44bb7f9e3578cd5d8cac8"
+    },
+    {
+      "path": "src/app.ts",
+      "sha256": "9f16938e5479db659abd3bdabb18fb1490e32ec2256dc64fcf81cc67771fe4df"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "e482410d698ccb92e38b5a01250451b51611fbc823b2eb39f9275734162ff587"
+    },
+    {
+      "path": "src/command-input.ts",
+      "sha256": "27c8a30cbf40b249158f3d0841a26e8e746edfe7d3506b470c6c942bbd22c04d"
+    },
+    {
+      "path": "src/dimensions.ts",
+      "sha256": "fe10481f2510934a1f284c65655b23b86fd1ae520bbfe678d3a490da16604f56"
+    },
+    {
+      "path": "src/dxf.ts",
+      "sha256": "d49a852026930b956f7e35d74e6972503b0cf784d216ee8a098c04a78c5ddcfb"
+    },
+    {
+      "path": "src/edge-edits.ts",
+      "sha256": "57d9bf3ac5ebd347c4de0985620785cb5b9101362f44e764091f821fdb431cc0"
+    },
+    {
+      "path": "src/font-assets.browser.ts",
+      "sha256": "1b0d16650eebca579ae513c51ae200569f59fb8d1f06290d90c8d5ebc5c59ef5"
+    },
+    {
+      "path": "src/font-assets.node.mjs",
+      "sha256": "adf560e1d6f40f3405cab59eae73c5feb535118c1e01e9ed7e486937a0eb790f"
+    },
+    {
+      "path": "src/fontkit-modular.d.ts",
+      "sha256": "784afe21880192d2430a88574ab525c282148d95155ffe59e86c20ab7627d6fb"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "106c0b28db8f45522b0afea26955b90a5bee4556c22d71bf67c58beda4f4ce71"
+    },
+    {
+      "path": "src/plot.ts",
+      "sha256": "67bde219b9aa7c15e2ee6c945959aeace267ee1a7ae79eac9a5f97c64060abae"
+    },
+    {
+      "path": "src/properties-editor.ts",
+      "sha256": "6a92def6edaf94694d8f62c242cef3eabaae9a2cfdcc9a2a3f31c48275f16b14"
+    },
+    {
+      "path": "src/selection.ts",
+      "sha256": "7ee6a3dd2283573c8408844eec23c78f911a3d6d766812481fb72c4f195fca28"
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "9188b1b59e90936f514a2c7f553bc5325b67f5dcbdc3e8a23877ef33608871d7"
+    },
+    {
+      "path": "src/typography.ts",
+      "sha256": "6b5af24182996e099a6f53292d2d196071ae3b6753e9b7e69b3367494a0a23fc"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "tests/cad.test.ts",
+      "sha256": "202e3739de31853806e48cff39c4407b6aff67ee84e98e4f5f01306bc7a74ba3"
+    },
+    {
+      "path": "tests/dimensions.test.ts",
+      "sha256": "49673c401dd80d12c04466136872b5f5d1560023e4249ecf8162ff8fa5d39bcf"
+    },
+    {
+      "path": "tests/drafting.test.ts",
+      "sha256": "c774313c424f4171f7af785d8f015970ea7f564a26a894e6108743ce5a753d6e"
+    },
+    {
+      "path": "tests/edge-edits.test.ts",
+      "sha256": "c01b9ba861351444058d43e7c414c02d88de62a510947baffbd2ed02113f8587"
+    },
+    {
+      "path": "tests/exchange.test.ts",
+      "sha256": "f195e1dc4eb7c0a62978c4a7e32a6ca04d9db262eae1b10275d4c6c59a90dbb1"
+    },
+    {
+      "path": "tests/selection.test.ts",
+      "sha256": "fe68f20505a17b7bcd61389563c39a56a75b56cf5fc89acc151dbb0be9226599"
+    },
+    {
+      "path": "tests/text.test.ts",
+      "sha256": "dff31fbe0ede43222b115c551791da7bcaaa3d798f5e92c6fe1d91b09a8fbde5"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "9d437833b5e771f6bb6f3c2dca749311c723cf4fa7af649aeb7c6e1e72021e31"
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "10f66b465e10eb0143c4070c999ce476f35ca2ee72e93907d0e7df1a1a278c7a"
+    }
+  ],
+  "packagedArtifacts": [
+    {
+      "path": "release/CAD Studio-darwin-arm64/CAD Studio.app/Contents/Resources/app.asar",
+      "sha256": "bf21d77618759eff7a18289e36863ba9b0e0c92811b5452add3aecf356633921"
+    },
+    {
+      "path": "release/CAD Studio-linux-arm64/resources/app.asar",
+      "sha256": "71f898c04d5ea0c92dbbf50c90bcc61c1e1a4868a19a53c1e8844d20a500988d"
+    }
+  ],
+  "limitations": [
+    "No full AutoCAD feature parity or production-readiness claim",
+    "Polyline targets, Quick mode, edge extrapolation and 3D projection pending",
+    "Unresolved near-parallel, overlapping and sub-precision angular intervals fail explicitly; no arbitrary-precision construction claim",
+    "Browser save handles and native save dialogs mocked; desktop IPC/filesystem real",
+    "Linux arm64 under Xvfb with test-only --no-sandbox; physical Linux desktop and OSsandbox unverified",
+    "WebKit launch SIGBUS unresolved; Windows and physical printer unverified"
+  ]
+}

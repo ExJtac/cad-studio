@@ -534,8 +534,8 @@
     {
       "id": "edit.trim-extend",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Compute intersections and retain intended curve intervals; handle tangency and no-intersection cases.",
       "referenceCommands": [
         {
@@ -549,7 +549,14 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m6-checkpoint.json",
+        "acceptance/trim-extend.test.ts",
+        "acceptance/trim-browser.mjs",
+        "acceptance/external_trim.py"
+      ],
+      "implementedScope": "Planar Standard-style finite boundaries (line/circle/arc/straight polyline edges); line/arc trim and extension, circle-to-arc trim, picked intervals and split identity, atomic history and explicit failures. Polyline targets, Quick mode, extrapolation and 3D projection remain pending."
     },
     {
       "id": "edit.offset",
@@ -1682,11 +1689,16 @@
     {
       "id": "platform.desktop-linux",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Build and test packaged Linux application on an actual Linux runner.",
       "referenceCommands": [],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m6-checkpoint.json",
+        "progress/linux-verification.json"
+      ],
+      "implementedScope": "Linux arm64 package built with pinned toolchain on Debian12 container;84 combined source tests, actual Trim mouse workflow and real IPC native save/reopen under Xvfb. Test-only --no-sandbox; normal OS sandbox, physical window manager and other architectures unverified."
     },
     {
       "id": "platform.offline",
@@ -1961,7 +1973,82 @@
         }
       ],
       "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.trim-extend-quick",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Quick trimming/extension uses all applicable drawing boundaries, repeated target selection, fence/lasso and explicit erase-on-untrimmable behavior.",
+      "referenceCommands": [
+        {
+          "name": "TRIM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "EXTEND",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "TRIMEXTENDMODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-52B3803E-FADC-4D7B-9BF2-A176C7FB7535.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.boundary-extrapolation",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Optional natural boundary extension distinguishes finite edges from their unbounded supporting line, circle or ellipse; polyline edges retain their component semantics.",
+      "referenceCommands": [
+        {
+          "name": "EDGEMODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-ED7D2A22-0C65-49C3-A58E-D10A3BECBE57.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "TRIM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "EXTEND",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.trim-extend-projection",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Distinguish true 3D intersection, current-UCS XY projection and current-view projection when trimming or extending.",
+      "referenceCommands": [
+        {
+          "name": "PROJMODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-8735A062-2688-44A7-809A-9883761533F9.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "TRIM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "EXTEND",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T18:24:48.341400+00:00"
+  "reviewedAt": "2026-11-28T18:41:15.834854+00:00"
 }

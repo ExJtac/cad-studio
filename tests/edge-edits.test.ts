@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { History, type Point, type Shape } from "../src/cad.ts";
+import { chooseExtendEndpoint, extendGeometry, trimGeometry } from "../src/edge-edits.ts";
+
+const p = (x: number, y: number): Point => ({ x, y });
+const line = (x: number, y: number, x2: number, y2: number) => ({ kind: "line", start: p(x, y), end: p(x2, y2) } as const);
+const circle = (x: number, y: number, radius: number) => ({ kind: "circle", center: p(x, y), radius } as const);
+const arc = (startAngle: number, sweepAngle: number, radius = 5) => ({ kind: "arc", center: p(0, 0), radius, startAngle, sweepAngle } as const);
+
+test("middle TRIM leaves the outside pieces and finite boundaries do not extrapolate", () => {
+  for (const scale of [1, 1e-8, 1e100]) {
+    const target = line(0, 0, 10 * scale, 0);
+    const a = line(3 * scale, -scale, 3 * scale, scale);
+    const b = line(7 * scale, -scale, 7 * scale, scale);
+    const disjoint = line(20 * scale, 0, 30 * scale, 0);
+    const pieces = trimGeometry(target, [disjoint, b, a], p(5 * scale, 0));
+    assert.deepEqual(pieces, [line(0, 0, 3 * scale, 0), line(7 * scale, 0, 10 * scale, 0)]);
+    assert.throws(() => trimGeometry(target, [a], p(3 * scale, 0)), /pick is on a cutting boundary/i);
+    assert.throws(() => trimGeometry(target, [line(3 * scale, scale, 3 * scale, 2 * scale)], p(5 * scale, 0)), /do not cut/);
+    assert.throws(() => trimGeometry(target, [line(8 * scale, 0, 12 * scale, 0)], p(5 * scale, 0)), /Coincident.*overlap/);
+  }
+  const closed: Shape = { kind: "polyline", points: [p(2, -1), p(8, -1), p(8, 1), p(2, 1)], closed: true };
+  assert.deepEqual(trimGeometry(line(0, 0, 10, 0), [closed], p(5, 0)), [line(0, 0, 2, 0), line(8, 0, 10, 0)]);
+  assert.throws(() => trimGeometry(line(-2, 0, 2, 0), [line(0, 1, 1, 1 + Number.EPSILON)], p(0, 0)), /near-parallel/);
+});
+
+test("line and circle tangency distinguishes exact touch, two roots and a representably positive gap", () => {
+  const boundary = circle(0, 0, 1);
+  assert.deepEqual(trimGeometry(line(-2, 1, 2, 1), [boundary], p(-1, 1)), [line(0, 1, 2, 1)]);
+  const gap = 1.000000000000001;
+  assert.throws(() => trimGeometry(line(-2, gap, 2, gap), [boundary], p(-1, gap)), /do not cut/);
+  const inside = 0.999999999999999;
+  assert.equal(trimGeometry(line(-2, inside, 2, inside), [boundary], p(0, inside)).length, 2);
+  assert.deepEqual(trimGeometry(line(-1, 7, 7, 1), [circle(0, 0, 5)], p(0, 6.25)), [line(3, 4, 7, 1)]);
+  const touchingArc = arc(270, 180, 1);
+  assert.throws(() => trimGeometry(touchingArc, [circle(2, 1e-8, 1)], p(1, -1)), /do not cut/);
+  assert.deepEqual(trimGeometry(touchingArc, [circle(2, 0, 1)], p(1, -1)), [arc(0, 90, 1)]);
+});
+
+test("circular TRIM uses directed angular intervals, retains wraps and validates co-supported boundaries", () => {
+  const target = circle(0, 0, 5);
+  assert.deepEqual(trimGeometry(target, [line(0, -6, 0, 6)], p(5, 0)), [arc(90, 180)]);
+  assert.deepEqual(trimGeometry(target, [line(0, -6, 0, 6)], p(-5, 0)), [arc(270, 180)]);
+  assert.throws(() => trimGeometry(target, [line(-6, 5, 6, 5)], p(5, 0)), /two distinct/);
+  assert.throws(() => trimGeometry(target, [circle(0, 0, 5)], p(5, 0)), /Coincident/);
+  assert.deepEqual(trimGeometry(arc(270, 180), [arc(100, 80), line(0, 0, 10, 0)], p(2, -4)), [arc(0, 90)]);
+});
+
+test("EXTEND chooses nearest eligible forward hit and preserves line/arc type", () => {
+  const vertical = (x: number) => line(x, -2, x, 2);
+  const target = line(0, 0, 10, 0);
+  assert.equal(chooseExtendEndpoint(target, p(9, 0)), "end");
+  assert.throws(() => chooseExtendEndpoint(target, p(5, 0)), /equally close/);
+  assert.deepEqual(extendGeometry(target, [vertical(18), vertical(12), vertical(8)], "end"), line(0, 0, 12, 0));
+  assert.deepEqual(extendGeometry(target, [vertical(-18), vertical(-12), vertical(8)], "start"), line(-12, 0, 10, 0));
+  assert.throws(() => extendGeometry(target, [vertical(10), vertical(8)], "end"), /No forward/);
+  assert.deepEqual(extendGeometry(arc(350, 100), [line(0, 0, -10, 0), line(0, 0, 0, -10)], "end"), arc(350, 190));
+  assert.deepEqual(extendGeometry(arc(350, 100), [line(0, 0, -10, 0), line(0, 0, 0, -10)], "start"), arc(270, 180));
+  assert.throws(() => extendGeometry(circle(0, 0, 5), [vertical(10)], "end"), /lines or arcs/);
+});
+
+test("History owns target and boundary identity, splitting and rollback", () => {
+  const history = new History();
+  const crossing = { id: "cuts", name: "Cuts", color: "#115533", visible: true, locked: false };
+  const target = { ...line(0, 0, 10, 0), id: "target", layerId: "0" };
+  history.execute([
+    { type: "put-layer", layer: crossing },
+    { type: "add", entity: target },
+    { type: "add", entity: { ...line(3, -2, 3, 2), id: "vertical-a", layerId: crossing.id } },
+    { type: "add", entity: { ...line(7, -2, 7, 2), id: "vertical-b", layerId: crossing.id } },
+    { type: "put-layer", layer: { ...crossing, locked: true } },
+  ]);
+  const initial = history.document;
+  const cut = { type: "trim", targetId: target.id, boundaryIds: ["target", "vertical-a", "vertical-b"], pick: p(5, 0) } as const;
+  assert.throws(() => history.execute(cut), /new entity ID/);
+  assert.throws(() => history.execute({ ...cut, splitId: target.id }), /Duplicate entity ID/);
+  assert.throws(() => history.execute({ ...cut, boundaryIds: [target.id] }), /other visible boundary/);
+  assert.equal(history.document, initial);
+  history.execute({ ...cut, splitId: "new piece" });
+  assert.deepEqual(history.document.entities.slice(0, 2), [
+    { ...line(0, 0, 3, 0), id: "target", layerId: "0" },
+    { ...line(7, 0, 10, 0), id: "new piece", layerId: "0" },
+  ]);
+  assert.equal(history.undo(), true);
+  assert.equal(history.document, initial);
+  history.execute({ type: "put-layer", layer: { ...crossing, visible: false } });
+  assert.throws(() => history.execute({ ...cut, splitId: "new piece" }), /hidden layer/);
+});

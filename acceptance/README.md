@@ -46,3 +46,14 @@ M3 targeted browser tests: `node acceptance/text-browser.mjs`, `node acceptance/
 M4 browser checks: `node acceptance/m4-browser.mjs`, `node acceptance/m4-interactive.mjs`, and `node acceptance/m4-history-cap.mjs`; packaged desktop: `node acceptance/m4-desktop.mjs`. Set `CAD_BROWSER=firefox` or `CAD_BROWSER=webkit` to use a Playwright engine (install matching assets with `acceptance/node_modules/.bin/playwright install firefox webkit`). `CAD_BROWSER_PATH` overrides the selected executable. On the tested macOS 14.2 arm64 host Playwright WebKit 26.0 build 2248 failed to launch with SIGBUS, with cause unresolved; this is not an application failure. Browser tests mock the save picker and writes; desktop tests stub the OS save dialog while using real IPC and filesystem.
 
 M5 independent tests: `node --experimental-strip-types --test acceptance/*.test.ts`; browser: `node acceptance/region-browser.mjs` and `node acceptance/properties-browser.mjs` (`CAD_BROWSER=firefox` selects Firefox). Packaged macOS: `node acceptance/m5-desktop.mjs`. Browser save picker and desktop OS dialog are stubbed; packaged desktop IPC and filesystem are real. Real window blur and physical pointer cancellation during selection remain unverified.
+
+M6 source and independent DXF controls: `node --experimental-strip-types --test acceptance/*.test.ts` generates `verification/trim-circle-control.dxf`; then run `acceptance/.venv/bin/python acceptance/external_trim.py`. Browser pointer workflow: `node acceptance/trim-browser.mjs` (or `CAD_BROWSER=firefox`). Packaged macOS: `node acceptance/m6-desktop.mjs`.
+
+A separate Linux arm64 test ran in a resource-limited Debian 12 container from `node@sha256:9f6d5975c7dca860947d3915877f85607946403fc55349f39b4bc3688448bb6e`, Node 22.22.2 and npm 10.9.7, with Xvfb. To reproduce in a disposable isolated container, copy source and acceptance files excluding host `node_modules` and `.venv`, install the Debian packages `xvfb xauth libgtk-3-0 libnss3 libasound2 libgbm1 libx11-xcb1 libatk-bridge2.0-0 libdrm2 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libxkbcommon0 libcups2 libpango-1.0-0 libcairo2 libatspi2.0-0`, run root `npm ci`, `npm ci --prefix acceptance`, and `npm run build:desktop`. From the Linux work directory run:
+
+```sh
+node --experimental-strip-types --test acceptance/*.test.ts
+CAD_DESKTOP_PATH="$PWD/release/CAD Studio-linux-arm64/CAD Studio" CAD_TEST_NO_SANDBOX=1 xvfb-run -a node acceptance/m6-desktop.mjs
+```
+
+The Linux test ran as container root with `--no-sandbox` for the test launch; it does not verify the operating-system sandbox, a physical display/window manager, or other Linux architectures. Native save dialog was stubbed; application IPC and filesystem writes were real. No OS or global runtime settings are changed by these instructions.

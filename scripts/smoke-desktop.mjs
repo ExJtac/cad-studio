@@ -8,10 +8,11 @@ import { once } from 'node:events';
 const executable = process.argv[2];
 if (!executable) throw new Error('Provide the path to the packaged executable.');
 const profile = await mkdtemp(path.join(os.tmpdir(), 'cad-studio-smoke-'));
+const ownsProcessGroup = process.platform !== 'win32';
 const child = spawn(executable, ['--remote-debugging-port=0', `--user-data-dir=${profile}`], {
-  stdio: ['ignore', 'inherit', 'pipe'],
+  stdio: ['ignore', 'inherit', 'pipe'], detached: ownsProcessGroup,
 });
-const exited = once(child, 'exit');
+const exited = once(child, 'exit').then(() => undefined, () => undefined);
 let socket;
 try {
   const debuggerUrl = await new Promise((resolve, reject) => {
@@ -64,9 +65,14 @@ try {
     if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
     return result.result.value;
   };
-  const mouse = (type, position, buttons) => call('Input.dispatchMouseEvent', {
-    type, ...position, buttons, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }),
+  const mouse = (type, position, buttons, modifiers = 0) => call('Input.dispatchMouseEvent', {
+    type, ...position, buttons, modifiers, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }),
   });
+  const click = async (position, modifiers = 0) => {
+    await mouse('mouseMoved', position, 0, modifiers);
+    await mouse('mousePressed', position, 1, modifiers);
+    await mouse('mouseReleased', position, 0, modifiers);
+  };
   for (let attempt = 0; attempt < 80; attempt++) {
     const ready = await evaluate('!!document.querySelector("[data-testid=tool-line]")');
     if (ready) break;
@@ -96,9 +102,7 @@ try {
     const point = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM());
     return { x: point.x, y: point.y };
   })()`);
-  await mouse('mouseMoved', arcPosition, 0);
-  await mouse('mousePressed', arcPosition, 1);
-  await mouse('mouseReleased', arcPosition, 0);
+  await click(arcPosition);
 
   const transforms = await evaluate(`(() => {
     const command = document.querySelector('#command-input');
@@ -174,10 +178,49 @@ try {
     return { before, after: document.querySelector('#edit-start').value };
   })()`);
   assert.deepEqual(edited, { before: '80, 35', after: '80, 40' });
-  console.log('PASS packaged macOS drafting, window selection, numeric Properties, undo/redo and sandboxed save bridge.');
+  const edges = await evaluate(`(() => {
+    const input = document.querySelector('#command-input');
+    const submit = text => { input.value = text; input.form.requestSubmit(); };
+    submit('line 40,-20 50,-20');
+    submit('line 43,-22 43,-18');
+    submit('line 47,-22 47,-18');
+    const items = [...document.querySelectorAll('[data-kind=line]')].slice(-3);
+    const positions = items.map(item => {
+      const path = item.querySelector('.geometry');
+      const local = path.getPointAtLength(path.getTotalLength() / 2);
+      const point = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM());
+      return { x: point.x, y: point.y };
+    });
+    return { positions, ids: items.map(item => item.dataset.entityId), count: document.querySelectorAll('[data-kind=line]').length };
+  })()`);
+  await click(edges.positions[1]);
+  await click(edges.positions[2], 8);
+  await evaluate('document.querySelector("[data-testid=tool-trim]").click()');
+  await click(edges.positions[0]);
+  const resultAfterTrim = await evaluate(`({
+    message: document.querySelector('#status').textContent,
+    count: document.querySelectorAll('[data-kind=line]').length,
+  })`);
+  assert.deepEqual(resultAfterTrim, { message: 'Target trimmed.', count: edges.count + 1 });
+  const extension = await evaluate(`(() => {
+    const input = document.querySelector('#command-input');
+    input.value = 'extend ${edges.ids[0]} end ${edges.ids[2]}';
+    input.form.requestSubmit();
+    return document.querySelector('#status').textContent;
+  })()`);
+  assert.equal(extension, 'Target extended.');
+  console.log('PASS packaged macOS drafting, window selection, numeric Properties, pointer Trim, numeric Extend, undo/redo and sandboxed save bridge.');
 } finally {
   socket?.close();
-  child.kill('SIGTERM');
-  await exited.catch(() => {});
+  if (child.pid && child.exitCode === null && child.signalCode === null) {
+    // The test profile deliberately draws unsaved geometry, so a normal close can wait on a save prompt.
+    try {
+      if (ownsProcessGroup) process.kill(-child.pid, 'SIGKILL');
+      else child.kill('SIGKILL');
+    } catch (error) {
+      if (error.code !== 'ESRCH') throw error;
+    }
+  }
+  await exited;
   await rm(profile, { recursive: true, force: true });
 }

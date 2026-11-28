@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T18:24:48.341400+00:00",
+  "updatedAt": "2026-11-28T18:41:15.834854+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M6 execution slice: planar Trim/Extend with explicit finite boundaries",
+  "currentMilestone": "M7 execution slice: analytic and polyline Offset workflows",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -64,7 +64,15 @@
     "Chrome158 and Firefox146 M5 selection/Properties workflows passed; prior Chrome workflows passed",
     "M5 packaged macOS actual drag/edit and real IPC save/reopen passed",
     "Bezier.js pinned; complete attribution verified identical in browser and packaged renderer",
-    "105 curated capabilities linked to versioned reference inventory"
+    "105 curated capabilities linked to versioned reference inventory",
+    "M6 planar Trim/Extend with finite boundaries, picked intervals and atomic split identities",
+    "Review corrected near-tangent fabricated intersections with exact binary64 fallback in arithmetic error band",
+    "84 combined source tests passed on macOS and Linux arm64; independent suite59/59",
+    "Chrome and Firefox actual Trim/Extend pointer workflows passed; independent ezdxf arc angle control passed",
+    "Final macOS and Linux arm64 package mouse Trim and native IPC save/reopen passed",
+    "10 packaged application, renderer and license files byte-match across macOS/Linux/workspace",
+    "Programmer smoke verifier now terminates its owned disposable process group; observed exit0 and no remaining test processes",
+    "108 curated capabilities recorded with explicit separate Quick/extrapolation/projection gaps"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -72,12 +80,14 @@
     "No AutoCAD reference execution yet",
     "Usage resets cannot be applied by the agents",
     "WebKit26.0 build2248 failed before app load with SIGBUS on macOS14.2; root cause unresolved",
-    "M5 actual window-blur and physical pointercancel gesture behavior unverified; headless tab switching did not produce blur"
+    "M5 actual window-blur and physical pointercancel gesture behavior unverified; headless tab switching did not produce blur",
+    "Linux test uses Debian12 arm64 container/Xvfb and test-only --no-sandbox; physical desktop/OSsandbox/other architectures unverified",
+    "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending"
   ],
   "next": [
-    "Implement bounded Standard-style Trim/Extend for lines/arcs and circle trimming using explicit finite boundaries",
-    "Independently test picked intervals, split identities, nearest forward extension, tangency and failure atomicity",
-    "Continue remaining 2D workflows, exchange and platform gaps"
+    "Implement Offset for current analytic shapes and straight polylines with explicit side/distance/topology semantics",
+    "Independently verify offset distance, corner handling, invalid/collapsed outcomes, identity/history and exchange",
+    "Continue other 2D workflows, DWG fidelity, exact3D and remaining platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -86,5 +96,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "ff63188"
+  "lastCheckpoint": "de53126"
 }

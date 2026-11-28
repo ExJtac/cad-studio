@@ -2,6 +2,7 @@ import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandida
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
+import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
 export const unitMillimetres = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 } as const;
@@ -33,6 +34,8 @@ export type CadCommand =
   | { type: "rotate"; ids: readonly string[]; base: Point; angle: number }
   | { type: "scale"; ids: readonly string[]; base: Point; factor: number }
   | { type: "edit-geometry"; id: string; geometry: Shape }
+  | { type: "trim"; targetId: string; boundaryIds: readonly string[]; pick: Point; splitId?: string }
+  | { type: "extend"; targetId: string; boundaryIds: readonly string[]; endpoint: ExtendEndpoint }
   | { type: "put-layer"; layer: Layer }
   | { type: "activate-layer"; id: string }
   | { type: "set-units"; units: Unit }
@@ -282,6 +285,29 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const updated = entity({ ...command.geometry, id: item.id, layerId: item.layerId }, document.version);
       if (JSON.stringify(item) === JSON.stringify(updated)) return document;
       return { ...document, entities: document.entities.map(candidate => candidate === item ? updated : candidate) };
+    }
+    case "trim":
+    case "extend": {
+      const target = editableEntities(new Set([command.targetId])).get(command.targetId)!;
+      const entities = new Map(document.entities.map(item => [item.id, item]));
+      const visibleLayerIds = new Set(document.layers.filter(layer => layer.visible).map(layer => layer.id));
+      const boundaryIds = new Set(command.boundaryIds);
+      boundaryIds.delete(target.id);
+      const boundaries = Array.from(boundaryIds, id => {
+        const boundary = entities.get(id);
+        if (!boundary) throw new Error(`Boundary "${id}" does not exist.`);
+        if (!visibleLayerIds.has(boundary.layerId)) throw new Error(`Boundary "${id}" is on a hidden layer.`);
+        return boundary;
+      });
+      const pieces = command.type === "trim"
+        ? trimGeometry(target, boundaries, command.pick)
+        : [extendGeometry(target, boundaries, command.endpoint)];
+      const edited: Entity[] = [{ ...pieces[0], id: target.id, layerId: target.layerId }];
+      if (pieces.length > 1) {
+        if (command.type !== "trim" || !command.splitId) throw new Error("Splitting the target requires a new entity ID.");
+        edited.push({ ...pieces[1], id: command.splitId, layerId: target.layerId });
+      }
+      return { ...document, entities: document.entities.flatMap(item => item === target ? edited : [item]) };
     }
     case "copy": {
       if (!command.copies.length) return document;

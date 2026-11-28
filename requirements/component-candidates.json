@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T18:15:22.615916+00:00",
+  "reviewedAt": "2026-11-28T18:28:58.496148+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -123,7 +123,41 @@
       ],
       "integrationStatus": "research_only_not_integrated",
       "integrationDecision": "Not selected for M6 analytic intersection slice after concrete tiny/mixed-scale probe. Future use remains possible with an explicit precision adapter.",
-      "probeEvidence": "verification/programmer/flatten-probe.log"
+      "probeEvidence": "verification/programmer/flatten-probe.log",
+      "precisionProbe": {
+        "node": "22.22.2",
+        "package": "@flatten-js/core@1.6.16",
+        "environment": "Disposable temporary install, CJS via createRequire; no production dependency added",
+        "inputs": [
+          {
+            "length": 1,
+            "height": 1
+          },
+          {
+            "length": 1e-08,
+            "height": 1e-08
+          },
+          {
+            "length": 1e-08,
+            "height": 1
+          }
+        ],
+        "operation": "F.segment(0,0,length,0).intersect(F.segment(length/2,-height,length/2,height))",
+        "expected": "One intersection at {x:length/2,y:0}",
+        "defaultTolerance": 1e-06,
+        "observedDefaultX": [
+          0.5,
+          0,
+          0
+        ],
+        "changedGlobalTolerance": 1e-16,
+        "observedChangedX": [
+          0.5,
+          5e-09,
+          5e-09
+        ],
+        "scope": "Demonstrates default absolute tolerance mismatch for these inputs only; not a general library correctness verdict"
+      }
     },
     {
       "component": "bezier-js",
@@ -146,6 +180,24 @@
         "package-lock.json",
         "verification/programmer/m5-license.log",
         "progress/m5-checkpoint.json"
+      ]
+    },
+    {
+      "component": "robust-predicates",
+      "purpose": "Candidate robust orientation/incircle classification for analytic geometry",
+      "source": "https://github.com/mourner/robust-predicates",
+      "candidateVersion": "3.0.3",
+      "versionSource": "https://registry.npmjs.org/robust-predicates/3.0.3",
+      "registryIntegrity": "sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA==",
+      "documentedLicense": "Unlicense",
+      "integrationStatus": "research_only_not_integrated",
+      "algorithmSource": "https://www.cs.cmu.edu/~quake/robust.html",
+      "coverageObservation": "Adaptive determinant predicates classify orientation/incircle relations; they do not construct exact intersection coordinates. Port documents y-down sign conventions.",
+      "remainingChecks": [
+        "Adopt only for concrete geometric classification need",
+        "Verify sign convention with independent y-up model controls",
+        "Check actual supported coordinate range and underflow/overflow behavior",
+        "Pin source/license and test caller handling separately from determinant correctness"
       ]
     }
   ]

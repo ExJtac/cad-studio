@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-28T18:41:15.834854+00:00",
+  "containerName": "cad-studio-linux-m6",
+  "containerId": "e9f787a0a7a0420b68c3ebc5f0c112f5a5465150c06c4e4a39a9cd7eb5b9e38b",
+  "purpose": "Reusable isolated local Linux verification environment for active CAD goal",
+  "image": "node@sha256:9f6d5975c7dca860947d3915877f85607946403fc55349f39b4bc3688448bb6e",
+  "imageId": "sha256:9f6d5975c7dca860947d3915877f85607946403fc55349f39b4bc3688448bb6e",
+  "os": "Debian12",
+  "architecture": "arm64",
+  "node": "22.22.2",
+  "npm": "10.9.7",
+  "resources": {
+    "cpus": 1,
+    "memoryBytes": 1610612736,
+    "pidsLimit": 256
+  },
+  "sourceMount": {
+    "host": "/Users/jamesai/Desktop/GPT Project/cad-studio",
+    "container": "/source",
+    "readOnly": true
+  },
+  "workingDirectory": "/work/cad-studio",
+  "state": "running_at_last_check_revalidate_before_reuse",
+  "setupLogs": [
+    "verification/linux-image-pull.log",
+    "verification/linux-apt-update.log",
+    "verification/linux-apt-install.log",
+    "verification/linux-packages.log",
+    "verification/linux-npm-ci.log"
+  ],
+  "reproduction": "acceptance/README.md",
+  "evidence": [
+    "verification/linux-desktop-build.log",
+    "verification/m6-linux-combined-tests.log",
+    "verification/m6-linux-desktop.log",
+    "verification/m6-package-parity.log"
+  ],
+  "limitations": [
+    "Local Linux container under Colima virtualization, not physical desktop",
+    "Xvfb virtual display; native save dialog stubbed",
+    "Test launch uses --no-sandbox; renderer Node isolation is separate from OSsandbox verification"
+  ],
+  "resumption": [
+    "Inspect this exact container before reuse; do not start a duplicate merely because a previous observation expired",
+    "Sync held source and test files only; never copy host node_modules or .venv",
+    "Use pinned npm ci when lockfile changes",
+    "Do not alter unrelated containers, images or volumes"
+  ]
+}
