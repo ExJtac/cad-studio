@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:10:20.519993+00:00",
+  "updatedAt": "2026-11-28T23:12:04.760676+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M23 verified on browser and macOS; M24 angular dimension design review",
+  "currentMilestone": "M24 implementation: three-point and curved-edge angular dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -197,9 +197,9 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Approve bounded M24 angular dimension source/layout contract and implement with independent controls",
-    "Preserve M23 fixture and exact checkpoint before native v12 changes",
-    "Continue feature inventory and remaining platform/3D/layout/annotation work"
+    "Review M24 source/layout and measurement-unit ownership during implementation",
+    "Run independent geometry, migration, browser, plotting and macOS package controls",
+    "Continue reference inventory and broader CAD functionality without parity claims"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -208,8 +208,41 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "1546351",
+  "lastCheckpoint": "25eef02",
   "activeSlice": {
+    "id": "M24",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Independent three-point and ARC/curved-polyline angular dimensions",
+      "Placement-selected complementary sectors, including reflex and either semicircle",
+      "Native v12, pointer/numeric/source Properties, transforms/Mirror/nested blocks and vector output"
+    ],
+    "contract": [
+      "Native source is discriminated points(vertex/first/second), ARC or polyline-arc; retain original source facts and independent snapshot semantics.",
+      "Placement distance determines dimension arc radius; placement ray selects the containing complementary sector. This is declared CAD Studio behavior, not a full AutoCAD quadrant-lock claim.",
+      "Zero-length or same-direction rays, center placement, on-boundary placement and indistinguishable sectors refuse atomically. Opposite rays permit either 180-degree semicircle.",
+      "A single dimensionLine segment/arc discriminant supplies every layout consumer. Remove superseded fake-line/chord representations and migrate consumers.",
+      "Measurement kind distinguishes degrees from drawing-length units. Scale preserves angular measurement while scaling geometry, gap where applicable and label height.",
+      "Readable tangent label at arc midpoint and tangent arrowheads use locally validated geometry; degree symbol must exist in the bundled font or have a verified shared vector owner.",
+      "Commands: dimangular V P1 P2 P HEIGHT; dimangular SOURCE_ID P HEIGHT [SEGMENT]. Pointer modes distinguish points from actual curved-edge selection.",
+      "Source-aware Properties, revision-owned drafts, strict all historical native migrations, immutable DWG report, mirrored nested projection and one-level Explode.",
+      "Reflected sectors retain physical meaning; original source traversal and authored bulge endpoints cannot be lost through canonicalization."
+    ],
+    "deferred": [
+      "Two-line angular source and its under-180 supporting-line/intersection policy",
+      "Circle picked-first-ray construction",
+      "Quadrant lock, text overrides, full DIMSTYLE/fit/associativity",
+      "Dimension DWG/DXF exchange",
+      "Unresolved coincident-vertex/endpoint reference semantics"
+    ],
+    "pendingReview": [
+      "Source representation and shared dimensionLine consumer audit",
+      "Independent analytic, actual browser, SVG/PDF and macOS package gates",
+      "Native v11 fixture migration and fresh genuine v12 fixture"
+    ],
+    "environment": "Host/browser/macOS only; existing Linux runtime/disk gap retained"
+  },
+  "previousSlice": {
     "id": "M23",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -235,30 +268,6 @@
       "Perdimensionextensionon/off andnonnegativefinitegap(defaulton/zero), geometricgapscaling andshortcontinuation handling",
       "Singleextensionowner foranalyticoutline/extents/snaps/selection/SVG/PDF; validateextension-localprecision",
       "Sharedsegmentprojection facts maybereusedwithBreak whilepreservingBreakpolicy"
-    ]
-  },
-  "previousSlice": {
-    "id": "M22",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "proposedScope": [
-      "Independent circle-source radius/diameter dimensions with shared measurement and layout owner",
-      "Pointer source selection and placement, numeric command, Properties, nativev10, transforms/Mirror/nestedblocks, SVG/PDF",
-      "Preserve genuinev1\u2013v9migration and immutableDWGreport; no source-associativityclaim"
-    ],
-    "pendingReview": [
-      "Linux/WebKit/package gate remains unavailable due runtime/resources"
-    ],
-    "deferred": [
-      "Arc/polyline source dimensions",
-      "Associativity, fullDIMSTYLE, fit/text overrides",
-      "DXF/DWG dimension support"
-    ],
-    "contract": [
-      "Nativev10 strict radial/diameter variant center/radius/placement/textHeight/fontId; independent source snapshot",
-      "One layout owner for numeric measurement, technicalsymbol, leader/arrows, bounds/selection and SVG/PDF",
-      "Declared CAD Studio inside/outside placement policy; exactAutoCADfit/associativity notclaimed",
-      "Circlepicker/numeric/Properties, transforms/Mirror/nestedblocks, atomicHistory and strict realv1\u2013v9migration",
-      "ActualdiameterU+2300 semanticlabel with authoredtechnicalvector because bundledfont lacks glyph"
     ]
   },
   "pendingPlatformGates": [

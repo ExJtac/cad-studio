@@ -3674,6 +3674,73 @@
         "Exactly consumed gaps do not fabricate residual arcs; genuinely short positive remainders retain local geometry validation.",
         "Circle creation does not parse hidden arc-only settings; native stored invalid extension values still reject."
       ]
+    },
+    {
+      "id": "annotation.angular-sectors",
+      "feature": "annotation.angular-construction",
+      "basis": "2027 DIMANGULAR source-mode documentation; M24 explicitly declared CAD Studio sector-placement policy",
+      "inputs": {
+        "vertex": [
+          0,
+          0
+        ],
+        "first": [
+          10,
+          0
+        ],
+        "second": [
+          0,
+          10
+        ],
+        "minorPlacement": [
+          10,
+          10
+        ],
+        "reflexPlacement": [
+          -10,
+          -10
+        ],
+        "oppositeSecond": [
+          -10,
+          0
+        ]
+      },
+      "oracle": {
+        "minorDegrees": 90,
+        "reflexDegrees": 270,
+        "oppositeRaysDegrees": 180,
+        "scaleInvariant": "Uniform geometric scaling preserves degree measurement.",
+        "arcOutline": "At dimension radius10, the 90-degree line passes through (sqrt(50),sqrt(50)); chord midpoint(5,5) is not part of the arc."
+      },
+      "checks": [
+        "No straight chord substitutes for the analytic dimension arc in display/selection/snaps/extents/SVG/PDF.",
+        "Mirror and reflected nested blocks preserve chosen physical sector and readable labels; one-level Explode retains identical layout.",
+        "ARC and signed minor/major/closed-seam bulge sources retain independent source facts.",
+        "Properties display degrees, never drawing mm/in units; degree glyph and measurement formatting share output geometry.",
+        "Tangent arrows and label projection preserve their own local geometry or refuse atomically."
+      ]
+    },
+    {
+      "id": "annotation.angular-boundaries",
+      "feature": "annotation.angular-construction",
+      "basis": "M24 explicit bounded contract and retained historical native fixtures",
+      "inputs": {
+        "zeroRay": "first equals vertex",
+        "sameDirection": "first(10,0),second(20,0)",
+        "boundaryPlacement": "placement lies on either source ray",
+        "workingControls": "90/270-degree sectors, either180-degree semicircle and representable narrow sectors"
+      },
+      "oracle": {
+        "invalid": "Refuse with actionable error while preserving original document, revision and redo.",
+        "sourceSchema": "Strict native v12 angular source variants; genuine v1\u2013v11 files migrate without rewriting retained source facts or DWG report.",
+        "uncertainty": "Derive arithmetic boundary uncertainty at owning source/sector classification; do not hide distinguishable positive slivers with arbitrary broad angle tolerance."
+      },
+      "checks": [
+        "Native trusted-object cache cannot bypass older schema restrictions.",
+        "Actual finite curved-segment picking rejects ambiguity and winning straight edges.",
+        "Numeric and pointer drafts obey same source and revision rules.",
+        "Reference coincident-endpoint semantics, circle pick and two-line constructions remain explicit unsupported scope."
+      ]
     }
   ]
 }
