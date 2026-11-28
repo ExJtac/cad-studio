@@ -3717,7 +3717,9 @@
         "Mirror and reflected nested blocks preserve chosen physical sector and readable labels; one-level Explode retains identical layout.",
         "ARC and signed minor/major/closed-seam bulge sources retain independent source facts.",
         "Properties display degrees, never drawing mm/in units; degree glyph and measurement formatting share output geometry.",
-        "Tangent arrows and label projection preserve their own local geometry or refuse atomically."
+        "Tangent arrows and label projection preserve their own local geometry or refuse atomically.",
+        "ARC signed sweep and analytic bulge sweep remain authoritative under translation; rounded world extension origins cannot redefine the measured angle.",
+        "Numeric three-point and Coordinates relative tokens follow the same sequential previous-point anchors; curved-source placement uses source center."
       ]
     },
     {

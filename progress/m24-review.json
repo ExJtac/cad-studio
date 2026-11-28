@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M24",
+  "updatedAt": "2026-11-28T23:18:24.599403+00:00",
+  "status": "implementation_review_in_progress",
+  "baselineCheckpoint": "25eef02",
+  "contractCommit": "1b0a0a6",
+  "findings": [
+    {
+      "id": "curve-boundary-roundoff",
+      "status": "fixed_coordinator_and_independent_tester_verified",
+      "rootCause": "Exact dyadic signs of projected world endpoints and placement can differ despite an authored common ARC boundary direction. Those signs selected a sector from unresolved representational error.",
+      "before": {
+        "refused": 428,
+        "incorrectlyAccepted": 84,
+        "log": "verification/coordinator/m24-boundary-review.log"
+      },
+      "after": {
+        "refused": 512,
+        "incorrectlyAccepted": 0,
+        "log": "verification/coordinator/m24-angle-review-fixed.log"
+      },
+      "fix": "Curve source boundary classification accounts for per-coordinate lattice uncertainty in direction determinants; authored three-point rays retain exact classification. Genuine off-boundary controls remain valid."
+    },
+    {
+      "id": "source-angle-reinterpretation",
+      "status": "fixed_coordinator_and_independent_tester_verified",
+      "rootCause": "Angular measurement was reconstructed from rounded world endpoints, losing the ARC snapshot\u2019s authoritative sweep.",
+      "reproduction": {
+        "source": {
+          "center": [
+            1000000,
+            1000000
+          ],
+          "radius": 1,
+          "startAngle": 0,
+          "signedSweepAngle": 0.0001
+        },
+        "placement": "source center plus radius1000000 at angle0.00005 degrees",
+        "textHeight": 100,
+        "incorrectMeasurement": 9.999823831711641e-05,
+        "relativeError": 1.76168288359424e-05
+      },
+      "beforeLog": "verification/coordinator/m24-source-angle-review.log",
+      "after": {
+        "sourceAngleCasesPassed": 30,
+        "refused": 0,
+        "log": "verification/coordinator/m24-angle-review-fixed.log"
+      },
+      "fix": "Named angular source frame separates authoritative curve angles/sweep from rounded extension-origin points. Measurement and analytic dimension arc share the same source angle; local output chord fidelity is validated.",
+      "siblingReview": {
+        "bulgeCasesPassed": 28,
+        "canonicalPrecisionRefusals": 2,
+        "log": "verification/coordinator/m24-bulge-angle-review.log"
+      }
+    },
+    {
+      "id": "nested-schema-version",
+      "status": "fixed_independent_tester_verified",
+      "rootCause": "Nested projection validation still passed an older native version literal and rejected valid angular entities.",
+      "fix": "Single currentDocumentVersion owner supplies current model, trusted cache admission, exchange validation and nested projection validation. Historical feature-version gates remain explicit.",
+      "evidence": "verification/m24-angular-final-initial.log"
+    },
+    {
+      "id": "frame-witness-arity",
+      "status": "source_refactor_reviewed",
+      "rootCause": "Angular semantic vertex/rays were selected from a precision-witness array using positional arity.",
+      "fix": "A named angular source frame owns vertex/first/second and authoritative curve angle facts. Generic witness lists remain solely geometric validation inputs."
+    },
+    {
+      "id": "relative-anchor-mismatch",
+      "status": "fix_in_progress_browser_control_pending",
+      "rootCause": "The numeric three-point command anchored all relative points to the vertex, while Coordinates followed the preceding point.",
+      "required": "Use existing sequential resolvePoints in the numeric form, matching Coordinates and other multi-point commands. Curved-source relative placement retains source center.",
+      "control": "dimangular 0,0 @10,0 @-10,10 @10,0 1 produces vertex0,0,first10,0,second0,10,placement10,10 and90 degrees."
+    }
+  ],
+  "pending": [
+    "Final full source/build gate",
+    "Actual Chrome/Firefox angular source and Properties/relative-coordinate flows",
+    "Fresh macOS package parity and native IPC",
+    "Genuine guarded native v12 fixture and historical source/report preservation"
+  ],
+  "platformLimitations": [
+    "Linux/WebKit and Linux package remain unverified after runtime failure and disk-limited isolated replacement attempt. No shared VM changes."
+  ],
+  "claim": "Bounded independent angular dimensions are under implementation; full AutoCAD parity and readiness remain unproven."
+}
