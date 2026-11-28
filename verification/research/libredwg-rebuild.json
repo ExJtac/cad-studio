@@ -1,0 +1,36 @@
+{
+  "scope": "Isolated pinned-source DWG decoder build experiment. Output is not an application dependency or distribution artifact.",
+  "sourceCommit": "43488eeb89d1d367d7e89a8e81aeb0a898aa7c2c",
+  "sourceTagObject": "b5fa37fd8fb07649fa12b9db9cd5aae05ec9213a",
+  "downloads": [
+    ["libredwg-source.tar.gz", "https://codeload.github.com/mlightcad/libredwg-web/tar.gz/43488eeb89d1d367d7e89a8e81aeb0a898aa7c2c", "bb7bb6d7926024ea26ca4dda9a8331a2e14a51f95bad57fe6bb6c429f7d2ea89"],
+    ["jsmn.tar.gz", "https://codeload.github.com/zserge/jsmn/tar.gz/85695f3d5903b1cd5b4030efe50db3b4f5f3c928", "715610f7fdbaf6aa2d90b1f3d10cc6b9e89cfb58eab74fb4c057b12fd913f993"],
+    ["sdk.tar.xz", "https://storage.googleapis.com/webassembly/emscripten-releases-builds/linux/aaa43392544d695232b70eda706d751f18980c2a/wasm-binaries-arm64.tar.xz", "d8ed075930b397d3aed8a1c7558db1918ade786349b07d5c042dfa7f65f78563"],
+    ["typescript-5.8.2.tgz", "https://registry.npmjs.org/typescript/-/typescript-5.8.2.tgz", "ef938a45323df5775664ea5d55e8bc0ab2027a40db1ff857bb957fe7bbaa4434"]
+  ],
+  "buildEnvironment": {
+    "image": "node@sha256:9f6d5975c7dca860947d3915877f85607946403fc55349f39b4bc3688448bb6e",
+    "platform": "linux/arm64",
+    "cpuLimit": 1,
+    "memoryBytes": 2147483648,
+    "memoryPlusSwapBytes": 2147483648,
+    "node": "22.22.2",
+    "emscripten": "4.0.23-git 7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "clang": "22.0.0git 5243501cca02d7e54294d4bb5de0a85b06c40b7d",
+    "binaryen": "125 f4138bbbe",
+    "typescript": "5.8.2",
+    "debianPackages": ["autoconf=2.71-3", "automake=1:1.16.5-1.3", "ca-certificates=20250419~deb12u2", "curl=7.88.1-10+deb12u15", "g++=4:12.2.0-3", "gcc=4:12.2.0-3", "git=1:2.39.5-0+deb12u3", "libc6-dev:arm64=2.36-9+deb12u14", "libtool=2.4.7-7~deb12u1", "make=4.3-4.1", "python3=3.11.2-1+b1", "texinfo=6.8-6+b1", "xz-utils=5.4.1-1+deb12u2"]
+  },
+  "memoryExperiment": {"initialMiB": 128, "maximumMiB": 256, "growth": true, "stackMiB": 5, "malloc": "mimalloc"},
+  "observedOutputSha256": {
+    "libredwg-web.js": "66c8a71170279bf033b6f6b1b1f2e29766fbc335984c7c7f33bb15b8d2c4c303",
+    "libredwg-web.wasm": "008b089099fdfe295042b638c55fbc08983f2e1be2dac44ec95b7f679726cd04",
+    "libredwg-web.d.ts": "16bbf3ac0b50d96d56a646fc9f158a8eced6a798fc01cef18d7473fda8d4833e"
+  },
+  "licenseInputs": {
+    "libredwgSource": "COPYING (GPL-3.0 text; source headers GPL-3.0-or-later)",
+    "jsmnSource": "jsmn/LICENSE (MIT; source submodule and its license are retained even though the experiment disables JSON I/O)",
+    "emscriptenSdk": ["emscripten/LICENSE", "emscripten/system/lib/compiler-rt/LICENSE.TXT", "emscripten/system/lib/libcxx/LICENSE.TXT", "emscripten/system/lib/libcxxabi/LICENSE.TXT", "emscripten/system/lib/mimalloc/LICENSE", "emscripten/cache/ports/zlib/zlib-1.3.1/LICENSE"],
+    "coverage": "Candidate license inputs from the actual build SDK and source trees. Complete linked runtime/port notice inventory and corresponding-source packaging remain separate distribution work. Presence in SDK alone does not establish linkage."
+  }
+}
