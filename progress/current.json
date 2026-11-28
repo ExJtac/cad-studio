@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:42:57.326937+00:00",
+  "updatedAt": "2026-11-28T19:43:47.436240+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M11 verified checkpoint: rounded polyline corner replacement/removal",
+  "currentMilestone": "M12 execution slice: polyline Explode",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -131,20 +131,23 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "0c5108b",
+  "lastCheckpoint": "e80c6f5",
   "activeSlice": {
-    "id": "M11",
-    "sourceStatus": "verified_checkpoint",
+    "id": "M12",
+    "sourceStatus": "implementation_in_progress_not_yet_verified",
     "contract": [
-      "Change radius or remove an arc separating straight polyline segments, preserving one polyline identity and untouched source geometry",
-      "Radius zero removes existing rounded join and extends adjacent straight segments to their supporting intersection",
-      "One/All candidate spans require explicit ownership and overlap handling before one atomic transaction",
-      "Preserve signed traversal, closed return spans, dormant source facts and truthful change/skip reports",
-      "Rounded candidate consumes original arc start/end vertices with straight neighbors; One uses canonical arc-start index, All enumerates once",
-      "No Trim adds independent replacement-radius arc while preserving original rounded source; zero No Trim remains unchanged",
-      "Cyclic seam reconstructed by owned source indices; no double deletion or arbitrary priority",
-      "Existing-arc Chamfer replacement remains separate scope"
+      "Explode selected open/closed polylines into independently editable source-layer lines and canonical CCW arcs",
+      "One atomic History transaction allocates fresh unique identities and removes source only after full validation",
+      "Shared segment owner supplies source edges; dormant open terminal bulge creates no component",
+      "Unsupported selected kinds retained with explicit report; invalid output or identity rolls back transaction",
+      "Signed major/minor curves and closing segment retain geometry; unresolved canonical precision refuses with recovery",
+      "Resulting components selected; undo restores original source identity and exact facts",
+      "Dimensions, blocks, hatches and other compound kinds remain separate scope"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Shared canonical arc representation validity and truthful precision refusal",
+      "Mixed selection reporting, ownership of resulting identities and atomic undo",
+      "Independent analytic geometry, browser pointer and native IPC evidence"
+    ]
   }
 }

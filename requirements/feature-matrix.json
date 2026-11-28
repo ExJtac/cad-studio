@@ -2266,7 +2266,22 @@
         "verification/m10-regression.log"
       ],
       "implementedScope": "Eligible straight/straight corners in open/closed mixed polylines; finite-edge fits, shared-edge conflict skips in Trim, standalone independent No Trim joins, one atomic history step. Intervening-segment replacement and angle method remain pending."
+    },
+    {
+      "id": "edit.explode",
+      "milestone": "M12",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Decompose compound entities into independently editable components while preserving supported geometry and reporting unsupported types. Polyline lines/arcs first; dimensions, blocks, hatches, regions and other kinds require separate behavior coverage.",
+      "referenceCommands": [
+        {
+          "name": "EXPLODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E98BCEF4-DED6-48A6-87EB-10FE87188083.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T19:42:57.326937+00:00"
+  "reviewedAt": "2026-11-28T19:43:47.436240+00:00"
 }

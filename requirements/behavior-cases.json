@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T19:42:57.326937+00:00",
+  "reviewedAt": "2026-11-28T19:43:47.436240+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1718,6 +1718,84 @@
         "Closed return spans and signed shallow turns retain traversal and requested radius",
         "No Trim keeps original source exact; zero No Trim preserves redo",
         "General curved operands and existing-arc Chamfer remain separate gaps"
+      ]
+    },
+    {
+      "id": "explode.signed-polyline-components",
+      "feature": "edit.explode",
+      "basis": "Analytic signed semicircle and major circular segment; independent DXF consumer",
+      "inputs": {
+        "openVertices": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "bulge": 1
+          },
+          {
+            "point": [
+              10,
+              0
+            ],
+            "bulge": 0
+          },
+          {
+            "point": [
+              20,
+              0
+            ],
+            "bulge": 0.75
+          }
+        ]
+      },
+      "oracle": {
+        "components": [
+          {
+            "kind": "arc",
+            "center": [
+              5,
+              0
+            ],
+            "radius": 5,
+            "startAngle": 180,
+            "sweepAngle": 180
+          },
+          {
+            "kind": "line",
+            "start": [
+              10,
+              0
+            ],
+            "end": [
+              20,
+              0
+            ]
+          }
+        ]
+      },
+      "checks": [
+        "Fresh component identities retain source layer; unrelated shapes exact",
+        "Open terminal dormant0.75 creates no closing arc",
+        "Negative1 reverses to upper semicircle canonical start0 sweep180",
+        "Bulge2 has center5,-3.75 radius6.25 and lower major sweep; verify midpoint and endpoints independently",
+        "Closed final edge included once",
+        "Undo restores original source and dormant data exactly",
+        "Failed conversion leaves document and redo unchanged; no flattening or silent omission"
+      ]
+    },
+    {
+      "id": "explode.atomic-selection-and-precision",
+      "feature": "edit.explode",
+      "basis": "CAD Studio explicit transaction/report policy and representation fidelity",
+      "checks": [
+        "Mixed unsupported shapes remain with a specific report",
+        "Valid multiple polylines explode in one undoable action",
+        "Generated duplicate IDs or invalid canonical arcs prevent all source deletion",
+        "Locked/hidden sources honor existing editing policy",
+        "Actual browser action selects output pieces for subsequent independent edit",
+        "Large/shallow curves accepted only when standalone ARC represents them faithfully; include ordinary and tiny representable controls",
+        "DXF roundtrip preserves independent component curve geometry; no claim of exact binary source endpoint preservation for derived canonical arcs"
       ]
     }
   ]
