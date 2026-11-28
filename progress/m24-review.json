@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "milestone": "M24",
-  "updatedAt": "2026-11-28T23:18:24.599403+00:00",
-  "status": "implementation_review_in_progress",
+  "updatedAt": "2026-11-28T23:24:16.084463+00:00",
+  "status": "verified_browser_macos_linux_pending",
   "baselineCheckpoint": "25eef02",
   "contractCommit": "1b0a0a6",
   "findings": [
@@ -69,17 +69,25 @@
     },
     {
       "id": "relative-anchor-mismatch",
-      "status": "fix_in_progress_browser_control_pending",
+      "status": "fixed_actual_chrome_firefox_verified",
       "rootCause": "The numeric three-point command anchored all relative points to the vertex, while Coordinates followed the preceding point.",
       "required": "Use existing sequential resolvePoints in the numeric form, matching Coordinates and other multi-point commands. Curved-source relative placement retains source center.",
-      "control": "dimangular 0,0 @10,0 @-10,10 @10,0 1 produces vertex0,0,first10,0,second0,10,placement10,10 and90 degrees."
+      "control": "dimangular 0,0 @10,0 @-10,10 @10,0 1 produces vertex0,0,first10,0,second0,10,placement10,10 and90 degrees.",
+      "evidence": [
+        "verification/m24-browser-relative.log",
+        "verification/m24-firefox.log"
+      ]
+    },
+    {
+      "id": "included-cardinal-overflow",
+      "status": "fixed_programmer_and_independent_tester_verified",
+      "rootCause": "A reflex angular arc had finite endpoints, midpoint and label but an included cardinal overflowed, leaking infinity into drawing extents.",
+      "fix": "Validate only included arc cardinals through the owning local projection check. A comparable large finite arc remains supported; no blanket full-circle cutoff.",
+      "evidence": "verification/m24-cardinal.log"
     }
   ],
   "pending": [
-    "Final full source/build gate",
-    "Actual Chrome/Firefox angular source and Properties/relative-coordinate flows",
-    "Fresh macOS package parity and native IPC",
-    "Genuine guarded native v12 fixture and historical source/report preservation"
+    "Linux/WebKit and Linux package remain unavailable"
   ],
   "platformLimitations": [
     "Linux/WebKit and Linux package remain unverified after runtime failure and disk-limited isolated replacement attempt. No shared VM changes."

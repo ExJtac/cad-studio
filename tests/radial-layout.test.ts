@@ -19,10 +19,10 @@ test("coarse coordinates cannot silently distort linear annotation ink", () => {
 test("exact oblique alignment creates no spurious extensions and overflow is rejected", () => {
   const collinear = dimensionFromPoints("aligned",p(1000,1000),p(1003,1004),p(1006,1008),1);
   assert.deepEqual(dimensionLayout(collinear).extensions,[]);
-  assert.deepEqual(dimensionLayout(collinear).line,[collinear.start,collinear.end]);
+  assert.deepEqual(dimensionLayout(collinear).dimensionLine,{kind:"segment",start:collinear.start,end:collinear.end});
   const start = p(1e308,0), end = p(1.1e308,0);
   assert.throws(() => dimensionLayout(dimensionFromPoints("aligned",start,end,p(-1e308,1e307),1e306)),/coordinate precision/);
-  assert.equal(dimensionLayout(dimensionFromPoints("aligned",start,end,p(1e308,1e307),1e306)).line[0].y,1e307);
+  assert.equal(dimensionLayout(dimensionFromPoints("aligned",start,end,p(1e308,1e307),1e306)).dimensionLine.start.y,1e307);
 });
 
 test("strict current-version primitive trust cannot admit v11 sources in version 10", () => {

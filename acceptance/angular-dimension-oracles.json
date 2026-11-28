@@ -1,0 +1,31 @@
+{
+  "scope": "M24 independent three-point and curved-source angular snapshots",
+  "threePoint": {
+    "vertex": [0, 0], "first": [10, 0], "second": [0, 10],
+    "cases": [
+      {"placement": [10, 10], "degrees": 90},
+      {"placement": [-10, -10], "degrees": 270}
+    ],
+    "oppositeRays": {"first": [10, 0], "second": [-10, 0], "placements": [[0, 10], [0, -10]], "degrees": 180}
+  },
+  "polylineChord": {
+    "start": [0, 0], "end": [10, 0],
+    "cases": [
+      {"bulge": 0.5, "sourceAngleDegrees": 106.26020470831197},
+      {"bulge": -0.5, "sourceAngleDegrees": 106.26020470831197},
+      {"bulge": 2, "sourceAngleDegrees": 253.73979529168807},
+      {"bulge": -2, "sourceAngleDegrees": 253.73979529168807}
+    ]
+  },
+  "controls": [
+    "same direction, zero reference, placement on boundary and center placement reject without consuming redo",
+    "near-boundary distinct sector and translated sliver preserve real geometry or explicitly refuse precision loss",
+    "source snapshot survives source edit or deletion, undo and redo",
+    "1-based selected finite curved polyline segment including closed seam retains signed source",
+    "mirror and nested blocks preserve physical sector; scale preserves angle while scaling positions and annotation",
+    "analytic circular dimension arc selected/intersected and SVG/PDF output shows arc ink where chord has none",
+    "degree glyph and readable label, tangent arrow direction, native v11 fixture and immutable DWG report migration"
+  ],
+  "deferred": ["two-line angular construction", "circle-pick construction", "quadrant locking", "DIMSTYLE and overrides", "AutoCAD runtime equivalence"],
+  "platformLimit": "Linux M24 package and WebKit remain unverified after M21b environment failure unless separately restored."
+}

@@ -1,10 +1,10 @@
-import { radialSourceWitnesses, transformRadialSource } from "./radial-source.ts";
+import { transformRadialSource } from "./radial-source.ts";
 import { ellipsePointAt, isFullEllipse, normalizeEllipseParameter } from "./ellipse.ts";
 import { alongAxis } from "./analytic.ts";
 import { angleComponents, readableAngle } from "./angles.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
-import { dimensionLayout, isRadialDimension } from "./dimensions.ts";
+import { dimensionFramePoints, dimensionLayout, isRadialDimension } from "./dimensions.ts";
 import { arcEndAngle, arcPointAt } from "./geometry.ts";
 import { reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
 import { layoutText, textFramePoints } from "./typography.ts";
@@ -87,20 +87,35 @@ export function transformPrimitive(
     }
     case "dimension": {
       const changed = {placement:project(item.placement),textHeight:item.textHeight*factor};
-      const result = isRadialDimension(item)
-        ? {...item,...changed,source:transformRadialSource(item.source,project,mapAngle,factor,handedness),
-          extension:{...item.extension,gap:item.extension.gap*factor}}
-        : {...item,...changed,start:project(item.start),end:project(item.end),...(item.mode === "linear" ? {angle:mapAngle(item.angle)%180} : {})};
-      if (reflection && isRadialDimension(item) && isRadialDimension(result)) {
-        const [oldCenter,...oldPoints] = radialSourceWitnesses(item.source);
-        const [newCenter,...newPoints] = radialSourceWitnesses(result.source);
+      let result: typeof item;
+      if (item.mode === "angular") {
+        const {source} = item;
+        if (source.kind === "points") {
+          result = {...item,...changed,source:{kind:"points",vertex:project(source.vertex),first:project(source.first),second:project(source.second)}};
+        } else {
+          const transformed = transformRadialSource(source,project,mapAngle,factor,handedness);
+          if (transformed.kind === "circle") throw new Error("Angular source must preserve its arc.");
+          result = {...item,...changed,source:transformed};
+        }
+      } else if (isRadialDimension(item)) {
+        result = {...item,...changed,source:transformRadialSource(item.source,project,mapAngle,factor,handedness),
+          extension:{...item.extension,gap:item.extension.gap*factor}};
+      } else {
+        result = {...item,...changed,start:project(item.start),end:project(item.end),
+          ...(item.mode === "linear" ? {angle:mapAngle(item.angle)%180} : {})};
+      }
+      if (reflection && "source" in item) {
+        const [oldCenter,...oldPoints] = dimensionFramePoints(item);
+        const [newCenter,...newPoints] = dimensionFramePoints(result);
         reflection.verifySegment(oldCenter,item.placement,newCenter,result.placement);
         for (const [index,point] of oldPoints.entries()) {
           reflection.verifySegment(oldCenter,point,newCenter,newPoints[index]);
         }
       }
-      if (reflection && Math.abs(dimensionLayout(result).measurement / dimensionLayout(item).measurement - 1) > reflectionPrecision) {
-        throw new Error(reflectionPrecisionError);
+      if (reflection || item.mode === "angular") {
+        const expected = dimensionLayout(item).measurement;
+        const actual = dimensionLayout(result).measurement;
+        if (Math.abs(actual/expected-1) > reflectionPrecision) throw new Error(reflectionPrecisionError);
       }
       return result;
     }

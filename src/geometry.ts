@@ -1,12 +1,13 @@
 import { ellipseExtentPoints, ellipseMidpoint, ellipsePointAt, ellipseQuadrants, ellipseRelativePointAt, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import type { Point, Shape } from "./cad.ts";
 import { midpoint } from "./analytic.ts";
-import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
+import { angleComponents, cardinalAngles, includesArcAngle, normalizeAngle } from "./angles.ts";
 import { layoutText } from "./typography.ts";
-import { dimensionLayout, isRadialDimension } from "./dimensions.ts";
+import { dimensionFramePoints, dimensionLayout, isRadialDimension } from "./dimensions.ts";
 import { polylineArcQuadrants, polylineSegments, straightPolyline, type PolylineSegment } from "./polyline.ts";
 
 export type Arc = Extract<Shape, { kind: "arc" }>;
+export type ArcOutline = Arc & Readonly<{ start: Point; end: Point }>;
 
 export function samePoint(a: Point, b: Point) {
   return a.x === b.x && a.y === b.y;
@@ -45,10 +46,6 @@ export function arcEndpoints(shape: Arc): readonly [Point, Point] {
   return [arcPointAt(shape, 0), arcPointAt(shape, 1)];
 }
 
-export function includesArcAngle(arc: Arc, angle: number): boolean {
-  return normalizeAngle(angle - arc.startAngle) <= arc.sweepAngle;
-}
-
 function quadrantPositions(shape: Extract<Shape, { kind: "arc" | "circle" }>): readonly Point[] {
   return cardinalAngles.filter(angle => shape.kind !== "arc" || includesArcAngle(shape, angle))
     .map(angle => pointOnCircle(shape.center, shape.radius, angle));
@@ -62,7 +59,7 @@ export type OutlinePrimitive =
   | Ellipse
   | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean; filled?: true }>
   | Extract<Shape, { kind: "circle" }>
-  | (Arc & Readonly<{ start: Point; end: Point }>)
+  | ArcOutline
   | Readonly<{ kind: "glyphs"; paths: ReturnType<typeof layoutText>["paths"] }>
   | Readonly<{ kind: "curve-path"; segments: readonly PolylineSegment[]; closed: boolean }>;
 
@@ -83,9 +80,10 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
       return [{ ...shape, start, end }];
     }
     case "dimension": {
-      const { line, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
+      const { dimensionLine, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
       return [
-        ...[line, ...extensions].map((points): OutlinePrimitive => ({ kind: "path", points, closed: false })),
+        dimensionLine.kind === "arc" ? dimensionLine : {kind:"path",points:[dimensionLine.start,dimensionLine.end],closed:false},
+        ...extensions.map((points): OutlinePrimitive => ({kind:"path",points,closed:false})),
         ...arcExtensions,
         ...arrows.map((points): OutlinePrimitive => ({ kind: "path", points, closed: true, filled: true })),
         { kind: "glyphs", paths: label.paths },
@@ -107,8 +105,10 @@ export function extentPoints(shape: Shape): readonly Point[] {
       return [min, max];
     }
     case "dimension": {
-      const { line, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
-      return [...line,...extensions.flat(),...arcExtensions.flatMap(arc=>[arc.start,arc.end,...quadrantPositions(arc)]),...arrows.flat(),label.min,label.max];
+      const { dimensionLine, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
+      const lineExtents = dimensionLine.kind === "arc" ? quadrantPositions(dimensionLine) : [];
+      return [dimensionLine.start,dimensionLine.end,...lineExtents,...extensions.flat(),
+        ...arcExtensions.flatMap(arc=>[arc.start,arc.end,...quadrantPositions(arc)]),...arrows.flat(),label.min,label.max];
     }
     case "circle":
     case "arc": return curveExtrema(shape);
@@ -160,13 +160,21 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
       return [{ mode: "insertion", point: shape.position }];
     case "dimension": {
       const layout = dimensionLayout(shape);
+      const {dimensionLine} = layout;
+      const ends = candidates("endpoint",[dimensionLine.start,dimensionLine.end]);
+      if (dimensionLine.kind === "arc") {
+        const [vertex,...origins] = dimensionFramePoints(shape);
+        return [...ends,...candidates("node",[vertex,origins[0],origins.at(-1)!]),
+          ...candidates("center",[dimensionLine.center]),...candidates("midpoint",[arcPointAt(dimensionLine,0.5)]),
+          ...candidates("quadrant",quadrantPositions(dimensionLine))];
+      }
       if (isRadialDimension(shape)) return [
-        ...candidates("center",[layout.radialCenter!]),
-        ...candidates("endpoint",[...layout.line,...layout.arrows.map(arrow=>arrow[0]),...layout.arcExtensions.flatMap(arc=>[arc.start,arc.end])]),
+        ...ends,...candidates("center",[layout.center!]),
+        ...candidates("endpoint",[...layout.arrows.map(arrow=>arrow[0]),...layout.arcExtensions.flatMap(arc=>[arc.start,arc.end])]),
         ...candidates("midpoint",layout.arcExtensions.map(arc=>arcPointAt(arc,0.5))),
         ...candidates("quadrant",layout.arcExtensions.flatMap(quadrantPositions)),
       ];
-      return [...candidates("node",[shape.start,shape.end]),...candidates("endpoint",layout.line)];
+      return [...candidates("node",dimensionFramePoints(shape)),...ends];
     }
   }
 }

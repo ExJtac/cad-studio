@@ -1,5 +1,5 @@
-import { normalizeAngle } from "./angles.ts";
-import { arcEndpoints, direction, includesArcAngle, samePoint } from "./geometry.ts";
+import { includesArcAngle, normalizeAngle } from "./angles.ts";
+import { arcEndpoints, direction, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
 import { alongAxis, cross, difference, dot, exactDelta, finite, lattice, latticeLength, lineFrame, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments } from "./polyline.ts";

@@ -1,4 +1,3 @@
-import { radialSourceWitnesses } from "./radial-source.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import { affineAdd, affineDelta, affineKey, affinePoint, affineTransformOffset, roundedPoint, type AffinePoint } from "./block-placement.ts";
 import { blockDefinitionById } from "./block-graph.ts";
@@ -6,7 +5,7 @@ import { ellipsePointAt, isFullEllipse } from "./ellipse.ts";
 import { difference, finite, GeometryDomainError } from "./analytic.ts";
 import { angleComponents } from "./angles.ts";
 import type { BlockDefinition, BlockInstance, CadDocument, Entity, Point, PrimitiveEntity } from "./cad.ts";
-import { dimensionLayout, isRadialDimension } from "./dimensions.ts";
+import { dimensionFramePoints, dimensionLayout } from "./dimensions.ts";
 import { arcPointAt, extentPoints, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { polylineSegments } from "./polyline.ts";
 import { transformPrimitive } from "./transform.ts";
@@ -136,17 +135,14 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
       }
     }
   } else if (original.kind === "dimension" && member.kind === "dimension") {
-    if (isRadialDimension(original) && isRadialDimension(member)) {
-      const [oldCenter,...oldPoints] = radialSourceWitnesses(original.source);
-      const [newCenter,...newPoints] = radialSourceWitnesses(member.source);
-      vector(oldCenter,original.placement,newCenter,member.placement);
-      for (const [index,point] of oldPoints.entries()) vector(oldCenter,point,newCenter,newPoints[index]);
-      for (let index=1;index<oldPoints.length;index++) vector(oldPoints[0],oldPoints[index],newPoints[0],newPoints[index]);
-    } else if (!isRadialDimension(original) && !isRadialDimension(member)) {
-      vector(original.start,original.end,member.start,member.end);
-      vector(original.start,original.placement,member.start,member.placement);
-    }
-    if (Math.abs(dimensionLayout(member).measurement / (dimensionLayout(original).measurement * scale) - 1) > relativePrecision) {
+    const [oldOrigin,...oldPoints] = dimensionFramePoints(original);
+    const [newOrigin,...newPoints] = dimensionFramePoints(member);
+    vector(oldOrigin,original.placement,newOrigin,member.placement);
+    for (const [index,point] of oldPoints.entries()) vector(oldOrigin,point,newOrigin,newPoints[index]);
+    for (let index=1;index<oldPoints.length;index++) vector(oldPoints[0],oldPoints[index],newPoints[0],newPoints[index]);
+    const sourceMeasure = dimensionLayout(original);
+    const expected = sourceMeasure.measurement * (sourceMeasure.measurementUnit === "degrees" ? 1 : scale);
+    if (Math.abs(dimensionLayout(member).measurement / expected - 1) > relativePrecision) {
       throw new BlockPlacementError(precisionError);
     }
   } else if (original.kind === "text" && member.kind === "text") {

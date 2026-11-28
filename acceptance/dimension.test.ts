@@ -10,7 +10,7 @@ test('3-4-5 dimension measurements and projected line directions',()=>{
  const horizontal=dimensionLayout({...base,mode:'linear',angle:0});
  const vertical=dimensionLayout({...base,mode:'linear',angle:90});
  near(aligned.measurement,5);near(horizontal.measurement,3);near(vertical.measurement,4);
- near(horizontal.line[0].y,horizontal.line[1].y);near(vertical.line[0].x,vertical.line[1].x);
+ assert.equal(horizontal.dimensionLine.kind,'segment');assert.equal(vertical.dimensionLine.kind,'segment');near(horizontal.dimensionLine.start.y,horizontal.dimensionLine.end.y);near(vertical.dimensionLine.start.x,vertical.dimensionLine.end.x);
 });
 test('dimension nonassociative geometry transforms and history',()=>{
  const h=new History();h.execute({type:'add',entity:{...base,mode:'linear',angle:0}});

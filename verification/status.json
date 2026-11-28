@@ -973,5 +973,37 @@
       "Radial annotations are nonassociative source snapshots; true AutoCAD DIMSTYLE, fit and runtime equivalence remain unverified",
       "Native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m24": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "angular sectors and migration",
+        "evidence": "verification/m24-angular-held.log, verification/m24-regression.log, verification/m24-cardinal.log",
+        "details": "245 independent and 347 combined source tests: 90/270 and opposite 180, signed ARC/polyline minor/major, independent edit/delete snapshots, invalid/redo, tiny and translated boundaries, huge finite arc versus overflowing included cardinal, v11 migration and immutable DWG report."
+      },
+      {
+        "area": "physical geometry and nested blocks",
+        "evidence": "verification/m24-angular-svg-final.log, verification/m24-angular-pdf-final.log, verification/m24-angular-final-initial.log",
+        "details": "Actual 254dpi Chrome SVG and Poppler PDF show analytic arc at (10,10) and empty chord-only point; reflected nested block retains sector and exact layout after one-level Explode."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m24-browser-properties-final.log, verification/m24-firefox.log, verification/m24-desktop.log",
+        "details": "Chrome and Firefox actual curved seam and four-pointer selection, numeric and sequential relative command/Coordinates parity, actual angular arc Properties/undo. Packaged macOS point and curved-seam angular dimensions v12 real IPC save/reopen; OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "sector precision and block projection",
+        "evidence": "verification/m24-boundary-initial.log, verification/m24-source-angle-initial.log, verification/m24-nested.log, verification/m24-angular-held.log",
+        "details": "Boundary ray uncertainty is refused, ARC source angle remains authoritative or explicitly refuses, v12 angular block projection works, and included overflow cardinal is rejected."
+      }
+    ],
+    "unverified": [
+      "Linux M24 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; prior M21a Linux evidence remains separate",
+      "Two-line and circle-pick angular workflows, quadrant lock, DIMSTYLE and overrides remain future scope",
+      "Exact AutoCAD runtime equivalence, native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

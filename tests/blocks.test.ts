@@ -24,7 +24,7 @@ test("one named definition projects and redefines all persistent instances", () 
     { type: "define-block", blockId: "door", name: "Door", basePoint: point(5, 7), sourceIds: ["line", "circle"] },
     { type: "add-many", entities: [instance("a", point(100, 200), 90, 2), instance("b", point(-10, 0), 0, 0.5)] },
   ]);
-  assert.equal(history.document.version, 11);
+  assert.equal(history.document.version, 12);
   const before = history.document;
   assert.deepEqual(parseDocument(serializeDocument(before)), before);
   const projected = (id: string) => projectedEntities(history.document).find(group => group.owner.id === id)!;

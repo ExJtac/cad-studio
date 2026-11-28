@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:12:04.760676+00:00",
+  "updatedAt": "2026-11-28T23:24:16.084463+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M24 implementation: three-point and curved-edge angular dimensions",
+  "currentMilestone": "M24 browser/macOS checkpoint verified; remaining angular source design review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -164,7 +164,10 @@
     "Guarded genuineM22v10Historyproducerfixture preserves originalv9DWGreport",
     "M23 source-span snapshots for ARC and signed curved polyline radial dimensions, including closed seams and editable arc gap",
     "M23 combined332/332 source tests, Chrome/Firefox actual source/Properties workflows and fresh macOS package IPC save/reopen passed",
-    "M23 source boundary review1248/1248 and nested signed-bulge controls8/8; genuine nativev11 fixture and unchanged DWG report preserved"
+    "M23 source boundary review1248/1248 and nested signed-bulge controls8/8; genuine nativev11 fixture and unchanged DWG report preserved",
+    "M24 three-point and curved-edge angular dimensions preserve authoritative source angle and true arc layout across shared consumers",
+    "M24 combined347/347, Chrome/Firefox relative/Properties flows, actual macOS v12 IPC and SVG/PDF arc-versus-chord controls passed",
+    "M24 guarded genuine nativev12 fixture preserves all angular source variants and exact prior DWG report;534 held input hashes verified"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -197,9 +200,9 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review M24 source/layout and measurement-unit ownership during implementation",
-    "Run independent geometry, migration, browser, plotting and macOS package controls",
-    "Continue reference inventory and broader CAD functionality without parity claims"
+    "Review and implement circle-picked and two-line angular source semantics",
+    "Preserve M24 source/package/native fixture checkpoint before v13 changes",
+    "Continue broader CAD inventory and implementation"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -211,7 +214,7 @@
   "lastCheckpoint": "25eef02",
   "activeSlice": {
     "id": "M24",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Independent three-point and ARC/curved-polyline angular dimensions",
       "Placement-selected complementary sectors, including reflex and either semicircle",
@@ -236,9 +239,7 @@
       "Unresolved coincident-vertex/endpoint reference semantics"
     ],
     "pendingReview": [
-      "Source representation and shared dimensionLine consumer audit",
-      "Independent analytic, actual browser, SVG/PDF and macOS package gates",
-      "Native v11 fixture migration and fresh genuine v12 fixture"
+      "Linux/WebKit and Linux package remain unavailable"
     ],
     "environment": "Host/browser/macOS only; existing Linux runtime/disk gap retained"
   },
@@ -285,6 +286,11 @@
       "milestone": "M23",
       "scope": "Linux/WebKit and Linux package arc/polyline radial dimensions",
       "record": "progress/m23-checkpoint.json"
+    },
+    {
+      "milestone": "M24",
+      "scope": "Linux/WebKit and Linux package angular dimensions",
+      "record": "progress/m24-checkpoint.json"
     }
   ]
 }

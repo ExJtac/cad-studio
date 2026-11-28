@@ -8,6 +8,10 @@ export function normalizeAngle(degrees: number): number {
   return angle === 360 || angle === 0 ? 0 : angle;
 }
 
+export function includesArcAngle(arc: Readonly<{startAngle: number; sweepAngle: number}>, angle: number): boolean {
+  return normalizeAngle(angle - arc.startAngle) <= arc.sweepAngle;
+}
+
 export function angleComponents(degrees: number): Point {
   const angle = normalizeAngle(degrees);
   switch (angle) {
@@ -21,8 +25,6 @@ export function angleComponents(degrees: number): Point {
     }
   }
 }
-
-
 
 export function readableAngle(degrees: number): number {
   const angle = normalizeAngle(degrees);

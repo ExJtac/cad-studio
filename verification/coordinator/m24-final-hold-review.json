@@ -1,0 +1,13 @@
+{
+  "sourceHoldFiles": 534,
+  "sourceHoldMismatches": [],
+  "asarSha256": "522132eb610042fa0f5a87ad000f0caa5daf01beda26df6f5e5abbb3104efaf3",
+  "matchesProgrammerDigest": true,
+  "nativeFixtureSha256": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3",
+  "dwgReportPreserved": true,
+  "angularSourceKinds": [
+    "points",
+    "arc",
+    "polyline-arc"
+  ]
+}

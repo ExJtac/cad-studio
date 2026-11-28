@@ -1,9 +1,10 @@
-import { defaultRadialExtension, radialArcExtensions, radialSourceFrame, type RadialArcExtension, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
+import { defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import { exactDelta, latticeLength, radialSide, roundoff } from "./analytic.ts";
 import { diameterSign, diameterSymbolCost, layoutDiameterLabel } from "./diameter-label.ts";
 import { LayoutCache } from "./layout-cache.ts";
-import { angleComponents, readableAngle } from "./angles.ts";
+import { angleComponents, cardinalAngles, includesArcAngle, normalizeAngle, readableAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
+import type { ArcOutline } from "./geometry.ts";
 import { CAD_TEXT_FONT, glyphPathCost, layoutText, type TextStyle } from "./typography.ts";
 
 type LabelFacts = Readonly<{ placement: Point; textHeight: number; fontId: typeof CAD_TEXT_FONT }>;
@@ -14,27 +15,33 @@ export type LinearDimensionStyle = LabelFacts & Readonly<{ start: Point; end: Po
 );
 export type RadialMode = "radius" | "diameter";
 export type RadialDimensionStyle = LabelFacts & Readonly<{ mode: RadialMode; source: RadialSource; extension: RadialExtensionStyle }>;
-export type DimensionStyle = LinearDimensionStyle | RadialDimensionStyle;
+export type AngularSource =
+  | Readonly<{ kind: "points"; vertex: Point; first: Point; second: Point }>
+  | Exclude<RadialSource, { kind: "circle" }>;
+export type AngularDimensionStyle = LabelFacts & Readonly<{ mode: "angular"; source: AngularSource }>;
+export type DimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle;
 export function isRadialDimension(style: DimensionStyle): style is RadialDimensionStyle {
   return style.mode === "radius" || style.mode === "diameter";
 }
 
 export type DimensionOrientation = "aligned" | "horizontal" | "vertical";
 type Segment = readonly [Point, Point];
+const segmentLine = ([start,end]: Segment) => ({kind:"segment",start,end} as const);
 type Triangle = readonly [Point, Point, Point];
 type DimensionLayout = Readonly<{
   measurement: number;
-  radialCenter?: Point;
-  line: Segment;
+  measurementUnit: "drawing" | "degrees";
+  center?: Point;
+  dimensionLine: Readonly<{ kind: "segment"; start: Point; end: Point }> | ArcOutline;
   extensions: readonly Segment[];
-  arcExtensions: readonly RadialArcExtension[];
+  arcExtensions: readonly ArcOutline[];
   arrows: readonly Triangle[];
   label: TextStyle & ReturnType<typeof layoutText>;
 }>;
 
 const cache = new LayoutCache<DimensionStyle, DimensionLayout>(2 * 1024 * 1024);
 const dimensionDigits = 10;
-const dimensionLabelSymbols = "0123456789.e+-R";
+const dimensionLabelSymbols = "0123456789.e+-R°";
 
 export function dimensionLabelGlyphBudget(): number {
   const worstSymbol = Math.max(...Array.from(dimensionLabelSymbols, text => glyphPathCost(layoutText({
@@ -156,18 +163,173 @@ function radialLayout(style: RadialDimensionStyle): DimensionLayout {
   const position = checkedOffset(placement,{x:-writing.y,y:writing.x},textHeight*0.35);
   const numeric = numberLabel(measurement);
   const labelStyle = {position,text:diameter ? diameterSign+numeric : "R"+numeric,height:textHeight,rotation,handedness:1 as const,fontId};
-  return {measurement,radialCenter:center,line,extensions:[],arcExtensions,arrows,label:placedLabel(labelStyle,diameter ? numeric : undefined)};
+  return {measurement,measurementUnit:"drawing",center,dimensionLine:segmentLine(line),extensions:[],arcExtensions,arrows,label:placedLabel(labelStyle,diameter ? numeric : undefined)};
+}
+
+export function dimensionFramePoints(style: DimensionStyle): readonly Point[] {
+  if (!("source" in style)) return [style.start,style.end];
+  const source = style.source;
+  if (source.kind === "points") return [source.vertex,source.first,source.second];
+  return radialSourceWitnesses(source);
+}
+
+export function angularDimensionFromSource(
+  source: AngularSource, placement: Point, textHeight: number,
+): AngularDimensionStyle & { kind: "dimension" } {
+  const snapshot = source.kind === "points"
+    ? {...source,vertex:{...source.vertex},first:{...source.first},second:{...source.second}}
+    : source.kind === "polyline-arc"
+      ? {...source,start:{...source.start},end:{...source.end}}
+      : {...source,center:{...source.center}};
+  const dimension = {kind:"dimension",mode:"angular",source:snapshot,placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
+  dimensionLayout(dimension);
+  return dimension;
+}
+
+type ExactRay = ReturnType<typeof exactDelta>;
+const exactCross = (a: ExactRay,b: ExactRay) => a.x*b.y-a.y*b.x;
+const exactDot = (a: ExactRay,b: ExactRay) => a.x*b.x+a.y*b.y;
+const leftNormal = (axis: Point): Point => ({x:-axis.y,y:axis.x});
+
+function exactTurn(a: ExactRay,b: ExactRay): number {
+  const cross = exactCross(a,b);
+  const dot = exactDot(a,b);
+  // Shift both products equally before converting to Number. Keep subnormal
+  // angular ratios where possible without overflowing large coordinate lattices.
+  const bits = (cross < 0n ? -cross : cross).toString(2).length;
+  const dotBits = (dot < 0n ? -dot : dot).toString(2).length;
+  const shift = BigInt(Math.max(0,Math.max(bits,dotBits)-1000));
+  const scaled = (value: bigint) => value < 0n ? -Number((-value)>>shift) : Number(value>>shift);
+  return normalizeAngle(Math.atan2(scaled(cross),scaled(dot))*(180/Math.PI));
+}
+
+type AngularFrame = Readonly<{
+  vertex: Point;
+  first: Point;
+  second: Point;
+  curve?: Readonly<{firstAngle: number; secondAngle: number; signedSweep: number}>;
+}>;
+
+function angularFrame(source: AngularSource): AngularFrame {
+  if (source.kind === "points") return source;
+  const {center,span} = radialSourceFrame(source);
+  if (!span) throw new Error("Angular dimension needs an arc span.");
+  const forward = span.sourceStartsAtCcwStart;
+  const [first,second] = forward ? [span.start,span.end] : [span.end,span.start];
+  const firstAngle = source.kind === "arc" ? source.startAngle : forward ? span.ccwStart : span.ccwEnd;
+  const signedSweep = source.kind === "arc" ? source.signedSweepAngle : 4*Math.atan(source.bulge)*(180/Math.PI);
+  const secondAngle = normalizeAngle(firstAngle+signedSweep);
+  return {vertex:center,first,second,curve:{firstAngle,secondAngle,signedSweep}};
+}
+
+function unresolvedCurveBoundary(vertex: Point, endpoint: Point, pick: Point): boolean {
+  const ray = subtract(endpoint,vertex);
+  const arm = subtract(pick,vertex);
+  const rayLength = Math.hypot(ray.x,ray.y);
+  const armLength = Math.hypot(arm.x,arm.y);
+  const a = {x:ray.x/rayLength,y:ray.y/rayLength};
+  const b = {x:arm.x/armLength,y:arm.y/armLength};
+  // Curve endpoints and a placement computed along their supporting radius
+  // can land on adjacent coordinate lattice points. Bound that rounding per
+  // determinant term, so an unrelated large coordinate does not erase a sliver.
+  const error = (value: number,origin: number,length: number) =>
+    4*Number.EPSILON*(Math.abs(value)/length+Math.abs(origin)/length);
+  const ax = error(endpoint.x,vertex.x,rayLength), ay = error(endpoint.y,vertex.y,rayLength);
+  const bx = error(pick.x,vertex.x,armLength), by = error(pick.y,vertex.y,armLength);
+  const uncertainty = ax*Math.abs(b.y)+ay*Math.abs(b.x)+bx*Math.abs(a.y)+by*Math.abs(a.x)+ax*by+ay*bx;
+  return dot(a,b) > 0 && Math.abs(a.x*b.y-a.y*b.x) <= uncertainty;
+}
+
+function angularLayout(style: AngularDimensionStyle): DimensionLayout {
+  const {vertex,first,second,curve} = angularFrame(style.source);
+  const {placement,textHeight,fontId} = style;
+  if (![vertex,first,second,placement].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
+    throw new Error(precisionMessage);
+  }
+  const zero = {x:0,y:0};
+  const a = curve ? exactDelta(angleComponents(curve.firstAngle),zero) : exactDelta(first,vertex);
+  const b = curve ? exactDelta(angleComponents(curve.secondAngle),zero) : exactDelta(second,vertex);
+  const pick = exactDelta(placement,vertex);
+  if (!exactDot(a,a) || !exactDot(b,b)) throw new Error("Angular dimension rays must differ from the vertex.");
+  if (!exactDot(pick,pick)) throw new Error("Angular dimension placement must differ from the vertex.");
+  const determinant = exactCross(a,b);
+  const side = curve
+    ? Math.sign(curve.signedSweep)*(Math.abs(curve.signedSweep) < 180 ? 1 : Math.abs(curve.signedSweep) > 180 ? -1 : 0)
+    : Number(determinant > 0n) - Number(determinant < 0n);
+  if (side === 0 && exactDot(a,b) > 0n) throw new Error("Angular dimension rays must point in different directions.");
+  const fromFirst = exactCross(a,pick);
+  const beforeSecond = exactCross(pick,b);
+  const curveBoundary = curve &&
+    (unresolvedCurveBoundary(vertex,first,placement) || unresolvedCurveBoundary(vertex,second,placement));
+  if (curveBoundary || (!fromFirst && exactDot(a,pick) > 0n) || (!beforeSecond && exactDot(b,pick) > 0n)) {
+    throw new Error("Place the angular dimension inside a sector, away from its boundary rays.");
+  }
+  const firstSector = side < 0 ? fromFirst > 0n || beforeSecond > 0n : fromFirst > 0n && beforeSecond > 0n;
+  const [startOrigin,endOrigin] = firstSector ? [first,second] : [second,first];
+  const arm = subtract(startOrigin,vertex);
+  const endArm = subtract(endOrigin,vertex);
+  const startAngle = curve ? firstSector ? curve.firstAngle : curve.secondAngle
+    : normalizeAngle(Math.atan2(arm.y,arm.x)*(180/Math.PI));
+  const firstSweep = curve ? (curve.signedSweep > 0 ? curve.signedSweep : 360+curve.signedSweep) : exactTurn(a,b);
+  const secondSweep = curve ? (curve.signedSweep < 0 ? -curve.signedSweep : 360-curve.signedSweep) : exactTurn(b,a);
+  const sweepAngle = firstSector ? firstSweep : secondSweep;
+  const openSweep = firstSector ? secondSweep : firstSweep;
+  const radius = Math.hypot(placement.x-vertex.x,placement.y-vertex.y);
+  const chordLength = 2*Math.sin(Math.min(sweepAngle,openSweep)*(Math.PI/360));
+  const endAngle = normalizeAngle(startAngle+sweepAngle);
+  if (!(sweepAngle > 0 && sweepAngle < 360 && chordLength > 0) || endAngle === startAngle) throw new Error(precisionMessage);
+  const startAxis = angleComponents(startAngle);
+  const endAxis = angleComponents(endAngle);
+  const start = checkedOffset(vertex,startAxis,radius);
+  const end = checkedOffset(vertex,endAxis,radius);
+  const startLength = Math.hypot(arm.x,arm.y);
+  const endLength = Math.hypot(endArm.x,endArm.y);
+  const actualChord = subtract(end,start);
+  const midTangent = leftNormal(angleComponents(startAngle+sweepAngle/2));
+  const expectedChord = curve ? {x:midTangent.x*chordLength,y:midTangent.y*chordLength} : {
+    x:endArm.x/endLength-arm.x/startLength,
+    y:endArm.y/endLength-arm.y/startLength,
+  };
+  if (equal(start,end) || !Number.isFinite(startLength) || !Number.isFinite(endLength) ||
+      Math.hypot(actualChord.x/radius-expectedChord.x,actualChord.y/radius-expectedChord.y) > chordLength*Math.sqrt(Number.EPSILON)) {
+    throw new Error(precisionMessage);
+  }
+  const dimensionLine = {kind:"arc",center:vertex,radius,startAngle,sweepAngle,start,end} as const;
+  for (const angle of cardinalAngles) {
+    if (includesArcAngle(dimensionLine,angle)) checkedOffset(vertex,angleComponents(angle),radius);
+  }
+  const extensions: Segment[] = [];
+  if (startLength !== radius && !equal(startOrigin,start)) extensions.push([startOrigin,start]);
+  if (endLength !== radius && !equal(endOrigin,end)) extensions.push([endOrigin,end]);
+
+  // Tangent arrow length is bounded by the angular span at each endpoint.
+  const arrowLength = Math.min(textHeight*0.55,radius*Math.min(sweepAngle*(Math.PI/720),0.25));
+  if (!(arrowLength*0.3 > 0)) throw new Error(precisionMessage);
+  const arrow = (tip: Point,axis: Point,sign: number): Triangle => {
+    const base = checkedOffset(tip,leftNormal(axis),sign*arrowLength);
+    return [tip,checkedOffset(base,axis,arrowLength*0.3),checkedOffset(base,axis,-arrowLength*0.3)];
+  };
+  const middleAngle = normalizeAngle(startAngle+sweepAngle/2);
+  const middleAxis = angleComponents(middleAngle);
+  const middle = checkedOffset(vertex,middleAxis,radius);
+  const label = placedLabel({
+    position:checkedOffset(middle,middleAxis,textHeight*0.35),
+    text:numberLabel(sweepAngle)+"°",height:textHeight,rotation:readableAngle(middleAngle+90),handedness:1,fontId,
+  });
+  return {measurement:sweepAngle,measurementUnit:"degrees",dimensionLine,extensions,arcExtensions:[],
+    arrows:[arrow(start,startAxis,1),arrow(end,endAxis,-1)],label};
 }
 
 export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   const cached = cache.get(style);
   if (cached) return cached;
   if (!Number.isFinite(style.textHeight) || style.textHeight <= 0) throw new Error("Dimension text height must be positive.");
-  const radial = isRadialDimension(style);
-  const result = radial ? radialLayout(style) : linearLayout(style);
-  const anchors = !radial ? [style.start,style.end,style.placement] : [
-    style.source,style.extension,style.placement,
-    ...(style.source.kind === "polyline-arc" ? [style.source.start,style.source.end] : [style.source.center]),
+  const result = style.mode === "angular" ? angularLayout(style) :
+    isRadialDimension(style) ? radialLayout(style) : linearLayout(style);
+  const anchors: readonly object[] = [
+    style.placement,
+    ...("source" in style ? [style.source,...Object.values(style.source).filter(value => typeof value === "object")] : [style.start,style.end]),
+    ...(isRadialDimension(style) ? [style.extension] : []),
   ];
   if (Object.isFrozen(style) && anchors.every(Object.isFrozen)) cache.set(style,result,4096+glyphPathCost(result.label.paths));
   return result;
@@ -250,5 +412,5 @@ function linearLayout(style: LinearDimensionStyle): DimensionLayout {
     text: numberLabel(measurement), height: textHeight, rotation, handedness: 1 as const, fontId: style.fontId,
   };
   const label = placedLabel(labelStyle);
-  return {measurement,line,extensions,arcExtensions:[],arrows,label};
+  return {measurement,measurementUnit:"drawing",dimensionLine:segmentLine(line),extensions,arcExtensions:[],arrows,label};
 }

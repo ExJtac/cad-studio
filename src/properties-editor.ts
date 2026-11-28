@@ -1,5 +1,5 @@
 import type { RadialSource } from "./radial-source.ts";
-import { isRadialDimension } from "./dimensions.ts";
+import { type AngularSource } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
@@ -143,13 +143,15 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
       break;
     }
     case "dimension": {
-      if (isRadialDimension(item)) {
-        const select = document.createElement("select");
-        select.append(new Option("Radius","radius"),new Option("Diameter","diameter"));
-        const mode = addField("mode","Mode",select,item.mode);
+      if ("source" in item) {
         const {source} = item;
-        let readSource: () => RadialSource;
-        if (source.kind === "polyline-arc") {
+        let readSource: () => RadialSource | AngularSource;
+        if (source.kind === "points") {
+          const vertex = point("vertex","Vertex",source.vertex);
+          const first = point("first","First ray point",source.first);
+          const second = point("second","Second ray point",source.second);
+          readSource = () => ({kind:"points",vertex:vertex(),first:first(),second:second()});
+        } else if (source.kind === "polyline-arc") {
           const start = point("start","Source start",source.start);
           const end = point("end","Source end",source.end);
           const bulge = number("bulge","Source signed bulge",source.bulge);
@@ -163,6 +165,20 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
             readSource = () => ({kind:"arc",center:center(),radius:radius(),startAngle:normalizeAngle(angle()),signedSweepAngle:sweep()});
           } else readSource = () => ({kind:"circle",center:center(),radius:radius()});
         }
+        const placement = point("placement","Placement",item.placement);
+        const textHeight = number("text-height","Label cap height",item.textHeight);
+        const facts = () => ({kind:"dimension" as const,placement:placement(),textHeight:textHeight(),fontId:item.fontId});
+        if (item.mode === "angular") {
+          readGeometry = () => {
+            const source = readSource();
+            if (source.kind === "circle") throw new Error("Angular dimensions require three points or a curved arc.");
+            return {...facts(),mode:"angular",source};
+          };
+          break;
+        }
+        const select = document.createElement("select");
+        select.append(new Option("Radius","radius"),new Option("Diameter","diameter"));
+        const mode = addField("mode","Mode",select,item.mode);
         let readExtension = () => item.extension;
         if (source.kind !== "circle") {
           const enabled = document.createElement("input");
@@ -172,10 +188,11 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
           const gap = number("extension-gap","Arc extension gap",item.extension.gap);
           readExtension = () => ({enabled:enabled.checked,gap:gap()});
         }
-        const placement = point("placement","Placement",item.placement);
-        const textHeight = number("text-height","Label cap height",item.textHeight);
-        readGeometry = () => ({kind:"dimension",mode:mode.value === "diameter" ? "diameter" : "radius",
-          source:readSource(),extension:readExtension(),placement:placement(),textHeight:textHeight(),fontId:item.fontId});
+        readGeometry = () => {
+          const source = readSource();
+          if (source.kind === "points") throw new Error("Radial dimensions require a curved source.");
+          return {...facts(),mode:mode.value === "diameter" ? "diameter" : "radius",source,extension:readExtension()};
+        };
         break;
       }
       const select = document.createElement("select");

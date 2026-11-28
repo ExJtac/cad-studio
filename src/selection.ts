@@ -1,9 +1,10 @@
+import { includesArcAngle } from "./angles.ts";
 import { ellipseAxisIntersections, ellipsePointAt, type Ellipse } from "./ellipse.ts";
 import { Bezier } from "bezier-js";
 import type { InkPath } from "./typography.ts";
 import { visibleProjectedEntities } from "./blocks.ts";
 import { bounds, type CadDocument, type Point } from "./cad.ts";
-import { direction, includesArcAngle, samePoint, shapeOutline, type OutlinePrimitive } from "./geometry.ts";
+import { direction, samePoint, shapeOutline, type OutlinePrimitive } from "./geometry.ts";
 import { polylineArcPoint, polylineArcQuadrants, type CurvedPolylineSegment } from "./polyline.ts";
 
 export type RegionSelectionMode = "window" | "crossing";

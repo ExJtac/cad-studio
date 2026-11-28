@@ -1,6 +1,7 @@
 import { alongAxis, checkRadialExtent, cross, dot, roundoff } from "./analytic.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
+import type { ArcOutline } from "./geometry.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineArcFromBulge } from "./polyline.ts";
 
 export type RadialSource =
@@ -21,16 +22,6 @@ type ArcSupport = Readonly<{
   sourceStartsAtCcwStart: boolean;
 }>;
 type RadialFrame = Readonly<{ center: Point; radius: number; span?: ArcSupport }>;
-export type RadialArcExtension = Readonly<{
-  kind: "arc";
-  center: Point;
-  radius: number;
-  startAngle: number;
-  sweepAngle: number;
-  start: Point;
-  end: Point;
-}>;
-
 export const defaultRadialExtension: RadialExtensionStyle = Object.freeze({ enabled: true, gap: 0 });
 const precision = Math.sqrt(Number.EPSILON);
 const angleUncertainty = roundoff * 360;
@@ -135,7 +126,7 @@ function continuation(span: ArcSupport, radial: RadialTip): Continuation | undef
   return {boundary:"end",direction:1,angle:fromEnd,tip,uncertainty:boundaryUncertainty};
 }
 
-function makeExtension(frame: RadialFrame, span: ArcSupport, item: Continuation, gapRadians: number): RadialArcExtension {
+function makeExtension(frame: RadialFrame, span: ArcSupport, item: Continuation, gapRadians: number): ArcOutline {
   const { center, radius } = frame;
   const boundaryAngle = item.boundary === "start" ? span.ccwStart : span.ccwEnd;
   const boundary = span[item.boundary];
@@ -166,7 +157,7 @@ function makeExtension(frame: RadialFrame, span: ArcSupport, item: Continuation,
 
 export function radialArcExtensions(
   frame: RadialFrame, style: RadialExtensionStyle, tips: readonly RadialTip[],
-): readonly RadialArcExtension[] {
+): readonly ArcOutline[] {
   if (typeof style.enabled !== "boolean" || !Number.isFinite(style.gap) || style.gap < 0) {
     throw new Error("Radial arc extension gap must be finite and nonnegative.");
   }

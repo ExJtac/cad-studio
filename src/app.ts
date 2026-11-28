@@ -15,7 +15,7 @@ import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
-import { dimensionFromPoints, dimensionLayout, isRadialDimension, radialDimensionFromSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
+import { angularDimensionFromSource, dimensionFromPoints, dimensionLayout, radialDimensionFromSource, type AngularSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -117,8 +117,8 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
-type RadialPick = Readonly<{ id: string; source: RadialSource; center: Point }>;
-let radialDraft: (RadialPick & {revision:number}) | undefined;
+type CurvedDimensionPick = Readonly<{ id: string; source: RadialSource; center: Point }>;
+let curveDimensionDraft: (CurvedDimensionPick & {revision:number}) | undefined;
 function radialMode(): RadialMode | undefined {
   const mode = dimensionMode.value;
   return mode === "radius" || mode === "diameter" ? mode : undefined;
@@ -190,7 +190,12 @@ function instructions() {
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
     text: "Text · Specify the left end of the baseline.",
-    dimension: radialMode() ? (radialDraft ? "Dimension · Specify the label placement." : "Dimension · Pick a visible circle, arc or curved polyline segment.") : count === 2 ? "Dimension · Specify the dimension line position." : count
+    dimension: dimensionMode.value === "angular-points" ? [
+      "Angular · Specify the vertex.","Angular · Specify the first ray point.","Angular · Specify the second ray point.",
+      "Angular · Specify the arc radius and sector with an interior point.",
+    ][count] : dimensionMode.value === "angular-arc"
+      ? (curveDimensionDraft ? "Angular · Specify the arc radius and sector with an interior point." : "Angular · Pick a visible arc or curved polyline segment.")
+      : radialMode() ? (curveDimensionDraft ? "Dimension · Specify the label placement." : "Dimension · Pick a visible circle, arc or curved polyline segment.") : count === 2 ? "Dimension · Specify the dimension line position." : count
       ? "Dimension · Specify the second extension origin."
       : "Dimension · Choose an orientation and specify the first extension origin.",
     circle: count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.",
@@ -226,7 +231,7 @@ function clearPointerPreview() {
 
 function resetDraft() {
   points = [];
-  radialDraft = undefined;
+  curveDimensionDraft = undefined;
   cornerFirst = undefined;
   breakDraft = undefined;
   lineRevisions = [];
@@ -358,8 +363,8 @@ function renderViewport() {
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
-    const pendingRadial = tool === "dimension" && radialDraft?.id === item.id ? radialDraft.source.kind : undefined;
-    if (pendingRadial) group.dataset.dimensionSource = pendingRadial;
+    const pendingCurve = tool === "dimension" && curveDimensionDraft?.id === item.id ? curveDimensionDraft.source.kind : undefined;
+    if (pendingCurve) group.dataset.dimensionSource = pendingCurve;
     if (pendingCorner) group.dataset.cornerOperand = "first";
     if (pendingBreak) group.dataset.breakTarget = "true";
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
@@ -370,7 +375,7 @@ function renderViewport() {
       if (!shape) continue;
       const layer = layers.get(member.layerId)!;
       const hit = shape.cloneNode(true) as SVGElement;
-      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || (pendingRadial && pendingRadial !== "polyline-arc") ? " pending-corner" : ""}`);
+      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || (pendingCurve && pendingCurve !== "polyline-arc") ? " pending-corner" : ""}`);
       shape.setAttribute("stroke", layer.color);
       shape.style.color = layer.color;
       hit.setAttribute("class", "hit-target");
@@ -445,10 +450,22 @@ function renderPreview() {
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
-  const radial = tool === "dimension" ? radialDraft : undefined;
+  const radial = tool === "dimension" ? curveDimensionDraft : undefined;
   if (radial && cursor) draft = {kind:"line",start:radial.center,end:cursor};
-  html("dimension-arc-settings").hidden = !radial || radial.source.kind === "circle";
+  html("dimension-arc-settings").hidden = !radialMode() || !radial || radial.source.kind === "circle";
   preview.replaceChildren();
+  if (tool === "dimension" && dimensionMode.value === "angular-points" && first) {
+    for (const endpoint of points.slice(1)) {
+      const ray = geometry({kind:"line",start:first,end:endpoint});
+      if (ray) {
+        ray.setAttribute("class","preview-geometry");
+        preview.append(ray);
+      }
+    }
+    if (points.length < 3 && cursor && !samePoint(first,cursor)) {
+      draft = {kind:"line",start:first,end:cursor};
+    }
+  }
   if (radial?.source.kind === "polyline-arc") {
     const {start,end,bulge} = radial.source;
     const picked = geometry({kind:"polyline",closed:false,vertices:[{point:start,bulge},{point:end,bulge:0}]});
@@ -535,9 +552,9 @@ function renderProperties() {
   if (item.kind === "text" || item.kind === "dimension") pairs.set("Font", "Noto Sans Regular");
   if (item.kind === "dimension") {
     const dimension = dimensionLayout(item);
-    pairs.set("Measurement", `${dimension.measurement} ${history.document.units}`);
+    pairs.set("Measurement", dimension.measurementUnit === "degrees" ? `${dimension.measurement}°` : `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
-    if (isRadialDimension(item)) {
+    if ("source" in item) {
       pairs.set("Source",item.source.kind === "polyline-arc" ? "Curved polyline segment" : item.source.kind);
       if (item.source.kind === "polyline-arc") {
         const source = radialSourceFrame(item.source);
@@ -569,7 +586,7 @@ function renderProperties() {
   if (item.kind === "dimension") {
     const note = document.createElement("p");
     note.className = "drafting-note";
-    note.textContent = isRadialDimension(item)
+    note.textContent = item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
       ? "This dimension stores an independent copy of the source curve."
       : "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
     properties.append(note);
@@ -614,8 +631,8 @@ function render() {
   mirrorText.checked = history.document.mirrorText;
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
-  const staleRadial = radialDraft !== undefined && radialDraft.revision !== history.revision;
-  if (staleRadial) radialDraft = undefined;
+  const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
+  if (staleDimensionCurve) curveDimensionDraft = undefined;
   const current = history.document;
   nameInput.value = current.name;
   unitsInput.value = current.units;
@@ -627,7 +644,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleBreak && isBreakTool(tool)) || (staleRadial && tool === "dimension")) message(instructions());
+  if ((staleBreak && isBreakTool(tool)) || (staleDimensionCurve && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -808,14 +825,16 @@ function defaultCapHeight() {
   return String(Number((2.5 / unitMillimetres[history.document.units]).toPrecision(8)));
 }
 
-function radialSourcePick(id: string | undefined, segment?: number | Point): RadialPick {
+function curvedDimensionPick(id: string | undefined, segment?: number | Point, allowCircle = true): CurvedDimensionPick {
+  const sourceError = allowCircle ? "Pick a visible circle, arc or curved polyline segment for the radial dimension."
+    : "Pick a visible arc or curved polyline segment for the angular dimension.";
   const drawing = history.document;
   const item = drawing.entities.find(candidate => candidate.id === id);
   if (!item || !drawing.layers.find(layer => layer.id === item.layerId)?.visible) {
-    throw new Error("Pick a visible circle, arc or curved polyline segment for the radial dimension.");
+    throw new Error(sourceError);
   }
   let source: RadialSource;
-  if (item.kind === "circle" || item.kind === "arc") {
+  if ((allowCircle && item.kind === "circle") || item.kind === "arc") {
     if (typeof segment === "number") throw new Error("A segment index is only used with a polyline.");
     const {center,radius} = item;
     source = item.kind === "circle" ? {kind:"circle",center,radius} :
@@ -825,19 +844,27 @@ function radialSourcePick(id: string | undefined, segment?: number | Point): Rad
     const index = typeof segment === "number" ? segment-1 : pickProjectedPolylineArc(item,segment);
     const edge = Number.isSafeInteger(index) && index >= 0 ? polylineSegments(item)[index] : undefined;
     if (!edge) throw new Error("The polyline segment index is out of range.");
-    if (edge.kind !== "arc") throw new Error("The radial source must be a curved polyline segment.");
+    if (edge.kind !== "arc") throw new Error("The dimension source must be a curved polyline segment.");
     source = {kind:"polyline-arc",start:edge.start,end:edge.end,bulge:edge.bulge};
   } else {
-    throw new Error("Pick a visible circle, arc or curved polyline segment for the radial dimension.");
+    throw new Error(sourceError);
   }
   return {id:item.id,source,center:radialSourceFrame(source).center};
 }
 
 function addRadialDimension(mode: RadialMode, source: RadialSource, placement: Point, height: number, extension?: RadialExtensionStyle) {
   appendShape(radialDimensionFromSource(mode,source,placement,height,extension));
-  radialDraft = undefined;
+  curveDimensionDraft = undefined;
   renderViewport();
   message(mode === "radius" ? "Radius dimension created." : "Diameter dimension created.");
+}
+
+function addAngularDimension(source: AngularSource, placement: Point, height: number) {
+  appendShape(angularDimensionFromSource(source,placement,height));
+  curveDimensionDraft = undefined;
+  points = [];
+  renderViewport();
+  message("Angular dimension created.");
 }
 
 function pointInput(position: Point) {
@@ -863,25 +890,43 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
-    const mode = radialMode();
-    if (mode) {
-      if (!radialDraft || radialDraft.revision !== history.revision) throw new Error("Pick the source curve before specifying placement.");
-      const extension = radialDraft.source.kind === "circle" ? undefined : {
-        enabled:dimensionArcExtension.checked,gap:scalar(dimensionArcGap.value),
-      };
-      addRadialDimension(mode,radialDraft.source,position,scalar(dimensionHeight.value),extension);
+    if (dimensionMode.value === "angular-arc") {
+      const source = curveDimensionDraft?.source;
+      if (!source || source.kind === "circle" || curveDimensionDraft?.revision !== history.revision) {
+        throw new Error("Pick an arc or curved polyline segment before specifying placement.");
+      }
+      addAngularDimension(source,position,scalar(dimensionHeight.value));
       return;
     }
-    const second = points[1];
-    if (first && second) {
-      appendShape(dimensionFromPoints(dimensionMode.value as DimensionOrientation, first, second, position, scalar(dimensionHeight.value)));
-      points = [];
-      renderViewport();
-      message("Dimension created.");
-      return;
+    if (dimensionMode.value === "angular-points") {
+      const [vertex,first,second] = points;
+      if (second) {
+        addAngularDimension({kind:"points",vertex,first,second},position,scalar(dimensionHeight.value));
+        return;
+      }
+      if (vertex && samePoint(vertex,position)) throw new Error("Angular dimension rays must differ from the vertex.");
+      points.push(position);
+    } else {
+      const mode = radialMode();
+      if (mode) {
+        if (!curveDimensionDraft || curveDimensionDraft.revision !== history.revision) throw new Error("Pick the source curve before specifying placement.");
+        const extension = curveDimensionDraft.source.kind === "circle" ? undefined : {
+          enabled:dimensionArcExtension.checked,gap:scalar(dimensionArcGap.value),
+        };
+        addRadialDimension(mode,curveDimensionDraft.source,position,scalar(dimensionHeight.value),extension);
+        return;
+      }
+      const second = points[1];
+      if (first && second) {
+        appendShape(dimensionFromPoints(dimensionMode.value as DimensionOrientation, first, second, position, scalar(dimensionHeight.value)));
+        points = [];
+        renderViewport();
+        message("Dimension created.");
+        return;
+      }
+      if (first && samePoint(first, position)) throw new Error("Dimension extension origins must differ.");
+      points.push(position);
     }
-    if (first && samePoint(first, position)) throw new Error("Dimension extension origins must differ.");
-    points.push(position);
   } else if (tool === "polyline") {
     const last = points.at(-1);
     if (last && last.x === position.x && last.y === position.y) throw new Error("Polyline has a duplicate vertex.");
@@ -1296,7 +1341,7 @@ function coordinate(source: string) {
   } else if (tool === "scale" && points.length) {
     editSelection({ type: "scale", base: points[0], factor: scalar(source) });
   } else {
-    pointInput(resolvePoint(source, radialDraft?.center ?? points.at(-1)));
+    pointInput(resolvePoint(source, curveDimensionDraft?.center ?? points.at(-1)));
   }
 }
 
@@ -1358,11 +1403,25 @@ function command(source: string) {
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
     return;
   }
+  if (keyword === "dimangular") {
+    if (tokens.length === 5 && !tokens.some(token => token.quoted)) {
+      const [vertex,first,second,placement] = resolvePoints(tokens.slice(0,4).map(token => token.value));
+      addAngularDimension({kind:"points",vertex,first,second},placement,scalar(tokens[4].value));
+      return;
+    }
+    if ((tokens.length === 3 || tokens.length === 4) && !tokens.slice(1).some(token => token.quoted)) {
+      const {source,center} = curvedDimensionPick(tokens[0].value,tokens[3] ? scalar(tokens[3].value) : undefined,false);
+      if (source.kind === "circle") throw new Error("Angular source must be an arc.");
+      addAngularDimension(source,resolvePoint(tokens[1].value,center),scalar(tokens[2].value));
+      return;
+    }
+    throw new Error("Use dimangular V P1 P2 P HEIGHT or dimangular SOURCE_ID P HEIGHT [SEGMENT].");
+  }
   if (keyword === "dimradius" || keyword === "dimdiameter") {
     if ((tokens.length !== 3 && tokens.length !== 4) || tokens.slice(1).some(token => token.quoted)) {
       throw new Error(`Use ${keyword} SOURCE_ID P HEIGHT [SEGMENT].`);
     }
-    const source = radialSourcePick(tokens[0].value,tokens[3] ? scalar(tokens[3].value) : undefined);
+    const source = curvedDimensionPick(tokens[0].value,tokens[3] ? scalar(tokens[3].value) : undefined);
     addRadialDimension(keyword === "dimradius" ? "radius" : "diameter",source.source,
       resolvePoint(tokens[1].value,source.center),scalar(tokens[2].value));
     return;
@@ -1627,9 +1686,9 @@ canvas.addEventListener("pointerdown", event => {
     });
     return;
   }
-  if (tool === "dimension" && radialMode() && !radialDraft) {
+  if (tool === "dimension" && (radialMode() || dimensionMode.value === "angular-arc") && !curveDimensionDraft) {
     run(() => {
-      radialDraft = {...radialSourcePick(entityAt(event),position),revision:history.revision};
+      curveDimensionDraft = {...curvedDimensionPick(entityAt(event),position,Boolean(radialMode())),revision:history.revision};
       renderViewport();
       message(instructions());
     });
