@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:08:42.256335+00:00",
+  "updatedAt": "2026-11-28T22:15:01.813481+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -151,7 +151,9 @@
     "12 packaged application/renderer/license files match workspace; genuine guarded v8 producer fixture captured",
     "M21a reproduced and fixed stale asynchronous Open replacement across native/DXF with abortable reader and current-revision replacement decision",
     "M21a291combinedtests passed on macOS/Linux; delayed lifecycle workflows passed Chrome/Firefox/LinuxWebKit and bothdesktoppackages; unmockedDXF/nativeopensavecontrols passed",
-    "M21a12packageapplication/renderer/licensefiles match workspace and116build/testinputs matchLinux"
+    "M21a12packageapplication/renderer/licensefiles match workspace and116build/testinputs matchLinux",
+    "M21 DWG baseline independently rebuilt from fresh downloaded/pinnedsource+SDK with exactthreeartifacthashmatch; ownedbuildcontainerremoved",
+    "M21b independent LinuxWebKitworker termination/retry and clean/partial/truncateddiagnostic controls passed, separatefromappintegration"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -208,7 +210,7 @@
       "Package verifiedrebuiltassets, complete relevant notices and correspondingsource/buildmaterials; preserveElectron sandbox/contextisolation and staticfilemoduleworker behavior"
     ],
     "pendingReview": [
-      "Independentfreshfullrebuild underway rootexecsession37405; recipe2ee1127",
+      "Patched BT producingbinding and newartifact verification; unpatchedbaseline cleanrebuildpassed5695145",
       "Integrated memorycost and planningweights: row256, retainedowner128, vertex160, geometry/table1024, authoredstring4/codeunit provisional",
       "Raw field/default/units/layers/style normalization and complete decoder-visible outcome reconciliation",
       "Native report parser/immutable sharing and history/migration semantics",
