@@ -3047,7 +3047,7 @@
     },
     {
       "id": "annotation.ordinate",
-      "milestone": "future-annotation",
+      "milestone": "M26",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Datum-based X and Y ordinate dimensions with automatic or explicit axis selection.",
@@ -3080,7 +3080,22 @@
       "plannedScope": "Measure a feature coordinate relative to a datum frame. The 2026 managed API guide specifies the absolute coordinate value; current UCS origin and orientation define that datum. Automatic axis selection uses leader displacement: greater absolute Y selects X, otherwise Y. Text follows the leader orientation. Preserve datum/frame meaning through editing and persistence; validate rotated and negative-coordinate cases.",
       "unresolvedSemantics": "Full UCS behavior, leader jog/fit details and exact runtime formatting remain unverified. A stable per-annotation datum is a proposed representation, not a claim about AutoCAD internal storage.",
       "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified.",
-      "regressionBasis": "The 2027.1 release notes report a fix for ordinate shifts after UCS changes and save/reopen with UCSVP=0. Cover annotation persistence independently from later active-frame changes."
+      "regressionBasis": "The 2027.1 release notes report a fix for ordinate shifts after UCS changes and save/reopen with UCSVP=0. Cover annotation persistence independently from later active-frame changes.",
+      "implementationStatus": "bounded_datum_frame_slice_in_progress",
+      "proposedFirstSlice": "Stable independent planar datum with handedness, absolute X/Y coordinate measurement, resolved automatic axis, editable source/leader, nativev14 and shared three-segment jog output. Explicit CAD Studio leader policy; global UCS and full style/fit remain deferred.",
+      "referenceImages": [
+        {
+          "name": "Xdatum",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/images/GUID-6FF3E975-DA26-4DB0-A73F-9F93F3722121.png",
+          "observation": "Perpendicular end legs with diagonal jog; no visible arrowheads."
+        },
+        {
+          "name": "Ydatum",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/images/GUID-DC48AC9A-60FD-4716-9D07-DC702A15CB22.png",
+          "observation": "Horizontal end legs and diagonal offset jog with horizontal text."
+        }
+      ],
+      "layoutPolicyStatus": "Primary reference images visually reviewed; exact style dimensions not inferred. Declared bounded CAD Studio layout in progress/current.json."
     }
   ],
   "reviewedAt": "2026-11-28T23:42:23.804064+00:00"

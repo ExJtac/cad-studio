@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:42:23.804064+00:00",
+  "updatedAt": "2026-11-28T23:44:21.392638+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M25 verified; M26 ordinate contract preparation",
+  "currentMilestone": "M26 implementation: stable datum-frame ordinate dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -203,8 +203,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Define M26 stable datum-frame ordinate annotation contracts",
-    "Implement and independently verify ordinate shared geometry, persistence and user flows",
+    "Review M26 datum/layout implementation and mode-specific zero handling",
+    "Independently test source, persistence, browser, vector output and macOS workflows",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -214,8 +214,43 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "e511287",
+  "lastCheckpoint": "906fe89",
   "activeSlice": {
+    "id": "M26",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Independent datum-frame X/Y ordinate dimensions with signed local source coordinates and absolute labels",
+      "Native v14, actual pointer/numeric/Properties, shared leader geometry, similarities/nested blocks and vector outputs"
+    ],
+    "contract": [
+      "Native ordinate source stores datum origin/rotation/handedness, feature and actual leader endpoint placement, resolved axis x/y, textHeight and fontId. No global active-UCS dependency or association IDs.",
+      "Datum X direction derives from rotation; Y is handedness times left(X). Preserve signed local coordinates separately from displayed absolute measurement. Zero coordinate is valid.",
+      "Auto resolves once: absolute feature-to-leader local deltaY greater than deltaX selects X; otherwise Y including ties. Placement edits retain stored axis until explicit Auto reselection.",
+      "Numeric form dimordinate auto|x|y ORIGIN ROTATION FEATURE LEADER HEIGHT. Points are world coordinates; relative feature anchors to datum origin, relative leader to feature. GUI picks datum origin, X direction, feature and leader; Coordinates follows same anchors.",
+      "In source-local leader coordinates u is measured axis and v perpendicular. du=leader.u-feature.u and dv=leader.v-feature.v. If du=0 and dv!=0, emit a straight leader.",
+      "Otherwise for dv!=0 choose s=sign(dv) and reach=min(textHeight,abs(dv)/3). Emit feature, feature+s*reach*vAxis, leader-s*reach*vAxis, leader. For dv=0 and du!=0 choose s=+1 in stored datum and reach=min(textHeight,abs(du)/2), with the same three-segment route.",
+      "Reject coincident feature/leader and unrepresentable nonzero path with actionable recovery. Explicit-axis zero perpendicular displacement remains supported, including the documented API example feature(5,5),leader(10,5),Xdatum.",
+      "No arrowheads. Text uses readable perpendicular-axis orientation and lies beyond leader endpoint in final approach direction by half actual shaped advance plus0.35*textHeight. This jog/label policy is explicitly CAD Studio behavior, not full AutoCAD style equivalence.",
+      "One authoritative typed leader path supplies rendering, geometry, selection, snaps, SVG and PDF. Remove obsolete single-line assumptions instead of flattening a fake chord into existing variants.",
+      "Rotation/reflection transform the entire datum frame including handedness; uniform scale scales source geometry/label while preserving signed coordinate meaning up to scale. Zero measurements require explicit validation rather than ratio/NaN comparisons.",
+      "Properties expose datum/frame, actual feature/leader, resolved axis, signed local coordinate and absolute measurement. Atomic invalid edits, revision-owned drafts and source snapshots survive unrelated edits and native reopen.",
+      "Preserve genuine v1-v13 fixture inputs and structured DWG report. New variants strictly require v14; dimension exchange remains explicitly unsupported. Keep raw local facts distinct from any justified layout classification."
+    ],
+    "deferred": [
+      "Global UCS manager and3Dframes",
+      "Exact AutoCAD jog/fit and DIMSTYLE behavior",
+      "Associativity and formatted text overrides",
+      "Dimension DWG/DXF exchange"
+    ],
+    "pendingReview": [
+      "Zero local coordinate, noncardinal cancellation and exactAuto tie behavior",
+      "Physical reflected/nested leader route and signed frame semantics",
+      "Shared leader path consumers, source version gates, pointer/Coordinates parity",
+      "Independent SVG/PDF and fresh macOS IPC/package gates"
+    ],
+    "environment": "Host/browser/macOS only; shared Linux VM remains untouched. Sequential packaging after disk reserve check."
+  },
+  "previousSlice": {
     "id": "M25",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -246,37 +281,6 @@
       "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only; preserve existing Linux runtime gap. Check available disk before packaging and retain1GiB free floor."
-  },
-  "previousSlice": {
-    "id": "M24",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Independent three-point and ARC/curved-polyline angular dimensions",
-      "Placement-selected complementary sectors, including reflex and either semicircle",
-      "Native v12, pointer/numeric/source Properties, transforms/Mirror/nested blocks and vector output"
-    ],
-    "contract": [
-      "Native source is discriminated points(vertex/first/second), ARC or polyline-arc; retain original source facts and independent snapshot semantics.",
-      "Placement distance determines dimension arc radius; placement ray selects the containing complementary sector. This is declared CAD Studio behavior, not a full AutoCAD quadrant-lock claim.",
-      "Zero-length or same-direction rays, center placement, on-boundary placement and indistinguishable sectors refuse atomically. Opposite rays permit either 180-degree semicircle.",
-      "A single dimensionLine segment/arc discriminant supplies every layout consumer. Remove superseded fake-line/chord representations and migrate consumers.",
-      "Measurement kind distinguishes degrees from drawing-length units. Scale preserves angular measurement while scaling geometry, gap where applicable and label height.",
-      "Readable tangent label at arc midpoint and tangent arrowheads use locally validated geometry; degree symbol must exist in the bundled font or have a verified shared vector owner.",
-      "Commands: dimangular V P1 P2 P HEIGHT; dimangular SOURCE_ID P HEIGHT [SEGMENT]. Pointer modes distinguish points from actual curved-edge selection.",
-      "Source-aware Properties, revision-owned drafts, strict all historical native migrations, immutable DWG report, mirrored nested projection and one-level Explode.",
-      "Reflected sectors retain physical meaning; original source traversal and authored bulge endpoints cannot be lost through canonicalization."
-    ],
-    "deferred": [
-      "Two-line angular source and its under-180 supporting-line/intersection policy",
-      "Circle picked-first-ray construction",
-      "Quadrant lock, text overrides, full DIMSTYLE/fit/associativity",
-      "Dimension DWG/DXF exchange",
-      "Unresolved coincident-vertex/endpoint reference semantics"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package remain unavailable"
-    ],
-    "environment": "Host/browser/macOS only; existing Linux runtime/disk gap retained"
   },
   "pendingPlatformGates": [
     {
