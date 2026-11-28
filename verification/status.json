@@ -588,5 +588,53 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m15": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "BREAK geometry, projection and history",
+        "evidence": "verification/break-core.log, verification/m15-regression.log, verification/m15-linux-source.log",
+        "details": "10 focused and 145 independent source tests: off-curve line projection, point/equal split, endpoint no-op/redo, full deletion, ordered arc/circle cuts, directed closed seam, signed/major/shallow bulge slices, adjacent vertex tie, exact circle-center and self-cross ambiguity, ID collision and rollback."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-break.log",
+        "details": "ezdxf validates circle BREAK complement ARC start90°, end0°."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/break-browser.log, verification/break-firefox.log, verification/break-stale-browser.log, verification/break-stale-firefox.log, verification/m15-linux-webkit-rerun.log",
+        "details": "Chrome, Firefox and Linux WebKit actual first-point override, off-curve projection, failed center retry/marker, Break at Point and stale-draft reset after successful rename while no-op/failed rename retain marker. Pointer tolerance is bounded to one CSS pixel in model space."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m15-desktop.log",
+        "details": "Actual pointer Break and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m15-linux-desktop.log, verification/m15-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual pointer Break and real IPC save/reopen; 145 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "shallow bulge slice",
+        "evidence": "verification/break-shallow-initial.log and verification/break-core.log",
+        "details": "Representable shallow b=1e-8 midpoint split was rejected; corrected and retested without flattening."
+      },
+      {
+        "area": "stale Break draft",
+        "evidence": "verification/break-stale-browser.log and verification/break-stale-firefox.log",
+        "details": "Successful unrelated edits now clear pending draft; no-op and failed edits retain it."
+      }
+    ],
+    "harnessNote": "Linux WebKit initially rounded an intended center at CSS (543,339.5) to event (543,339); this is a near-center valid projection, not an application failure. A 721-pixel viewport aligns the actual pointer with the center; exact model center is separately asserted in core.",
+    "unverified": [
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

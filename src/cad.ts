@@ -1,3 +1,4 @@
+import { breakGeometry } from "./break.ts";
 import { joinGeometry, joinMultipleGeometry } from "./join.ts";
 import { checkRadialExtent } from "./analytic.ts";
 import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
@@ -477,6 +478,22 @@ export class History {
     this.#current = { document: next, id: this.#nextRevision++ };
     this.#future = [];
     return true;
+  }
+
+  breakEntity(id: string, first: Point, second: Point | undefined, createId: () => string) {
+    const start = this.#current;
+    const source = start.document.entities.find(item => item.id === id);
+    if (!source) throw new Error(`Entity "${id}" does not exist.`);
+    requireEditableLayer(start.document, source.layerId);
+    const result = breakGeometry(source, first, second);
+    if (!result.changed) return { changed: false, pieceIds: [id], projectedPoints: result.projectedPoints };
+    const pieces = result.pieces.map((shape, index): Entity => ({
+      ...shape, id: index === 0 ? id : createId(), layerId: source.layerId,
+    }));
+    if (start !== this.#current) throw new Error("The drawing changed while preparing the break.");
+    const entities = start.document.entities.flatMap(item => item === source ? pieces : [item]);
+    const changed = this.#commit(validateDocument({ ...start.document, entities }));
+    return { changed, pieceIds: pieces.map(piece => piece.id), projectedPoints: result.projectedPoints };
   }
 
   joinEntities(sourceId: string, candidateIds: readonly string[], close = false) {

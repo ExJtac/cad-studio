@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:09:26.572396+00:00",
+  "updatedAt": "2026-11-28T20:19:59.050238+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M15 execution slice: Break and Break at Point",
+  "currentMilestone": "M15 verified: Break and Break at Point; M16 Mirror contract preparation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -119,7 +119,11 @@
     "Full exact angular coverage creates circle; real residual gaps never silently become full circles, and ties follow explicit deterministic policy",
     "194 combined tests passed on macOS/Linux arm64;135 independent acceptance tests and independent signed-bulge DXF control",
     "Chrome/Firefox/Linux WebKit multiple-group UI and fresh macOS/Linux real IPC save/reopen pass;11 package files match",
-    "Isolated modern OCCT WASM module workers pass primitive/Boolean, input-preservation and explicit-release probes in Chrome/Firefox; application integration still pending"
+    "Isolated modern OCCT WASM module workers pass primitive/Boolean, input-preservation and explicit-release probes in Chrome/Firefox; application integration still pending",
+    "M15 finite-path Break and Break at Point preserve signed curved slices, atomic identities and projected-point feedback",
+    "Review fixed shallow-slice tangential/normal precision budgets and revision-sensitive Break draft invalidation",
+    "209 combined tests passed on macOS/Linux arm64;145 independent acceptance tests and independent ezdxf complement-arc check",
+    "Chrome/Firefox/Linux WebKit actual override/retry/point split and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match workspace"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -137,11 +141,12 @@
     "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified",
     "Explode currently supports polylines; other compound entity types pending, and some drawable bulge arcs cannot be converted faithfully to current standalone ARC representation",
     "Source-anchored arc overlap/priority follows declared policy without reference-runtime equivalence proof",
-    "Modern OCCT WASM candidate has only isolated Node evaluation; browser workers, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
-    "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified"
+    "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
+    "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
+    "Break supports current planar line/arc/circle/polylines; unrepresentable shallow child curves may refuse, and closed-polyline traversal is explicit CAD Studio policy without AutoCAD runtime equivalence"
   ],
   "next": [
-    "Implement Break/BreakAtPoint for current lines/arcs/circles and straight/curved polylines",
+    "Implement reviewed M16 planar Mirror with retain/erase source and explicit readable-text policy",
     "Continue broader 2D editing, blocks/layouts, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
@@ -154,7 +159,7 @@
   "lastCheckpoint": "03b8e42",
   "activeSlice": {
     "id": "M15",
-    "sourceStatus": "implementation_in_progress_not_yet_verified",
+    "sourceStatus": "targeted_verification_passed",
     "contract": [
       "BREAK projects two model picks to nearest finite stations on LINE/ARC/CIRCLE or straight/bulged POLYLINE",
       "Open path removes sorted interval; equal interior stations split with no gap; endpoint-only point cut is unchanged",
@@ -168,11 +173,6 @@
       "UI projected first-cut marker, validated first-point override, Escape cancellation and retry after failure; AtPoint source selection then cut",
       "Numeric break targetId P1 P2 and breakatpoint targetId P"
     ],
-    "pendingReview": [
-      "Nearest projection uniqueness, path station ownership and signed shallow/major curves",
-      "Curve split fidelity and terminal fact retention through full/partial removal",
-      "First-cut/override/cancellation UI state and atomic history identity",
-      "Independent analytic/DXF oracles, actual browser/package workflows"
-    ]
+    "pendingReview": []
   }
 }

@@ -636,7 +636,7 @@
         "verification/m13-regression.log",
         "verification/m14-regression.log"
       ],
-      "implementedScope": "Source-selected and source-less JOIN for current line/arc/open-polyline kinds verified in M13/M14; BREAK and BREAKATPOINT remain pending."
+      "implementedScope": "Current line/arc/circle/polyline Break and open Break at Point, source-anchored and multiple-group Join are verified bounded subsets. See dedicated edit.break, edit.break-at-point, edit.join-lines, edit.join-arcs, edit.join-polylines and edit.join-multiple requirements; broader geometry and exact reference-runtime equivalence remain pending."
     },
     {
       "id": "edit.array",
@@ -2400,8 +2400,8 @@
     {
       "id": "edit.break",
       "milestone": "M15",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Remove the interval between two projected points on supported geometry; allow endpoint removal and preserve remaining orientation. Circles remove the directed counterclockwise interval. Define closed-polyline direction and projection ambiguity explicitly.",
       "referenceCommands": [
         {
@@ -2410,13 +2410,18 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "progress/m15-checkpoint.json",
+        "verification/status.json",
+        "verification/external-break.log"
+      ],
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
     },
     {
       "id": "edit.break-at-point",
       "milestone": "M15",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Split an open line, arc or polyline at its projected point without removing a gap. Closed objects are not eligible. Preserve source and added identity, atomic history and endpoint no-op behavior.",
       "referenceCommands": [
         {
@@ -2425,8 +2430,13 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "progress/m15-checkpoint.json",
+        "verification/status.json",
+        "verification/external-break.log"
+      ],
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T20:09:26.572396+00:00"
+  "reviewedAt": "2026-11-28T20:19:59.050238+00:00"
 }

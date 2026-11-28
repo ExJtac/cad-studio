@@ -1,3 +1,4 @@
+import { projectBreakPoint } from "./break.ts";
 import "./style.css";
 import {
   History, bounds, createDocument, parseDocument, serializeDocument,
@@ -65,6 +66,8 @@ const toolDefinitions = {
   rotate: ["Rotate", "T", "M19 9a8 8 0 1 0 .5 7M19 4v5h-5"],
   scale: ["Scale", "S", "M5 5h14v14H5zM5 13h6v6M13 11l5-5m-5 0h5v5"],
   trim: ["Trim", "I", "M4 18l11-11m-8 2 2 2m3 3 2 2m3-3V6h-6m-5 9 2 2"],
+  break: ["Break", "K", "M4 12h5m6 0h5M9 8l3 3m0 2 3 3"],
+  breakatpoint: ["Break at Point", "Q", "M4 12h16m-8-5v10"],
   extend: ["Extend", "E", "M4 12h15m-5-4 4 4-4 4M20 5v14"],
   join: ["Join", "J", "M4 16l8-8 2 2m-4 4 2 2 8-8m-4 4-8-8"],
   offset: ["Offset", "F", "M4 16l10-10M9 20l10-10m-2-4h4v4"],
@@ -73,6 +76,7 @@ const toolDefinitions = {
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
+const isBreakTool = (value: string): value is "break" | "breakatpoint" => value === "break" || value === "breakatpoint";
 const isEdgeTool = (value: string): value is "trim" | "extend" => value === "trim" || value === "extend";
 const isCornerTool = (value: string): value is "fillet" | "chamfer" => value === "fillet" || value === "chamfer";
 type CornerOperand = Readonly<{ id: string; pick: CornerPick }>;
@@ -85,6 +89,7 @@ let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
 let cornerFirst: CornerOperand | undefined;
+let breakDraft: { id: string; revision: number; first?: { pick: Point; projected: Point }; replaceFirst?: boolean } | undefined;
 let lineRevisions: number[] = [];
 let textAnchor: Point | undefined;
 let cursor: Point | undefined;
@@ -153,6 +158,11 @@ function instructions() {
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
+    break: breakDraft?.replaceFirst ? "Break · Pick a new first point." : breakDraft
+      ? "Break · Pick the second point, or choose Use new first point."
+      : "Break · Pick the object at the first break point.",
+    breakatpoint: breakDraft ? "Break at Point · Specify the cut point."
+      : "Break at Point · Pick an open line, arc or polyline.",
     join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
       ? "Join · Pick the source to keep, or choose Join selected groups."
       : "Join · Select the objects to join, then choose Join and pick the source to keep.",
@@ -172,6 +182,7 @@ function clearPointerPreview() {
 function resetDraft() {
   points = [];
   cornerFirst = undefined;
+  breakDraft = undefined;
   lineRevisions = [];
   clearPointerPreview();
 }
@@ -181,10 +192,11 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
-  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || tool === "offset" || tool === "join";
+  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || isBreakTool(tool) || tool === "offset" || tool === "join";
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
+  html("break-settings").hidden = tool !== "break";
   html("join-settings").hidden = tool !== "join";
   html("offset-settings").hidden = tool !== "offset";
   html("dimension-settings").hidden = tool !== "dimension";
@@ -290,8 +302,10 @@ function renderViewport() {
     const hit = shape.cloneNode(true) as SVGElement;
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
-    shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner ? " pending-corner" : ""}`);
+    const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
+    shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak ? " pending-corner" : ""}`);
     if (pendingCorner) group.dataset.cornerOperand = "first";
+    if (pendingBreak) group.dataset.breakTarget = "true";
     shape.setAttribute("stroke", layer.color);
     shape.style.color = layer.color;
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
@@ -356,6 +370,14 @@ function renderPreview() {
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
   preview.replaceChildren();
+  const activeBreak = isBreakTool(tool) ? breakDraft : undefined;
+  html<HTMLButtonElement>("break-first").disabled = !activeBreak?.first || activeBreak.replaceFirst === true;
+  if (activeBreak?.first) {
+    const target = toScreen(activeBreak.first.projected);
+    if (Number.isFinite(target.x) && Number.isFinite(target.y)) preview.append(svg("circle", {
+      cx: target.x, cy: target.y, r: 5, class: "break-indicator", "data-testid": "break-first-marker",
+    }));
+  }
   if (draft) {
     const node = geometry(draft);
     if (node) {
@@ -466,6 +488,8 @@ function updateSelection() {
 }
 
 function render() {
+  const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
+  if (staleBreak) breakDraft = undefined;
   const current = history.document;
   nameInput.value = current.name;
   unitsInput.value = current.units;
@@ -477,6 +501,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
+  if (staleBreak && isBreakTool(tool)) message(instructions());
 }
 
 function fit() {
@@ -761,6 +786,45 @@ function deleteSelection() {
   message("Selection deleted.");
 }
 
+function applyBreak(source: string, first: Point, second?: Point) {
+  const result = history.breakEntity(source, first, second, () => id("entity"));
+  if (result.changed) {
+    selected.delete(source);
+    for (const id of result.pieceIds) selected.add(id);
+    setTool("select", false);
+    render();
+  } else if (isBreakTool(tool)) setTool("select", false);
+  const summary = !result.changed ? "The break is at an existing endpoint." : result.pieceIds.length
+    ? `Break left ${result.pieceIds.length} ${result.pieceIds.length === 1 ? "piece" : "pieces"}.`
+    : "Break removed the entire object.";
+  message(`${summary} Projected ${result.projectedPoints.map(formatPoint).join(" → ")}.`);
+}
+
+function pickBreak(event: PointerEvent, position: Point) {
+  if (!breakDraft) {
+    const targetId = entityAt(event);
+    const target = history.document.entities.find(item => item.id === targetId);
+    if (!target || !["line", "arc", "circle", "polyline"].includes(target.kind)) {
+      throw new Error("Pick a line, arc, circle or polyline.");
+    }
+    if (tool === "breakatpoint" && (target.kind === "circle" || (target.kind === "polyline" && target.closed))) {
+      throw new Error("Break at Point requires an open line, arc or polyline.");
+    }
+    const first = tool === "break" ? { pick: position, projected: projectBreakPoint(target, position) } : undefined;
+    breakDraft = { id: target.id, revision: history.revision, first };
+  } else if (breakDraft.replaceFirst) {
+    const target = history.document.entities.find(item => item.id === breakDraft!.id)!;
+    const projected = projectBreakPoint(target, position);
+    breakDraft = { ...breakDraft, first: { pick: position, projected }, replaceFirst: false };
+  } else {
+    const first = breakDraft.first?.pick;
+    applyBreak(breakDraft.id, first ?? position, first ? position : undefined);
+    return;
+  }
+  renderViewport();
+  message(breakDraft.first ? `First point ${formatPoint(breakDraft.first.projected)}. ${instructions()}` : instructions());
+}
+
 type JoinReport = Pick<ReturnType<History["joinEntities"]>, "skipped" | "lostDormantBulges">;
 
 function reportJoin(summary: string, result: JoinReport) {
@@ -1006,6 +1070,14 @@ function command(source: string) {
     applyCorner(operation, first, second, trim);
     return;
   }
+  if (isBreakTool(keyword) && tokens.length) {
+    if (tokens.length !== (keyword === "break" ? 3 : 2) || tokens.slice(1).some(token => token.quoted)) {
+      throw new Error("Use break targetId P1 P2 or breakatpoint targetId P.");
+    }
+    const [first, second] = resolvePoints(tokens.slice(1).map(token => token.value));
+    applyBreak(tokens[0].value, first, second);
+    return;
+  }
   if (keyword === "join" && tokens.length) {
     const [source, ...candidates] = tokens;
     if (!source.quoted && !candidates.length && source.value.toLowerCase() === "multiple") {
@@ -1167,6 +1239,12 @@ canvas.addEventListener("wheel", event => {
   zoom(Math.exp(-Math.max(-160, Math.min(160, event.deltaY)) / 350), event.clientX - rect.x, event.clientY - rect.y);
 }, { passive: false });
 
+html("break-first").addEventListener("click", () => {
+  if (!breakDraft?.first) return;
+  breakDraft = { ...breakDraft, replaceFirst: true };
+  renderPreview();
+  message(instructions());
+});
 html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
 
 joinClose.addEventListener("change", () => message(instructions()));
@@ -1204,6 +1282,7 @@ canvas.addEventListener("pointerdown", event => {
     run(() => pickCorner(operation, event, position));
     return;
   }
+  if (isBreakTool(tool)) { run(() => pickBreak(event, position)); return; }
   if (tool === "join") {
     run(() => {
       const source = entityAt(event);
