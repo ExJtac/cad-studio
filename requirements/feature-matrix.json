@@ -971,7 +971,14 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "relatedRequirements": [
+        "annotation.hatch-boundaries",
+        "annotation.hatch-islands",
+        "annotation.hatch-associativity",
+        "annotation.hatch-patterns"
+      ],
+      "remainingScope": "All hatch functionality remains planned; separate boundary, island, associativity and pattern requirements prevent a solid-fill increment from being called full HATCH support."
     },
     {
       "id": "annotation.tables",
@@ -2793,7 +2800,95 @@
       ],
       "acceptanceEvidence": [],
       "plannedScope": "Separate exact measurement from display formatting. Preserve styles/overrides and alternate-unit conversion; verify decimal/fractional/scientific/engineering/architectural formats, linear/angular precision, dimensional tolerances and boundary rounding. Full subcase specification remains pending."
+    },
+    {
+      "id": "annotation.hatch-boundaries",
+      "milestone": "future-hatch",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Construct and edit explicit fill boundaries with declared topology.",
+      "referenceCommands": [
+        {
+          "name": "HATCH (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-27C104F2-B687-4025-B50B-A58E37329832.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "-HATCH (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-410ECEBF-7CC2-4000-A45E-18F1F6BEE423.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Separate selected-object boundaries, internal-point discovery, drawn area/path boundaries and boundary recreation. Keep exact curves and closure facts distinct from screen tessellation. Gap tolerance, boundary search sets and separate versus compound hatches require explicit behavior and tests.",
+      "verificationScope": "Public 2027 reference review only. Implementation and reference-runtime equivalence remain unverified; proposed boundary/error semantics require separate acceptance contracts."
+    },
+    {
+      "id": "annotation.hatch-islands",
+      "milestone": "future-hatch",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Represent nested fill regions and distinct island policies.",
+      "referenceCommands": [
+        {
+          "name": "About Hatch Islands",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-981679AC-7097-4724-A30D-33F1CAFDD81D.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "-HATCH (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-410ECEBF-7CC2-4000-A45E-18F1F6BEE423.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Normal alternates filled and empty nesting levels; Outer leaves internal regions empty; Ignore fills through islands. Selected-object mode must not silently discover unselected internal objects. Define touching, crossing and ambiguous loops before implementation.",
+      "verificationScope": "Public 2027 reference review only. Implementation and reference-runtime equivalence remain unverified; proposed boundary/error semantics require separate acceptance contracts."
+    },
+    {
+      "id": "annotation.hatch-associativity",
+      "milestone": "future-hatch",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Preserve fill identity and its relationship to editable source boundaries.",
+      "referenceCommands": [
+        {
+          "name": "About Hatch Patterns and Fills",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F943F802-18F1-423C-B2B8-42C797CDF5E2.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Associative fills follow boundary changes; independent fills retain their own boundary geometry. Model links separately from rendered paths. Define delete, split, copy, block-transform and undo outcomes with atomic invalidation and recovery.",
+      "verificationScope": "Public 2027 reference review only. Implementation and reference-runtime equivalence remain unverified; proposed boundary/error semantics require separate acceptance contracts."
+    },
+    {
+      "id": "annotation.hatch-patterns",
+      "milestone": "future-hatch",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Support solid, procedural pattern and gradient fill appearance with persistent origins and scale.",
+      "referenceCommands": [
+        {
+          "name": "HATCH (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-27C104F2-B687-4025-B50B-A58E37329832.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "About Hatch Patterns and Fills",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F943F802-18F1-423C-B2B8-42C797CDF5E2.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "-HATCH (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-410ECEBF-7CC2-4000-A45E-18F1F6BEE423.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Track pattern definition, spacing, angle, origin, color, layer and transparency; support licensed custom definitions. Keep model scale separate from annotation scale. Pattern generation needs bounded work and explicit density refusal; never silently thin the pattern.",
+      "verificationScope": "Public 2027 reference review only. Implementation and reference-runtime equivalence remain unverified; proposed boundary/error semantics require separate acceptance contracts."
     }
   ],
-  "reviewedAt": "2026-11-28T22:08:42.256335+00:00"
+  "reviewedAt": "2026-11-28T22:27:19.557905+00:00"
 }
