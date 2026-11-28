@@ -1,0 +1,1066 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-28T17:30:36.503266+00:00",
+  "purpose": "Local reference snapshot inventory; metadata only, no product completeness claim",
+  "generatedDirectory": "requirements/reference",
+  "refreshCommands": [
+    "python3 requirements/collect_reference.py",
+    "python3 requirements/collect_supplemental.py"
+  ],
+  "refreshWarning": "Publisher data can change. A refreshed digest mismatch means a different reference snapshot and must be reviewed.",
+  "snapshots": [
+    {
+      "path": "requirements/reference/acad_e-2027.json",
+      "sha256": "c9dea62f9354117676f9c0b8b3079df6271fd26abf066ce5981cf30f3c6f872e",
+      "bytes": 727800,
+      "retrievedAt": "2026-11-28T17:18:55.162498+00:00",
+      "release": "2027",
+      "product": "ACAD_E",
+      "topics": 283,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/ACAD_E/2027/ENU/data/toctree.json",
+        "sha256": "716f677e6d74cded424bb32a2e468e5d42bbf6bd7745d8c5c20268b0ed95c09a"
+      },
+      "commands": {
+        "reportedTotal": 985,
+        "observedEntries": 985,
+        "uniqueTopics": 985,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4eca44ee240ed82e4f511848638f5004493c6007ac82e201c1016ead895e753e",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ec65d75e1fbd84e612f9c0e4ba353528e80e8fc1e37172674de78384539988d9",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "609f19c6ac69e59902c56b322ae510760b756f4cf2c0aee6b9a900eed760b3db",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "82f6b97ae142a4fdf51d563ec4b9fb15ea96ec47ca1b8bc3fa361e1ba6e9f45c",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4120b4e1b386f108bf099064c348411cf1573b3f5b211f09272376a1b7e86316",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "1659f342ed3b6eec1562f9171cec2e7f11fb3b2376d3a2c2dfcf87366fbb5cdd",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "abf7f97b94495c88f73f4c9b49d1be7127de6b7d5ce2816b9563dd5c1feb8ab5",
+            "returned": 85,
+            "reportedTotal": 985
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1032,
+        "observedEntries": 1032,
+        "uniqueTopics": 1032,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "7e7c126da9f0fdc7270ca4b440d8e4b7efbee1826bac8ca972e5ca5971317f64",
+            "returned": 150,
+            "reportedTotal": 1032
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "46c467a0b20955fe48c0fb3b155bc717334b4c6f0a727d2546b35ab30a5d514e",
+            "returned": 150,
+            "reportedTotal": 1032
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "7a2eb1aec53280b066082715944951bbc32465c02937be8d125e66d177ef6453",
+            "returned": 150,
+            "reportedTotal": 1032
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "5717c5aa515acd15c6571f4c870f6145054c63ccdbbe4ffb1eec07cf85a64e94",
+            "returned": 150,
+            "reportedTotal": 1032
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "8c163712b9c86e2c128cd78e9ab5545c11eb1af2efab90672cc3835cd6bb4a9e",
+            "returned": 150,
+            "reportedTotal": 1032
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "051e1489ba163868a093731d14f879d82f5f4ec247acec7d4a91e44943fec8e3",
+            "returned": 150,
+            "reportedTotal": 1032
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACAD_E&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "9079661d740e847d7008c78613f0c096f8617d86f8e5a8ab6bb9eaf8aa0ecddf",
+            "returned": 132,
+            "reportedTotal": 1032
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/acadweb-current.json",
+      "sha256": "fa89ae25a1e96b3c63ab19cf64ab2730f4e0a7243eb413ef65ca379f605c9cde",
+      "bytes": 58124,
+      "retrievedAt": "2026-11-28T17:26:55.335189+00:00",
+      "release": "unversioned",
+      "product": "ACADWEB",
+      "topics": 138,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/ACADWEB/ENU/data/toctree.json",
+        "sha256": "c8c922207eda364595a4d702d17d1b9e5bbc68acd8dfc72e4a86304a7278ee20"
+      }
+    },
+    {
+      "path": "requirements/reference/acd-2027.json",
+      "sha256": "84f153e6efc7c988fee708634cd365c6f9a3573c20b29450ef69ea01744c0025",
+      "bytes": 2184348,
+      "retrievedAt": "2026-11-28T17:18:45.747726+00:00",
+      "release": "2027",
+      "product": "ACD",
+      "topics": 2918,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/ACD/2027/ENU/data/toctree.json",
+        "sha256": "ae7f63d33df233cbf787136f324a0456d75db6569a3774d215265ebbc57ed500"
+      },
+      "commands": {
+        "reportedTotal": 985,
+        "observedEntries": 985,
+        "uniqueTopics": 985,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4eca44ee240ed82e4f511848638f5004493c6007ac82e201c1016ead895e753e",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ec65d75e1fbd84e612f9c0e4ba353528e80e8fc1e37172674de78384539988d9",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "609f19c6ac69e59902c56b322ae510760b756f4cf2c0aee6b9a900eed760b3db",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "82f6b97ae142a4fdf51d563ec4b9fb15ea96ec47ca1b8bc3fa361e1ba6e9f45c",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4120b4e1b386f108bf099064c348411cf1573b3f5b211f09272376a1b7e86316",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "1659f342ed3b6eec1562f9171cec2e7f11fb3b2376d3a2c2dfcf87366fbb5cdd",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "abf7f97b94495c88f73f4c9b49d1be7127de6b7d5ce2816b9563dd5c1feb8ab5",
+            "returned": 85,
+            "reportedTotal": 985
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1031,
+        "observedEntries": 1031,
+        "uniqueTopics": 1031,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "a9d4d08b5b5751a3fac142c64a7c9d56fc1c7a257747e334043928002ebda741",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ca3a0607312497b102cfa0e1faa398eb3de9a7526e9493a14f0a4218cd0379ce",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "05177e54a29f15b9646a1a3602a93d8000d6b02090ae08cfc79e337820250b57",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "485d3cd6ad33755c18a7e7897879e1ba88bf7d82e265f907872e95592a65d495",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "7851bb37bce479584d16480646968b4003243b2d583683a24d662ae9f6f9518f",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "9e4acb3806a1fcffffa9f38fb8edba14be6d0df9a687db9902f77a90e861dd38",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACD&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "97d403bb3be4a0c463c61a2a58bd42daa3ebd310996c911b94601f7a3149a6fd",
+            "returned": 131,
+            "reportedTotal": 1031
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/acdmac-2027.json",
+      "sha256": "ac3a1f98ab9ab1f9157186e58b29a63f2c9c6ae2762a0129c4abfd4574a1f8fd",
+      "bytes": 1218629,
+      "retrievedAt": "2026-11-28T17:18:45.761683+00:00",
+      "release": "2027",
+      "product": "ACDMAC",
+      "topics": 1518,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/ACDMAC/2027/ENU/data/toctree.json",
+        "sha256": "9dcec287f5616af4b0f9870b27f5d1a92ea78f017c46e269f063ac7b16d7e140"
+      },
+      "commands": {
+        "reportedTotal": 618,
+        "observedEntries": 618,
+        "uniqueTopics": 618,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "de6071ef12d8e853eae765394af8503e817aa8471bc970d4d80e9d2c3a34b913",
+            "returned": 150,
+            "reportedTotal": 618
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "498ccd317b39480d9fd052809a28bc2ed369766bc964b288b4cd632b356f0965",
+            "returned": 150,
+            "reportedTotal": 618
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4f4e2e68c3d1101ec1368f929bc1af010fa18d659c93a92007bb5b8018790588",
+            "returned": 150,
+            "reportedTotal": 618
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "3aef7f2c0c0645721ebe60f05ef5e09e3910238b11785cd1d553b37bb55809af",
+            "returned": 150,
+            "reportedTotal": 618
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "da1575875a3382612b3bbea928b3b989cebd910c226d83af77dfb09b5994fbbb",
+            "returned": 18,
+            "reportedTotal": 618
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 847,
+        "observedEntries": 847,
+        "uniqueTopics": 847,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "75134a3da00e7f158bbde79ddfa2e009f90e9f960642761e1399162c4de0e421",
+            "returned": 150,
+            "reportedTotal": 847
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "9cc329b538248f11ad220b5013991bad425d1b4a53ff66bd22c714a83e71b3f4",
+            "returned": 150,
+            "reportedTotal": 847
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4b7cda49144e9e0d8ff2a4549102120fe5a91d88ca6cba4e8e83e787b244bad0",
+            "returned": 150,
+            "reportedTotal": 847
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "8d24b73b4e60c322b835f7a36788a53dcfcbc545b34a98f5b3f77cd91d241500",
+            "returned": 150,
+            "reportedTotal": 847
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "a1102f06838aefaffc511b59b2727612c1eff3d5584e25c3160ab13b12988d45",
+            "returned": 150,
+            "reportedTotal": 847
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ACDMAC&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "09b715f5c34b465943010944dceccf20a2cae8972114764d13a9cd225f8a544e",
+            "returned": 97,
+            "reportedTotal": 847
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/amech_pp-2027.json",
+      "sha256": "77fdc13f0a8ad1ecfc71c1fdd047385e7d4cb631ee49d93d0188d6d6546ab155",
+      "bytes": 911280,
+      "retrievedAt": "2026-11-28T17:18:54.723697+00:00",
+      "release": "2027",
+      "product": "AMECH_PP",
+      "topics": 351,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/AMECH_PP/2027/ENU/data/toctree.json",
+        "sha256": "7c76bdafe18dc0f7762852f85c6dfac91387415b42bfb215076f3c5464e2b975"
+      },
+      "commands": {
+        "reportedTotal": 1389,
+        "observedEntries": 1389,
+        "uniqueTopics": 1389,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "725e1b088fbac59b1097211ba9a1bd312f4f4c44d1fab57101a64c07d8a3765d",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "223bbd1dae408754414b786598f929ef9500e51969d73a2e27f42daa3d27790d",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "8e5e52bd5e6fd339d5149621589eff12bff5d680011fc3d577fe40aba5d35305",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "bee50a77b4d4b20562b21124959ac99faef516dd6169beee98e1e525410e9c23",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "88f278bc7ab8c26c813d0dc2ecfe8ab30cfdb604cd7df1b1ddfb7d72ca03ce0d",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "12c038bdcfc8d6846f0873ed846feecb4fc9bceedcdcd56be7efbc678acac0bc",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "5739d3b8583f719101fcdb26e450c43c695b7df69399564b37ddbb350bd5465a",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=1050&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "5f3af7e816577deb35d37094322d4c447f63065e6f1a977cc45dcb8d115e62db",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=1200&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "e4b063a68a23a005fde35ee25c1ef443f81ed7bc90cf03406526f685a467ad3c",
+            "returned": 150,
+            "reportedTotal": 1389
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=1350&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "363a5c44c4dfc0fd48f71a7a7d5735f0681f8924720a53b514b10248e40fcd4d",
+            "returned": 39,
+            "reportedTotal": 1389
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1067,
+        "observedEntries": 1067,
+        "uniqueTopics": 1067,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "44a472dc2c61638f82d7605153de3900cda44462e5739f1a0432bc8adc63f002",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "15bee32e5c137cbcbe98950c3aeff170a89f36590501b3c90ad482ae9ae6c90e",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "213086c4c597fdfec3980b42e264ebb14b78e0e6254828cca4f5beddb12da55f",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "a247b9608afa5793506631cdb413944b94a81e9e4c55ae09f529dc3fd2489690",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ac77a07fc138564c23a04adf2cd470f82d0ae9a7b7d84e5d860d64502f736e9b",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "55ceb4fc1a0f6ac8a0a4f88a82c9fb80cf422c60e5d7f966d978a30d5c1728fc",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "eb79624e6ef6055f8572cd9dad8cd882588b8546028542aff24d4ee9f27ddf7d",
+            "returned": 150,
+            "reportedTotal": 1067
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=AMECH_PP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=1050&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "e41fac395a81416120214dfef555006e728939d5870f6d4c04a4802953039fa8",
+            "returned": 17,
+            "reportedTotal": 1067
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/archdesk-2027.json",
+      "sha256": "36a1c26d26d084ecd104c60821b311b24d94f72c8cf9dbddf4c31a25927171bb",
+      "bytes": 1156805,
+      "retrievedAt": "2026-11-28T17:18:45.691340+00:00",
+      "release": "2027",
+      "product": "ARCHDESK",
+      "topics": 1087,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/ARCHDESK/2027/ENU/data/toctree.json",
+        "sha256": "f5e15ea3df9ea68fd6aa02af9a681769e808e7d272572f21abf7e3cbf2ae819f"
+      },
+      "commands": {
+        "reportedTotal": 1041,
+        "observedEntries": 1041,
+        "uniqueTopics": 1041,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4eb0b88eaaf12ddbd1d7ccc4fd847d579bbda9d754568e04cde8388475477011",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "6136b81b7f353126a5676188eca6999fc7533a16a9cc9e3d0a70d93c9c0cbdc5",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4f768fc1c15c8acc5d7f2b62805879cba7645a9891b35977e739484cc2917171",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "704da355800c377b46b3bc2c805befe6053d6461467f0d27e849f8b400806631",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "724c296e056123f5eaae3790df047b109113535c15571a2a341374fcd0935614",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "fc0a9e4e76d5dd68915af90fa09ed36a77958a4c517e779d68bf22fd353f9af5",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "27686c31b5e1ab032d9446c5c0f77fec7eafe903c61797e3c21cfe71aa7349c3",
+            "returned": 141,
+            "reportedTotal": 1041
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1041,
+        "observedEntries": 1041,
+        "uniqueTopics": 1041,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "f72ce1f01b09f69df52905a260f25409b53ce9a915cb40a31c6dd910094eac13",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "554071fbfc02267fb6f9cc8fc00517df02ea9159c673f910964d2b62b527b796",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "8b15545185f0d60a268945b48a8506de8e8d30700370ce1f2229eb7e298489cd",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "f00f5b23f42a4d5053d647715b8c03941a2f58cac877a3b1b7e2d67b2c62637d",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "95852e3c809dbf219af51f9f4f32882f4336668e95adefa027970f053d31d537",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "678548bc614e7526094fbe7f5a8ab4fd0b459f9416f3c000afa6e233a2aaa967",
+            "returned": 150,
+            "reportedTotal": 1041
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=ARCHDESK&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "1277144137d695b236fd81fc0306b593da78238ba0acc8e846042a854bb4d694",
+            "returned": 141,
+            "reportedTotal": 1041
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/bldsys-2027.json",
+      "sha256": "bcd6ce22aacf62cfaa2cb3768b39a31b36a2a897d5add40ab704bbb648527b54",
+      "bytes": 922695,
+      "retrievedAt": "2026-11-28T17:18:53.131778+00:00",
+      "release": "2027",
+      "product": "BLDSYS",
+      "topics": 624,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/BLDSYS/2027/ENU/data/toctree.json",
+        "sha256": "8c749771ec5ad3e01e0e51bd58db3879c27366afc090bb1069934b8944abcc52"
+      },
+      "commands": {
+        "reportedTotal": 1086,
+        "observedEntries": 1086,
+        "uniqueTopics": 1086,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "6fc4c2f915c786534d677b7a299dd0bcf6917af2e02066052b361db69de40de1",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "0291b685856ef64dc1672f75937eb3174b9e7e370a6d1b08ebe82cb49c5f9a27",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "939b28b50db1b8147aade4f61b1669e937a122d97ebc244b7f3a3b0d5cde27b9",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4d18ebb117a306c9bd9a6bd1c63a2b135ef65981d21eea7798de6cbfcb1637f1",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "e9eb6f8d59473c085484427428feed24992b30e9ddf8a7077ba89425c6f952cb",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ea11065c027ff4d46551851e7dc407b7502f3e9ea971da1b0b9c97c0c2631d6d",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "6c70264a01567e716f1bbe6fed6d685e68fb98f0745df83b044def0a2a34fa74",
+            "returned": 150,
+            "reportedTotal": 1086
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=1050&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "fdaed3d2a21c5b299f710ebb5116b842533cd5a2fbb5f9fdea567b5f6b1b8676",
+            "returned": 36,
+            "reportedTotal": 1086
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1042,
+        "observedEntries": 1042,
+        "uniqueTopics": 1042,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "c5007df11a8b84099c203592a399659ac9d678466c9bae75c203adeed864ba42",
+            "returned": 150,
+            "reportedTotal": 1042
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "3a44b88b69327f8f39259a2de416d3503348c4dd6bc30d5dd28d90dd4bac08e8",
+            "returned": 150,
+            "reportedTotal": 1042
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "0df5f919a010e8342248c86772cd7cc9be8f248bd93fedecc35c1c2c384c4dce",
+            "returned": 150,
+            "reportedTotal": 1042
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "3588517629fc1c726422ca13e129c7374818885c4c1ddaf6db9c2875ede00715",
+            "returned": 150,
+            "reportedTotal": 1042
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "44bcd3bbab5834a33dda3ee029de1063a7495fab887431e640178b8c56c92a44",
+            "returned": 150,
+            "reportedTotal": 1042
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "d6cb0f639a899e198a6531bdf396745f5a621a13fea05cc36dedd24ef5c51f11",
+            "returned": 150,
+            "reportedTotal": 1042
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=BLDSYS&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "49b3dc2218de0a65c9bdad9c7d9748b65338a7b5110ce914e9af604b42b45e46",
+            "returned": 142,
+            "reportedTotal": 1042
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/map-2027.json",
+      "sha256": "9afe0798d28abb6ea0de2015b14f53898c681c6cf2ba1aad89fbd95591554774",
+      "bytes": 1999637,
+      "retrievedAt": "2026-11-28T17:19:02.453889+00:00",
+      "release": "2027",
+      "product": "MAP",
+      "topics": 2871,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/MAP/2027/ENU/data/toctree.json",
+        "sha256": "8666b1cb7ac0b86b14b58ffe8066b52c05a94beb443d481b354a11a25f82ced7"
+      },
+      "commands": {
+        "reportedTotal": 985,
+        "observedEntries": 985,
+        "uniqueTopics": 985,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4eca44ee240ed82e4f511848638f5004493c6007ac82e201c1016ead895e753e",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ec65d75e1fbd84e612f9c0e4ba353528e80e8fc1e37172674de78384539988d9",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "609f19c6ac69e59902c56b322ae510760b756f4cf2c0aee6b9a900eed760b3db",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "82f6b97ae142a4fdf51d563ec4b9fb15ea96ec47ca1b8bc3fa361e1ba6e9f45c",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4120b4e1b386f108bf099064c348411cf1573b3f5b211f09272376a1b7e86316",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "1659f342ed3b6eec1562f9171cec2e7f11fb3b2376d3a2c2dfcf87366fbb5cdd",
+            "returned": 150,
+            "reportedTotal": 985
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "abf7f97b94495c88f73f4c9b49d1be7127de6b7d5ce2816b9563dd5c1feb8ab5",
+            "returned": 85,
+            "reportedTotal": 985
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1031,
+        "observedEntries": 1031,
+        "uniqueTopics": 1031,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "a9d4d08b5b5751a3fac142c64a7c9d56fc1c7a257747e334043928002ebda741",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "ca3a0607312497b102cfa0e1faa398eb3de9a7526e9493a14f0a4218cd0379ce",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "05177e54a29f15b9646a1a3602a93d8000d6b02090ae08cfc79e337820250b57",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "485d3cd6ad33755c18a7e7897879e1ba88bf7d82e265f907872e95592a65d495",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "7851bb37bce479584d16480646968b4003243b2d583683a24d662ae9f6f9518f",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "9e4acb3806a1fcffffa9f38fb8edba14be6d0df9a687db9902f77a90e861dd38",
+            "returned": 150,
+            "reportedTotal": 1031
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=MAP&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "97d403bb3be4a0c463c61a2a58bd42daa3ebd310996c911b94601f7a3149a6fd",
+            "returned": 131,
+            "reportedTotal": 1031
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/oarx-2027.json",
+      "sha256": "51f470fa6f5d0a2a7760d184facac577c1fb357b22f1f0b785114d801278275a",
+      "bytes": 30512604,
+      "retrievedAt": "2026-11-28T17:19:05.518589+00:00",
+      "release": "2027",
+      "product": "OARX",
+      "topics": 50819,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/OARX/2027/ENU/data/toctree.json",
+        "sha256": "4add9e532ed19e8b2387bae49bd53bfbe1b009dd463c5c4cfe8fb0088697b919"
+      }
+    },
+    {
+      "path": "requirements/reference/plnt3d-2027.json",
+      "sha256": "bad1c12d7b696f8a1c7e9925e019f190b6ac188ac63f38d1907ad158e7704311",
+      "bytes": 1379418,
+      "retrievedAt": "2026-11-28T17:19:01.108716+00:00",
+      "release": "2027",
+      "product": "PLNT3D",
+      "topics": 1429,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/PLNT3D/2027/ENU/data/toctree.json",
+        "sha256": "4907a780e8cb47ba5d3fc559059526e4fd1e70e238088f10759dd156074f4d2a"
+      },
+      "commands": {
+        "reportedTotal": 1234,
+        "observedEntries": 1234,
+        "uniqueTopics": 1234,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "9de9de863cfd2aadf60b661156076272f807ada7c6daecb7ec6698c4be7b1ccd",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "4ba31dfc8f72dac8e8cbde04577f855cd503ae0db6f7ed42f41962ba97176d48",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "29e889ec39ad6eed8c04a24d948774afa674d6b8e9a1e5354ad5f9a928fdb2b3",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "d2e2a4f015c52a18dfe0fe41fa79cb42aa69ee3d5db97d5fa5b916a1f415abe8",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "b98f6c95cfa987b13d037f9a945ca3dd144465dc2141504458278aa773ad39c0",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "bc912e5788ae4c3d2f87b44ef907071f1b6dad686c2038a87b393f48c97d3a53",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "2568645929e84e84522ada1eab9db41521dcd03618431d7a0c82e1848139b92f",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=1050&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "e7fdda38231e2da33e1c6d0685c5d76a80d6705cd8a9dd12fa1b792471224848",
+            "returned": 150,
+            "reportedTotal": 1234
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=1200&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "33f6864f888bdc39903bd5fa65b1765e409986482bd5d21809bd79b13cc6f623",
+            "returned": 34,
+            "reportedTotal": 1234
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 1088,
+        "observedEntries": 1088,
+        "uniqueTopics": 1088,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "75d8ce22c380f061ce6c2afe8e2f86b4036ae37d34b1eab97d64236823386616",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=150&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "fe4be1cb6a39a428b71389adbc392060993ba4145eb3d43fd110f9a4ee0e1f6b",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=300&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "f7431fb79a196966a12778a54246863ccc87b6893deac1cd5ceb76603aeb584a",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=450&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "5ed98568c870e60aa90ae302a13ed315fa45f088f06d0da9bdcf7c3300d8e5c4",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=600&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "109575f9ed273e4af40053af39083a9444ca07061b38a38faf8e12370c665638",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=750&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "e9e37bd69e76612810c7fd613198d7adb1eeeca7868516d6d5b7a04bc6f5aa7a",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=900&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "d6e0b311a0213b5cc516c89b91c751d7ad3e5c635bb38a20dac19541f2525612",
+            "returned": 150,
+            "reportedTotal": 1088
+          },
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=PLNT3D&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=1050&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "2f03724b5096bd4cd7902591ef357305d6a7cddc7b4dd3907a9accd48ea66a4f",
+            "returned": 38,
+            "reportedTotal": 1088
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/rstr-2027.json",
+      "sha256": "a40d1a4a82dcce7ec3c49c658bf6780a426a50a8efd277a7ccf8b35938c59dcf",
+      "bytes": 410910,
+      "retrievedAt": "2026-11-28T17:19:03.770116+00:00",
+      "release": "2027",
+      "product": "RSTR",
+      "topics": 798,
+      "topicSource": {
+        "url": "https://help.autodesk.com/view/RSTR/2027/ENU/data/toctree.json",
+        "sha256": "25541c791ff40bfddbcfbbc1fb97350f1bc43cde70fa81159d8a1e643684006b"
+      },
+      "commands": {
+        "reportedTotal": 0,
+        "observedEntries": 0,
+        "uniqueTopics": 0,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=RSTR&v=2027&l=ENU&q=title_sort%3A%2A&subType=command&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "b2f6f8764381f803ec210c13c98d472221bc70f32f753438e09a08e538b65180",
+            "returned": 0,
+            "reportedTotal": 0
+          }
+        ]
+      },
+      "systemVariables": {
+        "reportedTotal": 0,
+        "observedEntries": 0,
+        "uniqueTopics": 0,
+        "indexTraversalComplete": true,
+        "sources": [
+          {
+            "url": "https://beehive.autodesk.com/community/service/rest/cloudhelp/resource/cloudhelpchannel/search/?origin=upi&source=all&p=RSTR&v=2027&l=ENU&q=title_sort%3A%2A&subType=sysvar&maxresults=150&start=0&sort=PublishDate+desc%2Ctitle_sort+asc",
+            "sha256": "b2f6f8764381f803ec210c13c98d472221bc70f32f753438e09a08e538b65180",
+            "returned": 0,
+            "reportedTotal": 0
+          }
+        ]
+      }
+    },
+    {
+      "path": "requirements/reference/supplemental-browser.json",
+      "sha256": "62df366871cb446e2deba1242d0a39cf0c49ceb54175233a4ffd836002fb592e",
+      "bytes": 19112,
+      "retrievedAt": "2026-11-28T17:26:28.176629+00:00",
+      "release": "unversioned",
+      "kind": "browser",
+      "source": {
+        "url": "https://help.autodesk.com/cloudhelp/ENU/AutoCAD-Web-Help/files/AutoCAD_Web_Help_List_Commands_html.html",
+        "sha256": "92a6faf4db156962265332aaa6330cb9b9246b5bcd2a4d74c5931cdc245f8a82"
+      },
+      "entries": 103
+    },
+    {
+      "path": "requirements/reference/supplemental-electrical.json",
+      "sha256": "ee64c5cf78e860ff761e75e425c67a6409cc0f560a8b9c9719dbb8a00c7ee314",
+      "bytes": 85314,
+      "retrievedAt": "2026-11-28T17:26:04.698220+00:00",
+      "release": "2027",
+      "kind": "electrical",
+      "source": {
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Electrical/files/GUID-33E21585-A333-42FF-AC86-9EE541B7FB77.htm",
+        "sha256": "72ecff217652ad854a5907fd186608e653ca585638d4ec64eef4dedb530006d2"
+      },
+      "entries": 297
+    },
+    {
+      "path": "requirements/reference/supplemental-map.json",
+      "sha256": "e4f0ff10f64e21f0d87e499c2f3624b488e6af0d77648bea5c09eaa3862edea6",
+      "bytes": 37480,
+      "retrievedAt": "2026-11-28T17:26:05.143189+00:00",
+      "release": "2027",
+      "kind": "map",
+      "source": {
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/MAP3D-Use/files/GUID-26FA9995-3648-4713-BF3B-7C7D6A9D69CF.htm",
+        "sha256": "2010fcdfd850453d63447dc523e794f4c357a149ff2ae9aa858cfa7eb50ff8f6"
+      },
+      "entries": 197
+    },
+    {
+      "path": "requirements/reference/supplemental-raster.json",
+      "sha256": "a2f61c55ccd97c20ef41e526770f7fb1608f5c76ad12bd693c3ebd664688fd9e",
+      "bytes": 30503,
+      "retrievedAt": "2026-11-28T17:26:04.907881+00:00",
+      "release": "2027",
+      "kind": "raster",
+      "source": {
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-RasterDesign/files/GUID-6E7045EB-CDF9-4506-B49A-0AB6D23F6D06.htm",
+        "sha256": "2ef2e8f9ae810016ec756bf01de010b786fe83d13314f862cee55af5febef8de"
+      },
+      "entries": 108
+    }
+  ]
+}

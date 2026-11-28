@@ -1,0 +1,9 @@
+{
+  "units": "millimeter",
+  "layer": "Survey",
+  "entities": [
+    {"type":"LINE","start":[-10.5,2.25],"end":[20,32.75]},
+    {"type":"CIRCLE","center":[5.5,-8.25],"radius":3.75},
+    {"type":"LWPOLYLINE","vertices":[[0,0],[10,0],[10,5]],"closed":true}
+  ]
+}

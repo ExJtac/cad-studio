@@ -1,0 +1,29 @@
+{
+  "name": "cad-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Precision 2D drafting for browser and desktop",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "desktop": "electron .",
+    "build:desktop": "npm run build && electron-packager . 'CAD Studio' --out=release --overwrite --ignore='^/(src|tests|requirements|progress|acceptance|verification|release|scripts|index.html|tsconfig.json|vite.config.mjs)(/|$)'"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.5.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

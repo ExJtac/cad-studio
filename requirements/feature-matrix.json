@@ -1,0 +1,1738 @@
+{
+  "schemaVersion": 1,
+  "referenceBaseline": "AutoCAD 2027 desktop documentation, plus separately dated browser documentation",
+  "fullParityClaim": false,
+  "catalogScope": "Initial manually decomposed capability backlog. Raw reference indexes remain substantially untriaged.",
+  "statusDefinitions": {
+    "planned": "No accepted implementation evidence",
+    "partial": "Some explicit subcases implemented; full reference command not satisfied",
+    "implemented": "Stated bounded requirement implemented, independent verification pending",
+    "verified": "Stated bounded requirement independently tested on named environments; not blanket command parity"
+  },
+  "features": [
+    {
+      "id": "draw.line",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Create independent line segments from finite absolute coordinates; preserve numeric values through save/reopen.",
+      "referenceCommands": [
+        {
+          "name": "LINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "acceptance/browser.mjs",
+        "acceptance/desktop.mjs"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "draw.line-sequence",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Continue, close, and undo a line sequence with separately editable segment identities.",
+      "referenceCommands": [
+        {
+          "name": "LINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.polyline",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Create an open or closed straight-segment polyline as one entity.",
+      "referenceCommands": [
+        {
+          "name": "PLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "draw.polyline-arcs",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Preserve mixed arc and straight segments, signed bulges, and variable widths.",
+      "referenceCommands": [
+        {
+          "name": "PLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.circle",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Create a circle from center and radius, with analytic geometry independent of viewport.",
+      "referenceCommands": [
+        {
+          "name": "CIRCLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "draw.circle-methods",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Support diameter, two-point, three-point, and tangent circle construction with ambiguity handling.",
+      "referenceCommands": [
+        {
+          "name": "CIRCLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.rectangle",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Construct axis-aligned rectangular geometry with independently verified corners and closed perimeter.",
+      "referenceCommands": [
+        {
+          "name": "RECTANG",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-188B2DDA-6CD8-4D37-BF26-E6CF27C34C75.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "draw.rectangle-options",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Support rotated, sized, chamfered, and filleted rectangles with compatible polyline editing.",
+      "referenceCommands": [
+        {
+          "name": "RECTANG",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-188B2DDA-6CD8-4D37-BF26-E6CF27C34C75.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.arc",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Create precise oriented arcs with construction options and correct bounds, snaps, plot and exchange.",
+      "referenceCommands": [
+        {
+          "name": "ARC",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.ellipse",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Create and edit full and partial ellipses without polygonal geometry substitution.",
+      "referenceCommands": [
+        {
+          "name": "ELLIPSE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-45F9C588-2BA9-414D-8AFD-FB6B448BF273.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.spline",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Create/edit NURBS and fit curves, preserve knots, weights, degree and tolerances.",
+      "referenceCommands": [
+        {
+          "name": "SPLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5E7D51E2-1595-4E0C-85F8-2D7CBD166A08.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.construction",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Construction lines/rays, points and regular polygons with numeric definitions.",
+      "referenceCommands": [
+        {
+          "name": "XLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-40650DCE-E8CA-483C-8E25-7FA9AB6992C1.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "RAY",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A7A32623-24A4-453C-B3DD-877A6E4D6216.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "POINT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3F5861A1-9A63-42A6-8F12-3395771BAA6D.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "POLYGON",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E5CD464D-C0DC-4464-BFDF-50C4ABEC8B91.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "input.absolute",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Absolute numeric X/Y input must not be rounded by snapping or pixel conversion.",
+      "referenceCommands": [
+        {
+          "name": "LINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "acceptance/desktop.mjs"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "input.relative-polar",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Parse relative Cartesian and polar coordinates against explicit command anchors.",
+      "referenceCommands": [
+        {
+          "name": "LINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "input.tracking",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Orthographic/polar tracking, temporary overrides, and direct distance entry.",
+      "referenceCommands": [
+        {
+          "name": "ORTHO",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-128AC5D7-72B0-498F-958D-7F619A73EC5F.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "OSNAP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-CF5780AD-D1AB-4526-9608-83D7952749E7.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "input.object-snap-basic",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Snap to supported endpoints, centers and quadrants with visible mode and screen-space tolerance.",
+      "referenceCommands": [
+        {
+          "name": "OSNAP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-CF5780AD-D1AB-4526-9608-83D7952749E7.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "input.object-snap-full",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Midpoint, intersection, extension, tangent, perpendicular, nearest, apparent intersection and tracking.",
+      "referenceCommands": [
+        {
+          "name": "OSNAP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-CF5780AD-D1AB-4526-9608-83D7952749E7.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "input.grid",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Grid display and grid snap are explicit settings, with independent model spacing and viewport scale.",
+      "referenceCommands": [
+        {
+          "name": "SNAP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F47F4AAF-4859-45D4-846C-3742268834A9.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "GRID",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7EC38AD6-FA34-4115-9E1C-6F13E1BA033D.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "input.units",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Distinguish unit reinterpretation from geometry conversion; exports carry correct physical units.",
+      "referenceCommands": [
+        {
+          "name": "UNITS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1DAE2080-84E4-413E-BB4E-F5D2A96CB14A.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "INSUNITS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A58A87BB-482B-4042-A00A-EEF55A2B4FD8.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "acceptance/plot.test.ts"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "input.coordinates-3d",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Coordinate systems, plane transforms, elevations and world/user frame conversion.",
+      "referenceCommands": [
+        {
+          "name": "UCS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0BE49DA1-B323-4758-B49B-4C497D194C7A.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "UCSICON",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-EA2D8ACA-336A-4656-BFD3-43BC371C6171.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.select",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Select exact editable entities, distinguish hidden/locked layers and preserve selection identity.",
+      "referenceCommands": [
+        {
+          "name": "SELECT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "edit.selection-regions",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Window/crossing, fence/lasso and selection filters obey geometric inclusion semantics.",
+      "referenceCommands": [
+        {
+          "name": "SELECT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.delete",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Delete selected editable entities as one reversible transaction.",
+      "referenceCommands": [
+        {
+          "name": "ERASE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-040C580C-63A2-4C98-9964-4573EF8C9514.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "edit.move",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Translate only selected geometry by a finite numeric displacement; retain identities.",
+      "referenceCommands": [
+        {
+          "name": "MOVE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-47CE7325-84C0-4414-80A3-29DC98392709.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "verification/browser-observations.md"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "edit.copy",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Duplicate geometry with fresh identities and unchanged originals.",
+      "referenceCommands": [
+        {
+          "name": "COPY",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1CF9287F-06E8-4D03-8377-2E130862FE02.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.rotate",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Rotate selected geometry about an explicit pivot with correct circle/arc/rectangle semantics.",
+      "referenceCommands": [
+        {
+          "name": "ROTATE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1C265537-FBAC-48D5-B448-B72E777071E5.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.scale",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Uniform scale about pivot including dimensions, negative/zero handling and reference scaling.",
+      "referenceCommands": [
+        {
+          "name": "SCALE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D4E17E51-5000-4AB6-8D6A-6D2AB4863C75.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.mirror",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Reflect geometry around an axis with correct orientation and optional source retention.",
+      "referenceCommands": [
+        {
+          "name": "MIRROR",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-595277C8-9B87-4CFB-A3AF-769537A22F3D.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.trim-extend",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Compute intersections and retain intended curve intervals; handle tangency and no-intersection cases.",
+      "referenceCommands": [
+        {
+          "name": "TRIM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "EXTEND",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.offset",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Offset supported analytic curves with explicit side, distance and degenerate results.",
+      "referenceCommands": [
+        {
+          "name": "OFFSET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C0E4246D-C420-42BD-A6FC-8B1852EFD005.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.fillet-chamfer",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Construct tangent fillets/chamfers and optionally trim originals transactionally.",
+      "referenceCommands": [
+        {
+          "name": "FILLET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-64F8B700-23B3-4BD6-8C03-66121AA13E8F.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "CHAMFER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1DCF991-90A7-4DB0-96FC-BDA3FB76337C.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.break-join",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Split and join connected geometry while preserving topology, orientation and tolerance.",
+      "referenceCommands": [
+        {
+          "name": "BREAK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "PEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0C422AA9-23DD-4650-AD66-68E9D7989E3F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.array",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Rectangular, polar and path arrays with associative editing.",
+      "referenceCommands": [
+        {
+          "name": "ARRAY",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E23F6125-E5E9-4645-9615-23717902C33B.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "ARRAYEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-BD2D21A1-ED66-4A1A-B1DE-551D41C5D7E3.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.stretch-align",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Partial vertex deformation and point-based geometric alignment.",
+      "referenceCommands": [
+        {
+          "name": "STRETCH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F000A502-D39E-4D31-A8E2-4A626473FB72.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "ALIGN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D0FA10D5-76EE-4B80-A285-43C7F39916DB.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "history.undo-redo",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Atomic reversible commands; failed actions preserve state/history; new edits invalidate redo.",
+      "referenceCommands": [
+        {
+          "name": "UNDO",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2729A466-B199-4840-B92B-4D8A38A8ADB8.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "REDO",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-BA4CEE11-D8AD-4644-8488-7CEBCA50AFFE.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "acceptance/browser.mjs"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "layers.basic",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Named layers with color, visibility, lock and current-layer identity persist through native save.",
+      "referenceCommands": [
+        {
+          "name": "LAYER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-9123091A-2DCB-4DE8-983C-F7CA38FA67BE.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "acceptance/external_dxf.py"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "layers.advanced",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Freeze, viewport overrides, filters, state restore, merge and standards.",
+      "referenceCommands": [
+        {
+          "name": "LAYER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-9123091A-2DCB-4DE8-983C-F7CA38FA67BE.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "LAYERSTATE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F1453A4F-C184-40D9-9EE1-E1149812501A.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "properties.appearance",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Per-entity and ByLayer color, lineweight, linetype, transparency and property transfer.",
+      "referenceCommands": [
+        {
+          "name": "PROPERTIES",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-DC3674C5-A4C7-4CF6-9148-9B124DF29B78.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MATCHPROP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-BD476C7C-2CA4-4FB2-8A9E-EAAD5A072445.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "view.pan-zoom",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Pan/zoom/fit preserve model coordinates and maintain useful numerical bounds.",
+      "referenceCommands": [
+        {
+          "name": "PAN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2F05DC89-7065-4655-BA49-AC149B0F5E1A.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "ZOOM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-66E7DB72-B2A7-4166-9970-9E19CC06F739.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "view.multiple",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Named views, split viewports, cameras and persistent view configuration.",
+      "referenceCommands": [
+        {
+          "name": "VPORTS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-BF45C5E3-ACA3-436A-B8E9-A17001A6F1D8.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "VIEW",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-157824E8-6791-410F-A412-E183D69F3D71.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.text",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Text with explicit insertion, size, orientation, font and Unicode-preserving persistence.",
+      "referenceCommands": [
+        {
+          "name": "TEXT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D1C664DD-63D9-467E-8EC1-2F5A1777A924.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MTEXT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E6BCE05D-B9E3-4875-BBBC-29134EA6FD51.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.dimensions",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Measured geometry drives aligned/linear dimensions and correctly scaled vector output.",
+      "referenceCommands": [
+        {
+          "name": "DIMALIGNED",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D7C05A85-8985-4576-B22C-5A795DD5B179.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMLINEAR",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E908848F-4621-43D2-B377-FD3FBC2B8848.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.dimension-types",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Angular, radial, diameter, ordinate, baseline and continued dimensions.",
+      "referenceCommands": [
+        {
+          "name": "DIMANGULAR",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6AB63ECB-BBCB-4D0F-B7BE-1674349A1FF9.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMRADIUS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-99EED401-D7DF-4CF3-95ED-BBD107A13855.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMDIAMETER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2E64616D-5C96-46A6-BDA2-9782F9036BE3.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMORDINATE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7F5C4A2C-117A-486B-A26E-6F8AC2BD9D8A.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.associativity",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Dimensions update on referenced geometry edits; styles and annotation scaling are preserved.",
+      "referenceCommands": [
+        {
+          "name": "DIMREASSOCIATE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-8CD54B4A-4BA6-40E8-819D-DDBC013114B8.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMSTYLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-39D6E54F-E12F-46A4-9DD1-68D9357289E4.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.leaders",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Leaders and multileaders with styles, attachments and content.",
+      "referenceCommands": [
+        {
+          "name": "MLEADER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-764DA12B-1280-4D1A-8673-F9F8A136CB83.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MLEADERSTYLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-9435FC8D-7811-4C12-A9D7-7FCEF7A149A4.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.hatch",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Pattern/solid/gradient fills, nested islands, associativity and scale.",
+      "referenceCommands": [
+        {
+          "name": "HATCH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-27C104F2-B687-4025-B50B-A58E37329832.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "HATCHEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2424838A-4B9D-4577-84E7-AE7949DA31AF.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "annotation.tables",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Tables, computed fields and data links with explicit update semantics.",
+      "referenceCommands": [
+        {
+          "name": "TABLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-367470A6-6E6E-4181-9E53-9B0EC88F50DC.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DATALINK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E6AD1DCE-6A0A-4714-808E-FA4D895C2E7B.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "FIELD",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-742C92C3-1284-4722-B650-C46F9191C701.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "blocks.basic",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Reusable named definitions and instances, transforms and insertion units.",
+      "referenceCommands": [
+        {
+          "name": "BLOCK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B03434BE-0F68-4E31-BA8D-640EEC1D7FC9.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "INSERT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B840AB4A-91E2-4FEC-900A-33E40D1E1925.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "WBLOCK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-297ED4C5-DADC-4C3B-B4FA-94C56A04721B.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "blocks.attributes",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Attribute definition, instance values, order, visibility and extraction.",
+      "referenceCommands": [
+        {
+          "name": "ATTDEF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-19B6B720-B40B-42B6-A521-888C1A383F34.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "ATTEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-AB03D5EE-6B27-492A-8147-671D0F536CB5.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "blocks.dynamic",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Parameters, actions, constraints, visibility states and instance-specific dynamic behavior.",
+      "referenceCommands": [
+        {
+          "name": "BEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D57D4195-72FC-4FA5-B9F4-E021291D808C.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "BCLOSE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C63C7855-B666-4B99-B371-F58786E1E5A8.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "references.xref",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Attach/overlay drawings, relative paths, reload/unload, clipping and nested references.",
+      "referenceCommands": [
+        {
+          "name": "XREF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7DD70C3C-B8AD-40F1-8A69-5D1EECEAB013.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "references.underlays",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Raster and vector underlays with calibrated scale, transforms and clipping.",
+      "referenceCommands": [
+        {
+          "name": "PDFATTACH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-77D6192C-925B-46A3-8717-240702ED5715.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "IMAGEATTACH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0F75E36F-6138-424C-9510-5847CE1D8852.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "references.point-cloud",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Large point-cloud attachment, coordinate frames, clipping and feature extraction.",
+      "referenceCommands": [
+        {
+          "name": "POINTCLOUDATTACH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E086391C-6CEA-4B70-A788-7630FD75469F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "files.native",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Versioned native file preserves supported document facts; malformed input never replaces active work.",
+      "referenceCommands": [
+        {
+          "name": "OPEN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3738384A-3047-4532-866C-23D3FFF3AA45.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SAVEAS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1FF801F9-7FEE-4494-854D-4704A7784232.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/core.test.ts",
+        "acceptance/browser.mjs",
+        "acceptance/desktop.mjs"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "files.recovery",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Atomic save, autosave and recovery survive interrupted writes without silent work loss.",
+      "referenceCommands": [
+        {
+          "name": "RECOVER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-78F5B1AB-583F-410F-85DA-6D03768832C8.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DRAWINGRECOVERY",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A7CA7E0F-70CB-41D2-8E56-4484A27CB3E6.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "files.dxf",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Read/write a declared ASCII DXF subset with independent fixtures, unit preservation and explicit unsupported content.",
+      "referenceCommands": [
+        {
+          "name": "OPEN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3738384A-3047-4532-866C-23D3FFF3AA45.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SAVEAS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1FF801F9-7FEE-4494-854D-4704A7784232.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "files.dxf-full",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Extend all supported DXF entities/sections/versions including binary, object metadata and references.",
+      "referenceCommands": [
+        {
+          "name": "OPEN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3738384A-3047-4532-866C-23D3FFF3AA45.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SAVEAS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1FF801F9-7FEE-4494-854D-4704A7784232.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "files.dwg",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Versioned DWG read/edit/write fidelity, proxy preservation and audited limitations using independent reference tools.",
+      "referenceCommands": [
+        {
+          "name": "OPEN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3738384A-3047-4532-866C-23D3FFF3AA45.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SAVEAS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1FF801F9-7FEE-4494-854D-4704A7784232.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "files.other-formats",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Additional published exchange formats with geometry/metadata fidelity contracts.",
+      "referenceCommands": [
+        {
+          "name": "IMPORT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-81A5EE76-39A7-40A4-A5C5-E4921C03B33A.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "EXPORT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A72DB257-3410-4792-B548-6B9FC1DED72B.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "plot.svg",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Vector SVG physical dimensions match model-unit-to-millimetre conversion and selected scale.",
+      "referenceCommands": [
+        {
+          "name": "PLOT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89A23BE8-5844-49F1-A7AB-1DBCF2D75A4F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/plot.test.ts",
+        "acceptance/browser.mjs"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "plot.pdf",
+      "milestone": "M1",
+      "status": "verified",
+      "verification": "targeted_acceptance_passed",
+      "requirement": "Vector PDF geometry and page dimensions use correct points-per-millimetre and scale.",
+      "referenceCommands": [
+        {
+          "name": "PLOT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89A23BE8-5844-49F1-A7AB-1DBCF2D75A4F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "acceptance/plot.test.ts",
+        "acceptance/measure_pdf.py"
+      ],
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+    },
+    {
+      "id": "plot.layouts",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Paper/model space, standard page sizes, margins, viewports and viewport scales.",
+      "referenceCommands": [
+        {
+          "name": "LAYOUT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-BCE3AD90-9DE0-488C-9CA4-5FDB9401DCE0.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MVIEW",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-731B2752-B9E2-443E-816A-9B4851296455.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "plot.styles-publish",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Lineweight/color style tables, batch publishing, sheet sets and printer configuration.",
+      "referenceCommands": [
+        {
+          "name": "PLOTSTYLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F77C31FE-9266-4293-A251-A8BA1F91D818.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "PUBLISH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-EE9F55FF-D253-4AEC-B95B-69DA4EBE90E8.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SHEETSET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-EF38E77D-1938-40EC-ACBE-2CC715AEC6E0.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "measure.basic",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Independent length, angle, area and perimeter measurements on supported geometry.",
+      "referenceCommands": [
+        {
+          "name": "DIST",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A72EADC7-EF79-463C-B4F1-862C6139B004.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "AREA",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0591351F-8750-425C-9F1C-98B1C73D9D55.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MEASUREGEOM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5D5B0EE1-DD90-47AE-8A55-642FBFF5E4E4.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "constraints.2d",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Geometric/dimensional constraint solving with degrees of freedom and conflict diagnosis.",
+      "referenceCommands": [
+        {
+          "name": "GEOMCONSTRAINT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D79452FB-DDA7-44C0-A9EA-F4EA656022D2.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMCONSTRAINT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3208AA9B-A1D0-4541-B045-3D81CF6336C2.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.solids",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Exact BRep primitive and swept solids through a proven kernel with validity checks.",
+      "referenceCommands": [
+        {
+          "name": "BOX",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-8B9B2875-3CA1-448D-ACF2-94C503DA54C6.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SPHERE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D003D7B2-A309-4C19-9CCF-AB9A7BA8833D.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "CYLINDER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-81157F00-D5A5-4307-AD0C-4332066DE2AE.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "EXTRUDE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-85FD1106-8F10-4EE8-B0FB-99F1E3AEE405.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "REVOLVE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6FF936FD-99BA-432A-A43B-4573FD924AF3.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SWEEP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2391CE97-3794-402C-8BC1-E2DCB452DD13.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "LOFT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0A041818-2E32-4212-A3D8-CE0361C3D229.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.booleans",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Solid Boolean operations preserve valid topology and meaningful failure reasons.",
+      "referenceCommands": [
+        {
+          "name": "UNION",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C38426A3-B4CA-4788-A6B9-F132DD705CA0.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SUBTRACT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-14872FC1-8827-4D3B-978E-20936F9A78E5.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "INTERSECT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-904008EB-D92A-4B69-B79F-6C3A033DB3DF.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.surfaces",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Precise surfaces, trimming, continuity, conversion and repair.",
+      "referenceCommands": [
+        {
+          "name": "SURFNETWORK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-FB04C267-5F15-4A63-B33A-ACA65356943E.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SURFPATCH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F594A1AE-71B4-44D4-A867-AC95C43AF1E6.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "SURFTRIM",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5FF7E92D-8F12-4404-8C1F-AC44377F608A.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.meshes",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Mesh creation, editing, subdivision and explicitly lossy solid conversions.",
+      "referenceCommands": [
+        {
+          "name": "MESH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C0251558-62FC-4169-ADA2-DED728278556.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MESHSMOOTH",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-8823F3EB-A053-437A-94DB-081B654B8F3F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.sectioning",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Section planes, generated drawing views and hidden-line projection.",
+      "referenceCommands": [
+        {
+          "name": "SECTIONPLANE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3AC2CA12-2085-4782-B66A-7964B73B55EA.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "VIEWBASE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E0F79E2F-8838-4470-B8D0-8626343A22D2.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.rendering",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Materials, lighting, cameras and visual styles with predictable display/export.",
+      "referenceCommands": [
+        {
+          "name": "RENDER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-CFBBB85A-820E-4F4D-B36D-4F65361CFC56.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "MATERIALS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6239681A-C4E4-4515-9578-23B6EDFF6A80.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "LIGHT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3239B8C2-E81A-4F08-90FE-C303234EC313.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "automation.commands",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Discoverable supported command grammar, actionable errors and keyboard workflow.",
+      "referenceCommands": [
+        {
+          "name": "LINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "automation.scripts",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Deterministic batch command execution with cancellation, history and error locations.",
+      "referenceCommands": [
+        {
+          "name": "SCRIPT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-DB55FE5C-6B51-40AE-AE3D-4C3A28ADC5D9.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "automation.lisp",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Publish AutoLISP function and language compatibility by independently tested behavior.",
+      "referenceCommands": [
+        {
+          "name": "APPLOAD",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-47621BB1-F29D-4A69-9C99-A6E1495FBA38.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "automation.plugins",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Versioned plugin API and lifecycle; source/API compatibility separate from binary compatibility.",
+      "referenceCommands": [
+        {
+          "name": "APPLOAD",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-47621BB1-F29D-4A69-9C99-A6E1495FBA38.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "automation.objectarx-dotnet",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Investigate native ObjectARX/.NET compatibility and host limitations without assuming binary compatibility.",
+      "referenceCommands": [
+        {
+          "name": "APPLOAD",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-47621BB1-F29D-4A69-9C99-A6E1495FBA38.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "customization.ui",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Editable shortcuts, aliases, menus, tool palettes and workspaces.",
+      "referenceCommands": [
+        {
+          "name": "CUI",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7F8F4B26-EFAF-4033-B7B7-CA39FC4E104A.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "standards.cleanup",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Drawing validation and duplicate/unused-data cleanup with preview, audit trail and undo.",
+      "referenceCommands": [
+        {
+          "name": "AUDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-62DDB935-61B1-49DA-8238-3EF1CC45259B.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "PURGE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D68BA47B-A79D-4F58-9715-0569CC24BCEF.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "OVERKILL",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-44B9ECFC-752C-4CC5-9DA3-84DBF3B17CA6.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "collaboration.compare",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Compare drawing revisions while retaining stable identities and meaningful geometric differences.",
+      "referenceCommands": [
+        {
+          "name": "COMPARE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4B96F5FD-C9CF-4E2E-996E-E00914F8D99E.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "collaboration.review",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Markup/review workflows with separate annotations and controlled incorporation.",
+      "referenceCommands": [
+        {
+          "name": "TRACE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D5D7D88B-6C2F-46F9-84F0-FD7B438BDCED.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "collaboration.shared",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Self-hostable project sharing, access control, version history and concurrent edit resolution.",
+      "referenceCommands": [
+        {
+          "name": "SHARE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-6CDBBD68-B8CA-4548-ADF5-84CF8BF9F282.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "assistance.context",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Optional context-aware search and automation with inspectable changes and explicit user data controls.",
+      "referenceCommands": [
+        {
+          "name": "ASSISTANTOPEN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-476DD718-E097-40F3-B1D9-765987D7F6FD.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "platform.browser",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Real browser launch and file workflows; display and data parity with shared core.",
+      "referenceCommands": [],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "platform.desktop-macos",
+      "milestone": "M1",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Launch packaged macOS application and exercise create/edit/save/reopen/export.",
+      "referenceCommands": [],
+      "acceptanceEvidence": [
+        "verification/status.json"
+      ]
+    },
+    {
+      "id": "platform.desktop-windows",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Build and test packaged Windows application on an actual Windows runner.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "platform.desktop-linux",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Build and test packaged Linux application on an actual Linux runner.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "platform.offline",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Core editing and saving work without accounts or network; browser offline deployment tested.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "platform.accessibility",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Keyboard-operable UI, visible focus, readable contrast and assistive labels.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "platform.large-drawings",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Measure representative drawing sizes, interactive latency, memory and cancellation on named hardware.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.architecture",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Walls/openings/spaces/roofs/stairs, styles, project drawings, schedules and sections.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.mechanical",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Mechanical standards, part libraries, detailing, tolerances, BOM and mechanical structure.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.electrical",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Schematic symbols, wires, numbering, cross-references, PLCs, panels and project reports.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.mep",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Duct/pipe/cable routing, fittings, systems, equipment, sizing and coordination.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.plant",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "P&ID, piping specifications, catalog parts, routing, equipment, isometrics and orthographic outputs.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.map",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Coordinate systems, geospatial sources, topology, thematic maps and spatial analysis.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "toolset.raster",
+      "milestone": "M5",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Raster calibration, cleanup, transformations, vectorization and image management.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
+    }
+  ]
+}

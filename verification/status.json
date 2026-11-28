@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "date": "2026-11-28",
+  "scope": "Initial 2D drafting milestone; targeted acceptance, not full feature parity",
+  "environment": {
+    "host": "macOS arm64",
+    "node": "22.22.2",
+    "browser": "Google Chrome, local Vite development server",
+    "desktop": "packaged macOS arm64 application"
+  },
+  "passed": [
+    {
+      "area": "core geometry, history, native validation",
+      "evidence": "verification/core-test.log",
+      "details": "Six focused tests including numeric geometry, selection movement, layers, failed transactions, native roundtrip, duplicate IDs and unit reinterpretation."
+    },
+    {
+      "area": "DXF",
+      "evidence": "verification/dxf-test.log and verification/external-dxf.log",
+      "details": "Known line, circle and closed polyline import; malformed missing ENDTAB rejection; unsupported ELLIPSE warning; ezdxf 1.4.3 independently read exported line, circle, units and layer states."
+    },
+    {
+      "area": "physical scale",
+      "evidence": "verification/plot-test.log and verification/pdf-render-test.log",
+      "details": "100 mm line renders to 100.0 mm at 1:1 and 50.0 mm at 1:2 by independent Poppler raster measurement; SVG geometry and PDF page size also checked."
+    },
+    {
+      "area": "browser workflow",
+      "evidence": "verification/browser-test.log and verification/browser-observations.md",
+      "details": "Chrome numeric creation and selection/move, undo/redo, malformed import, save cancel/failure/success and reopen, and 1:2 SVG after Fit. Browser picker and writes were mocked."
+    },
+    {
+      "area": "packaged desktop",
+      "evidence": "verification/desktop-test.log",
+      "details": "macOS arm64 packaged app drew fractional line, saved through real Electron IPC and filesystem and reopened it; OS save dialog was mocked."
+    },
+    {
+      "area": "interactive endpoint snap",
+      "evidence": "verification/browser-test.log",
+      "details": "Endpoint chosen from a five-pixel offset at two zoom levels with grid snap disabled; saved model coordinates checked."
+    }
+  ],
+  "failures": [],
+  "fixedDuringTesting": [
+    {
+      "area": "DXF table structure",
+      "details": "Missing ENDTAB was accepted; corrected and regression passed."
+    }
+  ],
+  "unverified": [
+    "Actual OS save and open dialogs and cancellation",
+    "Windows and Linux desktop and other browsers",
+    "Intersection snapping and additional interactive snap targets",
+    "Complete DXF entities, metadata and fidelity",
+    "Physical printer output",
+    "Full accessibility and production readiness"
+  ]
+}

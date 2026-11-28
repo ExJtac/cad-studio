@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "milestone": "precision-2d-drafting",
+  "principles": ["Exercise public user workflows and independently calculated facts", "Keep exact execution logs", "Record unsupported and unverified scope explicitly"],
+  "environment": {"host": "macOS arm64", "node": "22", "npm": "10", "otherPlatforms": "unverified"},
+  "cases": [
+    {"id":"geometry-numeric", "priority":"P0", "workflow":"Enter line, circle, rectangle and polyline coordinates numerically, including fractional and negative coordinates", "expect":"Model coordinates and radii equal entered values independently of zoom or pixels; reject non-finite and invalid geometry without mutation"},
+    {"id":"select-edit", "priority":"P0", "workflow":"Select a known entity and move it by a numeric displacement", "expect":"Only selected entity changes by exact displacement; identity remains stable"},
+    {"id":"layers", "priority":"P0", "workflow":"Create and select a layer, draw an entity, change visibility and reopen document", "expect":"Entity belongs to selected layer; visibility and layer properties persist"},
+    {"id":"snapping", "priority":"P0", "workflow":"Draw using endpoint and intersection snaps at known coordinates", "expect":"Committed coordinates equal analytic endpoint or intersection, independent of zoom; disabled snap does not imply enabled behavior"},
+    {"id":"history", "priority":"P0", "workflow":"Draw and edit entities, undo and redo, then undo and create a different edit", "expect":"Each action reverses atomically; redo restores exact facts; new action clears redo branch"},
+    {"id":"native-roundtrip", "priority":"P0", "workflow":"Save a multi-entity layered drawing and reopen it", "expect":"Coordinates, units, stable identities, layers and supported metadata survive"},
+    {"id":"malformed-import", "priority":"P0", "workflow":"Attempt to open malformed, unsupported-version, invalid-coordinate and structurally invalid native files while a drawing is open", "expect":"Existing document and history remain unchanged; user sees actionable error"},
+    {"id":"dxf-import", "priority":"P0", "workflow":"Import independently authored ASCII DXF with supported line, circle, polyline, layer and units fixtures; also unsupported entity and malformed input", "expect":"Supported geometry and layer facts match fixtures; unsupported content is reported; failed import preserves current document"},
+    {"id":"dxf-export", "priority":"P0", "workflow":"Export known drawing to DXF and inspect independently", "expect":"Coordinates, entity types, layers and units agree with input; unsupported content and fidelity limits are reported"},
+    {"id":"scaled-export", "priority":"P0", "workflow":"Export or print a 100 mm reference line at 1:1 and 1:2 on a known paper size", "expect":"Measured output lengths are 100 mm and 50 mm respectively, with correct page dimensions and no implicit fit scaling"},
+    {"id":"browser-ui", "priority":"P0", "workflow":"Perform creation, edit, save and reopen in a supported browser", "expect":"Visible controls perform advertised actions and errors are visible; no decorative controls claim unavailable capabilities"},
+    {"id":"desktop-ui", "priority":"P0", "workflow":"Perform creation, edit, save and reopen in packaged desktop application", "expect":"Same document semantics as browser, with native file interactions; record exact operating system and architecture"}
+  ],
+  "status": "planned"
+}

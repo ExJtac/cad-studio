@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-28T17:30:36.721952+00:00",
+  "objective": "Open source AutoCAD replacement for desktop and browser",
+  "workingName": "CAD Studio",
+  "brandStatus": "provisional",
+  "status": "active",
+  "team": {
+    "coordinator": "root",
+    "programmer": {
+      "agent": "/root/programmer",
+      "model": "gpt-6.2-sol"
+    },
+    "tester": {
+      "agent": "/root/tester",
+      "model": "gpt-6.1-terra"
+    }
+  },
+  "authorization": {
+    "continuousWork": true,
+    "routineQuestions": false,
+    "reuseOpenSource": true,
+    "platforms": [
+      "desktop",
+      "browser"
+    ],
+    "externalPublication": false
+  },
+  "currentMilestone": "M1 targeted drafting checkpoint; next M2 arcs and transforms",
+  "completed": [
+    "Independent project initialized",
+    "Desktop 2027 and specialized-toolset public reference metadata indexed",
+    "Developer and browser reference metadata indexed",
+    "Initial 96 capability requirements recorded",
+    "Initial core and plot tests executed by independent tester",
+    "M1 production browser and macOS arm64 desktop builds passed",
+    "17 combined source tests passed",
+    "Independent browser and packaged desktop targeted workflows passed",
+    "Independent ezdxf read control passed",
+    "Independent Poppler physical-scale measurement passed",
+    "Coordinator-reviewed save completion and DXF structural/current-layer fixes"
+  ],
+  "limitations": [
+    "Full feature parity remains unimplemented",
+    "Reference entries are not reviewed behavior specifications",
+    "No AutoCAD reference execution yet",
+    "Usage resets cannot be applied by the agents"
+  ],
+  "next": [
+    "Checkpoint M1 and reproducible independent test runners",
+    "Implement canonical arcs and shared geometry projection",
+    "Add geometric copy/rotate/scale transforms",
+    "Extend independent geometry, viewport, plot and DXF tests",
+    "Then implement Unicode text and derived dimensions"
+  ],
+  "resumeInstructions": [
+    "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
+    "Inspect Git and current agents before starting duplicate work",
+    "Maintain Sol 6.2 programming and Terra 6.1 testing roles",
+    "Keep active work and tests isolated from REA",
+    "Do not mark the long-term goal complete from an alpha checkpoint"
+  ]
+}

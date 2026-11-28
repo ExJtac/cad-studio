@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "release": "2027",
+  "browserRelease": "unversioned",
+  "retrievedAt": "2026-11-28T17:26:55.522654+00:00",
+  "status": "configured_indexes_collected",
+  "allFeaturesDiscovered": false,
+  "results": [
+    {
+      "product": "ACADWEB",
+      "topics": 138,
+      "commands": 0,
+      "systemVariables": 0
+    },
+    {
+      "product": "ACAD_E",
+      "topics": 283,
+      "commands": 985,
+      "systemVariables": 1032,
+      "snapshotRetrievedAt": "2026-11-28T17:18:55.162498+00:00"
+    },
+    {
+      "product": "ACD",
+      "topics": 2918,
+      "commands": 985,
+      "systemVariables": 1031,
+      "snapshotRetrievedAt": "2026-11-28T17:18:45.747726+00:00"
+    },
+    {
+      "product": "ACDMAC",
+      "topics": 1518,
+      "commands": 618,
+      "systemVariables": 847,
+      "snapshotRetrievedAt": "2026-11-28T17:18:45.761683+00:00"
+    },
+    {
+      "product": "AMECH_PP",
+      "topics": 351,
+      "commands": 1389,
+      "systemVariables": 1067,
+      "snapshotRetrievedAt": "2026-11-28T17:18:54.723697+00:00"
+    },
+    {
+      "product": "ARCHDESK",
+      "topics": 1087,
+      "commands": 1041,
+      "systemVariables": 1041,
+      "snapshotRetrievedAt": "2026-11-28T17:18:45.691340+00:00"
+    },
+    {
+      "product": "BLDSYS",
+      "topics": 624,
+      "commands": 1086,
+      "systemVariables": 1042,
+      "snapshotRetrievedAt": "2026-11-28T17:18:53.131778+00:00"
+    },
+    {
+      "product": "MAP",
+      "topics": 2871,
+      "commands": 985,
+      "systemVariables": 1031,
+      "snapshotRetrievedAt": "2026-11-28T17:19:02.453889+00:00"
+    },
+    {
+      "product": "OARX",
+      "topics": 50819,
+      "commands": 0,
+      "systemVariables": 0,
+      "snapshotRetrievedAt": "2026-11-28T17:19:05.518589+00:00"
+    },
+    {
+      "product": "PLNT3D",
+      "topics": 1429,
+      "commands": 1234,
+      "systemVariables": 1088,
+      "snapshotRetrievedAt": "2026-11-28T17:19:01.108716+00:00"
+    },
+    {
+      "product": "RSTR",
+      "topics": 798,
+      "commands": 0,
+      "systemVariables": 0,
+      "snapshotRetrievedAt": "2026-11-28T17:19:03.770116+00:00"
+    }
+  ],
+  "errors": [],
+  "remainingDiscovery": [
+    "Command option and system variable semantics",
+    "Specialized toolset references not tagged by publisher command index",
+    "Developer API member-level compatibility",
+    "UI-only workflows and undocumented behaviors"
+  ]
+}

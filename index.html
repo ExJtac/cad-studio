@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:; object-src 'none'; base-uri 'none'">
+<title>CAD Studio</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="CAD Studio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 11 6.5v13L16 29 5 22.5v-13L16 3Zm0 0v13m-11-6.5L16 16l11-6.5M16 16v13"/><path d="M10.5 6.25 21.5 13v6.5"/></svg><span>CAD <b>Studio</b></span></a>
+  <div class="file-actions">
+    <button id="new-native" data-testid="new-native">New</button>
+    <button id="open-native" data-testid="open-native">Open</button>
+    <button id="save-native" data-testid="save-native">Save</button>
+    <input id="file-input" type="file" accept=".cadstudio,.json,.dxf" hidden>
+  </div>
+  <div class="doc-tab"><span class="doc-indicator" id="dirty-indicator" aria-hidden="true"></span><input id="drawing-name" aria-label="Drawing name" spellcheck="false"></div>
+  <div class="top-right">
+    <button id="undo" data-testid="undo" title="Undo (Ctrl/⌘+Z)" aria-label="Undo">↶</button><button id="redo" data-testid="redo" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo">↷</button>
+    <button id="export" aria-haspopup="dialog">Export <span aria-hidden="true">↗</span></button>
+  </div>
+</header>
+<main>
+  <nav class="toolbox" aria-label="Drawing tools" id="tools"></nav>
+  <section class="workspace" aria-label="Drawing workspace">
+    <div class="viewport">
+      <svg id="drawing" data-testid="drawing" aria-label="Drawing canvas" role="group" tabindex="0">
+        <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path id="grid-path" d="M20 0H0V20"></path></pattern></defs>
+        <rect id="background-grid" width="100%" height="100%" fill="url(#grid)"></rect>
+        <g id="axes" pointer-events="none"></g>
+        <g id="entities"></g>
+        <g id="preview" pointer-events="none"></g>
+      </svg>
+      <div class="viewport-label"><span class="live-dot"></span> MODEL SPACE</div>
+      <div class="viewport-bottom"><div class="axis-key" aria-hidden="true"><span>Y</span><span>X</span></div>
+        <div class="view-tools" aria-label="View controls"><button id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-readout"></span><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit" data-testid="zoom-fit">Fit</button></div>
+      </div>
+      <div class="empty" id="empty" hidden><b>Start a drawing</b><span>Choose a tool or enter a command below.</span><button id="sample">Open sample drawing</button></div>
+    </div>
+    <div class="command-bar">
+      <div class="command-status" id="status" role="status" aria-live="polite"></div>
+      <form id="command-form" class="command-form">
+        <label for="command-input"><span aria-hidden="true">›_</span> Command</label>
+        <input id="command-input" data-testid="command-input" placeholder="line 0,0 100,50" autocomplete="off" spellcheck="false">
+        <button type="submit" title="Run command" aria-label="Run command">↵</button>
+      </form>
+      <form id="coordinate-form" class="coordinate-form" hidden>
+        <label for="coordinate-input">Coordinates</label>
+        <input id="coordinate-input" data-testid="coordinate-input" placeholder="x,y" autocomplete="off" spellcheck="false">
+        <button type="submit">Apply</button>
+      </form>
+    </div>
+  </section>
+  <aside class="sidebar" aria-label="Drawing inspector">
+    <section class="panel">
+      <header><h2>Layers</h2><button id="add-layer" data-testid="add-layer" aria-label="Add layer" title="Add layer">+</button></header>
+      <div id="layers" data-testid="layers"></div>
+      <form id="layer-form" hidden><label for="layer-name">Layer name</label><div><input id="layer-name" required autocomplete="off"><button type="submit">Add</button><button type="button" id="cancel-layer" aria-label="Cancel layer">×</button></div></form>
+    </section>
+    <section class="panel"><header><h2>Properties</h2><button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></header><div id="properties"></div></section>
+    <section class="panel settings"><header><h2>Drafting</h2></header>
+      <div class="setting"><label for="units" title="Changes physical interpretation while keeping coordinate values">Drawing units</label><select id="units" data-testid="units"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
+      <p class="drafting-note">Changing units keeps coordinate values.</p><div class="setting"><label for="grid-spacing">Grid spacing</label><input id="grid-spacing" aria-label="Grid spacing" type="number" value="10" min="0.000001" step="any"></div>
+      <div class="setting"><label for="grid-snap">Grid snap</label><input id="grid-snap" data-testid="grid-snap" type="checkbox" checked></div>
+      <div class="setting"><label for="object-snap" title="Snaps to endpoints, vertices, circle centers and quadrants">Object snap</label><input id="object-snap" data-testid="object-snap" type="checkbox" checked></div>
+    </section>
+  </aside>
+</main>
+<footer class="statusbar"><span id="cursor-position" data-testid="cursor-position">X 0.000 &nbsp; Y 0.000</span><span id="entity-count" data-testid="entity-count">0 entities</span><span>XY plane</span><span id="footer-unit">mm</span></footer>
+<dialog id="export-dialog">
+  <form method="dialog">
+    <header><h2>Export drawing</h2><button value="cancel" aria-label="Close export">×</button></header>
+    <label for="export-scale">Drawing scale</label><select id="export-scale"><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option></select>
+    <p>SVG and PDF use physical dimensions. Print at actual size to keep the selected scale.</p>
+    <div class="export-actions"><button type="button" id="export-dxf" data-testid="export-dxf">DXF</button><button type="button" id="export-svg" data-testid="export-svg">Scaled SVG</button><button type="button" id="export-pdf" data-testid="export-pdf">Scaled PDF</button></div>
+  </form>
+</dialog>
+<script type="module" src="/src/app.ts"></script>
+</body>
+</html>

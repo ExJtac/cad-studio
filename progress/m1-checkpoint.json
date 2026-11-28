@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M1",
+  "testedAt": "2026-11-28T17:30:36.722374+00:00",
+  "validation": {
+    "combinedSourceTests": {
+      "passed": 17,
+      "failed": 0,
+      "log": "verification/m1-combined-tests.log"
+    },
+    "independentReport": "verification/status.json"
+  },
+  "sourceFiles": [
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "72a7598527887fdf58b865ca294fcf0623b3cc88e15a5e437a4da61c1c51aaff"
+    },
+    {
+      "path": "desktop/main.cjs",
+      "sha256": "75dbd5e9c801648ca165d1d6398acb44ddb1973c21b199c65b5ad0d3d07c23f1"
+    },
+    {
+      "path": "desktop/preload.cjs",
+      "sha256": "484800919d005241a5976fd1aac4413881b96d04c36dd709e11a2d7942b81050"
+    },
+    {
+      "path": "index.html",
+      "sha256": "2dbd05a40a3564d0ec8578afc0b76cf23ad516e9b16c197f05457697ae61d62e"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "430c0b09332b6f74e52f6dccde427c96540e80350ea7ace506524efb22250b04"
+    },
+    {
+      "path": "package.json",
+      "sha256": "c094c26c069799380ba81eab78b707ce1425d005dacb8b39e6b67383ccd41a73"
+    },
+    {
+      "path": "scripts/smoke-desktop.mjs",
+      "sha256": "dd155b8cc248f1f0d3dd4cc5b224082a7040611ef5f978629107b99a8478578e"
+    },
+    {
+      "path": "src/app.ts",
+      "sha256": "9f54770c42d52a329e47fcb7751dd0fbc88f132755404d682b8e4b3e09272aa8"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "be8b830e08a38318144b899e7215c9f9f839f217ab369e149244732c8cf087e7"
+    },
+    {
+      "path": "src/dxf.ts",
+      "sha256": "e8e37c51667d5da598514b86f4f038aab9eb22f1d78884bee213a54405d816b6"
+    },
+    {
+      "path": "src/plot.ts",
+      "sha256": "6c65f9f6f2496c9c650cc62cfbbf5eaa2759ee0bbe21ba4a41ee148fc9977d70"
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "09c6d2939b6bd77b2a19c07e0f6fa226b4f84451a4fe7634edab589a77caa32d"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "tests/cad.test.ts",
+      "sha256": "a9780c0e7333e3137457769147c50185a0a0aeec3fa18da37ab8577d8b831d72"
+    },
+    {
+      "path": "tests/exchange.test.ts",
+      "sha256": "6f8fa3e51e6359e914d86d5a334fe6a0cbdd448ee45641aee40bdb705bbfe6c8"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "e4175e49818a3a436dbf83fbe90a6991785e44dad0a7667ac4f22179331ccfdc"
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "10f66b465e10eb0143c4070c999ce476f35ca2ee72e93907d0e7df1a1a278c7a"
+    }
+  ],
+  "limitations": [
+    "Targeted alpha workflows only",
+    "Browser file handles mocked",
+    "Native save dialog mocked; IPC and filesystem real",
+    "Windows/Linux and other browsers unverified",
+    "DWG and advanced features absent"
+  ]
+}
