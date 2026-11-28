@@ -1,6 +1,6 @@
 import { ellipseAxisIntersections, ellipsePointAt, type Ellipse } from "./ellipse.ts";
 import { Bezier } from "bezier-js";
-import type { Path } from "fontkit";
+import type { InkPath } from "./typography.ts";
 import { visibleProjectedEntities } from "./blocks.ts";
 import { bounds, type CadDocument, type Point } from "./cad.ts";
 import { direction, includesArcAngle, samePoint, shapeOutline, type OutlinePrimitive } from "./geometry.ts";
@@ -104,7 +104,7 @@ function arcCrosses(box: Box, arc: Extract<OutlinePrimitive, { kind: "arc" }>): 
   return false;
 }
 
-function* glyphEdges(path: Pick<Path, "commands">): Iterable<Edge> {
+function* glyphEdges(path: Pick<InkPath, "commands">): Iterable<Edge> {
   let first: Point | undefined;
   let previous: Point | undefined;
   for (const { command, args } of path.commands) {
@@ -206,7 +206,7 @@ function windingOfBezier(curve: Bezier, stops: readonly number[], point: Point):
   return winding;
 }
 
-export function inkCrosses(box: Box, paths: readonly Pick<Path, "commands" | "bbox">[]): boolean {
+export function inkCrosses(box: Box, paths: readonly InkPath[]): boolean {
   const sample = { x: box.minX, y: box.minY };
   let winding = 0;
   for (const path of paths) {

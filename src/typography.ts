@@ -20,7 +20,8 @@ export type TextStyle = Readonly<{
   handedness: Handedness;
   fontId: typeof CAD_TEXT_FONT;
 }>;
-type TextLayout = Readonly<{ paths: readonly Path[]; min: Point; max: Point; advance: number }>;
+export type InkPath = Readonly<Pick<Path, "commands" | "bbox">>;
+export type TextLayout = Readonly<{ paths: readonly InkPath[]; min: Point; max: Point; advance: number }>;
 
 const allowedScripts = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]+$/u;
 const singleLine = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
@@ -132,7 +133,7 @@ const svgCommand: Record<PathCommand["command"], string> = {
   moveTo: "M", lineTo: "L", quadraticCurveTo: "Q", bezierCurveTo: "C", closePath: "Z",
 };
 
-export function projectTextPaths(paths: readonly Path[], project: (point: Point) => Point): string | undefined {
+export function projectTextPaths(paths: readonly InkPath[], project: (point: Point) => Point): string | undefined {
   const commands: string[] = [];
   for (const path of paths) {
     for (const command of path.commands) {

@@ -3,7 +3,7 @@ import {History,parseDocument,serializeDocument,bounds,snapCandidates} from '../
 const p=(x:number,y:number)=>({x,y}),near=(a:number,b:number,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`),tau=2*Math.PI;
 const ellipse={kind:'ellipse' as const,center:p(2,3),majorAxis:p(6,8),ratio:.5,startParameter:0,sweepParameter:tau};
 test('v5 producer fixture migrates to v6 retaining shared blocks and all source facts',()=>{
- const source=JSON.parse(readFileSync('acceptance/fixtures/m17-produced-v5.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,9);assert.deepEqual(d.blocks,source.blocks.map((b:any)=>({...b,entities:b.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e)})));assert.deepEqual(d.entities,source.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e));assert.deepEqual(d.layers,source.layers);assert.equal(d.units,source.units);
+ const source=JSON.parse(readFileSync('acceptance/fixtures/m17-produced-v5.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,10);assert.deepEqual(d.blocks,source.blocks.map((b:any)=>({...b,entities:b.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e)})));assert.deepEqual(d.entities,source.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e));assert.deepEqual(d.layers,source.layers);assert.equal(d.units,source.units);
 });
 test('rotated ellipse full and quarter bounds use analytic extrema',()=>{
  const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',...ellipse}});const b=bounds(h.document.entities)!;near(b.minX,2-Math.sqrt(52));near(b.maxX,2+Math.sqrt(52));near(b.minY,3-Math.sqrt(73));near(b.maxY,3+Math.sqrt(73));

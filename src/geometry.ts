@@ -3,7 +3,7 @@ import type { Point, Shape } from "./cad.ts";
 import { midpoint } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import { layoutText } from "./typography.ts";
-import { dimensionLayout } from "./dimensions.ts";
+import { dimensionLayout, isRadialDimension } from "./dimensions.ts";
 import { polylineArcQuadrants, polylineSegments, straightPolyline, type PolylineSegment } from "./polyline.ts";
 
 export type Arc = Extract<Shape, { kind: "arc" }>;
@@ -157,8 +157,12 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
       ];
     case "text":
       return [{ mode: "insertion", point: shape.position }];
-    case "dimension":
-      return [...candidates("node", [shape.start, shape.end]), ...candidates("endpoint", dimensionLayout(shape).line)];
+    case "dimension": {
+      const layout = dimensionLayout(shape);
+      if (isRadialDimension(shape)) return [...candidates("center",[shape.center]),
+        ...candidates("endpoint",[...layout.line,...layout.arrows.map(arrow=>arrow[0])])];
+      return [...candidates("node",[shape.start,shape.end]),...candidates("endpoint",layout.line)];
+    }
   }
 }
 

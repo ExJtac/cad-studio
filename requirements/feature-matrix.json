@@ -885,9 +885,9 @@
     },
     {
       "id": "annotation.dimension-types",
-      "milestone": "M3",
-      "status": "planned",
-      "verification": "not_verified",
+      "milestone": "M22",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Angular, radial, diameter, ordinate, baseline and continued dimensions.",
       "referenceCommands": [
         {
@@ -898,12 +898,12 @@
         {
           "name": "DIMRADIUS",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-99EED401-D7DF-4CF3-95ED-BBD107A13855.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         },
         {
           "name": "DIMDIAMETER",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2E64616D-5C96-46A6-BDA2-9782F9036BE3.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         },
         {
           "name": "DIMORDINATE",
@@ -911,7 +911,16 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "progress/m22-checkpoint.json",
+        "acceptance/radial-dimension.test.ts",
+        "acceptance/radial-browser.mjs",
+        "acceptance/radial-properties.mjs",
+        "acceptance/m22-desktop.mjs"
+      ],
+      "implementedScope": "Radius and diameter dimensions from standalonecircles: independent center/radius snapshots, pointer/numeric/Properties, declared leader/arrow placement and true diameter vector symbol, transforms/Mirror/nestedblocks, nativev10/SVG/PDF.",
+      "remainingScope": "Arc/polyline radial sources, associative updates, angular/ordinate/baseline/continued/jogged dimensions, fullstyles/fit/overrides and dimensionexchange remain pending.",
+      "verificationScope": "218 independent source tests in316combinedhostgate; selected Chrome/Firefox/macOS package, technicalsymbol ink and physicaloutput controls. Linux/WebKit M22 unverified. No fullreferencecommandparity."
     },
     {
       "id": "annotation.associativity",
@@ -2984,5 +2993,5 @@
       "verificationScope": "Public2027reference reviewed; no implementation or reference-runtime behavior verified."
     }
   ],
-  "reviewedAt": "2026-11-28T22:43:09.711060+00:00"
+  "reviewedAt": "2026-11-28T22:46:25.087462+00:00"
 }

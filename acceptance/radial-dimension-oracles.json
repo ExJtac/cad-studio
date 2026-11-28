@@ -1,11 +1,75 @@
 {
   "scope": "M22 independent circle-derived radius and diameter dimension snapshots",
-  "source": {"center": [3, 4], "radius": 5},
-  "expected": {"radiusMeasurement": 5, "diameterMeasurement": 10, "rightCirclePoint": [8, 4], "leftCirclePoint": [-2, 4], "topCirclePoint": [3, 9]},
-  "transformed": {"translation": [10, -2], "uniformScale": 2, "expectedRadius": 10, "expectedDiameter": 20},
-  "cases": ["circle-source point selection and explicit numeric construction", "snapshot remains unchanged after source circle edit or deletion", "actual placement and Properties edits with atomic undo/redo", "reflected nested positive/uniform block maintains numeric measurement", "v1-v9 native migrations preserve earlier facts including immutable DWG import report", "independent SVG and PDF physical geometry and glyph ink", "zero/overflow/unrepresentable source and stale pointer draft rejected without changing history", "DWG and DXF export omission explicit and counted"],
+  "source": {
+    "center": [
+      3,
+      4
+    ],
+    "radius": 5
+  },
+  "expected": {
+    "radiusMeasurement": 5,
+    "diameterMeasurement": 10,
+    "rightCirclePoint": [
+      8,
+      4
+    ],
+    "leftCirclePoint": [
+      -2,
+      4
+    ],
+    "topCirclePoint": [
+      3,
+      9
+    ]
+  },
+  "transformed": {
+    "translation": [
+      10,
+      -2
+    ],
+    "uniformScale": 2,
+    "expectedRadius": 10,
+    "expectedDiameter": 20
+  },
+  "cases": [
+    "circle-source point selection and explicit numeric construction",
+    "snapshot remains unchanged after source circle edit or deletion",
+    "actual placement and Properties edits with atomic undo/redo",
+    "reflected nested positive/uniform block maintains numeric measurement",
+    "v1-v9 native migrations preserve earlier facts including immutable DWG import report",
+    "independent SVG and PDF physical geometry and glyph ink",
+    "zero/overflow/unrepresentable source and stale pointer draft rejected without changing history",
+    "DWG and DXF export omission explicit and counted"
+  ],
   "glyphObservation": "Current bundled font supports U+00D8 but rejects U+2300 and U+2205; final indicator policy is pending.",
-  "pending": "Exact dimension representation, leader and text layout remain subject to implementation contract.",
-  "excluded": ["arc or polyline source", "associativity", "DIMSTYLE and overrides", "general AutoCAD parity"],
-  "platformLimit": "M21b Linux package and WebKit remain unverified due unavailable environment."
+  "excluded": [
+    "arc or polyline source",
+    "associativity",
+    "DIMSTYLE and overrides",
+    "general AutoCAD parity"
+  ],
+  "platformLimit": "M21b Linux package and WebKit remain unverified due unavailable environment.",
+  "approvedModel": {
+    "mode": "radius|diameter",
+    "center": [
+      3,
+      4
+    ],
+    "radius": 5,
+    "placement": [
+      13,
+      4
+    ],
+    "textHeight": 2,
+    "fontId": "noto-sans-regular-5.3.0"
+  },
+  "approvedLayout": {
+    "label": "R5 / true U+2300 diameter symbol followed by 10",
+    "inside": "radius center\u2192chosen rim; diameter opposite rim\u2192chosen rim; arrow bases toward center",
+    "outside": "line reaches placement and diameter opposite exterior arrow base; arrow bases away from center",
+    "labelPosition": "centered baseline at placement plus 0.35 textHeight in readable normal",
+    "rim": "inside semantics",
+    "policy": "CAD Studio only; AutoCAD fit behavior unverified"
+  }
 }

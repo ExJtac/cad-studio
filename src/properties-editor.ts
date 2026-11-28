@@ -1,3 +1,4 @@
+import { isRadialDimension } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
@@ -141,6 +142,18 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
       break;
     }
     case "dimension": {
+      if (isRadialDimension(item)) {
+        const select = document.createElement("select");
+        select.append(new Option("Radius","radius"),new Option("Diameter","diameter"));
+        const mode = addField("mode","Mode",select,item.mode);
+        const center = point("center","Center",item.center);
+        const radius = number("radius","Source radius",item.radius);
+        const placement = point("placement","Placement",item.placement);
+        const textHeight = number("text-height","Label cap height",item.textHeight);
+        readGeometry = () => ({kind:"dimension",mode:mode.value === "diameter" ? "diameter" : "radius",
+          center:center(),radius:radius(),placement:placement(),textHeight:textHeight(),fontId:item.fontId});
+        break;
+      }
       const select = document.createElement("select");
       select.append(new Option("Aligned", "aligned"), new Option("Linear", "linear"));
       const mode = addField("mode", "Mode", select, item.mode);

@@ -9,4 +9,3 @@ export const indexedLayerColors: Readonly<Record<number, string>> = {
 export function usesDxfTextCodes(content: string): boolean {
   return /%%|\\U\+|\^/i.test(content);
 }
-

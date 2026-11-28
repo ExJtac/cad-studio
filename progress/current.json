@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:33:12.181722+00:00",
+  "updatedAt": "2026-11-28T22:46:25.087462+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M22 implementation: independent circle radius and diameter dimensions",
+  "currentMilestone": "M22 verified browser/macOS checkpoint; Linux execution pending",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -156,7 +156,12 @@
     "M21b independent LinuxWebKitworker termination/retry and clean/partial/truncateddiagnostic controls passed, separatefromappintegration",
     "M21b nativev9 audited DWG subset with per-object source report, strict ownership/unknown flag handling, report filtering and atomic worker Open",
     "M21b298combinedhosttests passed; real clean/status4 controls plusChrome/Firefox and actualmacOSASAR import/review/IPCsave/reopen passed",
-    "M21b389DWGmodule/WASM/license/sourcefiles match stagedassets andmacOSASAR; genuineguardedv9importfixture captured"
+    "M21b389DWGmodule/WASM/license/sourcefiles match stagedassets andmacOSASAR; genuineguardedv9importfixture captured",
+    "M22 nativev10 independentcircle radius/diameter annotations with true technicaldiameter vector and sharedlayoutowner",
+    "M22 sharedannotationprecision fixes reject collapsedink/overflow and preserve ordinaryoblique baselines",
+    "M22 316combinedhosttests and218independenttests passed; Chrome/Firefox andmacOSIPCsave/reopen verified",
+    "M22 independentSVG/PDFdiametersymbolhole/stroke/slash and physical20mm/10mm leader controls passed;399Macpackagefiles matched",
+    "Guarded genuineM22v10Historyproducerfixture preserves originalv9DWGreport"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -185,12 +190,13 @@
     "Precision-sensitive ellipse axes/short chords refuse when world coordinates cannot preserve local geometry; PDF uses bounded cubic approximation before rounding",
     "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement",
     "M21b integrated Linux/WebKit and Linux package remain unverified: sharedVM EIO; isolatedCADprofile creation exceeded available disk and was stopped for removal. Last verified namedLinuxpackage remainsM21a.",
-    "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only."
+    "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only.",
+    "Radialdimensions currentlycopy standalonecircle geometry independently; arc/polyline sources, association andfullDIMSTYLE/fit/exchange remain unfinished. M22Linux/WebKitunverified."
   ],
   "next": [
-    "Review Sol M22 native/layout contract and begin implementation with independent Terra acceptance",
-    "Retain M21b Linux/WebKit/package execution gate as unverified until healthy runtime resources exist",
-    "Continue complete feature inventory without claiming AutoCAD parity"
+    "Extend radial dimension source coverage to arcs and curvedpolyline segments with declared boundary/extension semantics",
+    "Retain Linuxexecutiongap and retry only withhealthyresources",
+    "Continue exact3D/layout/annotation and broadfeatureinventory work"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -202,16 +208,14 @@
   "lastCheckpoint": "4a58c73",
   "activeSlice": {
     "id": "M22",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "proposedScope": [
       "Independent circle-source radius/diameter dimensions with shared measurement and layout owner",
       "Pointer source selection and placement, numeric command, Properties, nativev10, transforms/Mirror/nestedblocks, SVG/PDF",
       "Preserve genuinev1\u2013v9migration and immutableDWGreport; no source-associativityclaim"
     ],
     "pendingReview": [
-      "Source implementation/consumer audit and precision validation",
-      "Independent source/browser/macOS/raster tests and immutable v9report migration",
-      "Linux execution remains deferred environmentgap"
+      "Linux/WebKit/package gate remains unavailable due runtime/resources"
     ],
     "deferred": [
       "Arc/polyline source dimensions",

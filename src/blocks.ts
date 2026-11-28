@@ -5,7 +5,7 @@ import { ellipsePointAt, isFullEllipse } from "./ellipse.ts";
 import { difference, finite, GeometryDomainError } from "./analytic.ts";
 import { angleComponents } from "./angles.ts";
 import type { BlockDefinition, BlockInstance, CadDocument, Entity, Point, PrimitiveEntity } from "./cad.ts";
-import { dimensionLayout } from "./dimensions.ts";
+import { dimensionLayout, isRadialDimension } from "./dimensions.ts";
 import { arcPointAt, extentPoints, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { polylineSegments } from "./polyline.ts";
 import { transformPrimitive } from "./transform.ts";
@@ -135,8 +135,12 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
       }
     }
   } else if (original.kind === "dimension" && member.kind === "dimension") {
-    vector(original.start, original.end, member.start, member.end);
-    vector(original.start, original.placement, member.start, member.placement);
+    if (isRadialDimension(original) && isRadialDimension(member)) {
+      vector(original.center,original.placement,member.center,member.placement);
+    } else if (!isRadialDimension(original) && !isRadialDimension(member)) {
+      vector(original.start,original.end,member.start,member.end);
+      vector(original.start,original.placement,member.start,member.placement);
+    }
     if (Math.abs(dimensionLayout(member).measurement / (dimensionLayout(original).measurement * scale) - 1) > relativePrecision) {
       throw new BlockPlacementError(precisionError);
     }

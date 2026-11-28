@@ -36,10 +36,10 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 9;
+  version: 10;
   dwgImport?: DwgImportReport;
   mirrorText: boolean;
   name: string;
@@ -81,7 +81,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 9, mirrorText: false, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 10, mirrorText: false, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     blocks: [], entities: [],
   });
@@ -146,7 +146,7 @@ function radialGeometry(data: Record<string, unknown>) {
 const trustedPrimitives = new WeakSet<object>();
 
 function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
-  if (version >= 8 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
+  if (version === 10 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
     return value as PrimitiveEntity;
   }
   const entity = parsePrimitiveEntity(value, version);
@@ -217,21 +217,26 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
     }
     case "dimension": {
       if (version < 3) throw new Error("Dimensions require CAD Studio document version 3.");
-      if (data.mode !== "aligned" && data.mode !== "linear") throw new Error("Unsupported dimension mode.");
-      const angleFields = data.mode === "linear" ? ["angle"] : [];
-      fields(data, [...common, "mode", "start", "end", "placement", "textHeight", "fontId", ...angleFields], "dimension");
+      const mode = data.mode;
+      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter") throw new Error("Unsupported dimension mode.");
       if (data.fontId !== CAD_TEXT_FONT) throw new Error("Unsupported dimension font ID.");
       const facts = {
-        start: point(data.start), end: point(data.end), placement: point(data.placement),
-        textHeight: number(data.textHeight, "dimension text height"), fontId: CAD_TEXT_FONT,
+        placement:point(data.placement),textHeight:number(data.textHeight,"dimension text height"),fontId:CAD_TEXT_FONT,
       } as const;
+      const shared = [...common,"mode","placement","textHeight","fontId"];
       let shape: DimensionStyle;
-      if (data.mode === "linear") {
-        const angle = number(data.angle, "dimension axis angle");
-        if (angle < 0 || angle >= 180) throw new Error("Dimension axis angle must be in [0°, 180°).");
-        shape = { ...facts, mode: "linear", angle };
+      if (mode === "radius" || mode === "diameter") {
+        if (version < 10) throw new Error("Radial dimensions require CAD Studio document version 10.");
+        fields(data,[...shared,"center","radius"],"dimension");
+        shape = {...facts,mode,center:point(data.center),radius:number(data.radius,"dimension radius")};
       } else {
-        shape = { ...facts, mode: "aligned" };
+        fields(data,[...shared,"start","end",...(mode === "linear" ? ["angle"] : [])],"dimension");
+        const origins = {start:point(data.start),end:point(data.end)};
+        if (mode === "linear") {
+          const angle = number(data.angle,"dimension axis angle");
+          if (angle < 0 || angle >= 180) throw new Error("Dimension axis angle must be in [0°, 180°).");
+          shape = {...facts,...origins,mode,angle};
+        } else shape = {...facts,...origins,mode};
       }
       const dimension = Object.freeze({ ...shape, ...identity, kind: "dimension" as const });
       dimensionLayout(dimension);
@@ -284,7 +289,7 @@ function entity(value: unknown, version: DocumentVersion): Entity {
 }
 
 export function validateExchangeEntity(value: unknown): Entity {
-  return entity(value, 9);
+  return entity(value, 10);
 }
 
 function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version: DocumentVersion): BlockDefinition {
@@ -306,9 +311,9 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
-  fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version === 9 ? ["dwgImport"] : [])] : common, "document");
+  fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
@@ -330,12 +335,12 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   const document: CadDocument = Object.freeze({
-    format: "cad-studio", version: 9, mirrorText, name, units, activeLayerId,
+    format: "cad-studio", version: 10, mirrorText, name, units, activeLayerId,
     ...(data.dwgImport === undefined ? {} : { dwgImport: validateDwgReport(data.dwgImport) }),
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
   validateBlockGraph(document);
-  validateBlockProjection(document, member => primitiveEntity(member, 9));
+  validateBlockProjection(document, member => primitiveEntity(member, 10));
   return document;
 }
 

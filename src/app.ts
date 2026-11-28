@@ -13,7 +13,7 @@ import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
-import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from "./dimensions.ts";
+import { dimensionFromPoints, dimensionLayout, isRadialDimension, radialDimensionFromCircle, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -113,6 +113,12 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
+type CircleSource = Extract<Entity,{kind:"circle"}>;
+let radialDraft: {source:CircleSource; revision:number} | undefined;
+function radialMode(): RadialMode | undefined {
+  const mode = dimensionMode.value;
+  return mode === "radius" || mode === "diameter" ? mode : undefined;
+}
 let cornerFirst: CornerOperand | undefined;
 let breakDraft: { id: string; revision: number; first?: { pick: Point; projected: Point }; replaceFirst?: boolean } | undefined;
 let lineRevisions: number[] = [];
@@ -180,7 +186,7 @@ function instructions() {
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
     text: "Text · Specify the left end of the baseline.",
-    dimension: count === 2 ? "Dimension · Specify the dimension line position." : count
+    dimension: radialMode() ? (radialDraft ? "Dimension · Specify the label placement." : "Dimension · Pick a visible standalone circle.") : count === 2 ? "Dimension · Specify the dimension line position." : count
       ? "Dimension · Specify the second extension origin."
       : "Dimension · Choose an orientation and specify the first extension origin.",
     circle: count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.",
@@ -216,6 +222,7 @@ function clearPointerPreview() {
 
 function resetDraft() {
   points = [];
+  radialDraft = undefined;
   cornerFirst = undefined;
   breakDraft = undefined;
   lineRevisions = [];
@@ -343,6 +350,8 @@ function renderViewport() {
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
+    const pendingRadial = tool === "dimension" && radialDraft?.source.id === item.id;
+    if (pendingRadial) group.dataset.dimensionSource = "circle";
     if (pendingCorner) group.dataset.cornerOperand = "first";
     if (pendingBreak) group.dataset.breakTarget = "true";
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
@@ -353,7 +362,7 @@ function renderViewport() {
       if (!shape) continue;
       const layer = layers.get(member.layerId)!;
       const hit = shape.cloneNode(true) as SVGElement;
-      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak ? " pending-corner" : ""}`);
+      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || pendingRadial ? " pending-corner" : ""}`);
       shape.setAttribute("stroke", layer.color);
       shape.style.color = layer.color;
       hit.setAttribute("class", "hit-target");
@@ -428,6 +437,7 @@ function renderPreview() {
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
+  if (tool === "dimension" && radialDraft && cursor) draft = {kind:"line",start:radialDraft.source.center,end:cursor};
   preview.replaceChildren();
   const activeBreak = isBreakTool(tool) ? breakDraft : undefined;
   html<HTMLButtonElement>("break-first").disabled = !activeBreak?.first || activeBreak.replaceFirst === true;
@@ -532,7 +542,9 @@ function renderProperties() {
   if (item.kind === "dimension") {
     const note = document.createElement("p");
     note.className = "drafting-note";
-    note.textContent = "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
+    note.textContent = isRadialDimension(item)
+      ? "This dimension stores an independent copy of the source circle’s center and radius."
+      : "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
     properties.append(note);
   }
   properties.append(createGeometryEditor(item, layer.locked, read => run(() => {
@@ -575,6 +587,8 @@ function render() {
   mirrorText.checked = history.document.mirrorText;
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
+  const staleRadial = radialDraft !== undefined && radialDraft.revision !== history.revision;
+  if (staleRadial) radialDraft = undefined;
   const current = history.document;
   nameInput.value = current.name;
   unitsInput.value = current.units;
@@ -586,7 +600,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if (staleBreak && isBreakTool(tool)) message(instructions());
+  if ((staleBreak && isBreakTool(tool)) || (staleRadial && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -767,6 +781,22 @@ function defaultCapHeight() {
   return String(Number((2.5 / unitMillimetres[history.document.units]).toPrecision(8)));
 }
 
+function radialCircle(id: string | undefined): CircleSource {
+  const drawing = history.document;
+  const source = drawing.entities.find(item => item.id === id);
+  if (source?.kind !== "circle" || !drawing.layers.find(layer => layer.id === source.layerId)?.visible) {
+    throw new Error("Pick a visible standalone circle for the radial dimension.");
+  }
+  return source;
+}
+
+function addRadialDimension(mode: RadialMode, circle: CircleSource, placement: Point, height: number) {
+  appendShape(radialDimensionFromCircle(mode,circle,placement,height));
+  radialDraft = undefined;
+  renderViewport();
+  message(mode === "radius" ? "Radius dimension created." : "Diameter dimension created.");
+}
+
 function pointInput(position: Point) {
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error("Coordinates exceed the numeric range.");
   const first = points[0];
@@ -790,6 +820,12 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
+    const mode = radialMode();
+    if (mode) {
+      if (!radialDraft || radialDraft.revision !== history.revision) throw new Error("Pick the circle before specifying placement.");
+      addRadialDimension(mode,radialDraft.source,position,scalar(dimensionHeight.value));
+      return;
+    }
     const second = points[1];
     if (first && second) {
       appendShape(dimensionFromPoints(dimensionMode.value as DimensionOrientation, first, second, position, scalar(dimensionHeight.value)));
@@ -1214,7 +1250,7 @@ function coordinate(source: string) {
   } else if (tool === "scale" && points.length) {
     editSelection({ type: "scale", base: points[0], factor: scalar(source) });
   } else {
-    pointInput(resolvePoint(source, points.at(-1)));
+    pointInput(resolvePoint(source, radialDraft?.source.center ?? points.at(-1)));
   }
 }
 
@@ -1274,6 +1310,12 @@ function command(source: string) {
       defineBlock(name, position, mode === "keep");
     } else if (keyword === "redefine") redefineBlock(namedBlock(name), position);
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
+    return;
+  }
+  if (keyword === "dimradius" || keyword === "dimdiameter") {
+    if (tokens.length !== 3 || tokens[1].quoted || tokens[2].quoted) throw new Error(`Use ${keyword} CIRCLE_ID P HEIGHT.`);
+    const source = radialCircle(tokens[0].value);
+    addRadialDimension(keyword === "dimradius" ? "radius" : "diameter",source,resolvePoint(tokens[1].value,source.center),scalar(tokens[2].value));
     return;
   }
   if (keyword === "mirrtext") {
@@ -1479,6 +1521,12 @@ html("break-first").addEventListener("click", () => {
 html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
 
 joinClose.addEventListener("change", () => message(instructions()));
+dimensionMode.addEventListener("change", () => {
+  resetDraft();
+  updateCoordinatePlaceholder();
+  renderViewport();
+  if (tool === "dimension") message(instructions());
+});
 
 cornerScope.addEventListener("change", () => {
   cornerFirst = undefined;
@@ -1527,6 +1575,14 @@ canvas.addEventListener("pointerdown", event => {
     run(() => {
       if (selected.size !== 1) throw new Error("Select one entity to offset.");
       offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position);
+    });
+    return;
+  }
+  if (tool === "dimension" && radialMode() && !radialDraft) {
+    run(() => {
+      radialDraft = {source:radialCircle(entityAt(event)),revision:history.revision};
+      renderViewport();
+      message(instructions());
     });
     return;
   }

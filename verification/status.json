@@ -908,5 +908,38 @@
       "Fixture-specific upstream rights and same-name DWG/DXF equivalence are unverified",
       "AutoCAD DWG parity, Windows and other architectures, production readiness"
     ]
+  },
+  "m22": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "radial dimensions and prior geometry",
+        "evidence": "verification/m22-regression.log, verification/m22-nested-initial.log, verification/m22-linear-axis-final.log",
+        "details": "218 independent source tests and 316 combined: radius/diameter snapshot, exact circle points and inside/outside arrows, true U+2300 sign, independent source edits, transforms, mirrored nested blocks/one-level explode, strict v9 migration and DWG report, numeric overflow and projected axis controls."
+      },
+      {
+        "area": "raster and scale",
+        "evidence": "verification/m22-radial-svg-initial.log, verification/m22-radial-pdf-initial.log, verification/m22-scale-svg-final.log, verification/m22-scale-pdf.log",
+        "details": "Chrome SVG and Poppler PDF at 254dpi verify horizontal/rotated sign ring hole, ring and slash; diameter leader measures SVG 20.2/10.1mm and PDF 20.0/10.0mm at 1:1/1:2."
+      },
+      {
+        "area": "browser and packaged macOS arm64",
+        "evidence": "verification/m22-browser-initial.log, verification/m22-firefox.log, verification/m22-properties.log, verification/m22-dwg-browser.log, verification/m22-desktop.log",
+        "details": "Chrome and Firefox actual circle pointer radius, numeric diameter, undo and stale-draft invalidation; actual stroke Properties edit; real DWG import/report native v10 save/reopen; packaged v9 DWG report open, radius/diameter commands and v10 real IPC save/reopen. OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "shared dimension geometry precision",
+        "evidence": "verification/m22-linear-axis-initial.log, verification/m22-linear-axis-final.log, verification/m22-radial-third.log",
+        "details": "Owner rejects unrepresentable annotation/overflowing projection and preserves valid collinear angular placements without spurious extension."
+      }
+    ],
+    "unverified": [
+      "Linux M22 package and WebKit: shared VM I/O failure and insufficient disk for isolated replacement; prior M21a Linux evidence remains separate",
+      "Radius/diameter circle snapshots are nonassociative; arc/polyline sources, DIMSTYLE and overrides are future scope",
+      "Dimension fit/placement follows CAD Studio policy; exact AutoCAD runtime equivalence unverified",
+      "Native OS pickers, Windows and other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

@@ -3,7 +3,7 @@ import { alongAxis } from "./analytic.ts";
 import { angleComponents, readableAngle } from "./angles.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
-import { dimensionLayout } from "./dimensions.ts";
+import { dimensionLayout, isRadialDimension } from "./dimensions.ts";
 import { arcEndAngle, arcPointAt } from "./geometry.ts";
 import { reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
 import { layoutText, textFramePoints } from "./typography.ts";
@@ -85,8 +85,13 @@ export function transformPrimitive(
       return result;
     }
     case "dimension": {
-      const changed = { start: project(item.start), end: project(item.end), placement: project(item.placement), textHeight: item.textHeight * factor };
-      const result = item.mode === "linear" ? { ...item, ...changed, angle: mapAngle(item.angle) % 180 } : { ...item, ...changed };
+      const changed = {placement:project(item.placement),textHeight:item.textHeight*factor};
+      const result = isRadialDimension(item)
+        ? {...item,...changed,center:project(item.center),radius:item.radius*factor}
+        : {...item,...changed,start:project(item.start),end:project(item.end),...(item.mode === "linear" ? {angle:mapAngle(item.angle)%180} : {})};
+      if (reflection && isRadialDimension(item) && isRadialDimension(result)) {
+        reflection.verifySegment(item.center,item.placement,result.center,result.placement);
+      }
       if (reflection && Math.abs(dimensionLayout(result).measurement / dimensionLayout(item).measurement - 1) > reflectionPrecision) {
         throw new Error(reflectionPrecisionError);
       }
