@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T21:47:44.382313+00:00",
+  "updatedAt": "2026-11-28T21:48:49.897686+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M20 verified; DWG source rebuild and bounded import feasibility",
+  "currentMilestone": "M21 feasibility: reproducible DWG decoder and independent import coverage",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -189,18 +189,24 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "0202bf4",
+  "lastCheckpoint": "3855ba7",
   "activeSlice": {
-    "id": "M20",
-    "sourceStatus": "verified_checkpoint",
+    "id": "M21",
+    "sourceStatus": "research_prerequisites_in_progress",
     "contract": [
-      "Native v8 explicit INSERT/TEXT handedness1/-1 and drawing mirrorText Boolean, strict version-aware v1-v7 migration",
-      "Uniform planar frame R(theta)diag(1,h), positive scale and compensated translation; closed nested composition and one-level Explode",
-      "Standalone MIRRTEXT0 retains readable policy;1 reflects ink; block TEXT reflects regardless setting",
-      "One typography owner applies orientation to glyph paths and shaping offsets for every consumer",
-      "DXF equal-magnitude signed XY INSERT normalization, TEXT flags0/2/4/6 and drawing header70",
-      "Semantic dimensions retain existing auto-readable labels; no exact reflected dimension ink or AutoCAD DIMSTYLE equivalence claim"
+      "Pinned OSS decoder source and complete license/build provenance before integration",
+      "Measure linear memory declaration separately from observed resident process memory; validate chosen rebuild resource configuration",
+      "Independently reconcile raw object/entity handles, explicit/derived ownership and structural records against imported content; preserve uncertainty and counted omissions",
+      "Classify native decoder diagnostics and cleanup safety; OUTOFMEM partial graph cannot be assumed safe for ordinary free",
+      "Disposable worker import owner with cancellation, stale-result rejection and atomic document replacement; preserve original DWG",
+      "No DWG read/write parity claim from converted fixture samples; DWG write and unsupported payloads remain separate scope"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Pinned source/toolchain rebuild and memory baseline",
+      "Real placed/nested/reflected INSERT and TEXT fixtures across versions with independent references",
+      "Native status-bit/partial-graph ownership and worker cancellation/recovery",
+      "Application import contract, supported mapping and durable omission report",
+      "Browser and packaged desktop worker loading/execution"
+    ]
   }
 }
