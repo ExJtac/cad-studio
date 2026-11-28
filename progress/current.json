@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:06:50.708966+00:00",
+  "updatedAt": "2026-11-28T20:09:26.572396+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M14 verified checkpoint: source-less multiple-group JOIN",
+  "currentMilestone": "M15 execution slice: Break and Break at Point",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -151,21 +151,28 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "8e8fe01",
+  "lastCheckpoint": "03b8e42",
   "activeSlice": {
-    "id": "M14",
-    "sourceStatus": "verified_checkpoint",
+    "id": "M15",
+    "sourceStatus": "implementation_in_progress_not_yet_verified",
     "contract": [
-      "Source-less join partitions by actual endpoint connectivity; preserves mixed/noncollinear/nonconcentric path and cycle components",
-      "Gap merging applies only to remaining homogeneous collinear LINE or same-circle ARC components, preserving separate rectangular loops",
-      "Multiple independent outputs commit atomically; unresolved branched/ambiguous groups remain with reasons, without suppressing independent valid groups",
-      "Participating locked/hidden writes abort entire transaction",
-      "First drawing-order member supplies output ID/layer and line/path orientation anchor",
-      "Same-circle exact full angular coverage yields CIRCLE; otherwise join spans internal gaps and excludes largest uncovered gap, with deterministic documented tie policy",
-      "Reuse explicit-source endpoint/path ownership and conversion precision checks, without synthetic source entities",
-      "Source-less selection UI and join multiple command; explicit-source JOIN semantics unchanged",
-      "Dormant bulges retain terminal ownership where possible, with explicit report when discarded"
+      "BREAK projects two model picks to nearest finite stations on LINE/ARC/CIRCLE or straight/bulged POLYLINE",
+      "Open path removes sorted interval; equal interior stations split with no gap; endpoint-only point cut is unchanged",
+      "BREAKATPOINT supports only open lines/arcs/polylines; closed objects reject single-station cuts",
+      "CIRCLE gap removes CCW first\u2192second; closed POLYLINE removes stored traversal first\u2192second and retains an open complementary path",
+      "Canonicalize adjacent vertex and closing-seam stations by topology; distinct equally nearest stations or center projection refuse with recovery",
+      "Use chord-relative bulge projection/slicing without flattening or unnecessary standalone-arc conversion",
+      "Whole untouched segments/vertices exact; sliced signed bulges validated against source curve; original dormant retained only at unchanged forward terminal",
+      "Atomic current-History edit: original ID first survivor, new IDs additional survivors, source layer retained, zero pieces delete original",
+      "ID callback reentrancy guarded; failures/no-op preserve undo/redo",
+      "UI projected first-cut marker, validated first-point override, Escape cancellation and retry after failure; AtPoint source selection then cut",
+      "Numeric break targetId P1 P2 and breakatpoint targetId P"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Nearest projection uniqueness, path station ownership and signed shallow/major curves",
+      "Curve split fidelity and terminal fact retention through full/partial removal",
+      "First-cut/override/cancellation UI state and atomic history identity",
+      "Independent analytic/DXF oracles, actual browser/package workflows"
+    ]
   }
 }

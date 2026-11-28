@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T20:01:45.993473+00:00",
+  "reviewedAt": "2026-11-28T20:09:26.572396+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1845,7 +1845,7 @@
     },
     {
       "id": "break.circle-ordered-interval",
-      "feature": "edit.break-join",
+      "feature": "edit.break",
       "basis": "BREAK documented counterclockwise interval removal",
       "inputs": {
         "center": [
@@ -2108,6 +2108,220 @@
         "Equal largest-gap ties use documented deterministic rule; reference runtime priority unverified",
         "Source-selected mode still requires explicit Close, independent of multiple-mode behavior",
         "Independent DXF consumer confirms circle or arc result kind and geometry"
+      ]
+    },
+    {
+      "id": "break.projected-line-gap",
+      "feature": "edit.break",
+      "basis": "Analytic orthogonal projection and interval subtraction",
+      "inputs": {
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "first": [
+          3,
+          2
+        ],
+        "second": [
+          7,
+          -4
+        ]
+      },
+      "oracle": {
+        "projected": [
+          [
+            3,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "survivors": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        ]
+      },
+      "checks": [
+        "First survivor retains source ID; second receives fresh ID, both source layer",
+        "Reversed two picks remove same open-path interval",
+        "Picks beyond both endpoints can remove entire source without zero-length outputs",
+        "Failed ID allocation or lock leaves whole document/redo unchanged"
+      ]
+    },
+    {
+      "id": "break-at-point.signed-semicircle-polyline",
+      "feature": "edit.break-at-point",
+      "basis": "Analytic semicircle half split and signed quarter-circle bulge",
+      "inputs": {
+        "vertices": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "bulge": 1
+          },
+          {
+            "point": [
+              10,
+              0
+            ],
+            "bulge": 0
+          },
+          {
+            "point": [
+              20,
+              0
+            ],
+            "bulge": 0.75
+          }
+        ],
+        "pick": [
+          5,
+          -6
+        ]
+      },
+      "oracle": {
+        "projected": [
+          5,
+          -5
+        ],
+        "firstPiece": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "bulge": "sqrt(2)-1"
+          },
+          {
+            "point": [
+              5,
+              -5
+            ],
+            "bulge": 0
+          }
+        ],
+        "secondPiece": [
+          {
+            "point": [
+              5,
+              -5
+            ],
+            "bulge": "sqrt(2)-1"
+          },
+          {
+            "point": [
+              10,
+              0
+            ],
+            "bulge": 0
+          },
+          {
+            "point": [
+              20,
+              0
+            ],
+            "bulge": 0.75
+          }
+        ]
+      },
+      "checks": [
+        "Negative signed semicircle mirrors above chord and keeps negative quarter bulges",
+        "All retained curve portions keep radius5 and supporting center5,0",
+        "Original dormant fact stays only at original forward terminal",
+        "Existing shared vertex is one station; self-crossing same-coordinate distinct stations refuse rather than selecting arbitrary segment"
+      ]
+    },
+    {
+      "id": "break.closed-polyline-directed-gap",
+      "feature": "edit.break",
+      "basis": "Declared stored-traversal policy; reference runtime order not verified",
+      "inputs": {
+        "closedPoints": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            0,
+            10
+          ]
+        ],
+        "first": [
+          5,
+          0
+        ],
+        "second": [
+          10,
+          5
+        ]
+      },
+      "oracle": {
+        "closed": false,
+        "points": [
+          [
+            10,
+            5
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "checks": [
+        "Source ID/layer retained by one complementary open path",
+        "Reverse ordered cuts retain opposite interval",
+        "Same closed station and BreakAtPoint on closed input reject non-destructively",
+        "Partial closing curved segment retains signed traversal and source geometry"
       ]
     }
   ]

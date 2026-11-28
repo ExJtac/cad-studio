@@ -2396,7 +2396,37 @@
         "verification/m14-linux-desktop.log"
       ],
       "implementedScope": "Source-less selection joins current LINE/ARC/open-polyline components into multiple independent outputs. Connected mixed paths/cycles remain separate before homogeneous support gap merging. First drawing-order member owns ID/layer; exact full same-circle coverage yields circle, otherwise largest uncovered gap stays open with smallest start-angle tie rule. Ambiguous groups retained/reported; participating locks abort all. Broader spline/ellipse/3D types and exact reference-runtime priority remain pending."
+    },
+    {
+      "id": "edit.break",
+      "milestone": "M15",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Remove the interval between two projected points on supported geometry; allow endpoint removal and preserve remaining orientation. Circles remove the directed counterclockwise interval. Define closed-polyline direction and projection ambiguity explicitly.",
+      "referenceCommands": [
+        {
+          "name": "BREAK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.break-at-point",
+      "milestone": "M15",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Split an open line, arc or polyline at its projected point without removing a gap. Closed objects are not eligible. Preserve source and added identity, atomic history and endpoint no-op behavior.",
+      "referenceCommands": [
+        {
+          "name": "BREAKATPOINT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E0439DE0-B2C3-4233-BB4D-5A574A00694B.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T20:06:50.708966+00:00"
+  "reviewedAt": "2026-11-28T20:09:26.572396+00:00"
 }
