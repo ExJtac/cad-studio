@@ -2899,7 +2899,90 @@
       "acceptanceEvidence": [],
       "plannedScope": "Track pattern definition, spacing, angle, origin, color, layer and transparency; support licensed custom definitions. Keep model scale separate from annotation scale. Pattern generation needs bounded work and explicit density refusal; never silently thin the pattern.",
       "verificationScope": "Public 2027 reference review only. Implementation and reference-runtime equivalence remain unverified; proposed boundary/error semantics require separate acceptance contracts."
+    },
+    {
+      "id": "annotation.center-marks",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Associative center marks for selected circles and arcs.",
+      "referenceCommands": [
+        {
+          "name": "CENTERMARK (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B9BBA2FD-FEB8-4793-8039-D65CD30D8264.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "CENTERRESET (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F6C8DB68-5A6B-44BB-AAEE-6CFE03909A58.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Repeated source selection, layer override and persistent mark geometry. Reset changes extension length using current settings; it does not restore the original whole mark.",
+      "verificationScope": "Public2027reference reviewed; no implementation or reference-runtime behavior verified."
+    },
+    {
+      "id": "annotation.center-lines",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Associated centerline geometry between selected lines or straight polyline segments.",
+      "referenceCommands": [
+        {
+          "name": "CENTERLINE (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D717F995-1A6E-40AA-851A-FF891DE21DED.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "CENTERRESET (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F6C8DB68-5A6B-44BB-AAEE-6CFE03909A58.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Keep selected segment identities and source relationship. Layer override and extension reset apply. Do not imply dimension-style or annotative scaling support from the generic annotation category.",
+      "verificationScope": "Public2027reference reviewed; no implementation or reference-runtime behavior verified."
+    },
+    {
+      "id": "annotation.center-associations",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Detach and reattach center mark or centerline source relationships.",
+      "referenceCommands": [
+        {
+          "name": "CENTERREASSOCIATE (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E2CC39DA-55B6-4108-A394-86707DCFDE01.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "CENTERDISASSOCIATE (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-96FD0416-DE6C-4220-990B-7F88A5703166.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Center marks associate with a circle or arc; centerlines with two selected lines. Specify invalid-source, source edit/delete, copy and undo behavior with identity-preserving transactions before implementation.",
+      "verificationScope": "Public2027reference reviewed; no implementation or reference-runtime behavior verified."
+    },
+    {
+      "id": "annotation.legacy-centers",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Nonassociative circle/arc center marks and centerlines controlled by dimension settings.",
+      "referenceCommands": [
+        {
+          "name": "DIMCENTER (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A1362329-04E0-4715-B8DA-D1486C80D81F.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Keep DIMCENTER behavior distinct from associative center objects; size/type follow the applicable dimension style and DIMCEN setting.",
+      "verificationScope": "Public2027reference reviewed; no implementation or reference-runtime behavior verified."
     }
   ],
-  "reviewedAt": "2026-11-28T22:29:38.920610+00:00"
+  "reviewedAt": "2026-11-28T22:43:09.711060+00:00"
 }
