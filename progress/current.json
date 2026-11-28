@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:43:47.436240+00:00",
+  "updatedAt": "2026-11-28T19:48:38.054934+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M12 execution slice: polyline Explode",
+  "currentMilestone": "M12 verified checkpoint: polyline Explode",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -103,7 +103,12 @@
     "M11 existing straight\u2013arc\u2013straight polyline fillets resize or remove at zero radius, from either endpoint or actual arc stroke",
     "Closed seams, signed shallow arcs, dormant facts, No Trim and actual M10 producer fixtures verified",
     "157 combined tests passed on macOS/Linux arm64;110 independent acceptance tests",
-    "Chrome/Firefox/Linux WebKit and packaged macOS/Linux real IPC save/reopen passed;11 package files match workspace"
+    "Chrome/Firefox/Linux WebKit and packaged macOS/Linux real IPC save/reopen passed;11 package files match workspace",
+    "M12 polyline Explode produces editable source-layer lines/arcs, reports unsupported selections and preserves atomic undo/redo",
+    "Shared canonical arc conversion owns representability checks and context-specific recovery for Explode and Trim/Extend",
+    "167 combined tests passed on macOS/Linux arm64;117 independent acceptance tests and independent ezdxf arc facts",
+    "Chrome/Firefox/Linux WebKit actual mixed-selection Explode, later piece editing and undo pass",
+    "Fresh macOS/Linux packages pass actual Explode and real IPC save/reopen;11 application/license files match workspace"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -118,10 +123,11 @@
     "Curved polyline creation currently uses numeric Properties or DXF; interactive tangent/angle/radius modes and widths pending",
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
     "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
-    "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified"
+    "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified",
+    "Explode currently supports polylines; other compound entity types pending, and some drawable bulge arcs cannot be converted faithfully to current standalone ARC representation"
   ],
   "next": [
-    "Implement polyline Explode with faithful standalone line/arc components and atomic history",
+    "Implement JOIN with explicit source-type rules for lines, arcs and polylines",
     "Continue broader 2D editing, blocks/layouts, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
@@ -134,7 +140,7 @@
   "lastCheckpoint": "e80c6f5",
   "activeSlice": {
     "id": "M12",
-    "sourceStatus": "implementation_in_progress_not_yet_verified",
+    "sourceStatus": "verified_checkpoint",
     "contract": [
       "Explode selected open/closed polylines into independently editable source-layer lines and canonical CCW arcs",
       "One atomic History transaction allocates fresh unique identities and removes source only after full validation",
@@ -144,10 +150,6 @@
       "Resulting components selected; undo restores original source identity and exact facts",
       "Dimensions, blocks, hatches and other compound kinds remain separate scope"
     ],
-    "pendingReview": [
-      "Shared canonical arc representation validity and truthful precision refusal",
-      "Mixed selection reporting, ownership of resulting identities and atomic undo",
-      "Independent analytic geometry, browser pointer and native IPC evidence"
-    ]
+    "pendingReview": []
   }
 }

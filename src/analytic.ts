@@ -12,6 +12,16 @@ export function finite(value: number): number {
   return value;
 }
 
+export function checkRadialExtent(center: Point, radius: number): void {
+  if (![2 * radius, center.x + radius, center.x - radius, center.y + radius, center.y - radius].every(Number.isFinite)) {
+    throw new GeometryDomainError("Radial extent exceeds the numeric range.");
+  }
+  if (center.x + radius === center.x || center.x - radius === center.x ||
+      center.y + radius === center.y || center.y - radius === center.y) {
+    throw new GeometryDomainError("Radius is below the precision of the center coordinates.");
+  }
+}
+
 export function difference(a: Point, b: Point): Point {
   return { x: finite(a.x - b.x), y: finite(a.y - b.y) };
 }

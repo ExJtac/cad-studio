@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-28T19:42:57.326937+00:00",
+  "verifiedAt": "2026-11-28T19:48:38.054934+00:00",
   "containerName": "cad-studio-linux-m6",
   "containerId": "e9f787a0a7a0420b68c3ebc5f0c112f5a5465150c06c4e4a39a9cd7eb5b9e38b",
   "purpose": "Reusable isolated local Linux verification environment for active CAD goal",
@@ -31,11 +31,11 @@
   ],
   "reproduction": "acceptance/README.md",
   "evidence": [
-    "verification/programmer/m11-linux-build.log",
-    "verification/m11-linux-combined-tests.log",
-    "verification/m11-linux-desktop.log",
-    "verification/m11-package-parity.log",
-    "verification/m11-linux-webkit.log"
+    "verification/programmer/m12-linux-build.log",
+    "verification/m12-linux-combined-tests.log",
+    "verification/m12-linux-desktop.log",
+    "verification/m12-package-parity.log",
+    "verification/m12-linux-webkit.log"
   ],
   "limitations": [
     "Local Linux container under Colima virtualization, not physical desktop",
@@ -66,10 +66,10 @@
       "Linux WebKit engine only; native macOS Safari and prior macOS SIGBUS unresolved"
     ],
     "latestFollowup": {
-      "milestone": "M11",
-      "log": "verification/m11-linux-webkit.log",
-      "scope": "Held production rounded-corner arc-stroke and endpoint replacement, dormant terminal preservation and undo",
-      "cleanup": "Observed only docker-init and intended sleep after preview/browser exit"
+      "milestone": "M12",
+      "log": "verification/m12-linux-webkit.log",
+      "scope": "Held production mixed selection Explode, skipped entity report, selected-piece editing and atomic undo",
+      "cleanup": "Owned direct Vite preview trap exited normally"
     }
   }
 }

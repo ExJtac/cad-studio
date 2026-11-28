@@ -478,5 +478,42 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m12": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "analytic Explode and history",
+        "evidence": "verification/explode-core.log, verification/m12-regression.log",
+        "details": "7 focused, 117 independent source tests: signed minor/major arcs, closing edge and dormant terminal, source IDs/layers, mixed skip, subsequent piece edit, one-transaction multi-source undo/redo, duplicate ID and locked/hidden rollback, tiny representable control and actionable shallow refusal with redo preserved."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-explode.log",
+        "details": "ezdxf independently confirms three standalone ARC centers, radii and canonical angles."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/explode-browser.log, verification/explode-firefox.log, verification/m12-linux-webkit.log",
+        "details": "Chrome, Firefox and Linux WebKit actual mixed selection, explicit skip report, selection of pieces plus unsupported line, later move and atomic undo."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m12-desktop.log",
+        "details": "Actual mixed-selection explode and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m12-linux-desktop.log, verification/m12-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual mixed-selection explode and real IPC save/reopen; 117 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Exploding dimensions, blocks and hatches is outside this slice",
+      "Some shallow drawable curves explicitly refuse lossy standalone ARC conversion",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

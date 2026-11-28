@@ -2270,8 +2270,8 @@
     {
       "id": "edit.explode",
       "milestone": "M12",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Decompose compound entities into independently editable components while preserving supported geometry and reporting unsupported types. Polyline lines/arcs first; dimensions, blocks, hatches, regions and other kinds require separate behavior coverage.",
       "referenceCommands": [
         {
@@ -2280,7 +2280,16 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m12-regression.log",
+        "verification/external-explode.log",
+        "verification/explode-browser.log",
+        "verification/explode-firefox.log",
+        "verification/m12-linux-webkit.log",
+        "verification/m12-desktop.log",
+        "verification/m12-linux-desktop.log"
+      ],
+      "implementedScope": "Selected open/closed polylines become standalone lines and canonical CCW arcs on source layers, in one atomic history transaction. Unsupported selected types remain and are reported. New pieces and skipped IDs stay selected; locked/hidden eligible sources or unrepresentable arcs refuse the whole edit. Dormant terminal bulge produces no component. Dimensions, blocks, hatches, regions and other compound types remain pending."
     },
     {
       "id": "edit.join-lines",
@@ -2328,5 +2337,5 @@
       "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T19:45:39.808824+00:00"
+  "reviewedAt": "2026-11-28T19:48:38.054934+00:00"
 }

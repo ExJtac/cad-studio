@@ -59,7 +59,7 @@
       <div id="layers" data-testid="layers"></div>
       <form id="layer-form" hidden><label for="layer-name">Layer name</label><div><input id="layer-name" required autocomplete="off"><button type="submit">Add</button><button type="button" id="cancel-layer" aria-label="Cancel layer">×</button></div></form>
     </section>
-    <section class="panel"><header><h2>Properties</h2><button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></header><div id="properties"></div></section>
+    <section class="panel"><header><h2>Properties</h2><div><button id="explode" data-testid="explode" title="Explode selected polylines" disabled>Explode</button> <button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></div></header><div id="properties"></div></section>
     <section class="panel settings"><header><h2>Drafting</h2></header>
       <div class="setting"><label for="units" title="Changes physical interpretation while keeping coordinate values">Drawing units</label><select id="units" data-testid="units"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
       <p class="drafting-note">Changing units keeps coordinate values.</p><div class="setting"><label for="grid-spacing">Grid spacing</label><input id="grid-spacing" aria-label="Grid spacing" type="number" value="10" min="0.000001" step="any"></div>

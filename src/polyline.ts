@@ -1,4 +1,4 @@
-import { alongAxis, dot, finite, GeometryDomainError, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
+import { alongAxis, checkRadialExtent, dot, finite, GeometryDomainError, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 
@@ -89,19 +89,32 @@ export function polylineArcQuadrants(segment: CurvedPolylineSegment): readonly {
   });
 }
 
-export function intersectionArc(segment: CurvedPolylineSegment): ArcGeometry {
+export class CanonicalPolylineArcError extends GeometryDomainError {}
+
+export function canonicalPolylineArc(segment: CurvedPolylineSegment): ArcGeometry {
+  try {
+    return toCanonicalArc(segment);
+  } catch (error) {
+    if (!(error instanceof GeometryDomainError)) throw error;
+    throw new CanonicalPolylineArcError(error.message, { cause: error });
+  }
+}
+
+function toCanonicalArc(segment: CurvedPolylineSegment): ArcGeometry {
   const { arc, chord, bulge, midpoint } = segment;
   const [first, last] = bulge > 0 ? [segment.start, segment.end] : [segment.end, segment.start];
+  checkRadialExtent(arc.center, arc.radius);
   const endAngle = normalizeAngle(arc.startAngle + arc.sweepAngle);
   const derivedFirst = alongAxis(arc.center, angleComponents(arc.startAngle), arc.radius);
   const derivedLast = alongAxis(arc.center, angleComponents(endAngle), arc.radius);
   const derivedMiddle = alongAxis(arc.center, angleComponents(arc.startAngle + arc.sweepAngle / 2), arc.radius);
   const sagitta = Math.abs(bulge) * (chord.length / 2);
   const tolerance = chord.length * chordPrecision;
-  if (arc.startAngle === endAngle || differenceMagnitude(first, derivedFirst) > tolerance ||
+  if (arc.startAngle === endAngle || differenceMagnitude(derivedFirst, derivedLast) === 0 ||
+      differenceMagnitude(first, derivedFirst) > tolerance ||
       differenceMagnitude(last, derivedLast) > tolerance ||
       differenceMagnitude(midpoint, derivedMiddle) > sagitta * chordPrecision) {
-    throw new GeometryDomainError("This curved boundary exceeds Trim or Extend precision at these coordinates. Move it nearer the origin or choose a different boundary.");
+    throw new GeometryDomainError("The standalone arc cannot preserve the polyline arc endpoints and curvature at these coordinates.");
   }
   return arc;
 }

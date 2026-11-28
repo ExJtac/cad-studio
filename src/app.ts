@@ -453,6 +453,7 @@ function updateSelection() {
   const visible = new Set(visibleEntities(history.document).map(item => item.id));
   selected = new Set([...selected].filter(item => visible.has(item)));
   html<HTMLButtonElement>("delete").disabled = selected.size === 0;
+  html<HTMLButtonElement>("explode").disabled = selected.size === 0;
   renderProperties();
   renderViewport();
 }
@@ -753,6 +754,23 @@ function deleteSelection() {
   message("Selection deleted.");
 }
 
+function explodeSelection() {
+  if (!selected.size) throw new Error("Select one or more polylines to explode.");
+  const result = history.explodePolylines([...selected], () => id("entity"));
+  if (result.changed) {
+    cornerFirst = undefined;
+    selected = new Set([...result.pieceIds, ...result.skipped.map(item => item.id)]);
+    render();
+  }
+  const summary = result.changed
+    ? `Exploded ${result.explodedIds.length} ${result.explodedIds.length === 1 ? "polyline" : "polylines"} into ${result.pieceIds.length} pieces.`
+    : "No polylines to explode.";
+  const skippedCounts = new Map<Entity["kind"], number>();
+  for (const { kind } of result.skipped) skippedCounts.set(kind, (skippedCounts.get(kind) ?? 0) + 1);
+  const skipped = [...skippedCounts].map(([kind, count]) => `${count} ${kind}${count === 1 ? "" : "s"}`);
+  message(skipped.length ? `${summary} Skipped ${skipped.join(", ")}.` : summary);
+}
+
 function createText(position: Point, height: number, rotation: number, content: string) {
   appendShape({ kind: "text", position, height, rotation: normalizeAngle(rotation), text: content, fontId: CAD_TEXT_FONT });
   setTool("select", false);
@@ -984,6 +1002,7 @@ function command(source: string) {
   if (keyword === "undo" || keyword === "redo") { undoOrRedo(keyword); return; }
   if (keyword === "u") { coordinate(keyword); return; }
   if (keyword === "delete") { deleteSelection(); return; }
+  if (keyword === "explode") { explodeSelection(); return; }
   if (keyword === "fit") { fit(); return; }
   if (keyword === "finish" || keyword === "close") { coordinate(keyword); return; }
   if (keyword === "help") {
@@ -1373,6 +1392,7 @@ async function saveNative() {
   }
 }
 html("save-native").addEventListener("click", () => void saveNative());
+html("explode").addEventListener("click", () => run(explodeSelection));
 html("delete").addEventListener("click", () => run(deleteSelection));
 html("undo").addEventListener("click", () => run(() => undoOrRedo("undo")));
 html("redo").addEventListener("click", () => undoOrRedo("redo"));

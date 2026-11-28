@@ -71,6 +71,8 @@ Fillet also accepts an existing arc between two straight segments. In vertex mod
 
 The numeric forms are `pfillet id vertex|all radius [trim|no-trim]` and `pchamfer id vertex|all d1 d2 [trim|no-trim]`. Vertex numbers start at 1 in path order, as listed in Properties. For an existing fillet, either endpoint number identifies the arc. The result reports the arc’s starting vertex.
 
+Select one or more polylines and choose **Explode** in Properties, or enter `explode`. Each polyline is replaced by individual lines and arcs on its source layer. The new pieces and any skipped entities remain selected. Drawings may include both open and closed polylines. An open polyline’s final vertex has no outgoing piece. Explode reports unsupported entity types and leaves them in the drawing. A locked polyline or an arc that cannot retain its precision as a standalone entity blocks the whole edit. Undo restores the source polylines.
+
 Native `.cadstudio` files preserve the application's document model. Versions 1 through 3 migrate to version 4 and retain entity identities, units and coordinates. Version 4 stores each polyline vertex with its original point and signed bulge. Older straight vertices receive a bulge of zero. Browser saving is confirmed only after a file handle write completes; fallback downloads remain marked unsaved because download completion cannot be observed. Desktop saving uses a native dialog and atomic file replacement.
 
 Changing drawing units currently **reinterprets the existing coordinate values**. It does not convert them. SVG/PDF plotting uses physical units and a scale denominator: 1 is full size, 2 is half size. PDF/SVG are monochrome vector outputs with a page fitted to visible geometry and margins.

@@ -2,7 +2,7 @@ import { normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, includesArcAngle, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
 import { alongAxis, cross, difference, dot, exactDelta, finite, lattice, latticeLength, lineFrame, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
-import { intersectionArc, polylineSegments } from "./polyline.ts";
+import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments } from "./polyline.ts";
 
 type Line = Extract<Shape, { kind: "line" }>;
 type Arc = Extract<Shape, { kind: "arc" }>;
@@ -140,7 +140,14 @@ function boundariesOf(inputs: readonly Shape[]): readonly Boundary[] {
         result.push(shape);
         break;
       case "polyline":
-        for (const segment of polylineSegments(shape)) result.push(segment.kind === "arc" ? intersectionArc(segment) : segment);
+        for (const segment of polylineSegments(shape)) {
+          try {
+            result.push(segment.kind === "arc" ? canonicalPolylineArc(segment) : segment);
+          } catch (error) {
+            if (!(error instanceof CanonicalPolylineArcError)) throw error;
+            throw new Error("This curved boundary exceeds Trim or Extend precision at these coordinates. Move it nearer the origin or choose a different boundary.", { cause: error });
+          }
+        }
         break;
       default:
         throw new Error("Use lines, arcs, circles or polylines as boundaries.");

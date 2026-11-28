@@ -1,3 +1,4 @@
+import { checkRadialExtent } from "./analytic.ts";
 import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
@@ -6,7 +7,7 @@ import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.
 import { offsetGeometry } from "./offset.ts";
 import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
-import { polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
+import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
 export const unitMillimetres = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 } as const;
@@ -109,13 +110,7 @@ function radialGeometry(data: Record<string, unknown>) {
   const radius = number(data.radius, "radius");
   const center = point(data.center);
   if (radius <= 0) throw new Error("Radius must be positive.");
-  if (![2 * radius, center.x + radius, center.x - radius, center.y + radius, center.y - radius].every(Number.isFinite)) {
-    throw new Error("Radial extent exceeds the numeric range.");
-  }
-  if (center.x + radius === center.x || center.x - radius === center.x ||
-      center.y + radius === center.y || center.y - radius === center.y) {
-    throw new Error("Radius is below the precision of the center coordinates.");
-  }
+  checkRadialExtent(center, radius);
   return { center, radius };
 }
 
@@ -475,6 +470,39 @@ export class History {
     this.#current = { document: next, id: this.#nextRevision++ };
     this.#future = [];
     return true;
+  }
+
+  explodePolylines(ids: readonly string[], createId: () => string) {
+    const start = this.#current;
+    const requested = new Set(ids);
+    const sources = start.document.entities.filter(item => requested.delete(item.id));
+    if (requested.size) throw new Error(`Entity "${requested.values().next().value}" does not exist.`);
+    const explodedIds: string[] = [];
+    const entities: Entity[] = [];
+    const skipped: { id: string; kind: Entity["kind"] }[] = [];
+    for (const source of sources) {
+      if (source.kind !== "polyline") {
+        skipped.push({ id: source.id, kind: source.kind });
+        continue;
+      }
+      explodedIds.push(source.id);
+      for (const [index, segment] of polylineSegments(source).entries()) {
+        let shape: Shape;
+        try {
+          shape = segment.kind === "arc" ? canonicalPolylineArc(segment) : segment;
+        } catch (error) {
+          if (!(error instanceof CanonicalPolylineArcError)) throw error;
+          throw new Error(`Cannot explode polyline "${source.id}", segment ${index + 1}, as a precise standalone arc. Keep the polyline or try moving it nearer the origin. ${error.message}`, { cause: error });
+        }
+        entities.push({ ...shape, layerId: source.layerId, id: createId() });
+      }
+    }
+    if (start !== this.#current) throw new Error("The drawing changed while preparing the explode operation.");
+    const changed = this.execute([
+      { type: "add-many", entities },
+      { type: "delete", ids: explodedIds },
+    ]);
+    return { changed, explodedIds, pieceIds: entities.map(item => item.id), skipped };
   }
 
   applyPolylineCorners(
