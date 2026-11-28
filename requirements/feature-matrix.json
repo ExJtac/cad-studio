@@ -614,17 +614,17 @@
       "milestone": "M2",
       "status": "planned",
       "verification": "not_verified",
-      "requirement": "Split and join connected geometry while preserving topology, orientation and tolerance.",
+      "requirement": "Break with projected first/second points and endpoint removal; circles remove the counterclockwise interval. Join behavior depends on source type and selection mode; review the separate line, arc and polyline requirements.",
       "referenceCommands": [
         {
           "name": "BREAK",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "JOIN",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "PEDIT",
@@ -2281,7 +2281,52 @@
         }
       ],
       "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.join-lines",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Join collinear line sources, including separated intervals, into one line; preserve explicit source selection and distinguish from polyline chaining.",
+      "referenceCommands": [
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.join-arcs",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Join arcs sharing center and radius by counterclockwise extension from the selected source; handle gaps and full-circle closure explicitly.",
+      "referenceCommands": [
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.join-polylines",
+      "milestone": "M2",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Join contiguous coplanar lines, arcs and open polylines into one polyline, including reversed traversal. Define source order, branching, unsupported inputs and identity policy; distinguish source-object and multi-object modes.",
+      "referenceCommands": [
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T19:43:47.436240+00:00"
+  "reviewedAt": "2026-11-28T19:45:39.808824+00:00"
 }

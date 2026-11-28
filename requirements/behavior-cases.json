@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T19:43:47.436240+00:00",
+  "reviewedAt": "2026-11-28T19:45:39.810024+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1796,6 +1796,87 @@
         "Actual browser action selects output pieces for subsequent independent edit",
         "Large/shallow curves accepted only when standalone ARC represents them faithfully; include ordinary and tiny representable controls",
         "DXF roundtrip preserves independent component curve geometry; no claim of exact binary source endpoint preservation for derived canonical arcs"
+      ]
+    },
+    {
+      "id": "join.disjoint-collinear-lines",
+      "feature": "edit.join-lines",
+      "basis": "JOIN line-source rules and analytic union envelope",
+      "inputs": {
+        "source": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "other": [
+          [
+            5,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      },
+      "oracle": {
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      },
+      "checks": [
+        "Gap allowed for collinear line-source join",
+        "Reversed source orientation must have explicit preserved-direction policy",
+        "Parallel offset line must not be treated as collinear",
+        "Do not apply polyline-contiguity admission to line-source JOIN"
+      ]
+    },
+    {
+      "id": "break.circle-ordered-interval",
+      "feature": "edit.break-join",
+      "basis": "BREAK documented counterclockwise interval removal",
+      "inputs": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10,
+        "firstPoint": [
+          10,
+          0
+        ],
+        "secondPoint": [
+          0,
+          10
+        ]
+      },
+      "oracle": {
+        "remainingArc": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 10,
+          "startAngle": 90,
+          "sweepAngle": 270
+        }
+      },
+      "checks": [
+        "Swapping first and second removes the other directed interval",
+        "Off-curve picks project to target before operation",
+        "Single-point splitting is a separate workflow; no zero-sweep invented entity"
       ]
     }
   ]

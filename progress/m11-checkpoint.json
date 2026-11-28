@@ -16,11 +16,11 @@
     },
     "independentReport": "verification/status.json",
     "packagedBuilds": [
-      "verification/programmer/m11-desktop-build.log",
+      "verification/programmer/m11-macos-build.log",
       "verification/programmer/m11-linux-build.log"
     ],
     "packagedSmoke": [
-      "verification/programmer/m11-desktop-smoke.log",
+      "verification/programmer/m11-macos-smoke.log",
       "verification/programmer/m11-linux-smoke.log"
     ],
     "packagedParity": "verification/m11-package-parity.log",
