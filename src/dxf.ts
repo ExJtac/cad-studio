@@ -1,3 +1,4 @@
+import { signedBasis } from "./orientation.ts";
 import { propagateBlockOmissions } from "./block-graph.ts";
 import { fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
 import { blockNameKey } from "./blocks.ts";
@@ -144,10 +145,11 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const header = sets.get("HEADER") ?? [];
   const version = /^AC(\d{4})$/.exec(headerValue(header, "$ACADVER", 1) ?? "");
   const supportsUtf8 = version !== null && Number(version[1]) >= 1021;
+  const mirrorText = integer(headerValue(header, "$MIRRTEXT", 70), 70, 0) !== 0;
   const unitCode = integer(headerValue(header, "$INSUNITS", 70), 70, 0);
   const unit = units[unitCode] ?? "mm";
   if (!Object.hasOwn(units, unitCode)) warnings.add(`DXF units (${unitCode}) are unspecified or unsupported. Millimeters were assumed.`);
-  if (header.some(([code, name]) => code === 9 && !["$ACADVER", "$DWGCODEPAGE", "$INSUNITS", "$CLAYER"].includes(name.trim()))) {
+  if (header.some(([code, name]) => code === 9 && !["$ACADVER", "$DWGCODEPAGE", "$INSUNITS", "$CLAYER", "$MIRRTEXT"].includes(name.trim()))) {
     warnings.add("Additional DXF drawing settings were omitted.");
   }
   const base = createDocument(name, unit);
@@ -230,23 +232,25 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       if (integer(text(groups, 70), 70, 1) !== 1 || integer(text(groups, 71), 71, 1) !== 1) {
         return omit(`INSERT "${name}" with array rows or columns`);
       }
-      const scale = value(text(groups, 41), 41, 1);
+      const sx = value(text(groups, 41), 41, 1);
+      const scale = Math.abs(sx);
       const sy = value(text(groups, 42), 42, 1);
       const sz = value(text(groups, 43), 43, 1);
-      if (scale <= 0 || scale !== sy || (sz !== 1 && sz !== scale)) {
-        return omit(`INSERT "${name}" with a negative or nonuniform scale`);
+      if (scale === 0 || scale !== Math.abs(sy) || (sz !== 1 && sz !== scale)) {
+        return omit(`INSERT "${name}" with a zero or nonuniform scale`);
       }
       const block = blockNames.get(blockNameKey(name));
       if (!block) return omit(`INSERT "${name}" with an unresolved or unsupported block definition`);
       insertion = { kind: "insert", blockId: block.id, position: coordinate(groups, 10, 20),
-        rotation: normalizeAngle(value(text(groups, 50), 50, 0)), scale };
+        ...signedBasis(value(text(groups, 50), 50, 0), sx, sy), scale };
     }
 
     let importedText: Extract<Shape, { kind: "text" }> | undefined;
     if (type === "TEXT") {
+      const flags = integer(text(groups, 71), 71, 0);
       if (
         !standardStyleIsBasic || (text(groups, 7) ?? "STANDARD").toUpperCase() !== "STANDARD" ||
-        [71, 72, 73].some(code => integer(text(groups, code), code, 0) !== 0) ||
+        ![0, 2, 4, 6].includes(flags) || [72, 73].some(code => integer(text(groups, code), code, 0) !== 0) ||
         value(text(groups, 41), 41, 1) !== 1 || value(text(groups, 51), 51, 0) !== 0
       ) { return omit("TEXT with unsupported style, alignment, width, or mirroring"); }
       const content = rawText(groups, 1);
@@ -255,7 +259,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       if (usesDxfTextCodes(content)) { return omit("TEXT with unsupported DXF control sequences"); }
       importedText = {
         kind: "text", position: coordinate(groups, 10, 20), text: content, height: value(text(groups, 40), 40),
-        rotation: normalizeAngle(value(text(groups, 50), 50, 0)), fontId: CAD_TEXT_FONT,
+        ...signedBasis(value(text(groups, 50), 50, 0), flags & 2 ? -1 : 1, flags & 4 ? -1 : 1), fontId: CAD_TEXT_FONT,
       };
       if (importedText.height <= 0) throw new Error("DXF TEXT height must be positive.");
       try { layoutText(importedText); }
@@ -386,7 +390,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const active = headerValue(header, "$CLAYER", 8);
   const activeLayerId = active === undefined ? base.activeLayerId : layers.get(active.toLowerCase())?.id;
   if (!activeLayerId) warnings.add("The DXF current layer is missing. Layer 0 was selected.");
-  return { document: validateDocument({ ...base, activeLayerId: activeLayerId ?? base.activeLayerId, layers: [...layers.values()], blocks: [...blockNames.values()], entities }), warnings: [...warnings] };
+  return { document: validateDocument({ ...base, mirrorText, activeLayerId: activeLayerId ?? base.activeLayerId, layers: [...layers.values()], blocks: [...blockNames.values()], entities }), warnings: [...warnings] };
 }
 
 export function writeDxf(document: CadDocument): { source: string; warnings: string[] } {
@@ -471,7 +475,7 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     ...blocks.map(block => ({ ...block, reference: handle() })),
   ];
   start("HEADER");
-  add(9, "$ACADVER", 1, "AC1021", 9, "$INSUNITS", 70, unit!, 9, "$CLAYER", 8, active.name);
+  add(9, "$ACADVER", 1, "AC1021", 9, "$INSUNITS", 70, unit!, 9, "$CLAYER", 8, active.name, 9, "$MIRRTEXT", 70, document.mirrorText ? 1 : 0);
   end();
   start("TABLES");
   add(0, "TABLE", 2, "LTYPE", 5, typeTableHandle, 100, "AcDbSymbolTable", 70, 1);
@@ -510,11 +514,11 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
         isFullEllipse(item) ? fullTurn : normalizeEllipseParameter(item.startParameter + item.sweepParameter));
     } else if (item.kind === "text") {
       add(100, "AcDbText"); coords(item.position);
-      add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 100, "AcDbText", 73, 0);
+      add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 71, item.handedness === -1 ? 4 : 0, 100, "AcDbText", 73, 0);
     } else if (item.kind === "insert") {
       add(100, "AcDbBlockReference", 2, blockNames.get(item.blockId)!);
       coords(item.position);
-      add(30, 0, 41, item.scale, 42, item.scale, 43, item.scale, 50, item.rotation);
+      add(30, 0, 41, item.scale, 42, item.handedness * item.scale, 43, item.scale, 50, item.rotation);
     } else {
       add(100, "AcDbPolyline", 90, item.vertices.length, 70, item.closed ? 1 : 0);
       for (const vertex of item.vertices) {

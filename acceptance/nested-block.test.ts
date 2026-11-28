@@ -15,7 +15,7 @@ test('unsupported nested leaf propagates to dependent definitions and retains in
  const r=readDxf(readFileSync('acceptance/fixtures/ezdxf-nested-unsupported.dxf','utf8'));assert.ok(r.document.blocks.some(b=>b.name==='Independent'));assert.ok(!r.document.blocks.some(b=>b.name==='UnsupportedLeaf'||b.name==='Dependent'));assert.equal(r.document.entities.filter(e=>e.kind==='insert').length,1);assert.match(r.warnings.join(' '),/UnsupportedLeaf/i);assert.match(r.warnings.join(' '),/Dependent/i);assert.match(r.warnings.join(' '),/2/);
 });
 test('genuine v6 drawing migrates with facts preserved',()=>{
- const old=JSON.parse(readFileSync('acceptance/fixtures/m18-produced-v6.cadstudio','utf8'));const now=parseDocument(JSON.stringify(old));assert.equal(now.version,7);assert.deepEqual(now.blocks,old.blocks);assert.deepEqual(now.entities,old.entities);assert.deepEqual(now.layers,old.layers);assert.equal(now.units,old.units);
+ const old=JSON.parse(readFileSync('acceptance/fixtures/m18-produced-v6.cadstudio','utf8'));const now=parseDocument(JSON.stringify(old));assert.equal(now.version,8);assert.deepEqual(now.blocks,old.blocks.map((b:any)=>({...b,entities:b.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e)})));assert.deepEqual(now.entities,old.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e));assert.deepEqual(now.layers,old.layers);assert.equal(now.units,old.units);
 });
 test('ancestor visibility gates descendant geometry and transitive redefine respects locked top-level owners',()=>{
  const h=new History(fixture());const top=h.document.entities.find(e=>e.kind==='insert')!;const furniture=h.document.layers.find(l=>l.name==='Furniture')!;const fixtures=h.document.layers.find(l=>l.name==='Fixtures')!;
@@ -31,8 +31,8 @@ test('nested sibling frames reject distorted separation at distant placement, in
  const base=JSON.parse(serializeDocument(fixture()));const original=base.entities[0];
  for(const reverse of [false,true])for(const offset of [100,1e16])for(const spacing of [1,4]){
   const centers=reverse?[1e8+1+spacing,1e8+1]:[1e8+1,1e8+1+spacing];
-  base.blocks=centers.map((x:number,i:number)=>({id:`d${i}`,name:`D${i}`,basePoint:p(0,0),entities:[{id:'c',kind:'circle',layerId:'0',center:p(x,0),radius:4}]}));
-  base.blocks.push({id:'parent',name:'Parent',basePoint:p(0,0),entities:centers.map((_:number,i:number)=>({id:`r${i}`,kind:'insert',layerId:'0',blockId:`d${i}`,position:p(offset,0),rotation:0,scale:1}))});
+  base.version=8;base.mirrorText=false;base.blocks=centers.map((x:number,i:number)=>({id:`d${i}`,name:`D${i}`,basePoint:p(0,0),entities:[{id:'c',kind:'circle',layerId:'0',center:p(x,0),radius:4}]}));
+  base.blocks.push({id:'parent',name:'Parent',basePoint:p(0,0),entities:centers.map((_:number,i:number)=>({id:`r${i}`,kind:'insert',handedness:1,layerId:'0',blockId:`d${i}`,position:p(offset,0),rotation:0,scale:1}))});
   base.entities=[{...original,blockId:'parent',position:p(0,0),rotation:0,scale:1}];
   if(offset===1e16&&spacing===1){assert.throws(()=>parseDocument(JSON.stringify(base)),/precision|represent|distort|geometry/i);}
   else {const d=parseDocument(JSON.stringify(base));const circles=projectedEntities(d)[0].members.map(m=>m.entity);assert.ok(circles[0].kind==='circle'&&circles[1].kind==='circle');if(circles[0].kind==='circle'&&circles[1].kind==='circle')assert.equal(Math.abs(circles[0].center.x-circles[1].center.x),spacing);}

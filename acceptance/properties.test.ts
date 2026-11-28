@@ -5,10 +5,10 @@ const cases=[
  [{kind:'polyline',vertices:[{x:0,y:0},{x:1,y:1}].map(point=>({point,bulge:0})),closed:false},{kind:'polyline',vertices:[{x:0,y:0},{x:2,y:0},{x:2,y:3}].map(point=>({point,bulge:0})),closed:true}],
  [{kind:'circle',center:{x:0,y:0},radius:1},{kind:'circle',center:{x:2,y:3},radius:4}],
  [{kind:'arc',center:{x:0,y:0},radius:1,startAngle:0,sweepAngle:90},{kind:'arc',center:{x:2,y:3},radius:4,startAngle:350,sweepAngle:40}],
- [{kind:'text',position:{x:0,y:0},text:'A',height:1,rotation:0,fontId},{kind:'text',position:{x:2,y:3},text:'  Ω  ',height:4,rotation:90,fontId}],
+ [{kind:'text',handedness:1,position:{x:0,y:0},text:'A',height:1,rotation:0,fontId},{kind:'text',handedness:1,position:{x:2,y:3},text:'  Ω  ',height:4,rotation:90,fontId}],
  [{kind:'dimension',mode:'aligned',start:{x:0,y:0},end:{x:3,y:4},placement:{x:0,y:6},textHeight:1,fontId},{kind:'dimension',mode:'linear',angle:90,start:{x:1,y:2},end:{x:4,y:6},placement:{x:7,y:8},textHeight:2,fontId}]
 ] as const;
-const invalid={line:{kind:'line',start:{x:0,y:0},end:{x:0,y:0}},polyline:{kind:'polyline',vertices:[{x:0,y:0},{x:0,y:0}].map(point=>({point,bulge:0})),closed:false},circle:{kind:'circle',center:{x:0,y:0},radius:0},arc:{kind:'arc',center:{x:0,y:0},radius:1,startAngle:0,sweepAngle:0},text:{kind:'text',position:{x:0,y:0},text:'مرحبا',height:1,rotation:0,fontId},dimension:{kind:'dimension',mode:'aligned',start:{x:0,y:0},end:{x:0,y:0},placement:{x:0,y:1},textHeight:1,fontId}} as const;
+const invalid={line:{kind:'line',start:{x:0,y:0},end:{x:0,y:0}},polyline:{kind:'polyline',vertices:[{x:0,y:0},{x:0,y:0}].map(point=>({point,bulge:0})),closed:false},circle:{kind:'circle',center:{x:0,y:0},radius:0},arc:{kind:'arc',center:{x:0,y:0},radius:1,startAngle:0,sweepAngle:0},text:{kind:'text',handedness:1,position:{x:0,y:0},text:'مرحبا',height:1,rotation:0,fontId},dimension:{kind:'dimension',mode:'aligned',start:{x:0,y:0},end:{x:0,y:0},placement:{x:0,y:1},textHeight:1,fontId}} as const;
 for(const [before,after] of cases) test(`${before.kind} property edit preserves identity and is atomic, undoable and persistent`,()=>{
  const h=new History();h.execute({type:'add',entity:{id:'target',layerId:'0',...before}});
  h.execute({type:'edit-geometry',id:'target',geometry:after});

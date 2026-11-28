@@ -50,6 +50,7 @@ const blockDefinitions = html<HTMLSelectElement>("block-definition");
 const blockPoint = html<HTMLInputElement>("block-point");
 const blockRotation = html<HTMLInputElement>("block-rotation");
 const blockScale = html<HTMLInputElement>("block-scale");
+const mirrorText = html<HTMLInputElement>("mirror-text");
 const mirrorErase = html<HTMLInputElement>("mirror-erase");
 const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
@@ -559,6 +560,7 @@ function updateSelection() {
 }
 
 function render() {
+  mirrorText.checked = history.document.mirrorText;
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const current = history.document;
@@ -896,12 +898,19 @@ function redefineBlock(block: ReturnType<typeof chosenBlock>, basePoint: Point) 
 
 function insertBlock(block: ReturnType<typeof chosenBlock>, position: Point, rotation: number, scale: number) {
   const entity: Entity = { kind: "insert", id: id("entity"), layerId: history.document.activeLayerId,
-    blockId: block.id, position, rotation: normalizeAngle(rotation), scale };
+    blockId: block.id, position, rotation: normalizeAngle(rotation), scale, handedness: 1 };
   execute({ type: "add", entity });
   selected = new Set([entity.id]);
   updateSelection();
   message(`Inserted block ${block.name}.`);
 }
+
+function setMirrorText(enabled: boolean) {
+  execute({ type: "set-mirrtext", enabled });
+  message(enabled ? "Mirror reflects standalone text outlines." : "Mirror retains standalone text direction.");
+}
+
+mirrorText.addEventListener("change", () => run(() => setMirrorText(mirrorText.checked)));
 
 function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
   if (!selected.size) throw new Error("Select geometry to mirror.");
@@ -1020,7 +1029,7 @@ function explodeSelection() {
 }
 
 function createText(position: Point, height: number, rotation: number, content: string) {
-  appendShape({ kind: "text", position, height, rotation: normalizeAngle(rotation), text: content, fontId: CAD_TEXT_FONT });
+  appendShape({ kind: "text", position, height, rotation: normalizeAngle(rotation), text: content, fontId: CAD_TEXT_FONT, handedness: 1 });
   setTool("select", false);
   message("Text created.");
 }
@@ -1253,6 +1262,11 @@ function command(source: string) {
       defineBlock(name, position, mode === "keep");
     } else if (keyword === "redefine") redefineBlock(namedBlock(name), position);
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
+    return;
+  }
+  if (keyword === "mirrtext") {
+    if (tokens.length !== 1 || tokens[0].quoted || !["0", "1"].includes(tokens[0].value)) throw new Error("Use mirrtext 0 or mirrtext 1.");
+    setMirrorText(tokens[0].value === "1");
     return;
   }
   if (keyword === "mirror" && tokens.length) {

@@ -30,7 +30,7 @@ test("crossing selects actual curves and strokes, while window uses tight contai
 test("outlined glyph hit tests distinguish holes, filled ink and tangential cubic roots", () => {
   const history = new History();
   history.execute({
-    type: "add", entity: { kind: "text", id: "o", layerId: "0", text: "O", height: 10, position: p(0, 0), rotation: 0, fontId: CAD_TEXT_FONT },
+    type: "add", entity: { kind: "text", id: "o", layerId: "0", text: "O", height: 10, position: p(0, 0), rotation: 0, handedness: 1, fontId: CAD_TEXT_FONT },
   });
   assert.deepEqual(selectInRegion(history.document, p(4, 4), p(6, 6), "crossing"), []);
   assert.deepEqual(selectInRegion(history.document, p(1.1, 4.8), p(1.3, 5.1), "crossing"), ["o"]);

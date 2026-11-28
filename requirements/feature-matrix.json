@@ -561,10 +561,11 @@
       "acceptanceEvidence": [
         "progress/m16-checkpoint.json",
         "verification/status.json",
-        "verification/external-mirror.log"
+        "verification/external-mirror.log",
+        "progress/m20-checkpoint.json"
       ],
       "scopeDecision": "M16 covers current six entity types and readable baseline text; glyph reversal/MIRRTEXT=1, blocks and 3D mirror remain pending. Readable rotation and baseline anchoring are declared CAD Studio policy; exact AutoCAD rotated-text alignment is not reference-runtime verified.",
-      "implementedScope": "Two-point planar Mirror for all seven current primitive types, including analytic ellipses/elliptical arcs. Keep adds fresh IDs on source layers; erase keeps IDs/order. Signed active/dormant bulges reverse, canonical arcs preserve radius/sweep, dimensions preserve measurements. Readable text reflects baseline span with explicit CAD Studio policy. Atomic failed/no-op edits preserve history. Actual pointer preview, retry/cancel and native/DXF output verified. Glyph reversal, blocks and 3D mirror remain pending."
+      "implementedScope": "Two-point planar Mirror for all seven current primitives and nested shared block references; keep/erase atomic identity and layers, canonical reflected arcs/ellipses/bulges, drawing MIRRTEXT0 readable standalone policy or MIRRTEXT1 actual glyph reflection. Block TEXT always follows reflected instance orientation. Semantic dimension labels regenerate readable. Native v8 and signed uniform DXF exchange verified; full alignment/DIMSTYLE and 3D Mirror remain pending."
     },
     {
       "id": "edit.trim-extend",
@@ -1025,7 +1026,8 @@
         "verification/status.json",
         "verification/external-block.log",
         "verification/block-plot.log",
-        "progress/m19-checkpoint.json"
+        "progress/m19-checkpoint.json",
+        "progress/m20-checkpoint.json"
       ],
       "scopeDecision": "M17 primitive definitions extended by M19 nested references and graph validation. Remaining block capabilities tracked independently.",
       "behaviorReferences": [
@@ -1050,7 +1052,7 @@
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm"
         }
       ],
-      "implementedScope": "Native v7 primitive and nested shared positive-uniform planar definitions/references; create/keep/convert, Properties, transforms, transitive redefine, inherited layers/visibility and one-level Explode. Validated shared projection feeds all outputs. DXF forward references and dependency-aware omissions supported. Reflected/nonuniform transforms, dynamic/attribute/XREF blocks, independent insertion units and instance edge edits remain pending."
+      "implementedScope": "Native v8 primitive and nested shared uniform planar (including reflected) definitions/references; create/keep/convert, Properties, transforms, transitive redefine, inherited layers/visibility and one-level Explode. Validated shared projection feeds all outputs. DXF forward references and dependency-aware omissions supported. Nonuniform transforms, dynamic/attribute/XREF blocks, independent insertion units and instance edge edits remain pending."
     },
     {
       "id": "blocks.attributes",
@@ -2516,10 +2518,11 @@
         "verification/status.json",
         "verification/external-block.log",
         "verification/block-plot.log",
-        "progress/m19-checkpoint.json"
+        "progress/m19-checkpoint.json",
+        "progress/m20-checkpoint.json"
       ],
       "scopeDecision": "Redefine from selected primitive or nested geometry; source selection retained. Affected transitive instance layers must be visible/unlocked. Block Editor/in-place editing and exact AutoCAD lock equivalence pending.",
-      "implementedScope": "Native v7 primitive and nested shared positive-uniform planar definitions/references; create/keep/convert, Properties, transforms, transitive redefine, inherited layers/visibility and one-level Explode. Validated shared projection feeds all outputs. DXF forward references and dependency-aware omissions supported. Reflected/nonuniform transforms, dynamic/attribute/XREF blocks, independent insertion units and instance edge edits remain pending."
+      "implementedScope": "Native v8 primitive and nested shared uniform planar (including reflected) definitions/references; create/keep/convert, Properties, transforms, transitive redefine, inherited layers/visibility and one-level Explode. Validated shared projection feeds all outputs. DXF forward references and dependency-aware omissions supported. Nonuniform transforms, dynamic/attribute/XREF blocks, independent insertion units and instance edge edits remain pending."
     },
     {
       "id": "draw.ellipse-construction",
@@ -2605,15 +2608,16 @@
         "acceptance/m19-desktop.mjs",
         "acceptance/external_nested_block.py",
         "verification/status.json",
-        "progress/m19-checkpoint.json"
+        "progress/m19-checkpoint.json",
+        "progress/m20-checkpoint.json"
       ],
-      "implementedScope": "Native v7 nested positive-uniform planar references; complete dependency validation, composed geometry with occurrence identity and inherited visibility/layers, transitive redefine, one-level Explode, forward DXF references and dependency-aware omissions. Measured 64 MiB weighted expansion planning limit and bounded derived caches. Nonuniform/reflected transforms, attributes, dynamic blocks and XREF remain pending."
+      "implementedScope": "Native v8 nested uniform planar (including reflected) references; complete dependency validation, composed geometry with occurrence identity and inherited visibility/layers, transitive redefine, one-level Explode, forward DXF references and dependency-aware omissions. Measured 64 MiB weighted expansion planning limit and bounded derived caches. Nonuniform transforms, attributes, dynamic blocks and XREF remain pending."
     },
     {
       "id": "blocks.reflection",
       "milestone": "M20",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Mirror shared planar block instances, including nested geometry and actual TEXT glyph orientation, with closed transform composition and one-level Explode.",
       "referenceCommands": [
         {
@@ -2627,14 +2631,23 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
-      "plannedScope": "M20 positive uniform scale plus explicit orientation handedness, shared definitions retained; native v8 migration, signed DXF INSERT scales and original precision/resource safeguards. Semantic dimension labels retain declared readable policy."
+      "acceptanceEvidence": [
+        "acceptance/reflected-block.test.ts",
+        "acceptance/reflection-browser.mjs",
+        "acceptance/m20-desktop.mjs",
+        "acceptance/external_mirror_parity.py",
+        "acceptance/compare-mirrored-text.mjs",
+        "acceptance/compare-mirrored-pdf.py",
+        "progress/m20-checkpoint.json",
+        "verification/status.json"
+      ],
+      "implementedScope": "M20 positive uniform scale plus explicit orientation handedness, shared definitions retained; native v8 migration, signed DXF INSERT scales and original precision/resource safeguards. Semantic dimension labels retain declared readable policy."
     },
     {
       "id": "annotation.text-reflection",
       "milestone": "M20",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Control true single-line glyph reflection separately from readable standalone text; preserve mirrored block text regardless of drawing MIRRTEXT.",
       "referenceCommands": [
         {
@@ -2658,8 +2671,17 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
-      "plannedScope": "M20 drawing-saved MIRRTEXT0/1 (default0), explicit text handedness, unchanged source Unicode, shared bounds/selection/SVG/PDF glyph frame; DXF flags0/2/4/6 and header70 normalization. Attributes/MTEXT and other alignment modes remain separate."
+      "acceptanceEvidence": [
+        "acceptance/reflected-block.test.ts",
+        "acceptance/reflection-browser.mjs",
+        "acceptance/m20-desktop.mjs",
+        "acceptance/external_mirror_parity.py",
+        "acceptance/compare-mirrored-text.mjs",
+        "acceptance/compare-mirrored-pdf.py",
+        "progress/m20-checkpoint.json",
+        "verification/status.json"
+      ],
+      "implementedScope": "M20 drawing-saved MIRRTEXT0/1 (default0), explicit text handedness, unchanged source Unicode, shared bounds/selection/SVG/PDF glyph frame; DXF flags0/2/4/6 and header70 normalization. Attributes/MTEXT and other alignment modes remain separate."
     },
     {
       "id": "annotation.dimension-styles",
@@ -2765,5 +2787,5 @@
       "plannedScope": "Separate exact measurement from display formatting. Preserve styles/overrides and alternate-unit conversion; verify decimal/fractional/scientific/engineering/architectural formats, linear/angular precision, dimensional tolerances and boundary rounding. Full subcase specification remains pending."
     }
   ],
-  "reviewedAt": "2026-11-28T21:42:19.113065+00:00"
+  "reviewedAt": "2026-11-28T21:47:44.382313+00:00"
 }

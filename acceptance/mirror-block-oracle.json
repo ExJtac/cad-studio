@@ -1,0 +1,23 @@
+{
+  "scope": "M20 independent reflected block and glyph acceptance draft",
+  "fixture": "fixtures/ezdxf-mirror-parity.dxf",
+  "fixtureProducer": "generate_mirror_fixture.py using pinned ezdxf",
+  "doubleReflection": {
+    "outer": {"base": [2, 3], "position": [100, 200], "rotationDegrees": 30, "scale": 2, "handedness": -1},
+    "inner": {"base": [10, 20], "position": [4, 7], "rotationDegrees": 70, "scale": 0.5, "handedness": -1},
+    "childLine": {"start": [10, 20], "end": [14, 21]},
+    "oneLevelExplode": {"position": [107.46410161513775, 195.0717967697245], "rotationDegrees": -40, "scale": 1, "handedness": 1},
+    "worldLineEnd": [111.1710669973002, 193.26669077409733]
+  },
+  "controls": [
+    "MIRRTEXT 0 standalone text remains readable and 1 reflects asymmetric F glyph ink, preserving text",
+    "asymmetric F raster agrees with horizontally pixel-reflected control within defined raster antialias tolerance",
+    "block text reflects by total insert parity irrespective of drawing MIRRTEXT setting",
+    "DXF INSERT signed equal-magnitude XY scales in all four combinations and TEXT flags 0,2,4,6 plus HEADER MIRRTEXT",
+    "native genuine v7 producer migrates to v8 without lost geometry, definitions, layers or units",
+    "one-level explode retains composed parity and transform, second explode preserves projected leaf geometry",
+    "undo redo, invalid scale and unsupported DXF flags preserve document atomically",
+    "actual browser and packaged desktop reflection workflows"
+  ],
+  "limitations": ["Dimensions follow documented auto-readable policy, not asserted AutoCAD DIMSTYLE equivalence", "AutoCAD runtime equivalence unverified"]
+}

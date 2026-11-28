@@ -19,7 +19,7 @@ test('closed/open mixed bulges including dormant negate and double reflection re
 });
 test('dimension measurement and readable text baseline policy are preserved',()=>{
  const dim={kind:'dimension' as const,mode:'linear' as const,angle:30,start:p(0,0),end:p(3,4),placement:p(0,7),textHeight:1,fontId};const e=reflected(dim,p(0,-1),p(0,1));assert.equal(e.kind,'dimension');if(e.kind==='dimension'){near(dimensionLayout(e).measurement,dimensionLayout(dim).measurement);assert.deepEqual(e.end,p(-3,4));if(e.mode==='linear')near(e.angle,150);}
- const t={kind:'text' as const,position:p(2,3),text:'H',height:10,rotation:0,fontId};const advance=layoutText(t).advance;const r=reflected(t,p(0,-1),p(0,1));assert.equal(r.kind,'text');if(r.kind==='text'){near(r.position.x,-2-advance);near(r.position.y,3);near(r.rotation,0);assert.equal(r.text,'H');}
+ const t={kind:'text',handedness:1 as const,position:p(2,3),text:'H',height:10,rotation:0,fontId};const advance=layoutText(t).advance;const r=reflected(t,p(0,-1),p(0,1));assert.equal(r.kind,'text');if(r.kind==='text'){near(r.position.x,-2-advance);near(r.position.y,3);near(r.rotation,0);assert.equal(r.text,'H');}
 });
 test('keep/erase IDs, layers, collisions, axis failure, history and persistence are atomic',()=>{
  const h=new History();h.execute({type:'put-layer',layer:{id:'trade',name:'Trade',color:'#00ff00',visible:true,locked:false}});h.execute({type:'add',entity:{id:'source',layerId:'trade',kind:'line',start:p(1,2),end:p(3,4)}});const before=h.document;
@@ -39,7 +39,7 @@ test('erase reflection unchanged on axis is no-op and preserves redo',()=>{
  assert.equal(h.execute({type:'mirror',copies:[{id:'s'}],axisStart:p(0,0),axisEnd:p(0,1),erase:true}),false);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
 });
 test('diagonal axis reflects rotated text and aligned dimension analytically',()=>{
- const t=reflected({kind:'text',position:p(2,3),text:'H',height:10,rotation:30,fontId},p(0,0),p(1,1));assert.equal(t.kind,'text');if(t.kind==='text'){near(t.position.x,3);near(t.position.y,2);near(t.rotation,60);}
+ const t=reflected({kind:'text',handedness:1,position:p(2,3),text:'H',height:10,rotation:30,fontId},p(0,0),p(1,1));assert.equal(t.kind,'text');if(t.kind==='text'){near(t.position.x,3);near(t.position.y,2);near(t.rotation,60);}
  const d=reflected({kind:'dimension',mode:'aligned',start:p(0,0),end:p(3,4),placement:p(0,7),textHeight:1,fontId},p(0,0),p(1,1));assert.equal(d.kind,'dimension');if(d.kind==='dimension'){assert.equal(d.mode,'aligned');near(d.end.x,4);near(d.end.y,3);near(d.placement.x,7);near(d.placement.y,0);near(dimensionLayout(d).measurement,5);}
 });
 test('export reflected canonical arc and signed/dormant bulges for independent DXF check',()=>{

@@ -21,7 +21,7 @@ test('hidden geometry excluded, locked geometry selectable but remains noneditab
  assert.deepEqual(r(h,[-1,-1],[2,2],'window'),['visible']);assert.throws(()=>h.execute({type:'move',ids:['visible'],delta:{x:1,y:0}}));
 });
 test('crossing text uses ink and leaves glyph hole unselected',()=>{
- const h=new History();h.execute({type:'add',entity:{id:'t',layerId:'0',kind:'text',position:{x:0,y:0},text:'O',height:10,rotation:0,fontId:'noto-sans-regular-5.3.0'}});
+ const h=new History();h.execute({type:'add',entity:{id:'t',layerId:'0',kind:'text',handedness:1,position:{x:0,y:0},text:'O',height:10,rotation:0,fontId:'noto-sans-regular-5.3.0'}});
  assert.deepEqual(r(h,[5.2,4.8],[5.6,5.2],'crossing'),[]);
  assert.deepEqual(r(h,[0.9,4.8],[1.4,5.2],'crossing'),['t']);
 });
@@ -32,19 +32,19 @@ test('curve tangent contact selects but an outward gap does not',()=>{
 });
 test('rotated text holes, leading whitespace and scale preserve ink selection',()=>{
  const fontId='noto-sans-regular-5.3.0' as const;
- const rotated=new History();rotated.execute({type:'add',entity:{id:'rot',layerId:'0',kind:'text',position:{x:0,y:0},text:'O',height:10,rotation:90,fontId}});
+ const rotated=new History();rotated.execute({type:'add',entity:{id:'rot',layerId:'0',kind:'text',handedness:1,position:{x:0,y:0},text:'O',height:10,rotation:90,fontId}});
  assert.deepEqual(r(rotated,[-5.2,5.2],[-4.8,5.6],'crossing'),[]);
  assert.deepEqual(r(rotated,[-5.2,0.9],[-4.8,1.4],'crossing'),['rot']);
- const spaced=new History();spaced.execute({type:'add',entity:{id:'s',layerId:'0',kind:'text',position:{x:0,y:0},text:'  O',height:10,rotation:0,fontId}});
+ const spaced=new History();spaced.execute({type:'add',entity:{id:'s',layerId:'0',kind:'text',handedness:1,position:{x:0,y:0},text:'  O',height:10,rotation:0,fontId}});
  assert.deepEqual(r(spaced,[0.1,4.8],[0.5,5.2],'crossing'),[]);
  for(const factor of [0.01,100]){
-  const h=new History();h.execute({type:'add',entity:{id:'o',layerId:'0',kind:'text',position:{x:0,y:0},text:'O',height:10*factor,rotation:0,fontId}});
+  const h=new History();h.execute({type:'add',entity:{id:'o',layerId:'0',kind:'text',handedness:1,position:{x:0,y:0},text:'O',height:10*factor,rotation:0,fontId}});
   assert.deepEqual(r(h,[5.2*factor,4.8*factor],[5.6*factor,5.2*factor],'crossing'),[]);
   assert.deepEqual(r(h,[0.9*factor,4.8*factor],[1.4*factor,5.2*factor],'crossing'),['o']);
  }
 });
 test('curved glyph exact top tangent intersects and outward gap excludes',()=>{
- const h=new History();h.execute({type:'add',entity:{id:'o',layerId:'0',kind:'text',position:{x:0,y:0},text:'O',height:10,rotation:0,fontId:'noto-sans-regular-5.3.0'}});
+ const h=new History();h.execute({type:'add',entity:{id:'o',layerId:'0',kind:'text',handedness:1,position:{x:0,y:0},text:'O',height:10,rotation:0,fontId:'noto-sans-regular-5.3.0'}});
  // Independently measured Noto Sans O cap top (font bbox units 725 / capHeight 714).
  const top=725/714*10;
  assert.deepEqual(r(h,[4,top],[7,top+1],'crossing'),['o']);

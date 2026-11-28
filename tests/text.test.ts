@@ -8,7 +8,7 @@ import { CAD_TEXT_FONT } from "../src/typography.ts";
 
 const label: Entity = {
   kind: "text", id: "label", layerId: "0", position: { x: 5, y: 7 },
-  height: 10, rotation: 0, fontId: CAD_TEXT_FONT, text: "H",
+  height: 10, rotation: 0, handedness: 1, fontId: CAD_TEXT_FONT, text: "H",
 };
 
 test("quoted command tokens retain Unicode, inner punctuation and leading or trailing spaces", () => {

@@ -45,13 +45,21 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
     return () => scalar(control.value.trim());
   };
 
+  const orientation = (value: 1 | -1) => {
+    const select = document.createElement("select");
+    select.append(new Option("Normal", "1"), new Option("Reflected", "-1"));
+    addField("handedness", "Orientation", select, String(value));
+    return (): 1 | -1 => select.value === "-1" ? -1 : 1;
+  };
+
   let readGeometry: () => Shape | InsertShape;
   switch (item.kind) {
     case "insert": {
       const position = point("position", "Insertion point", item.position);
       const rotation = number("rotation", "Rotation", item.rotation);
       const scale = number("scale", "Uniform scale", item.scale);
-      readGeometry = () => ({ kind: "insert", blockId: item.blockId, position: position(), rotation: normalizeAngle(rotation()), scale: scale() });
+      const handedness = orientation(item.handedness);
+      readGeometry = () => ({ kind: "insert", blockId: item.blockId, position: position(), rotation: normalizeAngle(rotation()), scale: scale(), handedness: handedness() });
       break;
     }
     case "line": {
@@ -123,11 +131,12 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
       const position = point("position", "Baseline", item.position);
       const height = number("height", "Cap height", item.height);
       const rotation = number("rotation", "Rotation (°)", item.rotation);
+      const handedness = orientation(item.handedness);
       const text = input("text-content", "Text content", item.text);
       text.maxLength = TEXT_LIMIT;
       readGeometry = () => ({
         kind: "text", position: position(), height: height(), rotation: normalizeAngle(rotation()),
-        text: text.value, fontId: item.fontId,
+        text: text.value, fontId: item.fontId, handedness: handedness(),
       });
       break;
     }

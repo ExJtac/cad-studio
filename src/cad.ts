@@ -1,7 +1,7 @@
 import { affectedBlockIds, validateBlockGraph } from "./block-graph.ts";
 import { validateEllipse, type Ellipse } from "./ellipse.ts";
 import { blockNameKey, explodeBlockMembers, projectedEntities, validateBlockProjection } from "./blocks.ts";
-import { transformEntity, transformPrimitive } from "./transform.ts";
+import { transformEntity } from "./transform.ts";
 import { breakGeometry } from "./break.ts";
 import { joinGeometry, joinMultipleGeometry } from "./join.ts";
 import { checkRadialExtent } from "./analytic.ts";
@@ -13,6 +13,7 @@ import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.
 import { offsetGeometry } from "./offset.ts";
 import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
+import type { Handedness } from "./orientation.ts";
 import { reflectionFrame } from "./reflection.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
@@ -30,14 +31,15 @@ export type Shape =
   | (Readonly<{ kind: "dimension" }> & DimensionStyle);
 export type EntityIdentity = Readonly<{ id: string; layerId: string }>;
 export type PrimitiveEntity = Shape & EntityIdentity;
-export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: Point; rotation: number; scale: number }>;
+export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: Point; rotation: number; scale: number; handedness: Handedness }>;
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 7;
+  version: 8;
+  mirrorText: boolean;
   name: string;
   units: Unit;
   activeLayerId: string;
@@ -72,11 +74,12 @@ export type CadCommand =
   | { type: "put-layer"; layer: Layer }
   | { type: "activate-layer"; id: string }
   | { type: "set-units"; units: Unit }
+  | { type: "set-mirrtext"; enabled: boolean }
   | { type: "rename"; name: string };
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 7, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 8, mirrorText: false, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     blocks: [], entities: [],
   });
@@ -100,6 +103,12 @@ function nonempty(value: unknown, context: string): string {
 function number(value: unknown, context: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`Invalid ${context}. Expected a finite number.`);
   return value === 0 ? 0 : value;
+}
+
+function handedness(value: unknown, version: DocumentVersion): Handedness {
+  if (version < 8) return 1;
+  if (value !== 1 && value !== -1) throw new Error("Handedness must be +1 or -1.");
+  return value;
 }
 
 function boolean(value: unknown, context: string): boolean {
@@ -135,7 +144,7 @@ function radialGeometry(data: Record<string, unknown>) {
 const trustedPrimitives = new WeakSet<object>();
 
 function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
-  if (version === 7 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
+  if (version === 8 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
     return value as PrimitiveEntity;
   }
   const entity = parsePrimitiveEntity(value, version);
@@ -190,7 +199,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
     }
     case "text": {
       if (version < 3) throw new Error("Text requires CAD Studio document version 3.");
-      fields(data, [...common, "position", "text", "height", "rotation", "fontId"], "text");
+      fields(data, [...common, "position", "text", "height", "rotation", "fontId", ...(version === 8 ? ["handedness"] : [])], "text");
       if (data.fontId !== CAD_TEXT_FONT) throw new Error("Unsupported text font ID.");
       const height = number(data.height, "text height");
       const rotation = number(data.rotation, "text rotation");
@@ -199,7 +208,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
       if (typeof data.text !== "string") throw new Error("Invalid text content.");
       const text = Object.freeze({
         ...identity, kind: "text" as const, position: point(data.position), text: data.text,
-        height, rotation, fontId: CAD_TEXT_FONT,
+        height, rotation, fontId: CAD_TEXT_FONT, handedness: handedness(data.handedness, version),
       });
       layoutText(text);
       return text;
@@ -263,13 +272,13 @@ function entity(value: unknown, version: DocumentVersion): Entity {
   const data = record(value, "entity");
   if (data.kind !== "insert") return primitiveEntity(data, version);
   if (version < 5) throw new Error("Block instances require CAD Studio document version 5.");
-  fields(data, ["kind", "id", "layerId", "blockId", "position", "rotation", "scale"], "insert");
+  fields(data, ["kind", "id", "layerId", "blockId", "position", "rotation", "scale", ...(version === 8 ? ["handedness"] : [])], "insert");
   const scale = number(data.scale, "uniform block scale");
   if (scale <= 0) throw new Error("Block scale must be positive and uniform.");
   const rotation = number(data.rotation, "block rotation");
   if (rotation < 0 || rotation >= 360) throw new Error("Block rotation must be in [0°, 360°).");
   return Object.freeze({ kind: "insert", id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID"),
-    blockId: nonempty(data.blockId, "block reference ID"), position: point(data.position), rotation, scale });
+    blockId: nonempty(data.blockId, "block reference ID"), position: point(data.position), rotation, scale, handedness: handedness(data.handedness, version) });
 }
 
 function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version: DocumentVersion): BlockDefinition {
@@ -291,9 +300,10 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
-  fields(data, version >= 5 ? [...common, "blocks"] : common, "document");
+  fields(data, version >= 5 ? [...common, "blocks", ...(version === 8 ? ["mirrorText"] : [])] : common, "document");
+  const mirrorText = version === 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
   const units = data.units as Unit;
@@ -314,11 +324,11 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   const document: CadDocument = Object.freeze({
-    format: "cad-studio", version: 7, name, units, activeLayerId,
+    format: "cad-studio", version: 8, mirrorText, name, units, activeLayerId,
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
   validateBlockGraph(document);
-  validateBlockProjection(document, member => primitiveEntity(member, 7));
+  validateBlockProjection(document, member => primitiveEntity(member, 8));
   return document;
 }
 
@@ -398,7 +408,7 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       requireEditable(document.activeLayerId);
       if (document.entities.some(item => item.id === command.instanceId)) throw new Error("Duplicate entity ID.");
       const instance: BlockInstance = { kind: "insert", id: command.instanceId, layerId: document.activeLayerId,
-        blockId: command.blockId, position: basePoint, rotation: 0, scale: 1 };
+        blockId: command.blockId, position: basePoint, rotation: 0, scale: 1, handedness: 1 };
       const entities = document.entities.filter(item => !selected.has(item.id));
       return { ...document, blocks, entities: [...entities, instance] };
     }
@@ -488,18 +498,17 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const ids = new Set(command.copies.map(copy => copy.id));
       if (ids.size !== command.copies.length) throw new Error("Mirror requires each source entity only once.");
       const sources = editableEntities(ids);
-      if ([...sources.values()].some(item => item.kind === "insert")) throw new Error("Mirror of a block instance is unsupported. Explode the instance to mirror its members.");
       if (erase) {
         const entities = document.entities.map(item => {
-          if (!ids.has(item.id) || item.kind === "insert") return item;
-          const result = transformPrimitive(item, reflection.project, 1, 0, reflection);
+          if (!ids.has(item.id)) return item;
+          const result = transformEntity(item, reflection.project, 1, 0, -1, reflection, document.mirrorText);
           return JSON.stringify(result) === JSON.stringify(item) ? item : result;
         });
         return entities.every((item, index) => item === document.entities[index]) ? document : { ...document, entities };
       }
       const copies = command.copies.map(({ id, newId }) => {
         if (!newId) throw new Error("Keeping a Mirror source requires a new entity ID.");
-        return { ...transformPrimitive(sources.get(id)! as PrimitiveEntity, reflection.project, 1, 0, reflection), id: newId };
+        return { ...transformEntity(sources.get(id)!, reflection.project, 1, 0, -1, reflection, document.mirrorText), id: newId };
       });
       return { ...document, entities: [...document.entities, ...copies] };
     }
@@ -552,6 +561,10 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     }
     case "set-units":
       return command.units === document.units ? document : { ...document, units: command.units };
+    case "set-mirrtext": {
+      const mirrorText = boolean(command.enabled, "MIRRTEXT");
+      return document.mirrorText === mirrorText ? document : { ...document, mirrorText };
+    }
     case "rename":
       return command.name === document.name ? document : { ...document, name: command.name };
   }

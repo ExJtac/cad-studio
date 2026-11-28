@@ -33,7 +33,7 @@ const dimensionLabelSymbols = "0123456789.e+-";
 
 export function dimensionLabelGlyphBudget(): number {
   const worstSymbol = Math.max(...Array.from(dimensionLabelSymbols, text => glyphPathCost(layoutText({
-    position: { x: 0, y: 0 }, text, height: 1, rotation: 0, fontId: CAD_TEXT_FONT,
+    position: { x: 0, y: 0 }, text, height: 1, rotation: 0, handedness: 1, fontId: CAD_TEXT_FONT,
   }).paths)));
   // Positive finite Number.toString() uses at most 21 fixed-format digits;
   // exponent notation needs the significant digits, point, e, sign and exponent.
@@ -101,7 +101,7 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   const above = { x: -writingDirection.y, y: writingDirection.x };
   const labelStyle = {
     position: offset(offset(first, axis, signedMeasurement / 2), above, textHeight * 0.35),
-    text: String(Number(measurement.toPrecision(dimensionDigits))), height: textHeight, rotation, fontId: style.fontId,
+    text: String(Number(measurement.toPrecision(dimensionDigits))), height: textHeight, rotation, handedness: 1 as const, fontId: style.fontId,
   };
   const label = { ...labelStyle, ...layoutText(labelStyle, "center") };
   const result = { measurement, line, extensions, arrows, label };

@@ -1,0 +1,5 @@
+// Guard legacy fixture against rewriting by any other producer.
+import {readFileSync,writeFileSync} from 'node:fs';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';import {History,parseDocument,serializeDocument} from '../src/cad.ts';
+assert.equal(createHash('sha256').update(readFileSync('src/cad.ts')).digest('hex'),'999299b67d36853b757b7dd273f2744f55261c672269be9a34e19da0d8a1f66a');
+const h=new History(parseDocument(readFileSync('acceptance/fixtures/m19-produced-v7.cadstudio','utf8')));h.execute({type:'set-mirrtext',enabled:true});h.execute({type:'mirror',copies:[{id:'text',newId:'text-reflected'},{id:'nested-insert',newId:'nested-reflected'}],axisStart:{x:0,y:0},axisEnd:{x:0,y:1}});
+const text=serializeDocument(h.document),d=JSON.parse(text);assert.equal(d.version,8);assert.equal(d.mirrorText,true);for(const id of ['text-reflected','nested-reflected'])assert.equal(d.entities.find((e:any)=>e.id===id).handedness,-1);assert.ok(d.blocks.find((b:any)=>b.id==='nested').entities.some((e:any)=>e.kind==='insert'));writeFileSync('acceptance/fixtures/m20-produced-v8.cadstudio',text);

@@ -52,9 +52,9 @@ export function affineDelta(a: AffinePoint, b: AffinePoint): Point {
   return { x: add(a.x, negate(b.x)).high, y: add(a.y, negate(b.y)).high };
 }
 
-export function affineTransformOffset(point: Point, base: Point, offset: AffinePoint, scale: number, cos: number, sin: number): AffinePoint {
+export function affineTransformOffset(point: Point, base: Point, offset: AffinePoint, scale: number, cos: number, sin: number, handedness: 1 | -1): AffinePoint {
   const x = multiply(sum(point.x, -base.x), scale);
-  const y = multiply(sum(point.y, -base.y), scale);
+  const y = multiply(sum(point.y, -base.y), handedness * scale);
   return {
     x: add(offset.x, add(multiply(x, cos), multiply(y, -sin))),
     y: add(offset.y, add(multiply(x, sin), multiply(y, cos))),

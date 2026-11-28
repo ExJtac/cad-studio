@@ -3,7 +3,7 @@ import {History,parseDocument,serializeDocument,bounds,snapCandidates} from '../
 const p=(x:number,y:number)=>({x,y}),near=(a:number,b:number,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`),tau=2*Math.PI;
 const ellipse={kind:'ellipse' as const,center:p(2,3),majorAxis:p(6,8),ratio:.5,startParameter:0,sweepParameter:tau};
 test('v5 producer fixture migrates to v6 retaining shared blocks and all source facts',()=>{
- const source=JSON.parse(readFileSync('acceptance/fixtures/m17-produced-v5.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,7);assert.deepEqual(d.blocks,source.blocks);assert.deepEqual(d.entities,source.entities);assert.deepEqual(d.layers,source.layers);assert.equal(d.units,source.units);
+ const source=JSON.parse(readFileSync('acceptance/fixtures/m17-produced-v5.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,8);assert.deepEqual(d.blocks,source.blocks.map((b:any)=>({...b,entities:b.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e)})));assert.deepEqual(d.entities,source.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e));assert.deepEqual(d.layers,source.layers);assert.equal(d.units,source.units);
 });
 test('rotated ellipse full and quarter bounds use analytic extrema',()=>{
  const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',...ellipse}});const b=bounds(h.document.entities)!;near(b.minX,2-Math.sqrt(52));near(b.maxX,2+Math.sqrt(52));near(b.minY,3-Math.sqrt(73));near(b.maxY,3+Math.sqrt(73));
@@ -33,7 +33,7 @@ test('DXF ezdxf-generated ELLIPSE preserves relative axis and wrapped parameters
 });
 test('similarity, mirror and block instance preserve ellipse facts',()=>{
  const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',...ellipse,sweepParameter:Math.PI/2}});h.execute({type:'mirror',copies:[{id:'e',newId:'m'}],axisStart:p(0,-1),axisEnd:p(0,1)});const m=h.document.entities.find(e=>e.id==='m');assert.equal(m?.kind,'ellipse');if(m?.kind==='ellipse'){near(m.center.x,-2);near(m.center.y,3);near(m.majorAxis.x,-6);near(m.majorAxis.y,8);near(m.startParameter,3*Math.PI/2);near(m.sweepParameter,Math.PI/2);}
- h.execute({type:'define-block',blockId:'b',name:'E',basePoint:p(2,3),sourceIds:['e']});h.execute({type:'add',entity:{id:'i',layerId:'0',kind:'insert',blockId:'b',position:p(100,200),rotation:90,scale:2}});let n=0;h.explodeEntities(['i'],()=>`piece${++n}`);const e=h.document.entities.find(e=>e.id==='piece1');assert.equal(e?.kind,'ellipse');if(e?.kind==='ellipse'){near(e.center.x,100);near(e.center.y,200);near(e.majorAxis.x,-16);near(e.majorAxis.y,12);near(e.ratio,.5);}
+ h.execute({type:'define-block',blockId:'b',name:'E',basePoint:p(2,3),sourceIds:['e']});h.execute({type:'add',entity:{id:'i',layerId:'0',kind:'insert',handedness:1,blockId:'b',position:p(100,200),rotation:90,scale:2}});let n=0;h.explodeEntities(['i'],()=>`piece${++n}`);const e=h.document.entities.find(e=>e.id==='piece1');assert.equal(e?.kind,'ellipse');if(e?.kind==='ellipse'){near(e.center.x,100);near(e.center.y,200);near(e.majorAxis.x,-16);near(e.majorAxis.y,12);near(e.ratio,.5);}
 });
 test('translated extreme aspect precision refusal preserves document and redo',()=>{
  const h=new History();h.execute({type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(0,0),end:p(1,1)}});h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;

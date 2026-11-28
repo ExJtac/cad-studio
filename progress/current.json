@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T21:38:02.230746+00:00",
+  "updatedAt": "2026-11-28T21:47:44.382313+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M20 implementation: reflected uniform blocks and true text glyph reflection",
+  "currentMilestone": "M20 verified; DWG source rebuild and bounded import feasibility",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -144,7 +144,11 @@
     "M19 native v7 nested block references, complete dependency validation, effective layers/ancestor visibility and one-level Explode",
     "Review fixed nested insertion snap fidelity, cross-frame sibling spacing and unbounded derived layouts retained by history",
     "281 combined tests passed on macOS/Linux;192 independent acceptance tests; Chrome/Firefox/Linux WebKit and both packaged desktop workflows passed",
-    "12 application/renderer/license files match workspace and both packages; genuine guarded v7 producer fixture captured"
+    "12 application/renderer/license files match workspace and both packages; genuine guarded v7 producer fixture captured",
+    "M20 native v8 reflected uniform block transforms, text glyph orientation and drawing MIRRTEXT preference",
+    "Independent signed DXF INSERT/TEXT/header exchange and asymmetric SVG/PDF reflected ink controls passed; rotated block outlines/raster preserved through Explode",
+    "291 combined tests passed on macOS/Linux;199 independent source tests; Chrome/Firefox/Linux WebKit and both packaged desktop reflection workflows passed",
+    "12 packaged application/renderer/license files match workspace; genuine guarded v8 producer fixture captured"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -165,8 +169,8 @@
     "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
     "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
     "Break supports current planar line/arc/circle/polylines; unrepresentable shallow child curves may refuse, and closed-polyline traversal is explicit CAD Studio policy without AutoCAD runtime equivalence",
-    "Mirror text uses declared readable-baseline policy; full glyph reversal/MIRRTEXT1, block instance mirror and 3D mirror remain pending",
-    "Nested positive-uniform blocks supported; dynamic/attribute/XREF, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits pending",
+    "Standalone MIRRTEXT0 uses declared readable-baseline policy; actual glyph reversal and nested block Mirror now supported. Other text alignments, exact DIMSTYLE behavior and 3D Mirror remain pending",
+    "Nested uniform blocks support reflected orientation; dynamic/attribute/XREF, independent insertion units, nonuniform affine transforms and instance edge edits remain pending",
     "DXF omits entire blocks containing unsupported dimension/text members or nonportable names, plus dependent inserts with counted warnings; native/SVG/PDF retain supported native data",
     "Ellipses support center/major-endpoint/minor-radius and parameter-angle arc construction; endpoint-axis/Rotation/Isocircle/geometric-angle modes and ellipse edge editing remain pending",
     "Ellipse midpoint and rotated quadrant snaps follow declared CAD Studio policy; exact AutoCAD runtime behavior unverified",
@@ -174,8 +178,9 @@
     "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement"
   ],
   "next": [
-    "Design and implement M20 reflected uniform block transforms and true reflected text, preserving nested composition, one-level Explode and DXF semantics",
-    "Continue DWG fidelity, richer annotations/layouts, exact3D and remaining platform gaps"
+    "Rebuild pinned DWG WASM candidate from source with documented toolchain/licenses and measured memory configuration before application integration",
+    "Design complete DWG inventory, ownership/omission accounting and cancellable import job; validate independent fixtures and packaged browser/desktop worker behavior",
+    "Continue richer annotations/layouts, exact3D and remaining platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -187,7 +192,7 @@
   "lastCheckpoint": "0202bf4",
   "activeSlice": {
     "id": "M20",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_checkpoint",
     "contract": [
       "Native v8 explicit INSERT/TEXT handedness1/-1 and drawing mirrorText Boolean, strict version-aware v1-v7 migration",
       "Uniform planar frame R(theta)diag(1,h), positive scale and compensated translation; closed nested composition and one-level Explode",
@@ -196,12 +201,6 @@
       "DXF equal-magnitude signed XY INSERT normalization, TEXT flags0/2/4/6 and drawing header70",
       "Semantic dimensions retain existing auto-readable labels; no exact reflected dimension ink or AutoCAD DIMSTYLE equivalence claim"
     ],
-    "pendingReview": [
-      "Legacy presentation/migration and immutable trust boundary",
-      "Canonical curve orientation, compensated coordinates and Explode closure",
-      "Glyph placement/bounds/selection and independent SVG/PDF raster comparison",
-      "DXF negative scales/flags/header ownership and loss reporting",
-      "Combined source and browser/desktop independent gates"
-    ]
+    "pendingReview": []
   }
 }

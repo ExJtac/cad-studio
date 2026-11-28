@@ -1,16 +1,18 @@
 import { ellipsePointAt, isFullEllipse, normalizeEllipseParameter } from "./ellipse.ts";
 import { alongAxis } from "./analytic.ts";
-import { angleComponents, normalizeAngle, readableAngle } from "./angles.ts";
+import { angleComponents, readableAngle } from "./angles.ts";
+import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
 import { dimensionLayout } from "./dimensions.ts";
 import { arcEndAngle, arcPointAt } from "./geometry.ts";
 import { reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
-import { layoutText } from "./typography.ts";
+import { layoutText, textFramePoints } from "./typography.ts";
 
 export function transformPrimitive(
-  item: PrimitiveEntity, project: (position: Point) => Point, factor = 1, angle = 0, reflection?: ReflectionFrame,
+  item: PrimitiveEntity, project: (position: Point) => Point, factor = 1, angle = 0, handedness: Handedness = 1, reflection?: ReflectionFrame, mirrorText = true,
 ): PrimitiveEntity {
-  const mapAngle = reflection?.angle ?? ((direction: number) => normalizeAngle(direction + angle));
+  const mapAngle = reflection?.angle ?? ((direction: number) => mapOrientation(angle, handedness, direction));
+  const reversed = handedness === -1;
   switch (item.kind) {
     case "line": {
       const start = project(item.start);
@@ -20,7 +22,7 @@ export function transformPrimitive(
     }
     case "polyline": {
       const vertices = item.vertices.map(vertex => ({
-        point: project(vertex.point), bulge: reflection ? -vertex.bulge || 0 : vertex.bulge,
+        point: project(vertex.point), bulge: reversed ? -vertex.bulge || 0 : vertex.bulge,
       }));
       if (reflection) {
         const count = item.closed ? vertices.length : vertices.length - 1;
@@ -35,11 +37,11 @@ export function transformPrimitive(
       const { x, y } = item.majorAxis;
       const { x: cos, y: sin } = angleComponents(angle);
       const majorAxis = reflection ? reflection.vector(item.majorAxis) : {
-        x: factor * (x * cos - y * sin), y: factor * (x * sin + y * cos),
+        x: factor * (x * cos - handedness * y * sin), y: factor * (x * sin + handedness * y * cos),
       };
       const ellipse = {
         ...item, center: project(item.center), majorAxis,
-        startParameter: reflection && !isFullEllipse(item)
+        startParameter: reversed && !isFullEllipse(item)
           ? normalizeEllipseParameter(-item.startParameter - item.sweepParameter) : item.startParameter,
       };
       if (reflection) {
@@ -56,7 +58,7 @@ export function transformPrimitive(
     case "text": {
       let position = project(item.position);
       let rotation = mapAngle(item.rotation);
-      if (reflection) {
+      if (reflection && !mirrorText) {
         const { advance } = layoutText(item);
         const oldEnd = alongAxis(item.position, angleComponents(item.rotation), advance);
         const reflectedEnd = reflection.sample(oldEnd);
@@ -72,7 +74,15 @@ export function transformPrimitive(
           throw new Error(reflectionPrecisionError);
         }
       }
-      return { ...item, position, rotation, height: item.height * factor };
+      const ink = reflection && !mirrorText ? item.handedness : combineHandedness(handedness, item.handedness);
+      const result = { ...item, position, rotation, height: item.height * factor, handedness: ink };
+      if (reflection && mirrorText) {
+        const placed = textFramePoints(result);
+        for (const [index, source] of textFramePoints(item).entries()) {
+          reflection.verifySegment(item.position, source, result.position, placed[index]);
+        }
+      }
+      return result;
     }
     case "dimension": {
       const changed = { start: project(item.start), end: project(item.end), placement: project(item.placement), textHeight: item.textHeight * factor };
@@ -85,7 +95,7 @@ export function transformPrimitive(
     case "arc": {
       const arc = {
         ...item, center: project(item.center), radius: item.radius * factor,
-        startAngle: mapAngle(reflection ? arcEndAngle(item) : item.startAngle),
+        startAngle: mapAngle(reversed ? arcEndAngle(item) : item.startAngle),
       };
       if (reflection) {
         const span = item.radius * (item.sweepAngle < 180 ? Math.sin(item.sweepAngle * Math.PI / 360) : 1);
@@ -104,8 +114,10 @@ export function transformPrimitive(
 
 export function transformEntity(
   item: Entity, project: (position: Point) => Point, factor = 1, angle = 0,
+  handedness: Handedness = 1, reflection?: ReflectionFrame, mirrorText = true,
 ): Entity {
-  if (item.kind !== "insert") return transformPrimitive(item, project, factor, angle);
+  if (item.kind !== "insert") return transformPrimitive(item, project, factor, angle, handedness, reflection, mirrorText);
   return { ...item, position: project(item.position), scale: item.scale * factor,
-    rotation: normalizeAngle(item.rotation + angle) };
+    rotation: reflection ? reflection.angle(item.rotation) : mapOrientation(angle, handedness, item.rotation),
+    handedness: combineHandedness(handedness, item.handedness) };
 }

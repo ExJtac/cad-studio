@@ -817,5 +817,40 @@
       "evidence": "verification/m19-package-parity.log",
       "details": "Coordinator verified all 12 workspace/Mac/Linux application, renderer and license files byte-identical; final artifacts hashed."
     }
+  },
+  "m20": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "reflection, migration and exchange",
+        "evidence": "verification/m20-core-final.log, verification/m20-external.log",
+        "details": "Seven focused tests cover v7 migration, nested double reflection/explode, strict v8 fields, MIRRTEXT/undo/redo, signed INSERT scales, TEXT flags and ezdxf ARC/ELLIPSE world samples. Independent ezdxf reads exported transform, text flags and header."
+      },
+      {
+        "area": "glyph output",
+        "evidence": "verification/m20-svg-reflection.log, verification/m20-pdf-reflection.log, verification/m20-reflected-explode.log",
+        "details": "Asymmetric Fg e\u0301 glyph with descender and decomposed combining accent independently compared with reflected raster at 254dpi: SVG MAE 0.452 and PDF MAE 0.105. Rotated reflected block SVG outlines and PDF raster match after one-level explode."
+      },
+      {
+        "area": "browser and packaged desktop",
+        "evidence": "verification/m20-chrome.log, verification/m20-firefox.log, verification/m20-linux-webkit.log, verification/m20-desktop.log, verification/m20-linux-desktop.log, verification/m20-browser-regression.log",
+        "details": "Chrome, Firefox and Linux WebKit real pointer block Mirror and MIRRTEXT workflow; packaged macOS and Linux arm64 real IPC save/reopen with OS dialog stubbed; prior Chrome native/text/Mirror/ellipse/block/Properties regressions passed. Linux test uses --no-sandbox."
+      },
+      {
+        "area": "reflected Properties",
+        "evidence": "verification/m20-properties.log",
+        "details": "Actual Chrome selected reflected TEXT, height edit retained reflected orientation and explicit Orientation change applied normal orientation."
+      }
+    ],
+    "unverified": [
+      "Dimension labels retain CAD Studio auto-readable policy; exact AutoCAD DIMSTYLE/runtime equivalence unverified",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ],
+    "packageParity": {
+      "evidence": "verification/m20-package-parity.log",
+      "details": "Coordinator verified12workspace/Mac/Linux application, renderer and license files byte-identical; final ASAR artifacts hashed."
+    }
   }
 }

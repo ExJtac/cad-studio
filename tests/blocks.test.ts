@@ -12,7 +12,7 @@ const circle: PrimitiveEntity = { kind: "circle", id: "circle", layerId: "detail
 const detail = { id: "detail", name: "Detail", color: "#123456", visible: true, locked: false };
 const placement = { id: "ref-layer", name: "Refs", color: "#654321", visible: true, locked: false };
 function instance(id: string, position: ReturnType<typeof point>, rotation: number, scale: number): BlockInstance {
-  return { kind: "insert", id, blockId: "door", position, rotation, scale, layerId: placement.id };
+  return { kind: "insert", id, blockId: "door", position, rotation, scale, handedness: 1, layerId: placement.id };
 }
 
 test("one named definition projects and redefines all persistent instances", () => {
@@ -24,7 +24,7 @@ test("one named definition projects and redefines all persistent instances", () 
     { type: "define-block", blockId: "door", name: "Door", basePoint: point(5, 7), sourceIds: ["line", "circle"] },
     { type: "add-many", entities: [instance("a", point(100, 200), 90, 2), instance("b", point(-10, 0), 0, 0.5)] },
   ]);
-  assert.equal(history.document.version, 7);
+  assert.equal(history.document.version, 8);
   const before = history.document;
   assert.deepEqual(parseDocument(serializeDocument(before)), before);
   const projected = (id: string) => projectedEntities(history.document).find(group => group.owner.id === id)!;

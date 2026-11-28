@@ -4,11 +4,11 @@ import {createDocument, History, parseDocument} from '../src/cad.ts';
 import {selectInRegion} from '../src/selection.ts';
 
 const p = (x:number,y:number) => ({x,y});
-const ref = (id:string,blockId:string) => ({kind:'insert',id,layerId:'0',blockId,position:p(0,0),rotation:0,scale:1});
+const ref = (id:string,blockId:string) => ({kind:'insert',handedness:1,id,layerId:'0',blockId,position:p(0,0),rotation:0,scale:1});
 const line = {kind:'line',id:'line',layerId:'0',start:p(0,0),end:p(2,0)};
 function source(depth:number, fanout:number) {
  const d = structuredClone(createDocument('Nested resource','mm')) as any;
- d.version = 7;
+ d.version = 8; d.mirrorText = false;
  d.blocks = Array.from({length:depth},(_,i)=>({id:`b${i}`,name:`B${i}`,basePoint:p(0,0),entities:i===depth-1?[line]:Array.from({length:fanout},(_,j)=>ref(`r${j}`,`b${i+1}`))}));
  d.entities = [];
  return d;

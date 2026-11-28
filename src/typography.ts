@@ -1,9 +1,11 @@
+import { alongAxis } from "./analytic.ts";
 import { LayoutCache } from "./layout-cache.ts";
 import type { Font, Path, PathCommand } from "fontkit";
 import { create, registerFormat } from "fontkit/core";
 import { WOFFFont } from "fontkit/formats/WOFFFont";
 import { fontAssets } from "#cad-font-assets";
 import { angleComponents } from "./angles.ts";
+import type { Handedness } from "./orientation.ts";
 import type { Point } from "./cad.ts";
 
 registerFormat(WOFFFont);
@@ -15,6 +17,7 @@ export type TextStyle = Readonly<{
   text: string;
   height: number;
   rotation: number;
+  handedness: Handedness;
   fontId: typeof CAD_TEXT_FONT;
 }>;
 type TextLayout = Readonly<{ paths: readonly Path[]; min: Point; max: Point; advance: number }>;
@@ -72,6 +75,7 @@ export function layoutText(style: TextStyle, alignment: "left" | "center" = "lef
   if (cached) return cached;
   const { x: cos, y: sin } = angleComponents(style.rotation);
   const paths: Path[] = [];
+  const handedness = style.handedness;
   const runs = shapeRuns(style.text).map(({ font, text }) => {
     const run = font.layout(text, undefined, undefined, undefined, "ltr");
     const factor = style.height / font.capHeight;
@@ -85,12 +89,12 @@ export function layoutText(style: TextStyle, alignment: "left" | "center" = "lef
       if (glyph.id === 0) throw unsupported(text);
       const position = run.positions[index];
       const x = advance + position.xOffset * factor;
-      const y = position.yOffset * factor;
+      const y = position.yOffset * factor * handedness;
       advance += position.xAdvance * factor;
       const glyphPath = glyph.path;
       if (!glyphPath.commands.length) continue;
       const path = glyphPath.transform(
-        factor * cos, factor * sin, -factor * sin, factor * cos,
+        factor * cos, factor * sin, -factor * sin * handedness, factor * cos * handedness,
         style.position.x + x * cos - y * sin, style.position.y + x * sin + y * cos,
       );
       if (path.commands.some(command => command.args.some(value => !Number.isFinite(value)))) {
@@ -113,6 +117,15 @@ export function layoutText(style: TextStyle, alignment: "left" | "center" = "lef
     cache.set(style, result, 1024 + glyphPathCost(paths));
   }
   return result;
+}
+
+export function textFramePoints(style: TextStyle): readonly [Point, Point] {
+  const direction = angleComponents(style.rotation);
+  const { advance } = layoutText(style);
+  return [
+    alongAxis(style.position, direction, advance),
+    alongAxis(style.position, { x: -direction.y, y: direction.x }, style.height * style.handedness),
+  ];
 }
 
 const svgCommand: Record<PathCommand["command"], string> = {

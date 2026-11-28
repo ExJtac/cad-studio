@@ -18,7 +18,7 @@ function drawing(...entities: Entity[]) {
 
 test("Mirror keep adds six reflected entity kinds on the source layer", () => {
   const sourceText = { ...tag, id: "text", kind: "text" as const, position: p(2, 3), text: "CAD",
-    rotation: 0, height: 2, fontId: CAD_TEXT_FONT };
+    rotation: 0, height: 2, handedness: 1 as const, fontId: CAD_TEXT_FONT };
   const sourceDimension = { ...tag, id: "dimension", kind: "dimension" as const, mode: "linear" as const, angle: 30,
     start: p(1, 2), end: p(4, 6), placement: p(1, 8), fontId: CAD_TEXT_FONT, textHeight: 1 };
   const history = drawing(sourceLine, { ...tag, id: "circle", kind: "circle", center: p(7, 3), radius: 5 },

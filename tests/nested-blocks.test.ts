@@ -9,7 +9,7 @@ import { CAD_TEXT_FONT } from "../src/typography.ts";
 const p = (x: number, y: number) => ({ x, y });
 const line = (id: string, start = p(0, 0), end = p(4, 0)): Entity => ({ kind: "line", id, layerId: "0", start, end });
 const reference = (id: string, blockId: string, position = p(0, 0), rotation = 0, scale = 1, layerId = "0"): BlockInstance =>
-  ({ kind: "insert", id, layerId, blockId, position, rotation, scale });
+  ({ kind: "insert", id, layerId, blockId, position, rotation, scale, handedness: 1 });
 const definition = (id: string, entities: Entity[], basePoint = p(0, 0)): BlockDefinition => ({ id, name: id, basePoint, entities });
 const layer = (id: string) => ({ id, name: id, color: "#abcdef", visible: true, locked: false });
 
@@ -91,7 +91,7 @@ test("hidden ancestors gate nested members and transitive redefinition is atomic
 test("unchanged canonical primitives are shared across revisions but external frozen data is validated", () => {
   const history = new History();
   history.execute({ type: "add", entity: { kind: "text", id: "note", layerId: "0", position: p(0, 0),
-    height: 1, text: "A", rotation: 0, fontId: CAD_TEXT_FONT } });
+    height: 1, text: "A", rotation: 0, handedness: 1, fontId: CAD_TEXT_FONT } });
   const source = history.document.entities[0];
   history.execute({ type: "rename", name: "Updated" });
   assert.equal(history.document.entities[0], source);

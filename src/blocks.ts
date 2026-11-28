@@ -1,14 +1,15 @@
+import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import { affineAdd, affineDelta, affineKey, affinePoint, affineTransformOffset, roundedPoint, type AffinePoint } from "./block-placement.ts";
 import { blockDefinitionById } from "./block-graph.ts";
 import { ellipsePointAt, isFullEllipse } from "./ellipse.ts";
-import { alongAxis, difference, finite, GeometryDomainError } from "./analytic.ts";
+import { difference, finite, GeometryDomainError } from "./analytic.ts";
 import { angleComponents } from "./angles.ts";
 import type { BlockDefinition, BlockInstance, CadDocument, Entity, Point, PrimitiveEntity } from "./cad.ts";
 import { dimensionLayout } from "./dimensions.ts";
 import { arcPointAt, extentPoints, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { polylineSegments } from "./polyline.ts";
 import { transformPrimitive } from "./transform.ts";
-import { layoutText } from "./typography.ts";
+import { textFramePoints } from "./typography.ts";
 
 export const blockNameKey = (name: string): string => name.toLowerCase();
 
@@ -32,7 +33,7 @@ const relativePrecision = Math.sqrt(Number.EPSILON);
 class BlockPlacementError extends Error {}
 const precisionError = "Block placement cannot preserve member geometry at these coordinates. Move it nearer the origin or choose a representable scale.";
 
-function vectorPrecision(scale: number, cos: number, sin: number) {
+function vectorPrecision(scale: number, cos: number, sin: number, handedness: Handedness = 1) {
   return (from: Point, to: Point, start: Point, end: Point): void => {
     const old = difference(to, from);
     const size = finite(Math.hypot(old.x, old.y));
@@ -42,7 +43,7 @@ function vectorPrecision(scale: number, cos: number, sin: number) {
       return;
     }
     const dx = old.x / size;
-    const dy = old.y / size;
+    const dy = handedness * old.y / size;
     const actualLength = finite(size * scale);
     if (!(actualLength > 0) ||
         Math.hypot(next.x / actualLength - (dx * cos - dy * sin),
@@ -97,7 +98,8 @@ function checkNearbyPlacement(values: Correspondence[], vector: CheckVector): vo
   }
 }
 
-function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, scale: number, vector: CheckVector): void {
+function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, scale: number, vector: CheckVector, handedness: Handedness): void {
+  const sourceFraction = (fraction: number) => handedness === 1 ? fraction : 1 - fraction;
   if (original.kind === "line" && member.kind === "line") {
     vector(original.start, original.end, member.start, member.end);
   } else if (original.kind === "polyline" && member.kind === "polyline") {
@@ -113,15 +115,15 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
     }
   } else if (original.kind === "arc" && member.kind === "arc") {
     const a = arcPointAt(original, 0);
-    const b = arcPointAt(member, 0);
-    vector(a, arcPointAt(original, 1), b, arcPointAt(member, 1));
+    const b = arcPointAt(member, sourceFraction(0));
+    vector(a, arcPointAt(original, 1), b, arcPointAt(member, sourceFraction(1)));
     vector(original.center, arcPointAt(original, 0.5), member.center, arcPointAt(member, 0.5));
   } else if (original.kind === "ellipse" && member.kind === "ellipse") {
     const sourceStart = ellipsePointAt(original, 0);
-    const placedStart = ellipsePointAt(member, 0);
-    if (!isFullEllipse(original)) vector(sourceStart, ellipsePointAt(original, 1), placedStart, ellipsePointAt(member, 1));
+    const placedStart = ellipsePointAt(member, sourceFraction(0));
+    if (!isFullEllipse(original)) vector(sourceStart, ellipsePointAt(original, 1), placedStart, ellipsePointAt(member, sourceFraction(1)));
     for (const fraction of [0, 0.25, 0.5, 0.75]) {
-      vector(original.center, ellipsePointAt(original, fraction), member.center, ellipsePointAt(member, fraction));
+      vector(original.center, ellipsePointAt(original, fraction), member.center, ellipsePointAt(member, sourceFraction(fraction)));
     }
   } else if (original.kind === "circle" && member.kind === "circle") {
     // A circle has no orientation; check that its radial extrema retain the radius.
@@ -139,16 +141,17 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
       throw new BlockPlacementError(precisionError);
     }
   } else if (original.kind === "text" && member.kind === "text") {
-    const end = alongAxis(original.position, angleComponents(original.rotation), layoutText(original).advance);
-    const placedEnd = alongAxis(member.position, angleComponents(member.rotation), layoutText(member).advance);
-    vector(original.position, end, member.position, placedEnd);
+    const placed = textFramePoints(member);
+    for (const [index, source] of textFramePoints(original).entries()) {
+      vector(original.position, source, member.position, placed[index]);
+    }
   }
 }
 
 const origin = Object.freeze({ x: 0, y: 0 });
 const affineOrigin = affinePoint(origin);
 type Frame = Readonly<{
-  definition: BlockDefinition; offset: AffinePoint; scale: number; rotation: number;
+  definition: BlockDefinition; offset: AffinePoint; scale: number; rotation: number; handedness: Handedness;
   layerId: string; visible: boolean; path?: OccurrencePath;
 }>;
 
@@ -161,14 +164,14 @@ const effectiveLayer = (local: string, enclosing: string, zero: string | undefin
 
 function frameProjector(frame: Frame) {
   const { x: cos, y: sin } = angleComponents(frame.rotation);
-  const vector = vectorPrecision(frame.scale, cos, sin);
+  const vector = vectorPrecision(frame.scale, cos, sin, frame.handedness);
   const authored = new Map<string, Correspondence & { placed: AffinePoint }>();
   const occupied = new Set<string>();
   const local = (point: Point): AffinePoint => {
     const key = `${point.x},${point.y}`;
     const previous = authored.get(key);
     if (previous) return previous.placed;
-    const placed = affineTransformOffset(point, frame.definition.basePoint, frame.offset, frame.scale, cos, sin);
+    const placed = affineTransformOffset(point, frame.definition.basePoint, frame.offset, frame.scale, cos, sin, frame.handedness);
     const relative = affineDelta(placed, frame.offset);
     vector(frame.definition.basePoint, point, origin, relative);
     const destination = affineKey(placed);
@@ -187,11 +190,11 @@ function projectBlock(
 ): ProjectedEntity {
   const definition = blockDefinitionById(document, instance.blockId)!;
   const { visibleLayers, zero } = layers;
-  const frame: Frame = { definition, offset: affineOrigin, scale: instance.scale, rotation: instance.rotation,
+  const frame: Frame = { definition, offset: affineOrigin, scale: instance.scale, rotation: instance.rotation, handedness: instance.handedness,
     layerId: instance.layerId, visible: visibleLayers.has(instance.layerId) };
   const insertions: ProjectedInsertion[] = [Object.freeze({ point: instance.position, visible: frame.visible, representable: true })];
   const members: ProjectedMember[] = [];
-  const shapeIdentity = instance.scale === 1 && instance.rotation === 0 &&
+  const shapeIdentity = instance.handedness === 1 && instance.scale === 1 && instance.rotation === 0 &&
     instance.position.x === definition.basePoint.x && instance.position.y === definition.basePoint.y &&
     definition.entities.every(member => member.kind !== "insert");
   const worldCorrespondence = new Map<string, Correspondence>();
@@ -230,7 +233,8 @@ function projectBlock(
       const scale = finite(frame.scale * member.scale);
       if (!(scale > 0)) throw new BlockPlacementError(precisionError);
       const child: Frame = { definition: blockDefinitionById(document, member.blockId)!, offset, scale,
-        rotation: (frame.rotation + member.rotation) % 360, layerId, visible, path };
+        rotation: mapOrientation(frame.rotation, frame.handedness, member.rotation),
+        handedness: combineHandedness(frame.handedness, member.handedness), layerId, visible, path };
       const point = roundedPoint(affineAdd(worldOrigin, offset));
       const achieved = difference(point, instance.position);
       const expected = roundedPoint(offset);
@@ -241,8 +245,8 @@ function projectBlock(
       insertions.push(Object.freeze({ point: Object.freeze(point), path, visible, representable }));
       stack.push({ frame: child, mapping: frameProjector(child), index: 0 });
     } else {
-      const transformed = shapeIdentity ? member : transformPrimitive(member, point => world(mapping.local(point)), frame.scale, frame.rotation);
-      if (!shapeIdentity) memberPrecision(member, transformed, frame.scale, mapping.vector);
+      const transformed = shapeIdentity ? member : transformPrimitive(member, point => world(mapping.local(point)), frame.scale, frame.rotation, frame.handedness);
+      if (!shapeIdentity) memberPrecision(member, transformed, frame.scale, mapping.vector, frame.handedness);
       members.push(Object.freeze({ entity: validate({ ...transformed, layerId }), path, visible }));
     }
   }
@@ -302,7 +306,7 @@ export function projectedSnapCandidates(group: ProjectedEntity): readonly SnapCa
 export function explodeBlockMembers(document: CadDocument, instance: BlockInstance, placed: ProjectedEntity): readonly Entity[] {
   const definition = blockDefinitionById(document, instance.blockId)!;
   const layers = projectionLayers(document);
-  const frame: Frame = { definition, offset: affineOrigin, scale: instance.scale, rotation: instance.rotation,
+  const frame: Frame = { definition, offset: affineOrigin, scale: instance.scale, rotation: instance.rotation, handedness: instance.handedness,
     layerId: instance.layerId, visible: true };
   const mapping = frameProjector(frame);
   const byMember = new Map<string, ProjectedMember[]>();
@@ -317,7 +321,8 @@ export function explodeBlockMembers(document: CadDocument, instance: BlockInstan
     const layerId = effectiveLayer(member.layerId, instance.layerId, layers.zero);
     const position = roundedPoint(affineAdd(affinePoint(instance.position), mapping.local(member.position)));
     const result: BlockInstance = {
-      ...member, position, layerId, rotation: (instance.rotation + member.rotation) % 360, scale: finite(instance.scale * member.scale),
+      ...member, position, layerId, rotation: mapOrientation(instance.rotation, instance.handedness, member.rotation),
+      handedness: combineHandedness(instance.handedness, member.handedness), scale: finite(instance.scale * member.scale),
     };
     const before = byMember.get(member.id)!;
     const recovery = `Cannot explode nested instance "${member.id}" without changing its geometry. Move the block nearer the origin or adjust its placement.`;
@@ -337,6 +342,7 @@ export function explodeBlockMembers(document: CadDocument, instance: BlockInstan
 function sameProjectedPosition(before: PrimitiveEntity, after: PrimitiveEntity): boolean {
   if (JSON.stringify(before) === JSON.stringify(after)) return true;
   if (before.kind !== after.kind || before.layerId !== after.layerId) return false;
+  if (before.kind === "text" && after.kind === "text" && before.handedness !== after.handedness) return false;
   if (before.kind === "dimension" && after.kind === "dimension" &&
       dimensionLayout(before).label.text !== dimensionLayout(after).label.text) return false;
   const original = extentPoints(before);

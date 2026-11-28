@@ -69,7 +69,7 @@ test("OFFSET allocates one native identity on the source layer and preserves und
   history.execute({ type: "put-layer", layer: { ...history.document.layers[0], locked: true } });
   assert.throws(() => history.execute({ type: "offset", targetId: source.id, newId: "blocked", distance: 1, side: p(3, 3) }), /unlocked/);
 
-  const text: Shape = { kind: "text", position: p(0, 0), height: 1, rotation: 0, text: "A", fontId: "noto-sans-regular-5.3.0" };
+  const text: Shape = { kind: "text", position: p(0, 0), height: 1, rotation: 0, text: "A", handedness: 1, fontId: "noto-sans-regular-5.3.0" };
   assert.throws(() => offsetGeometry(text, 1, p(3, 3)), /supports lines, circles, arcs/);
 });
 
