@@ -2571,7 +2571,33 @@
       "requirement": "Trim, extend, break, join, offset and otherwise edit elliptical paths where the reference command supports them, preserving analytic semantics or explicitly reporting representation changes.",
       "referenceCommands": [],
       "acceptanceEvidence": []
+    },
+    {
+      "id": "blocks.nested",
+      "milestone": "M19",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Reuse block references within block definitions with finite positive uniform planar transforms, transitive shared updates and one-level Explode.",
+      "referenceCommands": [
+        {
+          "name": "About Defining Blocks",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-F81D7F1E-1F0A-45AD-AC7E-891A85A0033A.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "EXPLODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E98BCEF4-DED6-48A6-87EB-10FE87188083.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "Block Object Properties",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-MAC-Core/files/GUID-25E9F20C-D146-426C-8815-37DF48D2D33F.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Native v7 nested shared references, complete acyclic dependency validation, composed local transforms applied once per leaf, recursive effective layers/ancestor visibility, outer-instance selection identity, transitive redefine and one-level Explode. Genuine nested DXF references with dependency-aware loss accounting. Expansion resource contract pending measured basis before implementation."
     }
   ],
-  "reviewedAt": "2026-11-28T21:09:12.943555+00:00"
+  "reviewedAt": "2026-11-28T21:11:55.869771+00:00"
 }

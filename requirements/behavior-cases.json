@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T21:05:51.500782+00:00",
+  "reviewedAt": "2026-11-28T21:11:55.869771+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3070,6 +3070,121 @@
         "PDF cubics use at most pi/8 parameter sweep; ideal affine geometric deviation below6.64e-8 times major radius, before floating point/serialization rounding",
         "Independent Poppler at254dpi verifies translated and origin PDFs identical after fit; initial failure retained",
         "No arbitrary coordinate cap replaces geometric fidelity checks"
+      ]
+    },
+    {
+      "id": "blocks.nested-composition-and-explode",
+      "feature": "blocks.nested",
+      "basis": "Primary nested block and one-level EXPLODE reference plus independent composed similarity oracle",
+      "inputs": {
+        "A": {
+          "basePoint": [
+            10,
+            20
+          ],
+          "line": [
+            [
+              10,
+              20
+            ],
+            [
+              12,
+              20
+            ]
+          ],
+          "lineLayer": "0",
+          "circle": {
+            "center": [
+              10,
+              21
+            ],
+            "radius": 0.5,
+            "layer": "Fixtures"
+          }
+        },
+        "B": {
+          "basePoint": [
+            5,
+            7
+          ],
+          "AReference": {
+            "position": [
+              8,
+              11
+            ],
+            "rotation": 90,
+            "scale": 2,
+            "layer": "0"
+          }
+        },
+        "BReference": {
+          "position": [
+            100,
+            200
+          ],
+          "rotation": 90,
+          "scale": 3,
+          "layer": "Furniture"
+        }
+      },
+      "oracle": {
+        "line": [
+          [
+            88,
+            209
+          ],
+          [
+            76,
+            209
+          ]
+        ],
+        "circle": {
+          "center": [
+            88,
+            203
+          ],
+          "radius": 3
+        },
+        "oneLevelExplode": {
+          "kind": "insert",
+          "blockId": "A",
+          "position": [
+            88,
+            209
+          ],
+          "rotation": 180,
+          "scale": 6,
+          "layer": "Furniture"
+        }
+      },
+      "checks": [
+        "Native v7 retains references and original definition coordinates; real M18 v6 migrates without inventing nested content",
+        "Apply composed similarity to original leaf once, adding world origin last; avoid intermediate world coordinate rounding",
+        "Projected leaf provenance includes member occurrence path; region/hit selection returns outer drawing instance",
+        "One-level Explode retains nested insert, fresh IDs and exact undo; later Explode reveals A primitives",
+        "If represented top-level nested insertion after Explode loses prior geometry, refuse atomically with recovery rather than silently altering it",
+        "Layer0 inherits enclosing effective insert layer; named layers retain identity; every ancestor instance visibility gates descendants"
+      ]
+    },
+    {
+      "id": "blocks.nested-dependency-integrity",
+      "feature": "blocks.nested",
+      "basis": "Reference circular-block prohibition and declared CAD Studio shared update/atomicity policies",
+      "inputs": {
+        "graph": "A primitive, B references A, C references B; multiple top-level B/C instances"
+      },
+      "oracle": {
+        "redefineA": "every transitive placed occurrence updates from same new A definition",
+        "cycle": "A→B→A and A→A reject, including unused definitions",
+        "missing": "missing referenced definition remains an error even in unused graph branch"
+      },
+      "checks": [
+        "One immutable dependency owner supplies forward/reverse relations to validation, projection, redefine and DXF coverage",
+        "All affected transitive top-level instance layers must meet visible/unlocked editability rule; one failure preserves document/revision/redo",
+        "Iterative traversal avoids arbitrary nesting-depth cap and recursion-stack failure",
+        "Preflight repeated occurrence/geometry cost before expansion using measured resource contract; excessive fanout refuses honestly with effective limit/count/recovery",
+        "Unreachable definitions validate references/cycles but do not materialize unplaced geometry",
+        "DXF resolves forward named references in two passes; unsupported definitions propagate to dependent definitions/top inserts with reasons and counts, without flattening or silently partial blocks"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T21:11:04.080056+00:00",
+  "updatedAt": "2026-11-28T21:11:55.869771+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M18 verified: analytic ellipses; M19 nested block contract preparation",
+  "currentMilestone": "M19 contract preparation and resource probes: nested positive-uniform blocks",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -179,19 +179,21 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "0c509d8",
+  "lastCheckpoint": "28b4bcb",
   "activeSlice": {
-    "id": "M18",
-    "sourceStatus": "targeted_verification_passed",
+    "id": "M19",
+    "sourceStatus": "contract_and_resource_preparation",
     "contract": [
-      "Native v6 ellipse center/relative majorAxis/ratio/startParameter/sweepParameter radians, ratio[1e-6,1], canonical full0/2pi",
-      "Center+major endpoint+minor radius UI/CLI; partial arcs parameter angles in explicitly labeled degrees; numeric Properties",
-      "Analytic bounds/selection/SVG, bounded cubic PDF approximation with stated precision",
-      "Endpoint/center/principal-axis quadrant snaps and true half-arclength partial midpoint; snap policy distinct from unverified AutoCAD runtime",
-      "Similarities/Mirror and primitive block membership share geometry/projection owner and representability checks",
-      "Genuine DXF ELLIPSE exchange including wrapped CCW arcs; unsupported data reported; real native v1-v5 migration",
-      "Independent geometry/numeric/ezdxf/plot/browser/packaged desktop checks before checkpoint"
+      "Native v7 definitions may contain primitive or nested positive-uniform insert entities; real v1-v6 migration and version-specific validation",
+      "One dependency graph owner validates missing/cyclic references including unused definitions and supplies transitive redefine closure",
+      "Composed local similarities apply once per leaf; immutable projection carries member occurrence path, effective layer and ancestor gates under outer selection owner",
+      "One-level Explode retains nested references and refuses if resulting native placement cannot preserve prior world geometry",
+      "Genuine nested DXF shared definitions support forward reference resolution and dependency-aware whole-definition omissions"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Measured weighted expansion resource contract before source implementation",
+      "Independent nested transform/visibility/explode/forward-DXF fixtures",
+      "Source ownership design and transitive cache/projection semantics"
+    ]
   }
 }
