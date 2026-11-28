@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:15:01.813481+00:00",
+  "updatedAt": "2026-11-28T22:25:02.893826+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M21b implementation: audited DWG import with durable coverage report",
+  "currentMilestone": "M21b verification: audited DWG import with durable coverage report",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -183,9 +183,9 @@
     "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement"
   ],
   "next": [
-    "Rebuild pinned DWG WASM candidate from source with documented toolchain/licenses and measured memory configuration before application integration",
-    "Design complete DWG inventory, ownership/omission accounting and cancellable import job; validate independent fixtures and packaged browser/desktop worker behavior",
-    "Continue richer annotations/layouts, exact3D and remaining platform gaps"
+    "Complete held M21b browser/macOS/Linux package gates and document supported/omitted DWG coverage",
+    "Checkpoint verified M21b with immutable v9 fixture and provenance; do not claim full DWG compatibility",
+    "Continue richer annotations/layouts, exact 3D and remaining platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -197,7 +197,7 @@
   "lastCheckpoint": "8ed4a95",
   "activeSlice": {
     "id": "M21b",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "held_for_final_verification",
     "contract": [
       "Native v9 optional immutable import-time dwgImport snapshot: exact source filename/size/SHA, decoder build identity, format/read diagnostics, source index/handle/explicit+resolved ownership, historical imported IDs, per-row disposition and issues; summary derived from rows; strict realv1-v8 migration",
       "Scoped raw-first decoder-visible inventory and admitted per-entity mapping; never infer completeness from converterunknownEntityCount or silently adopt ownerless records into modelspace",
@@ -210,12 +210,10 @@
       "Package verifiedrebuiltassets, complete relevant notices and correspondingsource/buildmaterials; preserveElectron sandbox/contextisolation and staticfilemoduleworker behavior"
     ],
     "pendingReview": [
-      "Patched BT producingbinding and newartifact verification; unpatchedbaseline cleanrebuildpassed5695145",
-      "Integrated memorycost and planningweights: row256, retainedowner128, vertex160, geometry/table1024, authoredstring4/codeunit provisional",
-      "Raw field/default/units/layers/style normalization and complete decoder-visible outcome reconciliation",
-      "Native report parser/immutable sharing and history/migration semantics",
-      "Actual browser/packaged worker lifecycle, partialreportreview/save/reopen and independentgeometry",
-      "Distribution linkedlicenseinventory and correspondingsource package"
+      "Final held-source combined tests and actual browser/package DWG worker import/report/save/reopen/cancellation",
+      "Cross-platform source and complete staged decoder/license/source asset parity",
+      "Capture genuine v9 producer fixture and update exact partial feature coverage after gates",
+      "Fresh full patched decoder rebuild remains unverified due limited disk; independent unpatched full rebuild and patched binding controls are distinct evidence"
     ]
   }
 }

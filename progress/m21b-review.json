@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-28T22:25:02.893826+00:00",
+  "milestone": "M21b",
+  "status": "final_verification_pending",
+  "reviewFindings": [
+    {
+      "area": "source ownership",
+      "result": "Contradictory nonempty explicit owner cannot be silently replaced by resolved model owner. Actual raw API proxy preserved DEADBEEF and resolved1F as unresolved.",
+      "evidence": "verification/coordinator/m21b-owner-review.log"
+    },
+    {
+      "area": "support data coverage",
+      "result": "DICTIONARY/STYLE/LTYPE/APPID and other unsupported support records now explicitly omitted with reason, instead of default structural classification.",
+      "evidence": "verification/m21b-boundary.log"
+    },
+    {
+      "area": "unknown source flags",
+      "result": "Unavailable layer visibility/lock, entity invisibility and named block external-reference facts no longer collapse to default false.",
+      "evidence": "verification/m21b-boundary.log"
+    },
+    {
+      "area": "large report review",
+      "result": "Outcome filter added alongside pagination; original JSON records remain intact.",
+      "verification": "Final browser tests pending"
+    },
+    {
+      "area": "distribution rebuild materials",
+      "result": "Staged patched recipe instructions and source/runtime manifests checked against current repository during production build.",
+      "verification": "Final package asset parity pending"
+    }
+  ],
+  "resourceObservation": {
+    "fixture": "2018_Dynblocks.dwg",
+    "rawStatus": 4,
+    "result": "Atomic refusal at existing block expansion limit before candidate publication",
+    "reportedCostLowerBound": 67108865,
+    "blockExpansionLimit": 67108864,
+    "wallSeconds": 1.318,
+    "peakRssBytes": 340312064,
+    "scope": "Single disposable Node process; includes decoder; no baseline or process-family claim",
+    "candidateOrSerializedReportProduced": false,
+    "evidence": "verification/m21b-dynblocks-resource.log"
+  },
+  "decoderVerification": {
+    "independentFullBaselineRebuild": "progress/m21-dwg-rebuild-review.json",
+    "patchedWasmSha256": "2befa8357e209125a75a69191275eaa3eadb0b2a0b063b68edcd2207926b03fa",
+    "patchControl": "verification/research/libredwg-bt-control.log",
+    "freshFullPatchedRebuild": "not run; limited disk",
+    "cleanup": "verification/coordinator/m21b-owned-scratch-cleanup.json"
+  },
+  "limitations": [
+    "Not a release checkpoint; final browser/package gates pending",
+    "No complete AutoCAD or DWG feature parity claim",
+    "Large drawing refusal establishes bounded admission, not a successful 48101-object import"
+  ]
+}
