@@ -31,6 +31,7 @@ const properties = html("properties");
 const commandInput = html<HTMLInputElement>("command-input");
 const coordinateInput = html<HTMLInputElement>("coordinate-input");
 const coordinateForm = html<HTMLFormElement>("coordinate-form");
+const openCancel = html<HTMLButtonElement>("open-cancel");
 const fileInput = html<HTMLInputElement>("file-input");
 const gridInput = html<HTMLInputElement>("grid-spacing");
 const nameInput = html<HTMLInputElement>("drawing-name");
@@ -98,6 +99,7 @@ type CornerOperand = Readonly<{ id: string; pick: CornerPick }>;
 const history = new History();
 let savedDocument = history.document;
 let generation = 0;
+let openJob: AbortController | undefined;
 let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
@@ -1381,6 +1383,7 @@ function command(source: string) {
 
 function replace(drawing: CadDocument, saved: boolean) {
   const view = fittedView(drawing);
+  cancelOpen();
   history.replace(drawing);
   generation++;
   center = view.center;
@@ -1412,6 +1415,7 @@ function download(bytes: BlobPart, type: string, extension: string) {
 }
 
 function addSample() {
+  if (cancelOpen()) message("Open canceled.");
   if (!allowDiscard()) return;
   const example = new History(createDocument("Mounting plate", "mm"));
   const layer: Layer = { id: "detail", name: "Machining", color: "#87d9ad", visible: true, locked: false };
@@ -1662,19 +1666,48 @@ gridInput.addEventListener("change", () => {
 });
 html("sample").addEventListener("click", addSample);
 html("new-native").addEventListener("click", () => {
+  if (cancelOpen()) message("Open canceled.");
   if (!allowDiscard()) return;
   replace(createDocument(), true);
   message("New drawing.");
 });
-html("open-native").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", async () => {
-  const file = fileInput.files?.[0];
-  fileInput.value = "";
-  if (!file) return;
+function cancelOpen(): boolean {
+  const previous = openJob;
+  openJob = undefined;
+  openCancel.hidden = true;
+  previous?.abort();
+  return previous !== undefined;
+}
+
+function readOpenFile(file: File, signal: AbortSignal): Promise<ArrayBuffer> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const reader = new FileReader();
+    const abortRead = () => reader.abort();
+    signal.addEventListener("abort", abortRead, { once: true });
+    reader.addEventListener("loadend", () => signal.removeEventListener("abort", abortRead), { once: true });
+    reader.addEventListener("load", () => {
+      if (reader.result instanceof ArrayBuffer) resolve(reader.result);
+      else reject(new Error("Open could not read the file."));
+    }, { once: true });
+    reader.addEventListener("error", () => reject(reader.error ?? new Error("Open could not read the file.")), { once: true });
+    reader.addEventListener("abort", () => reject(signal.reason), { once: true });
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function openFile(file: File) {
+  cancelOpen();
+  const job = new AbortController();
+  openJob = job;
+  const revision = history.revision;
+  openCancel.hidden = false;
+  message(`Opening "${file.name}"…`);
   try {
     if (file.size > 32 * 1024 * 1024) throw new Error("Open supports files up to 32 MiB.");
     const dxf = /\.dxf$/i.test(file.name);
-    const bytes = await file.arrayBuffer();
+    const bytes = await readOpenFile(file, job.signal);
+    if (openJob !== job) return;
     let source: string;
     try { source = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
     catch {
@@ -1682,20 +1715,32 @@ fileInput.addEventListener("change", async () => {
         ? "Open supports ASCII and UTF-8 DXF. Re-export legacy drawings as UTF-8 DXF (2007 or later)."
         : "Native drawings must use UTF-8 encoding.");
     }
-    if (dxf) {
-      const { document: drawing, warnings } = readDxf(source, file.name.replace(/\.dxf$/i, ""));
-      if (!allowDiscard()) return;
-      replace(drawing, false);
-      message(`DXF import · ${dxfImportCoverage}${warnings.length ? ` ${warnings.join(" ")}` : ""}`);
-    } else {
-      const drawing = parseDocument(source);
-      if (!allowDiscard()) return;
-      replace(drawing, true);
-      message(`Opened "${drawing.name}".`);
-    }
+    const { document: drawing, warnings } = dxf
+      ? readDxf(source, file.name.replace(/\.dxf$/i, ""))
+      : { document: parseDocument(source), warnings: [] };
+    const confirmed = history.revision === revision
+      ? allowDiscard()
+      : window.confirm("This drawing changed while the file was opening. Replace the current drawing?");
+    if (!confirmed) { message("Open canceled."); return; }
+    replace(drawing, !dxf);
+    message(dxf
+      ? `DXF import · ${dxfImportCoverage}${warnings.length ? ` ${warnings.join(" ")}` : ""}`
+      : `Opened "${drawing.name}".`);
   } catch (error) {
-    message(error instanceof Error ? error.message : String(error), true);
+    if (openJob === job) message(error instanceof Error ? error.message : String(error), true);
+  } finally {
+    if (openJob === job) cancelOpen();
   }
+}
+
+html("open-native").addEventListener("click", () => fileInput.click());
+openCancel.addEventListener("click", () => {
+  if (cancelOpen()) message("Open canceled.");
+});
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files?.[0];
+  fileInput.value = "";
+  if (file) void openFile(file);
 });
 
 type NativeSaveWindow = Window & {

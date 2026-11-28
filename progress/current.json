@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T21:48:49.897686+00:00",
+  "updatedAt": "2026-11-28T22:00:23.931445+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M21 feasibility: reproducible DWG decoder and independent import coverage",
+  "currentMilestone": "M21a Open ownership verified; M21b DWG import design and packaging",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -148,7 +148,10 @@
     "M20 native v8 reflected uniform block transforms, text glyph orientation and drawing MIRRTEXT preference",
     "Independent signed DXF INSERT/TEXT/header exchange and asymmetric SVG/PDF reflected ink controls passed; rotated block outlines/raster preserved through Explode",
     "291 combined tests passed on macOS/Linux;199 independent source tests; Chrome/Firefox/Linux WebKit and both packaged desktop reflection workflows passed",
-    "12 packaged application/renderer/license files match workspace; genuine guarded v8 producer fixture captured"
+    "12 packaged application/renderer/license files match workspace; genuine guarded v8 producer fixture captured",
+    "M21a reproduced and fixed stale asynchronous Open replacement across native/DXF with abortable reader and current-revision replacement decision",
+    "M21a291combinedtests passed on macOS/Linux; delayed lifecycle workflows passed Chrome/Firefox/LinuxWebKit and bothdesktoppackages; unmockedDXF/nativeopensavecontrols passed",
+    "M21a12packageapplication/renderer/licensefiles match workspace and116build/testinputs matchLinux"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -192,7 +195,7 @@
   "lastCheckpoint": "3855ba7",
   "activeSlice": {
     "id": "M21",
-    "sourceStatus": "research_prerequisites_in_progress",
+    "sourceStatus": "decoder_rebuild_research_passed_import_design_in_progress",
     "contract": [
       "Pinned OSS decoder source and complete license/build provenance before integration",
       "Measure linear memory declaration separately from observed resident process memory; validate chosen rebuild resource configuration",
@@ -202,11 +205,12 @@
       "No DWG read/write parity claim from converted fixture samples; DWG write and unsupported payloads remain separate scope"
     ],
     "pendingReview": [
-      "Pinned source/toolchain rebuild and memory baseline",
       "Real placed/nested/reflected INSERT and TEXT fixtures across versions with independent references",
       "Native status-bit/partial-graph ownership and worker cancellation/recovery",
       "Application import contract, supported mapping and durable omission report",
-      "Browser and packaged desktop worker loading/execution"
+      "Browser and packaged desktop worker loading/execution",
+      "Fresh independent rebuild reproducibility, full corresponding source/linked notices distribution",
+      "Durable import-time provenance/coverage report and native save/reopen semantics"
     ]
   }
 }

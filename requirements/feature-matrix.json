@@ -1165,10 +1165,12 @@
       "acceptanceEvidence": [
         "acceptance/core.test.ts",
         "acceptance/browser.mjs",
-        "acceptance/desktop.mjs"
+        "acceptance/desktop.mjs",
+        "progress/m21a-checkpoint.json"
       ],
       "verificationScope": "Bounded native model, real producer migration fixtures and targeted browser/packaged macOS/Linux arm64 save/reopen through M18. File APIs/dialogs and sandbox limitations are recorded in verification/status.json; no general CAD compatibility claim.",
-      "implementedScope": "Strict native v6 document with seven primitive kinds, signed polyline bulges and shared primitive block definitions/references. Real v1-v5 producer fixtures migrate preserving identities, units, source geometry, annotation facts and blocks. Unsupported versions/fields and invalid geometry/references reject before replacement."
+      "implementedScope": "Strict native v6 document with seven primitive kinds, signed polyline bulges and shared primitive block definitions/references. Real v1-v5 producer fixtures migrate preserving identities, units, source geometry, annotation facts and blocks. Unsupported versions/fields and invalid geometry/references reject before replacement.",
+      "openOwnership": "M21a abortable file read owned from selection; newer Open/New/Sample/Cancel invalidate stale completion/error. Changed current revision requires replacement decision even after save. Failed or declined imports preserve current history."
     },
     {
       "id": "files.recovery",
@@ -2787,5 +2789,5 @@
       "plannedScope": "Separate exact measurement from display formatting. Preserve styles/overrides and alternate-unit conversion; verify decimal/fractional/scientific/engineering/architectural formats, linear/angular precision, dimensional tolerances and boundary rounding. Full subcase specification remains pending."
     }
   ],
-  "reviewedAt": "2026-11-28T21:47:44.382313+00:00"
+  "reviewedAt": "2026-11-28T22:00:23.931445+00:00"
 }

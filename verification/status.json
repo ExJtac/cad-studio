@@ -852,5 +852,30 @@
       "evidence": "verification/m20-package-parity.log",
       "details": "Coordinator verified12workspace/Mac/Linux application, renderer and license files byte-identical; final ASAR artifacts hashed."
     }
+  },
+  "m21a": {
+    "status": "targeted-verification-passed",
+    "scope": "Open request ownership; DWG remains separate unintegrated research",
+    "passed": [
+      {
+        "area": "delayed and invalidated reads",
+        "evidence": "verification/m21-open-browser.log, verification/m21-open-firefox.log, verification/m21-open-webkit.log, verification/m21-open-mac-desktop.log, verification/m21-open-linux-desktop.log",
+        "details": "Chrome, Firefox, Linux WebKit and packaged macOS/Linux: simulated delayed FileReader A/B supersession, New, Sample, Cancel, late error, and edit/save during pending read with current revision confirm decline/accept. Actual UI owner exercised; delayed FileReader mocked."
+      },
+      {
+        "area": "normal native and DXF workflow",
+        "evidence": "verification/m21-open-normal-mac.log, verification/m21-open-normal-linux.log",
+        "details": "Fresh macOS/Linux packaged real FileReader DXF import and native IPC save/reopen; save dialog stubbed, Linux test --no-sandbox."
+      }
+    ],
+    "unverified": [
+      "Native OS pickers and Linux sandbox/window manager",
+      "Native macOS WebKit SIGBUS, Windows runtime and other architectures",
+      "DWG research is not integrated; general format parity and production readiness"
+    ],
+    "packageParity": {
+      "evidence": "verification/m21a-package-parity.log",
+      "details": "Coordinator verified12workspace/Mac/Linux application, renderer and license files byte-identical; final ASAR artifacts hashed."
+    }
   }
 }
