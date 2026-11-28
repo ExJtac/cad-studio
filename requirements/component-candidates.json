@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T21:57:45.141771+00:00",
+  "reviewedAt": "2026-11-28T22:13:56.436040+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -645,6 +645,27 @@
           "Known imported entity type does not establish preserved properties/appearance/settings",
           "Unknownclasses,proxies,ACIS,unsupportedobjects and all writer behavior remain unverified",
           "Corresponding source rebuild material, linkedlicense packaging, cancellation/fatalcleanup and appintegration remain pending"
+        ]
+      },
+      "sourceRebuildResearch": {
+        "recipe": "verification/research/libredwg-rebuild.sh",
+        "manifest": "verification/research/libredwg-rebuild.json",
+        "independentCleanReview": "progress/m21-dwg-rebuild-review.json",
+        "initialLinearMemoryBytes": 134217728,
+        "maximumLinearMemoryBytes": 268435456,
+        "scope": "Pinned-source lower-memory experiment; independently repeated fullbuild matchesall3artifacts. Sameobjectrelinkalso matched. Geometry/inventory and isolatedworkerprobes passed; no appintegrationyet.",
+        "findings": [
+          "15realDWGs+truncatedcontrol rawstatus/pointerpresence/cleanreadcounts matched publishedbuild inLinuxNode",
+          "Singleboundedcomparison peakRSS rebuilt404008KiB vs published385248KiB: noresident-memoryreductionclaim",
+          "Chrome/Firefox moduleworkers and isolatedElectronASAR file-worker passed; no customprotocolrequiredbyprobe",
+          "LinuxWebKitrealworker termination/freshretry/clean0/partial4/truncated2048 controls passed; exactnativeinstruction attermination unobserved",
+          "Raw-firstscoped inventory avoids materializing unrelatedvendorobjects;48,101objectDynblocks compactreport5.50MBJSON vs fullvendor+report26.78MB, single-observation retainedheap20.94MB vs75.12MB",
+          "Dynapiembind DOUBLE branch omits BT although typedefisdouble; baseline thickness readsundefined. Narrowproducingbindingpatch planned beforefeatureintegration"
+        ],
+        "remaining": [
+          "Verify patchedBTartifact and typedzero/nonzerocontrols",
+          "Finishcomplete linkednotices and corresponding-source distribution",
+          "Measure integratedadapter/resourcebudgets and validate fullworker/native/UI workflows"
         ]
       }
     }

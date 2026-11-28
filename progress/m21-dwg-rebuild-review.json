@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-28T22:13:56.436040+00:00",
+  "scope": "Independent clean full rebuild of unpatched pinned-source memory experiment; not final DWG integration artifact",
+  "recipeCommit": "2ee1127",
+  "recipe": "verification/research/libredwg-rebuild.sh",
+  "manifest": "verification/research/libredwg-rebuild.json",
+  "sourceCommit": "43488eeb89d1d367d7e89a8e81aeb0a898aa7c2c",
+  "freshDirectory": "/Users/jamesai/.cad-studio-dwg-rebuild-review-7cf7d8dbaeb5",
+  "result": "passed",
+  "exitCode": 0,
+  "outputsMatchPriorBuild": [
+    {
+      "name": "libredwg-web.js",
+      "sha256": "66c8a71170279bf033b6f6b1b1f2e29766fbc335984c7c7f33bb15b8d2c4c303",
+      "bytes": 107674
+    },
+    {
+      "name": "libredwg-web.wasm",
+      "sha256": "008b089099fdfe295042b638c55fbc08983f2e1be2dac44ec95b7f679726cd04",
+      "bytes": 7848494
+    },
+    {
+      "name": "libredwg-web.d.ts",
+      "sha256": "16bbf3ac0b50d96d56a646fc9f158a8eced6a798fc01cef18d7473fda8d4833e",
+      "bytes": 38887
+    }
+  ],
+  "ownedContainerRemaining": false,
+  "log": "verification/research/libredwg-clean-review.log",
+  "limitations": [
+    "Same pinnedLinuxarm64 environment and same-day builds; other platforms/environments not tested",
+    "Known BT thickness binding gap remains in this baseline; subsequently patched artifacts require separate verification",
+    "No application DWG integration or distribution-readiness claim"
+  ]
+}
