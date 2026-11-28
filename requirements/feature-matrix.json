@@ -3018,10 +3018,11 @@
       "plannedScope": "Arc endpoints and center define the angle; a circle uses the picked point plus a second endpoint. Two-line dimensions use the supporting-line intersection and an arc below 180 degrees. Three-point mode takes a vertex and two endpoints. Preserve distinct source modes and define placement/reflex behavior explicitly.",
       "unresolvedSemantics": "The reference allows a coincident three-point vertex/endpoint, but the associated direction semantics are unresolved. Do not invent a direction or claim that case supported without runtime evidence.",
       "verificationScope": "347 combined source tests (245 independent), actual Chrome/Firefox and packaged macOS IPC, SVG/PDF arc-versus-chord controls. Linux/WebKit M24 unverified. No full DIMANGULAR parity claim.",
-      "implementationStatus": "bounded_slice_verified",
+      "implementationStatus": "M24_bounded_slice_verified_M25_remaining_sources_in_progress",
       "proposedFirstSlice": "Three-point and standalone ARC/curved-polyline independent source snapshots. Placement selects a complementary sector, including reflex angles. Two-line/circle input, coincident source rays, full quadrant-lock/style behavior and associativity are deferred.",
       "implementedScope": "Independent three-point, ARC and signed curved-polyline sources with placement-selected complementary sectors including reflex and semicircles. Source-aware Properties and degree units; transforms/Mirror/nested blocks, native v12 and shared true-arc SVG/PDF geometry.",
-      "remainingScope": "Circle-picked and two-line constructions, quadrant lock, full DIMSTYLE/fit/text overrides, associativity, dimension exchange and coincident-endpoint reference behavior remain unfinished."
+      "remainingScope": "Circle-picked and two-line constructions, quadrant lock, full DIMSTYLE/fit/text overrides, associativity, dimension exchange and coincident-endpoint reference behavior remain unfinished.",
+      "proposedNextSlice": "Distinct circle-angle and finite line-pair snapshots with source-aware pointer/numeric/Properties and shared angular output. Circle supports an independent second endpoint; line sources use strict sub180 sectors and original finite-edge extension origins."
     },
     {
       "id": "annotation.angular-placement",
@@ -3060,5 +3061,5 @@
       "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified."
     }
   ],
-  "reviewedAt": "2026-11-28T23:24:16.084463+00:00"
+  "reviewedAt": "2026-11-28T23:26:03.844045+00:00"
 }

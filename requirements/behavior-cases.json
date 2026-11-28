@@ -3743,6 +3743,123 @@
         "Numeric and pointer drafts obey same source and revision rules.",
         "Reference coincident-endpoint semantics, circle pick and two-line constructions remain explicit unsupported scope."
       ]
+    },
+    {
+      "id": "annotation.angular-circle-source",
+      "feature": "annotation.angular-construction",
+      "basis": "2027 DIMANGULAR circle source uses picked first ray and independent second endpoint; declared CAD Studio sector/relative-point policy",
+      "inputs": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10,
+        "firstPick": [
+          10,
+          0
+        ],
+        "second": [
+          0,
+          25
+        ],
+        "minorPlacement": [
+          10,
+          10
+        ],
+        "reflexPlacement": [
+          -10,
+          -10
+        ]
+      },
+      "oracle": {
+        "minorDegrees": 90,
+        "reflexDegrees": 270,
+        "firstExtensionOrigin": [
+          10,
+          0
+        ],
+        "secondExtensionOrigin": [
+          0,
+          25
+        ],
+        "relativeAnchor": "All circle-form relative point tokens use selected center."
+      },
+      "checks": [
+        "First source direction remains authoritative independently of rounded rim projection.",
+        "Second endpoint may be off the circle but not at center.",
+        "Stored source survives source edit/delete and full undo/redo.",
+        "Circle-first/second/placement draft phases invalidate on revision or mode change; invalid second pick can recover.",
+        "Native v12 cannot admit new circle-angle source through trusted current primitives."
+      ]
+    },
+    {
+      "id": "annotation.angular-line-pair",
+      "feature": "annotation.angular-construction",
+      "basis": "2027 DIMANGULAR distinct two-line sub180 behavior; finite-source extension and robust source ownership contract",
+      "inputs": {
+        "horizontal": {
+          "start": [
+            2,
+            0
+          ],
+          "end": [
+            10,
+            0
+          ]
+        },
+        "vertical": {
+          "start": [
+            0,
+            3
+          ],
+          "end": [
+            0,
+            12
+          ]
+        },
+        "quadrantPlacements": [
+          [
+            5,
+            5
+          ],
+          [
+            -5,
+            5
+          ],
+          [
+            -5,
+            -5
+          ],
+          [
+            5,
+            -5
+          ]
+        ],
+        "obliqueDirection": [
+          3,
+          4
+        ]
+      },
+      "oracle": {
+        "virtualVertex": [
+          0,
+          0
+        ],
+        "allOrthogonalQuadrantsDegrees": 90,
+        "acuteAgainstPositiveXDegrees": 53.13010235415598,
+        "obtuseDegrees": 126.86989764584402,
+        "finiteExtension": "When the arc crossing lies inside the finite source, emit no extension; otherwise connect the nearest source endpoint on that support."
+      },
+      "checks": [
+        "Reverse either endpoint order without changing selected physical sector.",
+        "Preserve finite edges lying away from or behind the virtual vertex.",
+        "Select actual straight polyline edge, including closed seam; reject winning curves/shared-vertex/crossing ambiguity.",
+        "One numeric 1-based segment index per polyline operand; no standalone sentinel.",
+        "Parallel/coincident/on-boundary/unresolved cases retain document, revision and redo.",
+        "Mirror/nested/Explode preserve physical quadrant even if scalar90-degree measurement would hide a wrong-sector substitution.",
+        "Relative placement anchors to computed intersection in both input flows.",
+        "Native v12 cannot admit line-pair source via trusted current primitives."
+      ]
     }
   ]
 }
