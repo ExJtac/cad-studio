@@ -1306,7 +1306,7 @@
         "acceptance/measure_pdf.py"
       ],
       "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity.",
-      "implementedScope": "Scaled model-space vector PDF for supported primitives and projected blocks. Ellipse cubics use ≤pi/8 parameter spans with ideal geometric deviation <6.64e-8 major radius before rounding. Local-frame output preserves admitted large translations; physical scale and exact translation raster controls independently verified."
+      "implementedScope": "Scaled model-space vector PDF for supported primitives and projected blocks. Ellipse cubics use \u2264pi/8 parameter spans with ideal geometric deviation <6.64e-8 major radius before rounding. Local-frame output preserves admitted large translations; physical scale and exact translation raster controls independently verified."
     },
     {
       "id": "plot.layouts",
@@ -2575,8 +2575,8 @@
     {
       "id": "blocks.nested",
       "milestone": "M19",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Reuse block references within block definitions with finite positive uniform planar transforms, transitive shared updates and one-level Explode.",
       "referenceCommands": [
         {
@@ -2595,9 +2595,17 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
-      "plannedScope": "Native v7 nested shared references, complete acyclic dependency validation, composed local transforms applied once per leaf, recursive effective layers/ancestor visibility, outer-instance selection identity, transitive redefine and one-level Explode. Genuine nested DXF references with dependency-aware loss accounting. Expansion resource contract pending measured basis before implementation."
+      "acceptanceEvidence": [
+        "acceptance/nested-block.test.ts",
+        "acceptance/nested-resource.test.ts",
+        "acceptance/nested-browser.mjs",
+        "acceptance/m19-desktop.mjs",
+        "acceptance/external_nested_block.py",
+        "verification/status.json",
+        "progress/m19-checkpoint.json"
+      ],
+      "implementedScope": "Native v7 nested positive-uniform planar references; complete dependency validation, composed geometry with occurrence identity and inherited visibility/layers, transitive redefine, one-level Explode, forward DXF references and dependency-aware omissions. Measured 64 MiB weighted expansion planning limit and bounded derived caches. Nonuniform/reflected transforms, attributes, dynamic blocks and XREF remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T21:11:55.869771+00:00"
+  "reviewedAt": "2026-11-28T21:36:10.696670+00:00"
 }

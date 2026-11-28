@@ -1,3 +1,4 @@
+import { LayoutCache } from "./layout-cache.ts";
 import type { Font, Path, PathCommand } from "fontkit";
 import { create, registerFormat } from "fontkit/core";
 import { WOFFFont } from "fontkit/formats/WOFFFont";
@@ -21,7 +22,13 @@ type TextLayout = Readonly<{ paths: readonly Path[]; min: Point; max: Point; adv
 const allowedScripts = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]+$/u;
 const singleLine = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-const cache = new WeakMap<TextStyle, TextLayout>();
+const cache = new LayoutCache<TextStyle, TextLayout>(8 * 1024 * 1024);
+
+export function glyphPathCost(paths: TextLayout["paths"]): number {
+  let cost = 0;
+  for (const path of paths) for (const command of path.commands) cost += 128 + 48 * command.args.length;
+  return cost;
+}
 let fonts: Font[] | undefined;
 
 export class UnsupportedTextError extends Error {}
@@ -102,7 +109,9 @@ export function layoutText(style: TextStyle, alignment: "left" | "center" = "lef
     throw new Error("Text outline exceeds available coordinate precision.");
   }
   const result = { paths, min: { x: minX, y: minY }, max: { x: maxX, y: maxY }, advance: totalAdvance };
-  if (alignment === "left" && Object.isFrozen(style)) cache.set(style, result);
+  if (alignment === "left" && Object.isFrozen(style) && Object.isFrozen(style.position)) {
+    cache.set(style, result, 1024 + glyphPathCost(paths));
+  }
   return result;
 }
 

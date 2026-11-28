@@ -246,9 +246,9 @@ export function selectInRegion(document: CadDocument, first: Point, second: Poin
   };
   const selected: string[] = [];
   for (const group of visibleProjectedEntities(document)) {
-    const extent = bounds(group.members)!;
+    const extent = bounds(group.members.map(member => member.entity))!;
     if (containsBox(box, extent) || (mode === "crossing" && overlaps(box, extent) &&
-        group.members.some(member => shapeOutline(member).some(primitive => outlineCrosses(box, primitive))))) {
+        group.members.some(member => shapeOutline(member.entity).some(primitive => outlineCrosses(box, primitive))))) {
       selected.push(group.owner.id);
     }
   }

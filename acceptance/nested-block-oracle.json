@@ -1,0 +1,21 @@
+{
+  "scope": "M19 independent nested positive-uniform block acceptance draft",
+  "fixture": "fixtures/ezdxf-nested-forward.dxf",
+  "producer": "generate_nested_block_fixture.py using pinned ezdxf",
+  "expected": {
+    "line": {"start": [88, 209], "end": [76, 209], "effectiveLayer": "Furniture"},
+    "circle": {"center": [88, 203], "radius": 3, "effectiveLayer": "Fixtures"},
+    "firstExplode": {"block": "InnerA", "position": [88, 209], "rotationDegrees": 180, "scale": 6, "effectiveLayer": "Furniture"},
+    "secondExplode": "two primitives"
+  },
+  "controls": [
+    "v6 producer fixture migrates without losing source facts",
+    "top-level INSERT owns region selection; named nested layers gate their descendants",
+    "transitive redefine updates all instances atomically and honors affected layer locks",
+    "direct and indirect cycles and missing references reject, including unreferenced definitions",
+    "one-level explode preserves inner reference; subsequent explode yields primitives",
+    "forward BLOCK references resolve independently of definition order",
+    "unsupported leaf causes dependent definition and both dependent inserts to be omitted and counted; independent definition remains"
+  ],
+  "limitations": ["No AutoCAD runtime equivalence asserted", "Resource admission contract remains pending"]
+}

@@ -6,7 +6,7 @@ function setup(){const h=new History(createDocument('Blocks','mm'));h.execute([{
  h.execute({type:'define-block',blockId:'valve',name:'Valve',basePoint:p(10,20),sourceIds:['line','circle'],instanceId:'one'});
  h.execute({type:'add',entity:{id:'two',layerId:'use',kind:'insert',blockId:'valve',position:p(100,200),rotation:90,scale:2}});return h;}
 test('v4 producer fixture migrates exactly to v5 with empty definitions',()=>{
- const source=JSON.parse(readFileSync('acceptance/fixtures/m16-produced-v4.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,6);assert.deepEqual(d.blocks,[]);assert.equal(d.units,source.units);assert.deepEqual(d.layers,source.layers);assert.deepEqual(d.entities,source.entities);
+ const source=JSON.parse(readFileSync('acceptance/fixtures/m16-produced-v4.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,7);assert.deepEqual(d.blocks,[]);assert.equal(d.units,source.units);assert.deepEqual(d.layers,source.layers);assert.deepEqual(d.entities,source.entities);
 });
 test('shared definition projects base-point transform and scoped layers; explode one preserves other instance',()=>{
  const h=setup();assert.equal(h.document.blocks.length,1);assert.equal(h.document.blocks[0].id,'valve');assert.equal(h.document.entities.filter(e=>e.kind==='insert').length,2);
@@ -28,7 +28,7 @@ test('hidden instance gates selection; locked effective output layer aborts expl
 });
 test('v5 missing block reference and nested inserts reject atomically',()=>{
  const h=setup(),source=JSON.parse(serializeDocument(h.document));const missing=structuredClone(source);missing.entities[0].blockId='missing';assert.throws(()=>parseDocument(JSON.stringify(missing)));
- const nested=structuredClone(source);nested.blocks[0].entities.push({...nested.entities[0],id:'nested'});assert.throws(()=>parseDocument(JSON.stringify(nested)));
+ const nested=structuredClone(source);nested.version=6;nested.blocks[0].entities.push({...nested.entities[0],id:'nested'});assert.throws(()=>parseDocument(JSON.stringify(nested)));
 });
 test('independent ezdxf fixture imports one shared definition and two transforms',()=>{
  const r=readDxf(readFileSync('acceptance/fixtures/ezdxf-block.dxf','utf8'));assert.equal(r.document.blocks.length,1);const block=r.document.blocks[0];assert.equal(block.name,'Valve');assert.deepEqual(block.basePoint,p(10,20));assert.equal(block.entities.length,2);
@@ -67,9 +67,9 @@ test('insert transform refuses silently distorted large-coordinate line/circle a
 });
 test('unsupported imported block definition omits every dependent insert; nonuniform insert is reported',()=>{
  const r=readDxf(readFileSync('acceptance/fixtures/ezdxf-block-spline.dxf','utf8'));
- assert.ok(r.document.blocks.some(b=>b.name==='Good'));assert.ok(!r.document.blocks.some(b=>b.name==='Bad'));assert.ok(!r.document.blocks.some(b=>b.name==='Nested'));
- const inserts=r.document.entities.filter(e=>e.kind==='insert');assert.equal(inserts.length,1);assert.ok(r.document.entities.some(e=>e.kind==='line'));
- const warning=r.warnings.join(' ');assert.match(warning,/Bad/i);assert.match(warning,/Nested/i);assert.match(warning,/unsupported|skip|omit/i);assert.match(warning,/non.uniform|scale/i);
+ assert.ok(r.document.blocks.some(b=>b.name==='Good'));assert.ok(!r.document.blocks.some(b=>b.name==='Bad'));assert.ok(r.document.blocks.some(b=>b.name==='Nested'));
+ const inserts=r.document.entities.filter(e=>e.kind==='insert');assert.equal(inserts.length,2);assert.ok(r.document.entities.some(e=>e.kind==='line'));
+ const warning=r.warnings.join(' ');assert.match(warning,/Bad/i);assert.match(warning,/unsupported|skip|omit/i);assert.match(warning,/non.uniform|scale/i);
 });
 test('insert refuses collapse of inter-member spacing and accepts representable separation',()=>{
  for(const separation of [1,4]){

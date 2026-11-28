@@ -1,3 +1,4 @@
+import { propagateBlockOmissions } from "./block-graph.ts";
 import { fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
 import { blockNameKey } from "./blocks.ts";
 import { createDocument, validateDocument, type BlockDefinition, type BlockInstance, type CadDocument, type Entity, type Layer, type Point, type PrimitiveEntity, type Shape, type Unit } from "./cad.ts";
@@ -207,12 +208,11 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   if ([...tables].some(name => !["LAYER", "LTYPE", "BLOCK_RECORD"].includes(name))) warnings.add("Additional DXF symbol tables were omitted.");
   if (!layers.has("0")) layers.set("0", base.layers[0]);
   const blockNames = new Map<string, BlockDefinition>();
-  const omittedBlocks = new Map<string, { name: string; reasons: string[]; inserts: number }>();
+  const omittedBlocks = new Map<string, string[]>();
   const usedHandles = new Set<string>();
-  function readEntity(type: string, groups: Pair[], recordOmission: (reason: string) => void, inBlock = false): Entity | undefined {
+  function readEntity(type: string, groups: Pair[], recordOmission: (reason: string) => void): Entity | undefined {
     const omit = (reason: string): undefined => { recordOmission(reason); return undefined; };
     if (!["LINE", "CIRCLE", "ARC", "ELLIPSE", "LWPOLYLINE", "TEXT", "INSERT"].includes(type)) return omit(type || "unnamed entity");
-    if (inBlock && type === "INSERT") return omit("nested INSERT");
     if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { return omit("paper-space entities"); }
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
       return omit(`non-planar ${type} geometry`);
@@ -295,10 +295,12 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     name: string;
     basePoint: Point;
     layout: boolean;
-    members: PrimitiveEntity[];
+    records: { type: string; groups: Pair[] }[];
+    members: Entity[];
     omitted: Set<string>;
   };
   let current: DefinitionDraft | undefined;
+  const drafts = new Map<string, DefinitionDraft>();
   const seenBlocks = new Set<string>();
   for (const { type, groups } of records(sets.get("BLOCKS") ?? [])) {
     if (type === "BLOCK") {
@@ -318,22 +320,12 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       if (name.trim() !== name) omitted.add("leading or trailing whitespace in the name");
       if (flags !== 0 || (!layout && name.startsWith("*")) || text(groups, 1)) omitted.add("special block flags, anonymous names or external references");
       if (value(text(groups, 30), 30, 0) !== 0) omitted.add("a non-planar base point");
-      current = { name, layout, basePoint, members: [], omitted };
+      current = { name, layout, basePoint, records: [], members: [], omitted };
       continue;
     }
     if (!current) throw new Error(`DXF ${type} appears outside a block definition.`);
     if (type === "ENDBLK") {
-      const { name, layout, basePoint, members, omitted } = current;
-      if (!layout) {
-        if (!members.length && !omitted.size) omitted.add("no primitive members");
-        if (omitted.size) omittedBlocks.set(blockNameKey(name), { name, reasons: [...omitted], inserts: 0 });
-        else {
-          const key = blockNameKey(name);
-          if ((blockRecords.get(key) ?? 0) !== 0) warnings.add(`Separate insertion units for block "${name}" were omitted. Drawing units were used without conversion.`);
-          if (blockRecords.size && !blockRecords.has(key)) warnings.add(`Block "${name}" had no DXF block record. Its definition was retained.`);
-          blockNames.set(key, { id: `dxf-block-${blockNames.size + 1}`, name, basePoint, entities: members });
-        }
-      }
+      if (!current.layout) drafts.set(blockNameKey(current.name), current);
       current = undefined;
       continue;
     }
@@ -341,22 +333,50 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       warnings.add("Entities stored inside DXF model-space or paper-space block definitions were omitted.");
       continue;
     }
-    if (current.omitted.size) continue;
-    const member = readEntity(type, groups, reason => { current!.omitted.add(reason); }, true);
-    if (member && member.kind !== "insert") current.members.push(member);
+    current.records.push({ type, groups });
   }
   if (current) throw new Error(`Unclosed DXF block "${current.name}".`);
 
+  // Register every definition name before parsing members, including forward references.
+  for (const [key, draft] of drafts) {
+    blockNames.set(key, { id: `dxf-block-${blockNames.size + 1}`, name: draft.name, basePoint: draft.basePoint, entities: draft.members });
+  }
+  const referenceCounts = new Map<string, number>();
+  const countReference = (type: string, groups: Pair[]) => {
+    const name = type === "INSERT" ? rawText(groups, 2) : undefined;
+    if (name === undefined) return;
+    const target = blockNameKey(name);
+    referenceCounts.set(target, (referenceCounts.get(target) ?? 0) + 1);
+  };
+  for (const [key, draft] of drafts) {
+    const definition = blockNames.get(key)!;
+    for (const { type, groups } of draft.records) {
+      countReference(type, groups);
+      if (draft.omitted.size) continue;
+      const member = readEntity(type, groups, reason => draft.omitted.add(reason));
+      if (member) draft.members.push(member);
+    }
+    if (!draft.members.length && !draft.omitted.size) draft.omitted.add("no supported members");
+    if (draft.omitted.size) omittedBlocks.set(definition.id, [...draft.omitted]);
+    else {
+      if ((blockRecords.get(key) ?? 0) !== 0) warnings.add(`Separate insertion units for block "${draft.name}" were omitted. Drawing units were used without conversion.`);
+      if (blockRecords.size && !blockRecords.has(key)) warnings.add(`Block "${draft.name}" had no DXF block record. Its definition was retained.`);
+    }
+  }
+  const omissions = propagateBlockOmissions([...blockNames.values()], omittedBlocks);
+  const excluded = [...blockNames].filter(([, definition]) => omissions.has(definition.id));
+  for (const [key] of excluded) blockNames.delete(key);
+
   const entities: Entity[] = [];
   for (const { type, groups } of records(body)) {
-    const reference = type === "INSERT" ? rawText(groups, 2) : undefined;
-    const omittedBlock = reference === undefined ? undefined : omittedBlocks.get(blockNameKey(reference));
-    if (omittedBlock) omittedBlock.inserts++;
+    countReference(type, groups);
     const item = readEntity(type, groups, skip);
     if (item) entities.push(item);
   }
-  for (const { name, reasons, inserts } of omittedBlocks.values()) {
-    warnings.add(`Block "${name}" and ${inserts} dependent insert${inserts === 1 ? "" : "s"} were omitted because the definition contains ${reasons.join(", ")}.`);
+  for (const [key, definition] of excluded) {
+    const inserts = referenceCounts.get(key) ?? 0;
+    const reasons = omissions.get(definition.id)!;
+    warnings.add(`Block "${definition.name}" and ${inserts} dependent insert${inserts === 1 ? "" : "s"} were omitted because the definition contains ${reasons.join(", ")}.`);
   }
   if ((sets.get("OBJECTS")?.length ?? 0) > 0 || (sets.get("CLASSES")?.length ?? 0) > 0) warnings.add("DXF object and class metadata was omitted.");
   for (const section of sets.keys()) {
@@ -388,22 +408,28 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     }
   };
   const referenceCounts = new Map<string, number>();
-  for (const item of document.entities) {
-    if (item.kind === "insert") referenceCounts.set(item.blockId, (referenceCounts.get(item.blockId) ?? 0) + 1);
+  for (const group of [document.entities, ...document.blocks.map(block => block.entities)]) {
+    for (const item of group) if (item.kind === "insert") {
+      referenceCounts.set(item.blockId, (referenceCounts.get(item.blockId) ?? 0) + 1);
+    }
   }
-  const blocks = document.blocks.flatMap(block => {
-    const count = referenceCounts.get(block.id) ?? 0;
-    const report = `Block "${block.name}" and ${count} dependent insert${count === 1 ? "" : "s"} were omitted`;
+  const unsupported = new Map<string, string[]>();
+  for (const block of document.blocks) {
     if (block.name.trim() !== block.name || /[<>/\\":;?*|=,`\x00-\x1f]/.test(block.name) || encoder.encode(block.name).length > 255) {
-      warnings.add(`${report} because its name is not supported in DXF. Use native Save to retain them.`);
-      return [];
+      unsupported.set(block.id, ["its name is not supported in DXF. Use native Save to retain them"]);
+      continue;
     }
-    const reasons = new Set(block.entities.flatMap(member => primitiveOmission(member) ?? []));
-    if (reasons.size) {
-      warnings.add(`${report} because DXF export does not support its ${[...reasons].join(" and ")}.`);
-      return [];
-    }
-    return [{ ...block, entities: block.entities as readonly ExchangePrimitive[] }];
+    const reasons = new Set(block.entities.flatMap(member => member.kind === "insert" ? [] : primitiveOmission(member) ?? []));
+    if (reasons.size) unsupported.set(block.id, [`DXF export does not support its ${[...reasons].join(" and ")}`]);
+  }
+  const omissions = propagateBlockOmissions(document.blocks, unsupported);
+  const blocks = document.blocks.flatMap(block => {
+    const reasons = omissions.get(block.id);
+    if (!reasons) return [{ ...block, entities: block.entities as readonly ExchangeEntity[] }];
+    const count = referenceCounts.get(block.id) ?? 0;
+    const reason = reasons[0].startsWith("a nested reference") ? `it contains ${reasons[0]}` : reasons[0];
+    warnings.add(`Block "${block.name}" and ${count} dependent insert${count === 1 ? "" : "s"} were omitted because ${reason}.`);
+    return [];
   });
   if (blocks.length > 32765) throw new Error("DXF supports at most 32765 named blocks in this export.");
   const blockNames = new Map(blocks.map(block => [block.id, block.name]));

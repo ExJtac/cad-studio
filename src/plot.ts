@@ -7,7 +7,7 @@ import { projectTextPaths } from "./typography.ts";
 
 function plot(document: CadDocument, denominator: number) {
   if (!Number.isFinite(denominator) || denominator <= 0) throw new Error("Scale denominator must be positive.");
-  const entities = visibleProjectedEntities(document).flatMap(group => group.members);
+  const entities = visibleProjectedEntities(document).flatMap(group => group.members.map(member => member.entity));
   const extent = bounds(entities);
   if (!extent) throw new Error("The drawing has no visible geometry to plot.");
   const scale = unitMillimetres[document.units] / denominator;

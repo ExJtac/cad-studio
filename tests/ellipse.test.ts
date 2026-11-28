@@ -100,7 +100,7 @@ test("ellipse blocks retain analytic model and use vector SVG and PDF paths", as
     { type: "edit-geometry", id: "first", geometry: { kind: "insert", blockId: "oval", position: p(0, 0), rotation: 90, scale: 2 } },
   ]);
   const [group] = projectedEntities(history.document);
-  assert.deepEqual(group.members[0], { ...rotated, ...named, center: p(0, 0), majorAxis: p(-6, 8), sweepParameter: fullTurn });
+  assert.deepEqual(group.members[0].entity, { ...rotated, ...named, center: p(0, 0), majorAxis: p(-6, 8), sweepParameter: fullTurn });
   assert.match(plotSvg(history.document, 1), /A 10 5 [^ ]+ 0 0/);
   const bytes = await plotPdf(history.document, 1);
   assert.ok(new TextDecoder().decode(bytes.slice(0, 5)).startsWith("%PDF-"));

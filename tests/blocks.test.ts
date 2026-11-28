@@ -24,15 +24,15 @@ test("one named definition projects and redefines all persistent instances", () 
     { type: "define-block", blockId: "door", name: "Door", basePoint: point(5, 7), sourceIds: ["line", "circle"] },
     { type: "add-many", entities: [instance("a", point(100, 200), 90, 2), instance("b", point(-10, 0), 0, 0.5)] },
   ]);
-  assert.equal(history.document.version, 6);
+  assert.equal(history.document.version, 7);
   const before = history.document;
   assert.deepEqual(parseDocument(serializeDocument(before)), before);
   const projected = (id: string) => projectedEntities(history.document).find(group => group.owner.id === id)!;
-  assert.deepEqual(projected("a").members, [
+  assert.deepEqual(projected("a").members.map(member => member.entity), [
     { ...line, layerId: placement.id, start: point(100, 200), end: point(100, 208) },
     { ...circle, center: point(96, 204), radius: 2 },
   ]);
-  assert.deepEqual(projected("b").members, [
+  assert.deepEqual(projected("b").members.map(member => member.entity), [
     { ...line, layerId: placement.id, start: point(-10, 0), end: point(-8, 0) },
     { ...circle, center: point(-9, 1), radius: 0.5 },
   ]);
@@ -44,8 +44,8 @@ test("one named definition projects and redefines all persistent instances", () 
     { type: "edit-geometry", id: "line", geometry: { kind: "line", start: point(5, 7), end: point(11, 7) } },
     { type: "redefine-block", blockId: "door", basePoint: point(5, 7), sourceIds: ["line", "circle"] },
   ]);
-  assert.deepEqual(projected("a").members[0], { ...line, layerId: placement.id, start: point(100, 200), end: point(100, 212) });
-  assert.deepEqual(projected("b").members[0], { ...line, layerId: placement.id, start: point(-10, 0), end: point(-7, 0) });
+  assert.deepEqual(projected("a").members[0].entity, { ...line, layerId: placement.id, start: point(100, 200), end: point(100, 212) });
+  assert.deepEqual(projected("b").members[0].entity, { ...line, layerId: placement.id, start: point(-10, 0), end: point(-7, 0) });
   assert.ok(history.undo());
   assert.equal(history.document, before);
 });
@@ -62,7 +62,7 @@ test("block placement rejects silent displacement distortion and accepts represe
     /Block instance "unrepresentable".*cannot preserve member geometry/);
   assert.equal(history.document, before);
   assert.ok(history.execute({ type: "add", entity: instance("representable", point(1e16, 0), 0, 2) }));
-  const placed = projectedEntities(history.document).at(-1)!.members[0];
+  const placed = projectedEntities(history.document).at(-1)!.members[0].entity;
   assert.equal(placed.kind, "line");
   assert.equal(placed.end.x - placed.start.x, 6);
 });
@@ -119,7 +119,7 @@ test("block placement preserves relative positions of separate members", () => {
   assert.throws(() => history.execute({ type: "add", entity: instance("collapse", point(1e16, 0), 0, 1) }),
     /Block instance "collapse".*cannot preserve member geometry/);
   assert.equal(history.document, before);
-  const members = projectedEntities(before).at(-1)!.members;
+  const members = projectedEntities(before).at(-1)!.members.map(member => member.entity);
   assert.deepEqual(members.map(item => item.kind === "circle" && item.center.x), [1e16, 1e16 + 4]);
 });
 
@@ -165,7 +165,7 @@ test("DXF retains real BLOCK definitions and shared INSERT transforms, and rejec
   assert.equal(b.kind, "insert");
   assert.equal(a.blockId, b.blockId);
   const [, projected] = projectedEntities(result.document);
-  const [edge, ring] = projected.members;
+  const [edge, ring] = projected.members.map(member => member.entity);
   assert.equal(edge.kind, "line");
   assert.deepEqual(edge.end, point(100, 208));
   assert.equal(ring.kind, "circle");

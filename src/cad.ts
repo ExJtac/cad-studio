@@ -1,5 +1,6 @@
+import { affectedBlockIds, validateBlockGraph } from "./block-graph.ts";
 import { validateEllipse, type Ellipse } from "./ellipse.ts";
-import { blockNameKey, projectedEntities, validateBlockProjection } from "./blocks.ts";
+import { blockNameKey, explodeBlockMembers, projectedEntities, validateBlockProjection } from "./blocks.ts";
 import { transformEntity, transformPrimitive } from "./transform.ts";
 import { breakGeometry } from "./break.ts";
 import { joinGeometry, joinMultipleGeometry } from "./join.ts";
@@ -32,11 +33,11 @@ export type PrimitiveEntity = Shape & EntityIdentity;
 export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: Point; rotation: number; scale: number }>;
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
-export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly PrimitiveEntity[] }>;
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6;
+export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 6;
+  version: 7;
   name: string;
   units: Unit;
   activeLayerId: string;
@@ -75,7 +76,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 6, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 7, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     blocks: [], entities: [],
   });
@@ -131,7 +132,18 @@ function radialGeometry(data: Record<string, unknown>) {
   return { center, radius };
 }
 
+const trustedPrimitives = new WeakSet<object>();
+
 function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
+  if (version === 7 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
+    return value as PrimitiveEntity;
+  }
+  const entity = parsePrimitiveEntity(value, version);
+  trustedPrimitives.add(entity);
+  return entity;
+}
+
+function parsePrimitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
   const data = record(value, "entity");
   const identity = { id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID") };
   const common = ["id", "layerId", "kind"];
@@ -263,10 +275,12 @@ function entity(value: unknown, version: DocumentVersion): Entity {
 function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version: DocumentVersion): BlockDefinition {
   const data = record(value, "block definition");
   fields(data, ["id", "name", "basePoint", "entities"], "block definition");
-  if (!Array.isArray(data.entities) || !data.entities.length) throw new Error("A block definition needs at least one primitive member.");
+  if (!Array.isArray(data.entities) || !data.entities.length) throw new Error("A block definition needs at least one member.");
   const entities = data.entities.map(member => {
-    if (record(member, "block member").kind === "insert") throw new Error("Nested block instances are unsupported. Use primitive members.");
-    return primitiveEntity(member, version);
+    if (version < 7 && record(member, "block member").kind === "insert") {
+      throw new Error("Nested block members require CAD Studio document version 7.");
+    }
+    return entity(member, version);
   });
   if (new Set(entities.map(member => member.id)).size !== entities.length) throw new Error("Duplicate block member ID.");
   if (entities.some(member => !layerIds.has(member.layerId))) throw new Error("Block member refers to a missing layer.");
@@ -277,7 +291,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks"] : common, "document");
   const name = nonempty(data.name, "drawing name");
@@ -300,12 +314,11 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   const document: CadDocument = Object.freeze({
-    format: "cad-studio", version: 6, name, units, activeLayerId,
+    format: "cad-studio", version: 7, name, units, activeLayerId,
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
-  if (entities.some(item => item.kind === "insert")) {
-    validateBlockProjection(document, member => primitiveEntity(member, 6));
-  }
+  validateBlockGraph(document);
+  validateBlockProjection(document, member => primitiveEntity(member, 7));
   return document;
 }
 
@@ -366,18 +379,15 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     case "define-block":
     case "redefine-block": {
       const selected = editableEntities(new Set(command.sourceIds));
-      const members: PrimitiveEntity[] = [];
-      for (const item of selected.values()) {
-        if (item.kind === "insert") throw new Error("Blocks require primitive members. Explode selected block instances first.");
-        members.push(item);
-      }
-      if (!members.length) throw new Error("Select primitive entities for the block.");
+      const members = [...selected.values()];
+      if (!members.length) throw new Error("Select geometry or block instances for the block.");
       const basePoint = point(command.basePoint);
       if (command.type === "redefine-block") {
         const old = document.blocks.find(block => block.id === command.blockId);
         if (!old) throw new Error("The block definition does not exist.");
+        const affected = affectedBlockIds(document, old.id);
         for (const instance of document.entities) {
-          if (instance.kind === "insert" && instance.blockId === old.id) requireEditable(instance.layerId);
+          if (instance.kind === "insert" && affected.has(instance.blockId)) requireEditable(instance.layerId);
         }
         const definition = { ...old, basePoint, entities: members };
         if (JSON.stringify(definition) === JSON.stringify(old)) return document;
@@ -648,12 +658,14 @@ export class History {
     const entities: Entity[] = [];
     const skipped: { id: string; kind: Entity["kind"] }[] = [];
     const world = sources.some(source => source.kind === "insert")
-      ? new Map(projectedEntities(start.document).map(group => [group.owner.id, group.members]))
+      ? new Map(projectedEntities(start.document).map(group => [group.owner.id, group]))
       : undefined;
     for (const source of sources) {
       if (source.kind === "insert" && world) {
         explodedIds.push(source.id);
-        for (const member of world.get(source.id)!) entities.push({ ...member, id: createId() });
+        for (const member of explodeBlockMembers(start.document, source, world.get(source.id)!)) {
+          entities.push({ ...member, id: createId() });
+        }
         continue;
       }
       if (source.kind !== "polyline") {

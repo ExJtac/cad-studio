@@ -1,7 +1,7 @@
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
 import { projectBreakPoint } from "./break.ts";
 import "./style.css";
-import { blockNameKey, projectedSnapCandidates, visibleProjectedEntities } from "./blocks.ts";
+import { blockNameKey, projectedEntities, projectedSnapCandidates, visibleProjectedEntities } from "./blocks.ts";
 import {
   History, bounds, createDocument, parseDocument, serializeDocument,
   unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type Unit,
@@ -336,7 +336,7 @@ function renderViewport() {
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
     if (item.kind === "dimension") group.setAttribute("aria-label", `Dimension ${dimensionLayout(item).label.text}`);
     if (item.kind === "insert") group.setAttribute("aria-label", `Block ${visibleDefinitions.get(item.blockId)}`);
-    for (const member of members) {
+    for (const { entity: member } of members) {
       const shape = geometry(member);
       if (!shape) continue;
       const layer = layers.get(member.layerId)!;
@@ -500,6 +500,9 @@ function renderProperties() {
     pairs.set("Vertex count", String(item.vertices.length));
   } else if (item.kind === "insert") {
     pairs.set("Definition", history.document.blocks.find(block => block.id === item.blockId)!.name);
+    const group = projectedEntities(history.document).find(projected => projected.owner.id === item.id);
+    const omitted = group?.insertions.filter(nested => nested.visible && !nested.representable).length ?? 0;
+    if (omitted) pairs.set("Insertion snaps", `${omitted} nested snap${omitted === 1 ? "" : "s"} omitted at available coordinate precision. Move the instance nearer the origin.`);
   }
   const list = document.createElement("dl");
   for (const [label, value] of pairs) {
@@ -581,7 +584,7 @@ function fit() {
 }
 
 function fittedView(drawing: CadDocument) {
-  const box = bounds(visibleProjectedEntities(drawing).flatMap(group => group.members));
+  const box = bounds(visibleProjectedEntities(drawing).flatMap(group => group.members.map(member => member.entity)));
   if (!box) return { scale: 4, center: { x: 15, y: 12 } };
   const dx = box.maxX - box.minX;
   const dy = box.maxY - box.minY;

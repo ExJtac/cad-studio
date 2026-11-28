@@ -1,0 +1,306 @@
+{
+  "format": "cad-studio",
+  "version": 7,
+  "name": "M17 produced",
+  "units": "in",
+  "activeLayerId": "trade",
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "color": "#b5d9e8",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "trade",
+      "name": "Trade",
+      "color": "#123456",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "parts",
+      "name": "Parts",
+      "color": "#00ff00",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "blocks": [
+    {
+      "id": "valve",
+      "name": "Valve",
+      "basePoint": {
+        "x": 5,
+        "y": 7
+      },
+      "entities": [
+        {
+          "id": "line",
+          "layerId": "0",
+          "kind": "line",
+          "start": {
+            "x": 5,
+            "y": 7
+          },
+          "end": {
+            "x": 9,
+            "y": 7
+          }
+        },
+        {
+          "id": "circle",
+          "layerId": "parts",
+          "kind": "circle",
+          "center": {
+            "x": 7,
+            "y": 9
+          },
+          "radius": 1
+        }
+      ]
+    },
+    {
+      "id": "oval",
+      "name": "Oval",
+      "basePoint": {
+        "x": 2,
+        "y": 3
+      },
+      "entities": [
+        {
+          "id": "elliptical-arc",
+          "layerId": "trade",
+          "kind": "ellipse",
+          "center": {
+            "x": 2,
+            "y": 3
+          },
+          "majorAxis": {
+            "x": 6,
+            "y": 8
+          },
+          "ratio": 0.5,
+          "startParameter": 5.5,
+          "sweepParameter": 1.5831853071795863
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "name": "Nested ellipse and text",
+      "basePoint": {
+        "x": 0,
+        "y": 0
+      },
+      "entities": [
+        {
+          "id": "text",
+          "layerId": "trade",
+          "kind": "text",
+          "position": {
+            "x": 1,
+            "y": 2
+          },
+          "text": "  Café Ω  ",
+          "height": 1,
+          "rotation": 30,
+          "fontId": "noto-sans-regular-5.3.0"
+        },
+        {
+          "kind": "insert",
+          "id": "oval-insert",
+          "layerId": "trade",
+          "blockId": "oval",
+          "position": {
+            "x": 40,
+            "y": 50
+          },
+          "rotation": 90,
+          "scale": 2
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "line",
+      "layerId": "0",
+      "kind": "line",
+      "start": {
+        "x": 5,
+        "y": 7
+      },
+      "end": {
+        "x": 9,
+        "y": 7
+      }
+    },
+    {
+      "id": "circle",
+      "layerId": "parts",
+      "kind": "circle",
+      "center": {
+        "x": 7,
+        "y": 9
+      },
+      "radius": 1
+    },
+    {
+      "id": "poly",
+      "layerId": "trade",
+      "kind": "polyline",
+      "vertices": [
+        {
+          "point": {
+            "x": 0,
+            "y": 0
+          },
+          "bulge": 1
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 0
+          },
+          "bulge": -2
+        },
+        {
+          "point": {
+            "x": 20,
+            "y": 0
+          },
+          "bulge": 0.75
+        }
+      ],
+      "closed": false
+    },
+    {
+      "id": "arc",
+      "layerId": "trade",
+      "kind": "arc",
+      "center": {
+        "x": 2,
+        "y": 3
+      },
+      "radius": 5,
+      "startAngle": 350,
+      "sweepAngle": 40
+    },
+    {
+      "id": "text",
+      "layerId": "trade",
+      "kind": "text",
+      "position": {
+        "x": 1,
+        "y": 2
+      },
+      "text": "  Café Ω  ",
+      "height": 1,
+      "rotation": 30,
+      "fontId": "noto-sans-regular-5.3.0"
+    },
+    {
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "x": 3,
+        "y": 4
+      },
+      "placement": {
+        "x": 7,
+        "y": 8
+      },
+      "textHeight": 1,
+      "fontId": "noto-sans-regular-5.3.0",
+      "mode": "linear",
+      "angle": 90,
+      "id": "dim",
+      "layerId": "trade",
+      "kind": "dimension"
+    },
+    {
+      "kind": "insert",
+      "id": "insert-a",
+      "layerId": "trade",
+      "blockId": "valve",
+      "position": {
+        "x": 100,
+        "y": 200
+      },
+      "rotation": 90,
+      "scale": 2
+    },
+    {
+      "kind": "insert",
+      "id": "insert-b",
+      "layerId": "trade",
+      "blockId": "valve",
+      "position": {
+        "x": -10,
+        "y": 0
+      },
+      "rotation": 0,
+      "scale": 0.5
+    },
+    {
+      "id": "ellipse",
+      "layerId": "trade",
+      "kind": "ellipse",
+      "center": {
+        "x": 2,
+        "y": 3
+      },
+      "majorAxis": {
+        "x": 6,
+        "y": 8
+      },
+      "ratio": 0.5,
+      "startParameter": 0,
+      "sweepParameter": 6.283185307179586
+    },
+    {
+      "id": "elliptical-arc",
+      "layerId": "trade",
+      "kind": "ellipse",
+      "center": {
+        "x": 2,
+        "y": 3
+      },
+      "majorAxis": {
+        "x": 6,
+        "y": 8
+      },
+      "ratio": 0.5,
+      "startParameter": 5.5,
+      "sweepParameter": 1.5831853071795863
+    },
+    {
+      "kind": "insert",
+      "id": "oval-insert",
+      "layerId": "trade",
+      "blockId": "oval",
+      "position": {
+        "x": 40,
+        "y": 50
+      },
+      "rotation": 90,
+      "scale": 2
+    },
+    {
+      "kind": "insert",
+      "id": "nested-insert",
+      "layerId": "trade",
+      "blockId": "nested",
+      "position": {
+        "x": 100,
+        "y": 200
+      },
+      "rotation": 33.5,
+      "scale": 1.25
+    }
+  ]
+}

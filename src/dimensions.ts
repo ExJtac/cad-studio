@@ -1,6 +1,7 @@
+import { LayoutCache } from "./layout-cache.ts";
 import { angleComponents, readableAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
-import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
+import { CAD_TEXT_FONT, glyphPathCost, layoutText, type TextStyle } from "./typography.ts";
 
 type DimensionFacts = Readonly<{
   start: Point;
@@ -26,7 +27,18 @@ type DimensionLayout = Readonly<{
   label: TextStyle & ReturnType<typeof layoutText>;
 }>;
 
-const cache = new WeakMap<DimensionStyle, DimensionLayout>();
+const cache = new LayoutCache<DimensionStyle, DimensionLayout>(2 * 1024 * 1024);
+const dimensionDigits = 10;
+const dimensionLabelSymbols = "0123456789.e+-";
+
+export function dimensionLabelGlyphBudget(): number {
+  const worstSymbol = Math.max(...Array.from(dimensionLabelSymbols, text => glyphPathCost(layoutText({
+    position: { x: 0, y: 0 }, text, height: 1, rotation: 0, fontId: CAD_TEXT_FONT,
+  }).paths)));
+  // Positive finite Number.toString() uses at most 21 fixed-format digits;
+  // exponent notation needs the significant digits, point, e, sign and exponent.
+  return worstSymbol * Math.max(21, dimensionDigits + 6);
+}
 const subtract = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 const offset = (p: Point, axis: Point, length: number): Point => ({ x: p.x + axis.x * length, y: p.y + axis.y * length });
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
@@ -89,10 +101,12 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   const above = { x: -writingDirection.y, y: writingDirection.x };
   const labelStyle = {
     position: offset(offset(first, axis, signedMeasurement / 2), above, textHeight * 0.35),
-    text: String(Number(measurement.toPrecision(10))), height: textHeight, rotation, fontId: style.fontId,
+    text: String(Number(measurement.toPrecision(dimensionDigits))), height: textHeight, rotation, fontId: style.fontId,
   };
   const label = { ...labelStyle, ...layoutText(labelStyle, "center") };
   const result = { measurement, line, extensions, arrows, label };
-  if (Object.isFrozen(style)) cache.set(style, result);
+  if (Object.isFrozen(style) && [start, end, placement].every(Object.isFrozen)) {
+    cache.set(style, result, 4096 + glyphPathCost(label.paths));
+  }
   return result;
 }
