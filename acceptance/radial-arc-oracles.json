@@ -1,0 +1,143 @@
+{
+  "scope": "M23 radial dimension arc and curved polyline source design",
+  "provenance": "Analytic circle and signed bulge identities, independent of the production polyline converter",
+  "chord": [
+    [
+      0,
+      0
+    ],
+    [
+      10,
+      0
+    ]
+  ],
+  "cases": [
+    {
+      "bulge": 0.5,
+      "center": [
+        5,
+        3.75
+      ],
+      "radius": 6.25,
+      "directedMidpoint": [
+        5,
+        -2.5
+      ],
+      "kind": "minor"
+    },
+    {
+      "bulge": -0.5,
+      "center": [
+        5,
+        -3.75
+      ],
+      "radius": 6.25,
+      "directedMidpoint": [
+        5,
+        2.5
+      ],
+      "kind": "minor"
+    },
+    {
+      "bulge": 2,
+      "center": [
+        5,
+        -3.75
+      ],
+      "radius": 6.25,
+      "directedMidpoint": [
+        5,
+        -10
+      ],
+      "kind": "major"
+    },
+    {
+      "bulge": -2,
+      "center": [
+        5,
+        3.75
+      ],
+      "radius": 6.25,
+      "directedMidpoint": [
+        5,
+        10
+      ],
+      "kind": "major"
+    }
+  ],
+  "controls": [
+    "Standalone ARC and actual visible curved polyline segment, including signed major/minor and closed seam",
+    "Source snapshot survives source geometry edit, deletion and undo/redo",
+    "Outside source arc requires explicit nearest source-end extension; policy/layout pending review",
+    "Mirrored nested block transforms preserve source span, center and radius",
+    "Genuine v10 fixture migrates with prior DWG import report and source facts preserved",
+    "Shallow bulge endpoints and sagitta remain accurate or explicit non-destructive refusal when center is unrepresentable",
+    "Adjacent segments and self-intersection ambiguities cannot silently select another source span"
+  ],
+  "limitations": [
+    "Linux package and WebKit remain unverified after M21b environment failure",
+    "No associativity or AutoCAD runtime parity claim"
+  ],
+  "sourceParameters": {
+    "minorPositive": {
+      "ccwStartDegrees": 216.86989764584402,
+      "ccwSweepDegrees": 106.26020470831197
+    },
+    "minorNegative": {
+      "ccwStartDegrees": 36.86989764584402,
+      "ccwSweepDegrees": 106.26020470831197
+    },
+    "majorPositive": {
+      "ccwStartDegrees": 143.13010235415598,
+      "ccwSweepDegrees": 253.73979529168807
+    },
+    "majorNegative": {
+      "ccwStartDegrees": 323.13010235415595,
+      "ccwSweepDegrees": 253.73979529168807
+    },
+    "shallowPositive": {
+      "bulge": 1e-08,
+      "center": [
+        5,
+        249999999.99999994
+      ],
+      "radius": 250000000,
+      "sagittaMidpoint": [
+        5,
+        -5e-08
+      ]
+    }
+  },
+  "extensionPolicy": {
+    "source": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 10,
+      "startDegrees": 0,
+      "signedSweepDegrees": 90
+    },
+    "onArcPlacement": [
+      10,
+      10
+    ],
+    "offArcPlacement": [
+      0,
+      -20
+    ],
+    "expectedNearestEndpointDegrees": 0,
+    "equalGapPlacement": [
+      -1,
+      -1
+    ],
+    "expectedTieEndpointDegrees": 0,
+    "reversedTraversal": {
+      "startDegrees": 90,
+      "signedSweepDegrees": -90,
+      "expectedTieEndpointDegrees": 90
+    },
+    "controlGap": "Gap in drawing units, default 0; when gap >= continuation length extension hidden; source and measurement unchanged",
+    "diameter": "Apply nearest endpoint independently to both tips and merge contained same-end extension"
+  }
+}

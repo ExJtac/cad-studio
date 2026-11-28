@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T22:35:16.277618+00:00",
+  "reviewedAt": "2026-11-28T22:52:53.778863+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3568,6 +3568,108 @@
         "Check arrows, leaders and technicalsymbol/numericlabel projection",
         "Keep ordinary and representabletranslatedworkingcontrols",
         "Do not add renderer-specific compensating repairs"
+      ]
+    },
+    {
+      "id": "annotation.radial-curve-source",
+      "feature": "annotation.dimension-types",
+      "basis": "2027DIMRADIUS/DIMDIAMETER documented arc and curvedpolyline sources; M23 independent snapshot design",
+      "inputs": {
+        "bulgeCases": [
+          {
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              10,
+              0
+            ],
+            "bulge": 0.5,
+            "center": [
+              5,
+              3.75
+            ],
+            "radius": 6.25,
+            "midpoint": [
+              5,
+              -2.5
+            ]
+          },
+          {
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              10,
+              0
+            ],
+            "bulge": 2,
+            "center": [
+              5,
+              -3.75
+            ],
+            "radius": 6.25,
+            "midpoint": [
+              5,
+              -10
+            ]
+          }
+        ],
+        "variants": [
+          "negativebulge reflections",
+          "closedpolyline last-to-first seam",
+          "openpolyline dormantlastbulge"
+        ]
+      },
+      "oracle": {
+        "snapshot": "Nativev11 discriminated circle/arc/polyline-arc source with no duplicated derived bulgecenter/radius",
+        "traversal": "Standalonearc snapshot keeps originalstart and signed sweep; reflection negates sweep without losing endpoint identity",
+        "migration": "Realv10radial center/radius migrate to circle-source; originalDWGreport and legacygeometry preserved"
+      },
+      "checks": [
+        "Selectactual finitecurve segment, not nearestsupportingcircle or hiddenstraightedge",
+        "Numeric explicit1-basedpolyline index includes seam but excludes dormantlast",
+        "Ambiguous pointer ties recover with clearer pick or explicitindex; no accidentalneighborselection",
+        "Canonicalsupport accepted only when endpoints/apex retain declaredfidelity; originaldrawablepolyline remains unchanged on refusal",
+        "Sharedgeometryprojection owner reused without changing unrelatedBreak selectionpolicy"
+      ]
+    },
+    {
+      "id": "annotation.radial-arc-extension",
+      "feature": "annotation.dimension-types",
+      "basis": "AboutCreatingRadialDimensions publicreference supports arc extension forradial/diametric dimensions; exact placement/tie defaults here are declaredCADStudio policies",
+      "inputs": {
+        "source": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 10,
+          "startAngle": 0,
+          "signedSweepAngle": 90
+        },
+        "placement": [
+          -10,
+          0
+        ],
+        "gapArcLength": 5.235987755982989,
+        "symmetricTie": "Uppersemicircle0\u2192180 with placementangle270"
+      },
+      "oracle": {
+        "extension": "Outsidequarterarc tipat180 extendsfrom90; given gap skips30degrees leaving120\u2192180",
+        "tie": "Equalshortestmissinggaps choose source-traversal-first endpoint, preservingphysicalchoiceunderMirror",
+        "diameter": "Evaluateboth antipodalrims; combinecontainedcontinuations fromsameendpoint/direction",
+        "settings": "Perdimensionenabled/gap, defaulton/zero; suppressdisplaywithoutchangingsourceor numericmeasurement; gapconsumingwholecontinuation emitsnoarc"
+      },
+      "checks": [
+        "Sharedlayout owns analyticextensionarc, exactendpointfacts, bounds/snaps/selection andSVG/PDF",
+        "Scalegapwithdimension; rejectnegative/nonfinitegap",
+        "Validate tinyextension/gap usingitsown geometry ratherthan parentcirclewideerrorbudget",
+        "Inside-span andexactendpoint tip emitno extension",
+        "Signedminor/major, reflectednestedblock andonelevelExplode retain source-spanmeaning",
+        "DIMSTYLE inheritance, doglegs/joggedradius/center-stylebehavior remain separateunfinishedscope"
       ]
     }
   ]

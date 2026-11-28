@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:48:43.292933+00:00",
+  "updatedAt": "2026-11-28T22:52:53.778863+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M23 contract design: arc and curved-polyline radial dimension sources",
+  "currentMilestone": "M23 implementation: arc and curved-polyline radial dimension sources",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -208,7 +208,7 @@
   "lastCheckpoint": "1546351",
   "activeSlice": {
     "id": "M23",
-    "sourceStatus": "contract_design",
+    "sourceStatus": "implementation_in_progress",
     "scope": [
       "StandaloneARC and actual curvedpolyline segments, including signed/major/closedseam bulges",
       "Independent sourcegeometry snapshot including source span, with offarc radius extension behavior",
@@ -216,16 +216,25 @@
       "Strict existing native migrations and preservedDWGreport"
     ],
     "pendingReview": [
-      "Native source snapshot and extensiongeometry ownership",
-      "Existing bulge/canonicalarc fidelity constraints and explicit numericalrefusals",
-      "Independent analytic source/extension controls before implementation"
+      "Implementation source/consumer audit includingBreak andprojection",
+      "Independentanalytic/browser/plot/native/package controls",
+      "Linuxplatformgate remains unavailable"
     ],
     "deferred": [
       "Associativity",
       "FullDIMSTYLE/fit/text overrides",
       "DWG/DXF dimension exchange"
     ],
-    "environment": "Host/browser/macOS only; existingLinuxruntime/resourcegap retained"
+    "environment": "Host/browser/macOS only; existingLinuxruntime/resourcegap retained",
+    "contract": [
+      "Nativev11 independentdiscriminated circle/arc/polylinearcsource; preserveoriginalsignedtraversal andv1\u2013v10migration/DWGreport",
+      "Reuseactualcurvedsegmentfacts andcanonicalsupportfidelity; noarbitrarybulgethreshold or silentlyapproximatedcenter",
+      "Actualpointersegment/tie recovery andcompatibleexplicit1-basednumericsegmentindex; source-awareProperties",
+      "Nearestoffspanarc extensions withexacttie source-traversal-first endpoint; diameterbothrims, mergecontainedcontinuations",
+      "Perdimensionextensionon/off andnonnegativefinitegap(defaulton/zero), geometricgapscaling andshortcontinuation handling",
+      "Singleextensionowner foranalyticoutline/extents/snaps/selection/SVG/PDF; validateextension-localprecision",
+      "Sharedsegmentprojection facts maybereusedwithBreak whilepreservingBreakpolicy"
+    ]
   },
   "previousSlice": {
     "id": "M22",
