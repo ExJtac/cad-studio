@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T22:33:12.181722+00:00",
+  "reviewedAt": "2026-11-28T22:35:16.277618+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3534,6 +3534,40 @@
         "Nativev9 rejects radial shape despite trustedprimitive cache; newversion admission cannot be bypassed",
         "Unsupported source kinds remain explicit",
         "DXF/DWG dimension omission reports remain accurate; native/SVG/PDF preserve radial annotations"
+      ]
+    },
+    {
+      "id": "annotation.layout-local-precision",
+      "feature": "annotation.dimensions",
+      "basis": "Coordinator publicHistory control verification/coordinator/m22-existing-annotation-precision.log",
+      "inputs": {
+        "alignedStart": [
+          1e+16,
+          0
+        ],
+        "alignedEnd": [
+          1.000000000000001e+16,
+          0
+        ],
+        "placement": [
+          1e+16,
+          5
+        ],
+        "textHeights": [
+          1.5,
+          2
+        ],
+        "workingControl": "Same localgeometry translated to origin"
+      },
+      "oracle": {
+        "beforeFix": "height1.5 accepted arrowareas0 instead of0.2041875; height2 inflated0.363 to0.66",
+        "required": "Dimension layout must preserve declared local annotation geometry or refuse atomically; nonzero overall bounding box is insufficient"
+      },
+      "checks": [
+        "Fix shared producinglayout for old/new dimensionvariants",
+        "Check arrows, leaders and technicalsymbol/numericlabel projection",
+        "Keep ordinary and representabletranslatedworkingcontrols",
+        "Do not add renderer-specific compensating repairs"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T22:13:56.436040+00:00",
+  "reviewedAt": "2026-11-28T22:35:16.277618+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -445,11 +445,11 @@
           "bindings/javascript/wasm/libredwg-web.d.ts": "ce33961ce1c7076f245440188538155593f1a458"
         },
         "method": "Git blob SHA1 computed from each npm artifact exactly matches source-tree blob ID",
-        "limit": "Exact committed binaries match; WASM source rebuild, bundled upstream baseline and compiler provenance not independently verified. Publish workflow runs TypeScript/Vite build, not explicit C/WASM rebuild."
+        "limit": "This npm/source-tree comparison covers published artifacts only; signature/transparency verification remains unperformed. CAD Studio ships a separately rebuilt and patched WASM, with its distinct verification below."
       },
-      "documentedLicense": "Registry GPL-3.0; fork C source headers GPL-3.0-or-later, exact source COPYING downloaded. Complete wrapper/build dependency distribution review pending.",
+      "documentedLicense": "GPL-3.0-or-later source with full linked runtime license texts and corresponding source/build materials packaged; see THIRD_PARTY_NOTICES.md and pinned runtime manifest.",
       "artifactLicenseObservation": "Npm artifact includes no complete COPYING/license text; require full corresponding notices and source/rebuild material before integration.",
-      "integrationStatus": "isolated_node_and_browser_worker_probes_partial_findings_not_integrated",
+      "integrationStatus": "m21b_scoped_editable_import_verified_browser_macos_linux_pending",
       "probe": {
         "runner": "verification/research/probe-libredwg.mjs",
         "independentComparison": "verification/research/compare-libredwg.py",
@@ -476,11 +476,11 @@
         ]
       },
       "remainingChecks": [
-        "Review exact fork source/rebuild and complete licenses",
-        "Build raw object inventory/error/omission contract before importing to application",
-        "Compare additional independent fixtures and versions including raw-flag/default semantics",
-        "Isolated worker bounds and disposal/retry under failed conversion",
-        "Verify source-preserving editable import/export architecture separately from candidate decoder"
+        "IntegratedLinux/WebKit/package execution when healthy runtime resources are available",
+        "Independent fresh full rebuild of patched shippingWASM; fullunpatchedbaseline rebuild and patchedBTcontrols are separatelyverified",
+        "Broader realDWG version/entity/property/layout/encoding coverage and independent producer comparisons",
+        "DWGwrite/proxy/ACIS preservation and read-edit-write fidelity",
+        "Wholeprocess memory/cancellation endurance beyond the bounded recordedcontrols"
       ],
       "researchEvidence": [
         {
@@ -666,6 +666,30 @@
           "Verify patchedBTartifact and typedzero/nonzerocontrols",
           "Finishcomplete linkednotices and corresponding-source distribution",
           "Measure integratedadapter/resourcebudgets and validate fullworker/native/UI workflows"
+        ]
+      },
+      "integratedBuild": {
+        "checkpoint": "4a58c73",
+        "runtimeManifest": "verification/research/libredwg-runtime.json",
+        "sourceRebuild": "verification/research/libredwg-rebuild.sh",
+        "patch": "verification/research/libredwg-bindings-bt.patch",
+        "wasmSha256": "2befa8357e209125a75a69191275eaa3eadb0b2a0b063b68edcd2207926b03fa",
+        "initialMemoryMiB": 128,
+        "maximumMemoryMiB": 256,
+        "appReview": "progress/m21b-review.json",
+        "independentBaselineRebuild": "progress/m21-dwg-rebuild-review.json",
+        "scope": "Raw-first per-object accounting and planar subset; nativev9 immutable report; one disposable moduleworker/Open",
+        "verified": [
+          "298 combinedhostsource tests",
+          "Realclean/status4 fixture and controlledboundary tests",
+          "Chrome/Firefox realFileReader/moduleWorker/report/native roundtrip",
+          "macOS ASAR actualDWGimport/review/realIPCsave/reopen; OSdialogstubbed",
+          "389 stageddecoder/license/sourcefiles byte-match actualmacOSASAR"
+        ],
+        "limitations": [
+          "No completeDWGfidelity/writeclaim",
+          "IntegratedLinux/WebKitpendingenvironment; priorisolatedworkerprobesnotapplicationproof",
+          "48101-object Dynblocks refused existingblock-expansionbudget beforecandidate; not a successfullargeimport"
         ]
       }
     }
