@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T18:59:18.394535+00:00",
+  "reviewedAt": "2026-11-28T19:56:09.370421+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -287,6 +287,119 @@
         "Verify raw output topology, collapse and split semantics",
         "Review complete pinned source license and package cost",
         "Do not use buffer polygons as one-sided open CAD offset results"
+      ]
+    },
+    {
+      "component": "occt-wasm (andymai)",
+      "purpose": "Modern OCCT WebAssembly modeling kernel and TypeScript facade evaluation",
+      "source": "https://github.com/andymai/occt-wasm",
+      "candidateVersion": "5.18.6",
+      "registrySource": "https://registry.npmjs.org/occt-wasm/5.18.6",
+      "sourceCommit": "b0897c0420c0786ffee89af2e94e4554ce87fef5",
+      "artifact": {
+        "tarball": "https://registry.npmjs.org/occt-wasm/-/occt-wasm-5.18.6.tgz",
+        "integrityVerified": "sha512-2wCiIKIGiJhgbj+1GqFT7rHCsvHO/1IFErBXKFiD19aoFWE7zlFWIduOdzv1SQXQ6wNjTqAUncn53jZ7t5DJYA==",
+        "sha256": "0e4d0e879fd07a614cebe380d1a95a91dceb31dbd2f20ab4d4d8978e9e79013b",
+        "downloadBytes": 7012655
+      },
+      "sourceKernel": {
+        "repository": "https://github.com/andymai/OCCT",
+        "commit": "a9620f61e167ebaef90a15d61d25ebe00a6a8720",
+        "declaredVersion": "8.0.2",
+        "versionPath": "adm/cmake/version.cmake",
+        "scope": "Source submodule at npm gitHead; binary not independently rebuilt. README still discusses8.0.1."
+      },
+      "documentedLicense": "Wrapper/build tooling MIT OR Apache-2.0; compiled kernel LGPL-2.1 with upstream OCCT exception requiring exact distribution review",
+      "artifactLicenseObservation": "Inspected npm artifact includes README license summary but no full license texts; exact upstream texts downloaded and hashed for future complete distribution notices.",
+      "integrationStatus": "isolated_node_probe_passed_not_integrated",
+      "probe": {
+        "environment": "macOS arm64, Node22.22.2; extracted integrity-verified artifact under /tmp/cad-studio-occt-wasm-5.18.6; no application dependency change",
+        "runner": "verification/research/probe-occt-wasm.mjs",
+        "verified": [
+          "Box and translated box volume6000; box area2200",
+          "Overlapping-box union9000, intersection3000, difference3000 with kernel validity",
+          "Cylinder radius3 height10 volume90*pi",
+          "STEP self-roundtrip preserves union volume and validity",
+          "Checkpoint/releaseSince invalidates released handle; releaseAll returns live shapeCount0",
+          "Invalid zero box dimension rejects and prior valid box remains usable"
+        ],
+        "unverified": [
+          "Independent STEP consumer",
+          "Browser worker and desktop integration",
+          "Cancellation, WASM trap recovery and realistic memory bounds",
+          "Full modeling coverage and sustained production workloads"
+        ]
+      },
+      "remainingChecks": [
+        "Rebuild exact source and compare binary provenance/build flags and upstream fork changes",
+        "Complete notices and corresponding source/rebuild/replacement instructions",
+        "Evaluate browser module-worker loading, cancellation, trapped-instance disposal and persisted BRep recovery",
+        "Pin dependency comlink and inspect its worker lifecycle before integration",
+        "Independent STEP roundtrip, malformed input and model topology/history identity",
+        "Compare scope and maintenance with other current bindings before selecting"
+      ],
+      "researchEvidence": [
+        {
+          "path": "verification/research/occt-wasm-registry.log",
+          "sha256": "440149dde80c5794f7bde16c309e0e24c426e43d6e513c0685451b24c60c4bf3"
+        },
+        {
+          "path": "verification/research/occt-wasm-artifact.log",
+          "sha256": "d2c361f6fd9d1103629efc92eb4bd7eae3b06e35736be85829ef38c9979d57fe"
+        },
+        {
+          "path": "verification/research/occt-wasm-submodule.log",
+          "sha256": "83c171c6197024f232f156e4104d1b0259aa1841c80a7673e631e1755074a35b"
+        },
+        {
+          "path": "verification/research/occt-wasm-version-cmake.log",
+          "sha256": "8ad3ae0f85d864a9ac02d06a7aa4222d3b54e10445944886cd4b6d9901226e00"
+        },
+        {
+          "path": "verification/research/occt-wasm-node-probe.log",
+          "sha256": "cc34fc0ff1652f675d0bb0de91299d888aa1adf3fd9826df8173e76948ec2554"
+        },
+        {
+          "path": "verification/research/occt-wasm-license.log",
+          "sha256": "0c6ec66bfa0b33581cb449b395cbc0eaee0591908fcd939170eb989e1778e129"
+        },
+        {
+          "path": "verification/research/occt-wasm-upstream-license.log",
+          "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+        },
+        {
+          "path": "verification/research/occt-wasm-upstream-exception.log",
+          "sha256": "04580a884ea6cea294402649ff7b5cbb167d47462d1340a4ed33e550db10a81b"
+        }
+      ]
+    },
+    {
+      "component": "occt.ts (LAU-MARS/opencascade-ts)",
+      "purpose": "Alternative modern TypeScript OCCT facade evaluation",
+      "source": "https://github.com/LAU-MARS/opencascade-ts",
+      "candidateVersion": "2.0.0",
+      "registrySource": "https://registry.npmjs.org/occt.ts/2.0.0",
+      "documentedLicense": "LGPL-2.1 (registry); complete source/artifact review pending",
+      "integrationStatus": "research_only_not_integrated",
+      "remainingChecks": [
+        "Exact bundled kernel/version/build provenance",
+        "Primitive/Boolean/STEP/lifecycle probes",
+        "Full notices and source replacement packaging",
+        "Browser worker compatibility and API scope comparison"
+      ]
+    },
+    {
+      "component": "moket-io/occt-wasm",
+      "purpose": "Alternative narrow OCCT facade evaluation",
+      "source": "https://github.com/moket-io/occt-wasm",
+      "candidateVersion": "0.10.1 documented facade; artifact pin pending",
+      "documentedLicense": "LGPL-2.1-only facade; OCCT LGPL2.1 with exception (upstream README)",
+      "integrationStatus": "research_only_not_integrated",
+      "artifactObservation": "Registry lookup for documented @moket/occt-wasm returned404 at observation; GitHub release artifact evaluation pending.",
+      "remainingChecks": [
+        "Resolve exact distributable artifact and source pin",
+        "Verify result/error/handle contracts under actual runtime",
+        "Compare operation coverage and independent STEP controls"
       ]
     }
   ]
