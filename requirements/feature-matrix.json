@@ -172,7 +172,7 @@
     },
     {
       "id": "draw.ellipse",
-      "milestone": "M2",
+      "milestone": "M18",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Create and edit full and partial ellipses without polygonal geometry substitution.",
@@ -181,9 +181,20 @@
           "name": "ELLIPSE",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-45F9C588-2BA9-414D-8AFD-FB6B448BF273.htm",
           "lookupStatus": "indexed"
+        },
+        {
+          "name": "ELLIPSE DXF",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-107CB04F-AD4D-4D2F-8EC9-AC90888063AB.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "AcDbEllipse::set",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/OARX-RefGuide/files/OARX-RefGuide-AcDbEllipse__set_AcGePoint3d__AcGeVector3d__AcGeVector3d__double_double_double.html",
+          "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "plannedScope": "Analytic planar full ellipses and positive CCW elliptical arcs; center/major-endpoint/minor-radius creation, parameter-angle arcs, Properties, native v6 migration, DXF ELLIPSE, shared bounds/selection/snaps/SVG/PDF and primitive similarity/Mirror/block projection. Curve edge editing and other ELLIPSE creation modes remain separate future work."
     },
     {
       "id": "draw.spline",
@@ -2500,5 +2511,5 @@
       "implementedScope": "Native v5 primitive-only named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T20:50:32.481789+00:00"
+  "reviewedAt": "2026-11-28T20:55:33.402983+00:00"
 }

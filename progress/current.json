@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:50:32.481789+00:00",
+  "updatedAt": "2026-11-28T20:55:33.402983+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M17 verified: reusable primitive blocks; M18 ellipse contract preparation",
+  "currentMilestone": "M18 implementation: analytic ellipses and elliptical arcs",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -100,7 +100,7 @@
     "146 combined source tests passed on macOS/Linux arm64;101 independent acceptance tests",
     "Chrome/Firefox and fresh macOS/Linux package polyline-corner workflows pass;11 package files match",
     "Fresh M10 production polyline-corner and prior line-corner workflows pass Linux WebKit with owned process cleanup",
-    "M11 existing straight\u2013arc\u2013straight polyline fillets resize or remove at zero radius, from either endpoint or actual arc stroke",
+    "M11 existing straight–arc–straight polyline fillets resize or remove at zero radius, from either endpoint or actual arc stroke",
     "Closed seams, signed shallow arcs, dormant facts, No Trim and actual M10 producer fixtures verified",
     "157 combined tests passed on macOS/Linux arm64;110 independent acceptance tests",
     "Chrome/Firefox/Linux WebKit and packaged macOS/Linux real IPC save/reopen passed;11 package files match workspace",
@@ -113,7 +113,7 @@
     "Atomic source ID/layer retention, skip reasons, dormant-fact reporting and undo/redo preservation verified",
     "Exact semicircle bulge conversion fixes translated midpoint drift; all279 M12-admitted curves in bounded signed/rotated/translated probe rejoin",
     "181 combined tests passed on macOS/Linux arm64;126 independent acceptance tests and independent ezdxf joined-path control",
-    "Chrome/Firefox/Linux WebKit verify source picking, explicitClose and reversed arc\u2192polyline joins; macOS/Linux packages verify real IPC save/reopen",
+    "Chrome/Firefox/Linux WebKit verify source picking, explicitClose and reversed arc→polyline joins; macOS/Linux packages verify real IPC save/reopen",
     "Isolated integrity-verified occt-wasm5.18.6 Node probe passes analytic solids/booleans, STEP self-roundtrip and explicit handle cleanup; not integrated",
     "M14 source-less JOIN assembles multiple paths/cycles, preserving disjoint loops before homogeneous gap merging",
     "Full exact angular coverage creates circle; real residual gaps never silently become full circles, and ties follow explicit deterministic policy",
@@ -150,7 +150,7 @@
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
     "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
     "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified",
-    "Explode currently supports polylines; other compound entity types pending, and some drawable bulge arcs cannot be converted faithfully to current standalone ARC representation",
+    "Explode supports polylines and primitive block instances; other compound entity types pending, and some drawable bulge arcs cannot be converted faithfully to current standalone ARC representation",
     "Source-anchored arc overlap/priority follows declared policy without reference-runtime equivalence proof",
     "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
     "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
@@ -170,22 +170,25 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "0fde4b1",
+  "lastCheckpoint": "0c509d8",
   "activeSlice": {
-    "id": "M17",
-    "sourceStatus": "targeted_verification_passed",
+    "id": "M18",
+    "sourceStatus": "implementation_in_progress",
     "contract": [
-      "Native v5 definitions preserve original primitive geometry and explicit basePoint; positive uniform planar insert references carry definition identity and transform",
-      "Shared projection owner supplies world geometry/effective layers/member provenance to render, hits, bounds, snaps, region selection and plot; source owner remains instance",
-      "Create definition from selected primitives with convert default or keep; explicit redefine keeps definition ID and source selection and atomically updates every instance",
-      "Redefine requires all affected instance layers visible/unlocked; projection validity covers all references regardless visibility",
-      "Layer0 members inherit instance layer; named members retain own layer; instance layer visibility gates all",
-      "Insert repeatedly, edit instance position/rotation/scale, move/copy/rotate/scale/delete; insertion and member snaps",
-      "Native v1-v4 migration adds empty definitions; preserve real producer fixture facts and strict unsupported-field handling",
-      "Genuine bounded DXF BLOCK_RECORD/BLOCK/INSERT exchange uses shared primitive parser/serializer; unsupported definition members invalidate whole definition and dependent insert coverage with reports",
-      "One-level instance Explode creates fresh primitive members/effective layers, includes every member and refuses unwritable outputs atomically",
-      "Primitive-only definitions initially; nested/dynamic/attribute/XREF blocks, independent block units, nonuniform/negative scale, instance Mirror and edge editing remain explicit gaps"
+      "Native v6 ellipse center/relative majorAxis/ratio/startParameter/sweepParameter radians, ratio[1e-6,1], canonical full0/2pi",
+      "Center+major endpoint+minor radius UI/CLI; partial arcs parameter angles in explicitly labeled degrees; numeric Properties",
+      "Analytic bounds/selection/SVG, bounded cubic PDF approximation with stated precision",
+      "Endpoint/center/principal-axis quadrant snaps and true half-arclength partial midpoint; snap policy distinct from unverified AutoCAD runtime",
+      "Similarities/Mirror and primitive block membership share geometry/projection owner and representability checks",
+      "Genuine DXF ELLIPSE exchange including wrapped CCW arcs; unsupported data reported; real native v1-v5 migration",
+      "Independent geometry/numeric/ezdxf/plot/browser/packaged desktop checks before checkpoint"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Half-arclength numerical convergence policy",
+      "Extreme aspect/translated representability and block projection",
+      "Crossing selection at rotated extrema",
+      "DXF wrapped/equal endpoints and nonplanar normal handling",
+      "PDF approximation error and source/package parity"
+    ]
   }
 }
