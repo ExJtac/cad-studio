@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T21:43:34.015899+00:00",
+  "reviewedAt": "2026-11-28T21:57:45.141771+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -566,6 +566,18 @@
         {
           "path": "verification/research/libredwg-memory-declaration.log",
           "sha256": "9e04057488a8780965533ee12bb3ab638527df5340c666ae3ba907720503ff17"
+        },
+        {
+          "path": "verification/research/m21-comparison-refined.log",
+          "sha256": "686e47b2c3bb89de9238e40ec19109b13bc14116ace9d08d3d2c7b274869af94"
+        },
+        {
+          "path": "verification/research/m21-rebuilt-2007.log",
+          "sha256": "fe21f70dde02d4c8e1bd35adfb28289dcd0bd113f51d8bee70aef98ffa62f2d4"
+        },
+        {
+          "path": "verification/research/m21-rebuilt-dynblocks.log",
+          "sha256": "109d6f59215bdd45998b7496d825d97d557d6e93267180af4d6a46441b680ec6"
         }
       ],
       "browserWorkerProbe": {
@@ -616,6 +628,24 @@
         "maximumLinearMemoryBytes": 4294967296,
         "scope": "Parsed WASM memory section of pinned npm artifact. Memory is defined/exported by module; glue adopts it and exposes no INITIAL_MEMORY option. These are linear-address-space declarations, not measured resident memory.",
         "remaining": "Evaluate browser/device feasibility and rebuild configuration before integration; worker disposal/cancellation and process-memory costs still require measurement."
+      },
+      "multiVersionInventoryResearch": {
+        "manifest": "verification/research/m21-fixtures.json",
+        "rawInventory": "verification/research/m21-dwg-inventory.mjs",
+        "independentComparison": "verification/research/m21-compare.py",
+        "scope": "Pinned upstream same-name DWG/DXF pairs spanning R2000/R2007/R2018; fixture-specific rights and full pair equivalence unverified. Raw payloads remain outsideGit.",
+        "findings": [
+          "Three example pairs each have68modelDXFhandles with matching rawDWGhandles/owners; highlevelconverter omits2REGION,ARC_DIMENSION,LIGHT,POLYLINE while unknownEntityCount=0",
+          "All three examples and Dynblocks return raw UNHANDLEDCLASS bit4; blanket rejection of nonzero statuses would exclude representative inputs. Admission requires explicit partial-coverage policy and status classification",
+          "Dynblocks117modelhandles matchraw/converted;47655pairedDXFblockmembers include600DXF-only handles, which are not proven decoder omissions;47055matchedrawblockmembers are all converted",
+          "Duplicatehandle and explicit-versus-derived owner checks show no conflicts in sampled inventories; selectedmodel/nested/reflected INSERTnames,XYZplacements/scales,rotation andowners match ezdxf",
+          "Rebuiltcandidate and publishedcandidate raw inventories/owners and full converted objects match for example2007 and Dynblocks (540 and48101indexedobjects)"
+        ],
+        "limits": [
+          "Known imported entity type does not establish preserved properties/appearance/settings",
+          "Unknownclasses,proxies,ACIS,unsupportedobjects and all writer behavior remain unverified",
+          "Corresponding source rebuild material, linkedlicense packaging, cancellation/fatalcleanup and appintegration remain pending"
+        ]
       }
     }
   ]
