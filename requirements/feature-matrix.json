@@ -2660,7 +2660,110 @@
       ],
       "acceptanceEvidence": [],
       "plannedScope": "M20 drawing-saved MIRRTEXT0/1 (default0), explicit text handedness, unchanged source Unicode, shared bounds/selection/SVG/PDF glyph frame; DXF flags0/2/4/6 and header70 normalization. Attributes/MTEXT and other alignment modes remain separate."
+    },
+    {
+      "id": "annotation.dimension-styles",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Named dimension styles and instance overrides govern text, lines, arrows, placement, fitting and scaling without conflating them with measured geometry.",
+      "referenceCommands": [
+        {
+          "name": "DIMSTYLE (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-39D6E54F-E12F-46A4-9DD1-68D9357289E4.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMOVERRIDE (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-07B907AA-C94D-492C-8C4F-D73CB503F59E.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "Text Tab (Dimension Style Manager)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENG/AutoCAD-Core/files/GUID-38DAEEF0-AB44-4C58-8D0E-955BFCFF71A7.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMTIH (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-60CFA531-80FD-45EF-B529-F4FAF5C758B3.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMTOH (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-71B03AC9-ADC1-4859-A9CD-85247BACABBE.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMATFIT (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2F8FA7E7-C79F-40EA-A416-C4B02D09F310.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Shared style identity, inheritance, current style, per-instance overrides and reset; configurable label placement/alignment, arrow and extension-line rules, fitting, annotation scaling, native and exchange preservation. Exact behavior in transformed and mirrored blocks requires independent validation."
+    },
+    {
+      "id": "annotation.dimension-text-editing",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Independently position, rotate, justify, override and restore dimension labels, including extension-line obliquity.",
+      "referenceCommands": [
+        {
+          "name": "DIMTEDIT (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B70E17BC-E284-4FD3-9F3D-A9F18C022BDE.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMEDIT (Command)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4C422870-32A1-457B-8D1E-BD4AF7967FF1.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Support label position and persistent explicit angle, default/Home recovery, applicable left/right/center modes, measured-value placeholders and text overrides without changing underlying measurement. Extension obliquity is separate from dimension-axis direction."
+    },
+    {
+      "id": "annotation.dimension-unit-format",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Format primary and alternate dimension measurements with precision, rounding, scale, prefixes/suffixes, zero suppression and tolerances.",
+      "referenceCommands": [
+        {
+          "name": "Primary Units Tab",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENG/AutoCAD-Core/files/GUID-2D1177AB-3130-4522-A631-AA28493529DC.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "Alternate Units Tab",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENG/AutoCAD-Core/files/GUID-61A63A81-1248-4FEB-89B3-50F1D8AFF00D.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMDEC (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-8F311450-A848-4682-81A5-D0EC6E3499C9.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMLFAC (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B6063785-B199-4A9A-8BD7-2108EB0AB7ED.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMALT (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D3B737AB-53B7-431E-A794-746DD2EB6209.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "DIMTOL (System Variable)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1FA5DC50-8D40-49A5-9A79-08A4E01D6178.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Separate exact measurement from display formatting. Preserve styles/overrides and alternate-unit conversion; verify decimal/fractional/scientific/engineering/architectural formats, linear/angular precision, dimensional tolerances and boundary rounding. Full subcase specification remains pending."
     }
   ],
-  "reviewedAt": "2026-11-28T21:38:02.230746+00:00"
+  "reviewedAt": "2026-11-28T21:42:19.113065+00:00"
 }
