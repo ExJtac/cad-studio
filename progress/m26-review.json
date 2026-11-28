@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M26",
+  "updatedAt": "2026-11-28T23:51:00.427326+00:00",
+  "status": "implementation_and_review_in_progress",
+  "baselineCheckpoint": "906fe89",
+  "contractCommit": "f656bee",
+  "findings": [
+    {
+      "id": "ordinate-zero-and-small-component",
+      "status": "source_fix_targeted_controls_passed",
+      "rootCause": "Recomputing local facts from transformed rounded world points loses exact zero; cancellation bands can erase genuinely nonzero authored offsets.",
+      "fix": "Native datum-local feature/leader own source facts. Similarities map datum and scale locals. World inputs inverse-project once with exact dyadic dot and forward reconstruction checks; no cancellation band.",
+      "evidence": [
+        "verification/m26-initial.log",
+        "verification/m26-source-route.log",
+        "verification/coordinator/m26-local-boundary-review.log"
+      ],
+      "scope": "World input1e-15 and1e-14 remain nonzero; native local facts including1e-300 retained. Full final regression pending."
+    },
+    {
+      "id": "diagonal-auto-tie",
+      "status": "fix_implemented_verification_pending",
+      "rootCause": "Independent sin/cos rounding at an exact45degree datum makes a mathematical Auto tie unequal.",
+      "fix": "Shared angleComponents provides equal signed Math.SQRT1_2 values at exact45/135/225/315 headings; strict off-tie comparison retained. No broadepsilon.",
+      "pending": "Exactties, distinguishable off-ties and all shared angle consumers."
+    },
+    {
+      "id": "ordinate-block-correspondence",
+      "status": "fix_implemented_verification_pending",
+      "rootCause": "Only datum origin entered shared block projection correspondence; derived world feature/leader could collapse onto another member despite valid isolated annotation.",
+      "reproduction": "Datum0, featurelocal(1,1e10), leaderlocal(1,2e10), capheight1e10 with a line x0 at same Y stations; insertion(1e16,0) previously collapsed source nodes onto line.",
+      "fix": "Register both derived source anchors with existing project callback and compare resulting placement.",
+      "pending": "Near-origin and representable4unit controls, nested placement and actual rendered correspondence."
+    },
+    {
+      "id": "ordinate-point-draft-revision",
+      "status": "fix_in_progress",
+      "rootCause": "Ordinate four-point workflow reused points[] without a revision owner; existing render invalidates only curve/line angular picks and Break.",
+      "requiredFix": "Invalidate affected point drafts after successful unrelated edits while preserving failed-input retry and established line-sequence Undo.",
+      "pending": "Actual browser unrelated edit after first datum/source picks, invalidinput retry, mode andOpen cleanup."
+    }
+  ],
+  "validationSoFar": {
+    "independentSourceTests": 11,
+    "coordinatorPhysicalMirrorCases": 288,
+    "coordinatorMirrorLog": "verification/coordinator/m26-physical-route-review.log",
+    "rasterLogs": [
+      "verification/m26-ordinate-svg.log",
+      "verification/m26-ordinate-pdf.log"
+    ],
+    "note": "Source remains mutable; these are targeted intermediate results, not a release gate."
+  },
+  "environment": {
+    "disk": "Host fluctuated from2.7GiB to write failure and recovered naturally. No cleanup performed; preserved existing releases, CAD devserver, other apps and shared VM.",
+    "package": "M26 not yet verified; sequential reserve check required.",
+    "linux": "Existing Linux/WebKit runtime gap unchanged."
+  },
+  "pending": [
+    "Final source/consumer review",
+    "Complete combined regression",
+    "Chrome/Firefox actualpointer,command,Coordinates,Properties,draft workflows",
+    "Nativev14 guarded fixture and prior report preservation",
+    "Fresh macOS package smoke/parity and independentIPC save/reopen"
+  ]
+}
