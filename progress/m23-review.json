@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:03:00.875063+00:00",
+  "updatedAt": "2026-11-28T23:10:20.519993+00:00",
   "milestone": "M23",
-  "status": "implementation_and_review_in_progress",
+  "status": "verified_browser_macos_linux_pending",
   "baselineCheckpoint": "1546351",
   "contractCommit": "9f26ba3",
   "scope": "Independent radial dimensions for standalone arcs and actual curved polyline segments, with shared arc extension geometry and strict native v11 migration.",
@@ -55,14 +55,52 @@
     },
     {
       "id": "hidden-circle-gap",
-      "status": "source_fix_reviewed_browser_regression_pending",
+      "status": "fixed_browser_verified_by_independent_tester",
       "rootCause": "After changing dimension mode an invalid arc gap remains in the control, becomes hidden for a circle source, but pointInput still parses it.",
-      "required": "Circle creation must use its irrelevant default extension style without consulting hidden arc-only controls; invalid authored native styles still reject."
+      "required": "Circle creation must use its irrelevant default extension style without consulting hidden arc-only controls; invalid authored native styles still reject.",
+      "evidence": [
+        "verification/m23-browser-properties.log",
+        "verification/m23-firefox.log"
+      ]
     },
     {
       "id": "polyline-source-properties",
-      "status": "source_fix_reviewed_browser_regression_pending",
+      "status": "implemented_source_reviewed",
       "required": "Show derived center/radius read-only from the shared source-frame owner alongside editable source endpoints/bulge."
+    },
+    {
+      "id": "polyline-authored-endpoint",
+      "status": "fixed_verified_by_coordinator_and_independent_tester",
+      "rootCause": "A supporting circle canonical endpoint angle can differ from the direction of the retained authored polyline endpoint; continuation classification assumed the two boundaries were identical.",
+      "before": {
+        "passed": 508,
+        "failed": 4,
+        "sourceRefusals": 0,
+        "log": "verification/coordinator/m23-polyline-endpoint-review.log"
+      },
+      "reproduction": {
+        "source": {
+          "kind": "polyline-arc",
+          "start": [
+            1000,
+            -2000
+          ],
+          "end": [
+            1009.993908270191,
+            -1999.651005032975
+          ],
+          "bulge": 2
+        },
+        "placement": "exact source end",
+        "textHeight": 1
+      },
+      "required": "Respect retained source endpoint directions at the owning classification boundary, while preserving genuinely outside extension geometry.",
+      "after": {
+        "passed": 512,
+        "failed": 0,
+        "log": "verification/coordinator/m23-boundary-review-final.log"
+      },
+      "fix": "After canonical source fidelity admission, derive boundary rays and angular span from retained authored endpoints. Continuation classification and gap geometry consume those owner facts."
     }
   ],
   "reviewedStructure": [
@@ -72,21 +110,17 @@
     "Signed source traversal survives transforms; source geometry witness checks cover block projection and reflection."
   ],
   "pending": [
-    "Full source integration and exact final-source test gate",
-    "Independent browser interactions and output geometry",
-    "macOS packaged IPC save/reopen and renderer asset parity",
-    "Native v1\u2013v10 migration and current-schema rejection controls",
-    "Final source hash checkpoint"
+    "Linux/WebKit and Linux package gate remains unavailable"
   ],
   "platformLimitations": [
     "Linux/WebKit and Linux package remain unverified because the shared runtime is unavailable and prior isolated runtime attempt exceeded available disk. No shared VM changes authorized."
   ],
   "claim": "No full AutoCAD parity or product readiness declaration. Working-source probes are review evidence, not a pinned release gate.",
   "reportedCombinedGate": {
-    "total": 331,
+    "total": 332,
     "producer": 101,
-    "independent": 230,
+    "independent": 231,
     "log": "verification/programmer/m23-macos-combined-tests.log",
-    "status": "passed_reported_by_programmer"
+    "status": "passed_raw_log_reviewed_by_coordinator"
   }
 }

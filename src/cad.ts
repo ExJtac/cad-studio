@@ -1,3 +1,4 @@
+import { defaultRadialExtension, type RadialSource } from "./radial-source.ts";
 import { validateDwgReport, type DwgImportReport } from "./dwg-report.ts";
 import { affectedBlockIds, validateBlockGraph } from "./block-graph.ts";
 import { validateEllipse, type Ellipse } from "./ellipse.ts";
@@ -36,10 +37,10 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 10;
+  version: 11;
   dwgImport?: DwgImportReport;
   mirrorText: boolean;
   name: string;
@@ -81,7 +82,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 10, mirrorText: false, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 11, mirrorText: false, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     blocks: [], entities: [],
   });
@@ -146,12 +147,31 @@ function radialGeometry(data: Record<string, unknown>) {
 const trustedPrimitives = new WeakSet<object>();
 
 function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
-  if (version === 10 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
+  if (version === 11 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
     return value as PrimitiveEntity;
   }
   const entity = parsePrimitiveEntity(value, version);
   trustedPrimitives.add(entity);
   return entity;
+}
+
+function radialSource(value: unknown): RadialSource {
+  const data = record(value, "radial dimension source");
+  const kind = data.kind;
+  if (kind === "polyline-arc") {
+    fields(data, ["kind","start","end","bulge"], "radial polyline arc source");
+    return Object.freeze({kind,start:point(data.start),end:point(data.end),bulge:number(data.bulge,"radial source bulge")});
+  }
+  if (kind !== "arc" && kind !== "circle") throw new Error("Unsupported radial dimension source.");
+  const common = ["kind","center","radius"];
+  const radial = {center:point(data.center),radius:number(data.radius,"dimension radius")};
+  if (kind === "circle") {
+    fields(data,common,"radial circle source");
+    return Object.freeze({kind,...radial});
+  }
+  fields(data,[...common,"startAngle","signedSweepAngle"],"radial arc source");
+  return Object.freeze({kind,...radial,startAngle:number(data.startAngle,"radial source start angle"),
+    signedSweepAngle:number(data.signedSweepAngle,"radial source signed sweep")});
 }
 
 function parsePrimitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
@@ -227,8 +247,17 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
       let shape: DimensionStyle;
       if (mode === "radius" || mode === "diameter") {
         if (version < 10) throw new Error("Radial dimensions require CAD Studio document version 10.");
-        fields(data,[...shared,"center","radius"],"dimension");
-        shape = {...facts,mode,center:point(data.center),radius:number(data.radius,"dimension radius")};
+        if (version === 10) {
+          fields(data,[...shared,"center","radius"],"dimension");
+          shape = {...facts,mode,source:radialSource({kind:"circle",center:data.center,radius:data.radius}),extension:defaultRadialExtension};
+        } else {
+          fields(data,[...shared,"source","extension"],"dimension");
+          const extension = record(data.extension,"radial arc extension");
+          fields(extension,["enabled","gap"],"radial arc extension");
+          shape = {...facts,mode,source:radialSource(data.source),extension:Object.freeze({
+            enabled:boolean(extension.enabled,"radial arc extension enabled"),gap:number(extension.gap,"radial arc extension gap"),
+          })};
+        }
       } else {
         fields(data,[...shared,"start","end",...(mode === "linear" ? ["angle"] : [])],"dimension");
         const origins = {start:point(data.start),end:point(data.end)};
@@ -289,7 +318,7 @@ function entity(value: unknown, version: DocumentVersion): Entity {
 }
 
 export function validateExchangeEntity(value: unknown): Entity {
-  return entity(value, 10);
+  return entity(value, 11);
 }
 
 function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version: DocumentVersion): BlockDefinition {
@@ -311,7 +340,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
@@ -335,12 +364,12 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   const document: CadDocument = Object.freeze({
-    format: "cad-studio", version: 10, mirrorText, name, units, activeLayerId,
+    format: "cad-studio", version: 11, mirrorText, name, units, activeLayerId,
     ...(data.dwgImport === undefined ? {} : { dwgImport: validateDwgReport(data.dwgImport) }),
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
   validateBlockGraph(document);
-  validateBlockProjection(document, member => primitiveEntity(member, 10));
+  validateBlockProjection(document, member => primitiveEntity(member, 11));
   return document;
 }
 

@@ -108,6 +108,10 @@
       <div id="dimension-settings" hidden>
         <div class="setting"><label for="dimension-mode">Dimension mode</label><select id="dimension-mode" data-testid="dimension-mode"><option value="aligned">Aligned</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="radius">Radius</option><option value="diameter">Diameter</option></select></div>
         <div class="setting"><label for="dimension-text-height">Label cap height</label><input id="dimension-text-height" data-testid="dimension-text-height" value="2.5" inputmode="decimal"></div>
+        <div id="dimension-arc-settings" hidden>
+          <div class="setting"><label for="dimension-arc-extension">Extend source arc</label><input id="dimension-arc-extension" data-testid="dimension-arc-extension" type="checkbox" checked></div>
+          <div class="setting"><label for="dimension-arc-gap">Arc extension gap</label><input id="dimension-arc-gap" data-testid="dimension-arc-gap" value="0" inputmode="decimal"></div>
+        </div>
       </div>
       <div class="setting"><label for="object-snap" title="Snap to model points using the selected mode">Object snap</label><input id="object-snap" data-testid="object-snap" type="checkbox" checked></div>
       <details id="object-snap-mode" data-testid="object-snap-mode">

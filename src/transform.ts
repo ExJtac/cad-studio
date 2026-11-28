@@ -1,3 +1,4 @@
+import { radialSourceWitnesses, transformRadialSource } from "./radial-source.ts";
 import { ellipsePointAt, isFullEllipse, normalizeEllipseParameter } from "./ellipse.ts";
 import { alongAxis } from "./analytic.ts";
 import { angleComponents, readableAngle } from "./angles.ts";
@@ -87,10 +88,16 @@ export function transformPrimitive(
     case "dimension": {
       const changed = {placement:project(item.placement),textHeight:item.textHeight*factor};
       const result = isRadialDimension(item)
-        ? {...item,...changed,center:project(item.center),radius:item.radius*factor}
+        ? {...item,...changed,source:transformRadialSource(item.source,project,mapAngle,factor,handedness),
+          extension:{...item.extension,gap:item.extension.gap*factor}}
         : {...item,...changed,start:project(item.start),end:project(item.end),...(item.mode === "linear" ? {angle:mapAngle(item.angle)%180} : {})};
       if (reflection && isRadialDimension(item) && isRadialDimension(result)) {
-        reflection.verifySegment(item.center,item.placement,result.center,result.placement);
+        const [oldCenter,...oldPoints] = radialSourceWitnesses(item.source);
+        const [newCenter,...newPoints] = radialSourceWitnesses(result.source);
+        reflection.verifySegment(oldCenter,item.placement,newCenter,result.placement);
+        for (const [index,point] of oldPoints.entries()) {
+          reflection.verifySegment(oldCenter,point,newCenter,newPoints[index]);
+        }
       }
       if (reflection && Math.abs(dimensionLayout(result).measurement / dimensionLayout(item).measurement - 1) > reflectionPrecision) {
         throw new Error(reflectionPrecisionError);

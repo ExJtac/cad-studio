@@ -1,3 +1,4 @@
+import { radialSourceWitnesses } from "./radial-source.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import { affineAdd, affineDelta, affineKey, affinePoint, affineTransformOffset, roundedPoint, type AffinePoint } from "./block-placement.ts";
 import { blockDefinitionById } from "./block-graph.ts";
@@ -136,7 +137,11 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
     }
   } else if (original.kind === "dimension" && member.kind === "dimension") {
     if (isRadialDimension(original) && isRadialDimension(member)) {
-      vector(original.center,original.placement,member.center,member.placement);
+      const [oldCenter,...oldPoints] = radialSourceWitnesses(original.source);
+      const [newCenter,...newPoints] = radialSourceWitnesses(member.source);
+      vector(oldCenter,original.placement,newCenter,member.placement);
+      for (const [index,point] of oldPoints.entries()) vector(oldCenter,point,newCenter,newPoints[index]);
+      for (let index=1;index<oldPoints.length;index++) vector(oldPoints[0],oldPoints[index],newPoints[0],newPoints[index]);
     } else if (!isRadialDimension(original) && !isRadialDimension(member)) {
       vector(original.start,original.end,member.start,member.end);
       vector(original.start,original.placement,member.start,member.placement);

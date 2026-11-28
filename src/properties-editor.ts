@@ -1,3 +1,4 @@
+import type { RadialSource } from "./radial-source.ts";
 import { isRadialDimension } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
@@ -146,12 +147,35 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         const select = document.createElement("select");
         select.append(new Option("Radius","radius"),new Option("Diameter","diameter"));
         const mode = addField("mode","Mode",select,item.mode);
-        const center = point("center","Center",item.center);
-        const radius = number("radius","Source radius",item.radius);
+        const {source} = item;
+        let readSource: () => RadialSource;
+        if (source.kind === "polyline-arc") {
+          const start = point("start","Source start",source.start);
+          const end = point("end","Source end",source.end);
+          const bulge = number("bulge","Source signed bulge",source.bulge);
+          readSource = () => ({kind:"polyline-arc",start:start(),end:end(),bulge:bulge()});
+        } else {
+          const center = point("center","Center",source.center);
+          const radius = number("radius","Source radius",source.radius);
+          if (source.kind === "arc") {
+            const angle = number("start-angle","Source start angle (°)",source.startAngle);
+            const sweep = number("signed-sweep","Source signed sweep (°)",source.signedSweepAngle);
+            readSource = () => ({kind:"arc",center:center(),radius:radius(),startAngle:normalizeAngle(angle()),signedSweepAngle:sweep()});
+          } else readSource = () => ({kind:"circle",center:center(),radius:radius()});
+        }
+        let readExtension = () => item.extension;
+        if (source.kind !== "circle") {
+          const enabled = document.createElement("input");
+          enabled.type = "checkbox";
+          addField("extension-enabled","Extend source arc",enabled,"");
+          enabled.checked = item.extension.enabled;
+          const gap = number("extension-gap","Arc extension gap",item.extension.gap);
+          readExtension = () => ({enabled:enabled.checked,gap:gap()});
+        }
         const placement = point("placement","Placement",item.placement);
         const textHeight = number("text-height","Label cap height",item.textHeight);
         readGeometry = () => ({kind:"dimension",mode:mode.value === "diameter" ? "diameter" : "radius",
-          center:center(),radius:radius(),placement:placement(),textHeight:textHeight(),fontId:item.fontId});
+          source:readSource(),extension:readExtension(),placement:placement(),textHeight:textHeight(),fontId:item.fontId});
         break;
       }
       const select = document.createElement("select");

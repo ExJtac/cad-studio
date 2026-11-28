@@ -20,7 +20,8 @@ export function straightPolyline(points: readonly Point[], closed: boolean): Pol
   return { kind: "polyline", vertices: points.map(point => ({ point, bulge: 0 })), closed };
 }
 
-function curveFromBulge(start: Point, end: Point, bulge: number): CurvedPolylineSegment {
+export function polylineArcFromBulge(start: Point, end: Point, bulge: number): CurvedPolylineSegment {
+  if (!Number.isFinite(bulge) || bulge === 0) throw new GeometryDomainError("A curved polyline segment requires a finite nonzero bulge.");
   const chord = lineFrame({ start, end });
   const { length, axis } = chord;
   const quarter = length / 4;
@@ -58,7 +59,7 @@ export function polylineSegments(shape: Polyline): readonly PolylineSegment[] {
     const { point: start, bulge } = shape.vertices[index];
     const { point: end } = shape.vertices[(index + 1) % shape.vertices.length];
     segments.push(bulge === 0 ? Object.freeze({ kind: "line", start, end }) :
-      curveFromBulge(start, end, bulge));
+      polylineArcFromBulge(start, end, bulge));
   }
   const result = Object.freeze(segments);
   if (Object.isFrozen(shape)) cachedSegments.set(shape, result);

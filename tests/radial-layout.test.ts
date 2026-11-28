@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDocument, History, validateDocument } from "../src/cad.ts";
-import { dimensionFromPoints, dimensionLayout, radialDimensionFromCircle, type DimensionStyle } from "../src/dimensions.ts";
+import { dimensionFromPoints, dimensionLayout, radialDimensionFromSource, type DimensionStyle } from "../src/dimensions.ts";
 
 const p = (x:number,y:number) => ({x,y});
 
@@ -25,11 +25,11 @@ test("exact oblique alignment creates no spurious extensions and overflow is rej
   assert.equal(dimensionLayout(dimensionFromPoints("aligned",start,end,p(1e308,1e307),1e306)).line[0].y,1e307);
 });
 
-test("strict current-version primitive trust cannot admit radial facts in version 9", () => {
+test("strict current-version primitive trust cannot admit v11 sources in version 10", () => {
   const native = validateDocument({...createDocument(),entities:[{
-    ...radialDimensionFromCircle("diameter",{center:p(0,0),radius:10},p(13,0),1),id:"dimension",layerId:"0",
+    ...radialDimensionFromSource("diameter",{kind:"circle",center:p(0,0),radius:10},p(13,0),1),id:"dimension",layerId:"0",
   }]});
-  assert.throws(() => validateDocument({...native,version:9}),/version 10/);
+  assert.throws(() => validateDocument({...native,version:10}),/Unsupported field "source"/);
   const item = native.entities[0];
   assert.equal(item.kind,"dimension");
   const result = dimensionLayout(item);

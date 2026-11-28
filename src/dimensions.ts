@@ -1,3 +1,4 @@
+import { defaultRadialExtension, radialArcExtensions, radialSourceFrame, type RadialArcExtension, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import { exactDelta, latticeLength, radialSide, roundoff } from "./analytic.ts";
 import { diameterSign, diameterSymbolCost, layoutDiameterLabel } from "./diameter-label.ts";
 import { LayoutCache } from "./layout-cache.ts";
@@ -12,7 +13,7 @@ export type LinearDimensionStyle = LabelFacts & Readonly<{ start: Point; end: Po
   | Readonly<{ mode: "linear"; angle: number }>
 );
 export type RadialMode = "radius" | "diameter";
-export type RadialDimensionStyle = LabelFacts & Readonly<{ mode: RadialMode; center: Point; radius: number }>;
+export type RadialDimensionStyle = LabelFacts & Readonly<{ mode: RadialMode; source: RadialSource; extension: RadialExtensionStyle }>;
 export type DimensionStyle = LinearDimensionStyle | RadialDimensionStyle;
 export function isRadialDimension(style: DimensionStyle): style is RadialDimensionStyle {
   return style.mode === "radius" || style.mode === "diameter";
@@ -23,8 +24,10 @@ type Segment = readonly [Point, Point];
 type Triangle = readonly [Point, Point, Point];
 type DimensionLayout = Readonly<{
   measurement: number;
+  radialCenter?: Point;
   line: Segment;
   extensions: readonly Segment[];
+  arcExtensions: readonly RadialArcExtension[];
   arrows: readonly Triangle[];
   label: TextStyle & ReturnType<typeof layoutText>;
 }>;
@@ -57,10 +60,13 @@ export function dimensionFromPoints(
   throw new Error("Dimension orientation must be aligned, horizontal or vertical.");
 }
 
-export function radialDimensionFromCircle(
-  mode: RadialMode, circle: Readonly<{ center: Point; radius: number }>, placement: Point, textHeight: number,
+export function radialDimensionFromSource(
+  mode: RadialMode, source: RadialSource, placement: Point, textHeight: number,
+  extension: RadialExtensionStyle = defaultRadialExtension,
 ): RadialDimensionStyle & { kind: "dimension" } {
-  const dimension = {kind:"dimension",mode,center:{...circle.center},radius:circle.radius,placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
+  const snapshot = source.kind === "polyline-arc"
+    ? {...source,start:{...source.start},end:{...source.end}} : {...source,center:{...source.center}};
+  const dimension = {kind:"dimension",mode,source:snapshot,extension:{...extension},placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
   dimensionLayout(dimension);
   return dimension;
 }
@@ -111,7 +117,9 @@ function placedLabel(style: TextStyle, diameterNumeric?: string): DimensionLayou
 }
 
 function radialLayout(style: RadialDimensionStyle): DimensionLayout {
-  const {center,radius,placement,textHeight,fontId} = style;
+  const {placement,textHeight,fontId} = style;
+  const frame = radialSourceFrame(style.source);
+  const {center,radius} = frame;
   const arrow = subtract(placement,center);
   const length = Math.hypot(arrow.x,arrow.y);
   if (!Number.isFinite(length)) throw new Error(precisionMessage);
@@ -134,12 +142,21 @@ function radialLayout(style: RadialDimensionStyle): DimensionLayout {
     [tip,checkedOffset(base,normal,arrowLength*0.3),checkedOffset(base,normal,-arrowLength*0.3)];
   const line: Segment = [outside ? farBase : far, outside ? (length-radius < arrowLength ? nearBase : placement) : near];
   const arrows = [triangle(near,nearBase),...(diameter ? [triangle(far,farBase)] : [])];
-  const rotation = readableAngle(Math.atan2(axis.y,axis.x)*180/Math.PI);
+  const approachAngle = Math.atan2(axis.y,axis.x)*180/Math.PI;
+  // Bound the roundoff of deriving a direction from a world point near a span
+  // endpoint. This depends on the placement coordinate lattice, not the radius.
+  const lattice = Number.EPSILON * (Math.hypot(placement.x/length,placement.y/length)/2);
+  const boundaryUncertainty = (4*Number.EPSILON+lattice)*(180/Math.PI);
+  const arcExtensions = radialArcExtensions(frame, style.extension, [
+    {point:near,direction:axis,boundaryUncertainty},
+    ...(diameter ? [{point:far,direction:{x:-axis.x,y:-axis.y},boundaryUncertainty}] : []),
+  ]);
+  const rotation = readableAngle(approachAngle);
   const writing = angleComponents(rotation);
   const position = checkedOffset(placement,{x:-writing.y,y:writing.x},textHeight*0.35);
   const numeric = numberLabel(measurement);
   const labelStyle = {position,text:diameter ? diameterSign+numeric : "R"+numeric,height:textHeight,rotation,handedness:1 as const,fontId};
-  return {measurement,line,extensions:[],arrows,label:placedLabel(labelStyle,diameter ? numeric : undefined)};
+  return {measurement,radialCenter:center,line,extensions:[],arcExtensions,arrows,label:placedLabel(labelStyle,diameter ? numeric : undefined)};
 }
 
 export function dimensionLayout(style: DimensionStyle): DimensionLayout {
@@ -148,7 +165,10 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   if (!Number.isFinite(style.textHeight) || style.textHeight <= 0) throw new Error("Dimension text height must be positive.");
   const radial = isRadialDimension(style);
   const result = radial ? radialLayout(style) : linearLayout(style);
-  const anchors = radial ? [style.center,style.placement] : [style.start,style.end,style.placement];
+  const anchors = !radial ? [style.start,style.end,style.placement] : [
+    style.source,style.extension,style.placement,
+    ...(style.source.kind === "polyline-arc" ? [style.source.start,style.source.end] : [style.source.center]),
+  ];
   if (Object.isFrozen(style) && anchors.every(Object.isFrozen)) cache.set(style,result,4096+glyphPathCost(result.label.paths));
   return result;
 }
@@ -230,5 +250,5 @@ function linearLayout(style: LinearDimensionStyle): DimensionLayout {
     text: numberLabel(measurement), height: textHeight, rotation, handedness: 1 as const, fontId: style.fontId,
   };
   const label = placedLabel(labelStyle);
-  return {measurement,line,extensions,arrows,label};
+  return {measurement,line,extensions,arcExtensions:[],arrows,label};
 }

@@ -16,7 +16,7 @@ try {
  await command('rectangle -2,-1 3,4');
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();
  const d=JSON.parse(await p.evaluate(()=>window.testSaved));
- assert.equal(d.version,10);assert.equal(d.entities.length,4);
+ assert.equal(d.version,11);assert.equal(d.entities.length,4);
  assert.deepEqual(d.entities[0].start,{x:0,y:0});assert.deepEqual(d.entities[0].end,{x:100,y:0});
  const c=d.entities[1];assert.notEqual(c.id,d.entities[0].id);assert.equal(c.kind,'line');
  assert.ok(Math.abs(c.start.x+40)<1e-9&&Math.abs(c.start.y)<1e-9&&Math.abs(c.end.x+40)<1e-9&&Math.abs(c.end.y-200)<1e-9);

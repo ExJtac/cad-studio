@@ -941,5 +941,37 @@
       "Dimension fit/placement follows CAD Studio policy; exact AutoCAD runtime equivalence unverified",
       "Native OS pickers, Windows and other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m23": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "arc and curved polyline source snapshots",
+        "evidence": "verification/m23-focused-final.log, verification/m23-picker.log, verification/m23-nested.log",
+        "details": "231 independent source and 332 combined tests: \u00b10.5/\u00b12 bulges, major/minor source snapshots, nearest endpoint and traversal-first tie, exact/short gap, on-source endpoints, finite-edge seam/tie/crossing/straight pick, v10 migration and DWG report; reflected nested ARC geometry and one-level Explode."
+      },
+      {
+        "area": "vector output",
+        "evidence": "verification/m23-extension-svg-final.log, verification/m23-extension-pdf-final.log",
+        "details": "Chrome SVG and Poppler PDF at 254dpi show expected analytic lower-right circular continuation and empty opposite quadrant."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m23-chrome-final.log, verification/m23-firefox-final.log, verification/m23-desktop.log",
+        "details": "Chrome/Firefox real closed-seam pointer source, 1-based numeric selection, Properties gap and hidden-gap circle control. Packaged macOS ARC and negative bulge dimensions v11 IPC save/reopen; OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "source endpoints and gap consumption",
+        "evidence": "verification/m23-endpoint-initial.log, verification/m23-gap-consumption-initial.log, verification/m23-bulge-endpoint-initial.log, verification/m23-focused-final.log",
+        "details": "Actual endpoints no longer fabricate tiny continuations; exact gap consumption hides extension while real short remainders remain."
+      }
+    ],
+    "unverified": [
+      "Linux M23 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; prior M21a Linux evidence remains separate",
+      "Radial annotations are nonassociative source snapshots; true AutoCAD DIMSTYLE, fit and runtime equivalence remain unverified",
+      "Native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

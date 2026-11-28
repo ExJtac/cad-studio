@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:03:10.013726+00:00",
+  "updatedAt": "2026-11-28T23:10:20.519993+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M23 verification: arc and curved-polyline radial dimension sources",
+  "currentMilestone": "M23 verified on browser and macOS; M24 angular dimension design review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -161,7 +161,10 @@
     "M22 sharedannotationprecision fixes reject collapsedink/overflow and preserve ordinaryoblique baselines",
     "M22 316combinedhosttests and218independenttests passed; Chrome/Firefox andmacOSIPCsave/reopen verified",
     "M22 independentSVG/PDFdiametersymbolhole/stroke/slash and physical20mm/10mm leader controls passed;399Macpackagefiles matched",
-    "Guarded genuineM22v10Historyproducerfixture preserves originalv9DWGreport"
+    "Guarded genuineM22v10Historyproducerfixture preserves originalv9DWGreport",
+    "M23 source-span snapshots for ARC and signed curved polyline radial dimensions, including closed seams and editable arc gap",
+    "M23 combined332/332 source tests, Chrome/Firefox actual source/Properties workflows and fresh macOS package IPC save/reopen passed",
+    "M23 source boundary review1248/1248 and nested signed-bulge controls8/8; genuine nativev11 fixture and unchanged DWG report preserved"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -191,12 +194,12 @@
     "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement",
     "M21b integrated Linux/WebKit and Linux package remain unverified: sharedVM EIO; isolatedCADprofile creation exceeded available disk and was stopped for removal. Last verified namedLinuxpackage remainsM21a.",
     "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only.",
-    "Radialdimensions currentlycopy standalonecircle geometry independently; arc/polyline sources, association andfullDIMSTYLE/fit/exchange remain unfinished. M22Linux/WebKitunverified."
+    "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Complete M23 browser/output/macOS package verification and checkpoint",
-    "Review angular and ordinate dimension contracts against researched reference inventory",
-    "Preserve historical fixtures and platform limitations while continuing remaining features"
+    "Approve bounded M24 angular dimension source/layout contract and implement with independent controls",
+    "Preserve M23 fixture and exact checkpoint before native v12 changes",
+    "Continue feature inventory and remaining platform/3D/layout/annotation work"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -208,7 +211,7 @@
   "lastCheckpoint": "1546351",
   "activeSlice": {
     "id": "M23",
-    "sourceStatus": "host_source_gate_passed_browser_and_package_pending",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "StandaloneARC and actual curvedpolyline segments, including signed/major/closedseam bulges",
       "Independent sourcegeometry snapshot including source span, with offarc radius extension behavior",
@@ -216,9 +219,7 @@
       "Strict existing native migrations and preservedDWGreport"
     ],
     "pendingReview": [
-      "Independent Chrome/Firefox pointer, Properties, gap and draft flows",
-      "SVG/PDF, nested reflection and native package IPC controls",
-      "Final exact-source/package checkpoint; Linux platform gate remains unavailable"
+      "Linux platform gate remains unavailable"
     ],
     "deferred": [
       "Associativity",
@@ -270,6 +271,11 @@
       "milestone": "M22",
       "scope": "LinuxWebKit andLinuxpackage radialdimensions",
       "record": "progress/m22-checkpoint.json"
+    },
+    {
+      "milestone": "M23",
+      "scope": "Linux/WebKit and Linux package arc/polyline radial dimensions",
+      "record": "progress/m23-checkpoint.json"
     }
   ]
 }

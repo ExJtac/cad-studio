@@ -885,7 +885,7 @@
     },
     {
       "id": "annotation.dimension-types",
-      "milestone": "M22",
+      "milestone": "M23",
       "status": "partial",
       "verification": "targeted_subcases_passed",
       "requirement": "Angular, radial, diameter, ordinate, baseline and continued dimensions.",
@@ -916,11 +916,15 @@
         "acceptance/radial-dimension.test.ts",
         "acceptance/radial-browser.mjs",
         "acceptance/radial-properties.mjs",
-        "acceptance/m22-desktop.mjs"
+        "acceptance/m22-desktop.mjs",
+        "progress/m23-checkpoint.json",
+        "acceptance/radial-arc.test.ts",
+        "acceptance/radial-arc-browser.mjs",
+        "acceptance/m23-desktop.mjs"
       ],
-      "implementedScope": "Radius and diameter dimensions from standalonecircles: independent center/radius snapshots, pointer/numeric/Properties, declared leader/arrow placement and true diameter vector symbol, transforms/Mirror/nestedblocks, nativev10/SVG/PDF.",
-      "remainingScope": "Arc/polyline radial sources, associative updates, angular/ordinate/baseline/continued/jogged dimensions, fullstyles/fit/overrides and dimensionexchange remain pending.",
-      "verificationScope": "218 independent source tests in316combinedhostgate; selected Chrome/Firefox/macOS package, technicalsymbol ink and physicaloutput controls. Linux/WebKit M22 unverified. No fullreferencecommandparity."
+      "implementedScope": "Independent radius and diameter snapshots from standalone circles, arcs and signed curved polyline segments, including closed seams. Source-aware Properties, actual finite-segment picking, numeric segment index, nearest off-span extensions with configurable gap, transforms/Mirror/nested blocks and native v11/SVG/PDF.",
+      "remainingScope": "Associative updates, angular/ordinate/baseline/continued/jogged dimensions, full styles/fit/overrides and dimension exchange remain pending.",
+      "verificationScope": "332 combined host source tests (231 independent); selected Chrome/Firefox and actual macOS IPC, source/gap analytic controls and SVG/PDF extension samples. Linux/WebKit M23 unverified. No full reference-command parity."
     },
     {
       "id": "annotation.associativity",
@@ -3047,5 +3051,5 @@
       "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified."
     }
   ],
-  "reviewedAt": "2026-11-28T23:03:00.875063+00:00"
+  "reviewedAt": "2026-11-28T23:10:20.519993+00:00"
 }

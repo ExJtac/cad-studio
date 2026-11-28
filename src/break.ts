@@ -1,11 +1,10 @@
 import { alongAxis, cross, difference, dot, lineFrame, roundoff } from "./analytic.ts";
-import { angleComponents, normalizeAngle } from "./angles.ts";
+import { pointAtEdge as pointAt, projectFiniteEdge, type ProjectableEdge as Edge } from "./curve-projection.ts";
+import { normalizeAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
-import { polylineArcPoint, polylineSegments, type CurvedPolylineSegment, type Polyline, type PolylineSegment, type PolylineVertex } from "./polyline.ts";
+import { polylineArcPoint, polylineSegments, type CurvedPolylineSegment, type Polyline, type PolylineVertex } from "./polyline.ts";
 
-type RoundEdge = Readonly<{ kind: "round"; arc: Arc }>;
-type Edge = PolylineSegment | RoundEdge;
 type Path = Readonly<{ edges: readonly Edge[]; closed: boolean }>;
 type Station = Readonly<{ index: number; parameter: number; point: Point }>;
 type Projection = Readonly<{ station: Station; distance: number; uncertainty: number; ambiguous: boolean }>;
@@ -24,56 +23,15 @@ function pathFrom(shape: Shape): Path {
   }
 }
 
-function pointAt(edge: Edge, parameter: number): Point {
-  if (edge.kind === "arc") return polylineArcPoint(edge, parameter);
-  if (edge.kind === "round") return arcPointAt(edge.arc, parameter);
-  if (parameter === 0) return edge.start;
-  if (parameter === 1) return edge.end;
-  const frame = lineFrame(edge);
-  return alongAxis(frame.origin, frame.axis, frame.length * parameter);
-}
-
 function nearestStation(path: Path, pick: Point): Station {
   if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new Error("Break point coordinates must be finite.");
   const projections: Projection[] = [];
   for (const [index, edge] of path.edges.entries()) {
-    const start = pointAt(edge, 0);
-    const end = pointAt(edge, 1);
-    const span = lengthBetween(start, end);
-    const add = (parameter: number, ambiguous = false) => {
-      const point = pointAt(edge, parameter);
-      const distance = lengthBetween(point, pick);
-      if (!Number.isFinite(distance)) return;
-      if (parameter > 0 && parameter < 1 && !ambiguous) {
-        if (samePoint(point, start)) parameter = 0;
-        else if (samePoint(point, end)) parameter = 1;
-      }
-      const next = index + 1;
-      const station = parameter === 1 ? { index: path.closed ? next % path.edges.length : next, parameter: 0, point }
-        : { index, parameter, point };
-      const scale = edge.kind === "round" ? Math.min(edge.arc.radius, span || edge.arc.radius) : span;
-      projections.push({ station, distance, uncertainty: roundoff * Math.max(scale, distance), ambiguous });
-    };
-
-    if (samePoint(pick, start) || samePoint(pick, end)) {
-      add(samePoint(pick, start) ? 0 : 1);
-      continue;
-    }
-    if (edge.kind === "line") {
-      const frame = lineFrame(edge);
-      const projected = dot(difference(pick, frame.origin), frame.axis);
-      add(projected <= 0 ? 0 : projected >= frame.length ? 1 : projected / frame.length);
-      continue;
-    }
-    if (samePoint(pick, edge.arc.center)) {
-      add(0.5, true);
-      continue;
-    }
-    const parameter = edge.kind === "round" ? roundParameter(edge.arc, pick) : bulgedParameter(edge, pick);
-    if (parameter >= 0 && parameter <= 1) add(parameter);
-    else {
-      add(0);
-      add(1);
+    for (const {parameter,point,distance,uncertainty,ambiguous} of projectFiniteEdge(edge,pick)) {
+      const next = index+1;
+      const station = parameter === 1 ? {index:path.closed ? next%path.edges.length : next,parameter:0,point}
+        : {index,parameter,point};
+      projections.push({station,distance,uncertainty,ambiguous});
     }
   }
 
@@ -86,25 +44,6 @@ function nearestStation(path: Path, pick: Point): Station {
     throw new Error("The nearest break point is ambiguous. Pick closer to the intended segment, away from a crossing or curve center.");
   }
   return best.station;
-}
-
-function roundParameter(arc: Arc, pick: Point): number {
-  const arm = difference(pick, arc.center);
-  const start = angleComponents(arc.startAngle);
-  const scale = Math.max(Math.abs(arm.x), Math.abs(arm.y));
-  const unit = { x: arm.x / scale, y: arm.y / scale };
-  const turn = Math.atan2(cross(start, unit), dot(start, unit)) * (180 / Math.PI);
-  return normalizeAngle(turn) / arc.sweepAngle;
-}
-
-function bulgedParameter(edge: CurvedPolylineSegment, pick: Point): number {
-  const { axis } = edge.chord;
-  const arm = difference(pick, edge.midpoint);
-  const scale = Math.max(Math.abs(arm.x), Math.abs(arm.y), edge.arc.radius);
-  const local = { x: arm.x / scale, y: arm.y / scale };
-  const normal = { x: -axis.y, y: axis.x };
-  const turn = Math.atan2(dot(local, axis), edge.arc.radius / scale - Math.sign(edge.bulge) * dot(local, normal));
-  return 0.5 + turn / (4 * Math.atan(Math.abs(edge.bulge)));
 }
 
 export function projectBreakPoint(shape: Shape, point: Point): Point {
@@ -149,7 +88,7 @@ function slice(path: Path, shape: Shape, from: Station, to: Station): Shape {
   if (shape.kind === "polyline") return slicePolyline(shape, path.edges, from, to);
   if (shape.kind === "line") return { kind: "line", start: from.point, end: to.point };
   if (shape.kind !== "arc" && shape.kind !== "circle") throw new Error("Unsupported Break path.");
-  const original = (path.edges[0] as RoundEdge).arc;
+  const original = (path.edges[0] as Extract<Edge,{kind:"round"}>).arc;
   const startAngle = normalizeAngle(original.startAngle + original.sweepAngle * from.parameter);
   const sweepAngle = ((to.index - from.index) + (to.parameter - from.parameter)) * original.sweepAngle;
   const arc: Arc = { kind: "arc", center: original.center, radius: original.radius, startAngle, sweepAngle };

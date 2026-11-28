@@ -83,9 +83,10 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
       return [{ ...shape, start, end }];
     }
     case "dimension": {
-      const { line, extensions, arrows, label } = dimensionLayout(shape);
+      const { line, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
       return [
         ...[line, ...extensions].map((points): OutlinePrimitive => ({ kind: "path", points, closed: false })),
+        ...arcExtensions,
         ...arrows.map((points): OutlinePrimitive => ({ kind: "path", points, closed: true, filled: true })),
         { kind: "glyphs", paths: label.paths },
       ];
@@ -106,8 +107,8 @@ export function extentPoints(shape: Shape): readonly Point[] {
       return [min, max];
     }
     case "dimension": {
-      const { line, extensions, arrows, label } = dimensionLayout(shape);
-      return [...line, ...extensions.flat(), ...arrows.flat(), label.min, label.max];
+      const { line, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
+      return [...line,...extensions.flat(),...arcExtensions.flatMap(arc=>[arc.start,arc.end,...quadrantPositions(arc)]),...arrows.flat(),label.min,label.max];
     }
     case "circle":
     case "arc": return curveExtrema(shape);
@@ -159,8 +160,12 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
       return [{ mode: "insertion", point: shape.position }];
     case "dimension": {
       const layout = dimensionLayout(shape);
-      if (isRadialDimension(shape)) return [...candidates("center",[shape.center]),
-        ...candidates("endpoint",[...layout.line,...layout.arrows.map(arrow=>arrow[0])])];
+      if (isRadialDimension(shape)) return [
+        ...candidates("center",[layout.radialCenter!]),
+        ...candidates("endpoint",[...layout.line,...layout.arrows.map(arrow=>arrow[0]),...layout.arcExtensions.flatMap(arc=>[arc.start,arc.end])]),
+        ...candidates("midpoint",layout.arcExtensions.map(arc=>arcPointAt(arc,0.5))),
+        ...candidates("quadrant",layout.arcExtensions.flatMap(quadrantPositions)),
+      ];
       return [...candidates("node",[shape.start,shape.end]),...candidates("endpoint",layout.line)];
     }
   }
