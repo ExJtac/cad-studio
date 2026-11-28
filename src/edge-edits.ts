@@ -1,6 +1,7 @@
 import { normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, includesArcAngle, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
+import { alongAxis, cross, difference, dot, exactDelta, finite, lattice, latticeLength, lineFrame, roundoff, type LineFrame } from "./analytic.ts";
 
 type Line = Extract<Shape, { kind: "line" }>;
 type Arc = Extract<Shape, { kind: "arc" }>;
@@ -8,34 +9,9 @@ type Circle = Extract<Shape, { kind: "circle" }>;
 type Circular = Arc | Circle;
 type Boundary = Line | Circular;
 type Interval = readonly [number, number];
-type LineFrame = Readonly<{ origin: Point; end: Point; axis: Point; length: number }>;
 export type ExtendEndpoint = "start" | "end";
 
-const roundoff = 16 * Number.EPSILON;
 const angleTolerance = 360 * roundoff;
-const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
-const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
-
-function finite(value: number): number {
-  if (!Number.isFinite(value)) throw new Error("The intersection exceeds available numeric range.");
-  return value;
-}
-
-function difference(a: Point, b: Point): Point {
-  return { x: finite(a.x - b.x), y: finite(a.y - b.y) };
-}
-
-function offset(base: Point, axis: Point, amount: number): Point {
-  return { x: finite(base.x + axis.x * amount), y: finite(base.y + axis.y * amount) };
-}
-
-function lineFrame(line: Line): LineFrame {
-  const delta = difference(line.end, line.start);
-  const length = finite(Math.hypot(delta.x, delta.y));
-  if (!length) throw new Error("A boundary or target segment has zero length.");
-  return { origin: line.start, end: line.end, axis: { x: delta.x / length, y: delta.y / length }, length };
-}
-
 function onLineDistance(frame: LineFrame, value: number): boolean {
   return value >= 0 && value <= frame.length;
 }
@@ -72,38 +48,6 @@ function lineLineDistances(target: LineFrame, boundary: LineFrame, span: Interva
   const distanceOnBoundary = finite(perpendicular / det);
   if (!onLineDistance(boundary, distanceOnBoundary)) return [];
   return [finite(cross(arm, boundary.axis) / det)];
-}
-
-const ieee = new DataView(new ArrayBuffer(8));
-const mantissaBit = 1n << 52n;
-
-// Encode finite binary64 coordinates as exact integer multiples of 2^-1074.
-function lattice(value: number): bigint {
-  ieee.setFloat64(0, value);
-  const bits = ieee.getBigUint64(0);
-  const exponent = Number((bits >> 52n) & 0x7ffn);
-  const mantissa = bits & (mantissaBit - 1n);
-  const coefficient = exponent === 0 ? mantissa : (mantissa + mantissaBit) << BigInt(exponent - 1);
-  return bits >> 63n ? -coefficient : coefficient;
-}
-
-function exactDelta(a: Point, b: Point) {
-  return { x: lattice(a.x) - lattice(b.x), y: lattice(a.y) - lattice(b.y) };
-}
-
-function latticeLength(numerator: bigint, denominator: bigint): number {
-  if (numerator === 0n) return 0;
-  const top = (value: bigint) => {
-    const shift = Math.max(0, value.toString(2).length - 53);
-    return { scale: shift, value: Number(value >> BigInt(shift)) };
-  };
-  const n = top(numerator);
-  const d = top(denominator);
-  const exponent = (n.scale - d.scale) / 2 - 1074;
-  const base = Math.sqrt(n.value / d.value);
-  const length = exponent < -1074 ? base * 2 ** (exponent + 1074) * Number.MIN_VALUE : base * 2 ** exponent;
-  if (length === 0) throw new Error("The intersection is below available coordinate precision.");
-  return finite(length);
 }
 
 function exactLineHalfChord(frame: LineFrame, circle: Circular): number | null {
@@ -181,10 +125,10 @@ function circularIntersections(first: Circular, second: Circular): readonly Poin
     along = finite(center * scale);
     halfChord = first.radius * Math.sqrt((1 - ratio) * (1 + ratio));
   }
-  const base = offset(first.center, axis, along);
+  const base = alongAxis(first.center, axis, along);
   if (halfChord === 0) return [base];
-  const a = offset(base, across, halfChord);
-  const b = offset(base, across, -halfChord);
+  const a = alongAxis(base, across, halfChord);
+  const b = alongAxis(base, across, -halfChord);
   if (samePoint(a, b)) throw new Error("The two intersections coincide at available coordinate precision.");
   return [a, b];
 }
@@ -218,7 +162,7 @@ function lineCuts(target: LineFrame, boundaries: readonly Boundary[], span: Inte
     if (boundary.kind === "line") return lineLineDistances(target, lineFrame(boundary), span);
     const distances = lineCircleDistances(target, boundary);
     if (boundary.kind === "circle") return distances;
-    return distances.filter(t => onCircularPart(boundary, offset(target.origin, target.axis, t)));
+    return distances.filter(t => onCircularPart(boundary, alongAxis(target.origin, target.axis, t)));
   });
 }
 
@@ -237,7 +181,7 @@ function circularCuts(target: Circular, boundaries: readonly Boundary[], span: I
       const frame = lineFrame(boundary);
       points = lineCircleDistances(frame, target)
         .filter(t => onLineDistance(frame, t))
-        .map(t => offset(frame.origin, frame.axis, t));
+        .map(t => alongAxis(frame.origin, frame.axis, t));
     } else {
       if (samePoint(target.center, boundary.center) && target.radius === boundary.radius) {
         return overlappingCircleParts(target, boundary, span);
@@ -304,8 +248,8 @@ export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: 
     const picked = finite(dot(difference(pick, frame.origin), frame.axis));
     return survivors(lineCuts(frame, edges, [0, frame.length]), frame.length, picked, roundoff * frame.length).map(([start, end]) => ({
       kind: "line",
-      start: start === 0 ? target.start : offset(frame.origin, frame.axis, start),
-      end: end === frame.length ? target.end : offset(frame.origin, frame.axis, end),
+      start: start === 0 ? target.start : alongAxis(frame.origin, frame.axis, start),
+      end: end === frame.length ? target.end : alongAxis(frame.origin, frame.axis, end),
     }));
   }
   const angle = direction(target.center, pick);
@@ -342,7 +286,7 @@ export function extendGeometry(target: Shape, boundaries: readonly Shape[], endp
       if (endpoint === "end" && t - frame.length > tolerance && t < nearest) nearest = t;
     }
     if (!Number.isFinite(nearest)) throw new Error("No forward boundary intersection extends this endpoint.");
-    const position = offset(frame.origin, frame.axis, nearest);
+    const position = alongAxis(frame.origin, frame.axis, nearest);
     if (samePoint(position, target[endpoint])) throw new Error("Extension is below available coordinate precision.");
     return endpoint === "start" ? { kind: "line", start: position, end: target.end } : { kind: "line", start: target.start, end: position };
   }

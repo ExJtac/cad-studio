@@ -246,5 +246,49 @@
       "Windows runtime",
       "Complete CAD/DXF parity, production readiness and physical printer output"
     ]
+  },
+  "m7": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "offset geometry and transactions",
+        "evidence": "verification/offset-core.log, verification/m7-regression.log",
+        "details": "8 focused and 67 combined independent tests: oriented open L, closed square/concave, collapse/ambiguity/self-crossing rejection, circle/arc, repeated identity and locked/hidden behavior, native/history."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-offset.log",
+        "details": "ezdxf independently validates original and both open L outputs and layer."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/offset-browser.log, verification/offset-firefox.log, verification/m7-browser-regression.log",
+        "details": "Chrome and Firefox actual repeated pointer offsets and unique IDs; earlier Chrome workflows including M6 rerun."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m7-desktop.log",
+        "details": "Actual pointer offset and real Electron IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m7-linux-desktop.log, verification/m7-linux-source.log",
+        "details": "Debian 12 arm64 under Xvfb: actual pointer offset with real IPC save/reopen and 67 source tests; root test uses --no-sandbox, OS dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "large-coordinate offset precision",
+        "evidence": "verification/offset-precision-initial.log and verification/offset-core.log",
+        "details": "Requested distances could round to materially different displacement at 1e16; now reject with actionable precision reason, while translated and representable controls pass."
+      }
+    ],
+    "unverified": [
+      "Offset through point, erase source, current-layer and multi-result topology are outside this slice",
+      "Curved polyline offset",
+      "Actual OS file dialogs/cancellation, Linux OS sandbox, physical window manager and other architectures",
+      "WebKit launch SIGBUS on macOS 14.2; cause unresolved",
+      "Windows runtime, general CAD parity and production readiness"
+    ]
   }
 }

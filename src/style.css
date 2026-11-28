@@ -94,8 +94,8 @@ dialog p{color:var(--muted);font-size:12px}
 .geometry[data-filled],.geometry [data-filled]{fill:currentColor;stroke:none}
 .geometry.selected[data-filled],.geometry.selected [data-filled]{fill:#85f3c8;stroke:none}
 .hit-target[data-filled],.hit-target [data-filled]{fill:transparent;pointer-events:visiblePainted}
-#dimension-settings{border-top:1px solid var(--edge);margin-top:4px;padding-top:4px}
-#dimension-settings select,#dimension-settings input{width:100px;padding:3px 5px}
+#dimension-settings,#offset-settings{border-top:1px solid var(--edge);margin-top:4px;padding-top:4px}
+#dimension-settings select,#dimension-settings input,#offset-settings input{width:100px;padding:3px 5px}
 .geometry-editor{margin-top:10px}
 .geometry-editor fieldset{min-width:0;border:0;margin:0;padding:0;display:grid;gap:7px}
 .geometry-editor fieldset>div{display:grid;gap:3px}

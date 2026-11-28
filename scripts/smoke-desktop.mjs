@@ -209,7 +209,32 @@ try {
     return document.querySelector('#status').textContent;
   })()`);
   assert.equal(extension, 'Target extended.');
-  console.log('PASS packaged macOS drafting, window selection, numeric Properties, pointer Trim, numeric Extend, undo/redo and sandboxed save bridge.');
+  const offsetSource = await evaluate(`(() => {
+    document.querySelector('[data-testid=tool-select]').click();
+    const input = document.querySelector('#command-input');
+    input.value = 'line 82,-18 90,-18';
+    input.form.requestSubmit();
+    const items = [...document.querySelectorAll('[data-kind=line]')];
+    const item = items.at(-1);
+    const path = item.querySelector('.geometry');
+    const local = path.getPointAtLength(path.getTotalLength() / 2);
+    const point = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM());
+    return { x: point.x, y: point.y, count: items.length, id: item.dataset.entityId };
+  })()`);
+  await click({ x: offsetSource.x, y: offsetSource.y });
+  await evaluate(`(() => {
+    document.querySelector('[data-testid=tool-offset]').click();
+    document.querySelector('#offset-distance').value = '2';
+  })()`);
+  await click({ x: offsetSource.x, y: offsetSource.y - 12 });
+  const resultAfterOffset = await evaluate(`({
+    message: document.querySelector('#status').textContent,
+    count: document.querySelectorAll('[data-kind=line]').length,
+    source: document.querySelector('[data-entity-id="${offsetSource.id}"] .geometry').classList.contains('selected'),
+    distance: document.querySelector('#offset-distance').value,
+  })`);
+  assert.deepEqual(resultAfterOffset, { message: 'Offset created.', count: offsetSource.count + 1, source: true, distance: '2' });
+  console.log('PASS packaged drafting, window selection, numeric Properties, pointer Trim and Offset, numeric Extend, undo/redo and sandboxed save bridge.');
 } finally {
   socket?.close();
   if (child.pid && child.exitCode === null && child.signalCode === null) {

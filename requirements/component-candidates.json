@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T18:28:58.496148+00:00",
+  "reviewedAt": "2026-11-28T18:43:31.985035+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -198,6 +198,54 @@
         "Verify sign convention with independent y-up model controls",
         "Check actual supported coordinate range and underflow/overflow behavior",
         "Pin source/license and test caller handling separately from determinant correctness"
+      ]
+    },
+    {
+      "component": "clipper2-wasm",
+      "purpose": "Candidate closed-polygon Boolean and offset topology processing",
+      "source": "https://github.com/ErikSom/Clipper2-WASM",
+      "candidateVersion": "0.4.0",
+      "documentedLicense": "BSL-1.0",
+      "integrationStatus": "research_only_not_integrated",
+      "coverageSource": "https://www.angusj.com/clipper2/Docs/Units/Clipper.Offset/Classes/ClipperOffset/_Body.htm",
+      "coverageObservation": "Open-path inflation creates a two-sided stroked polygon, not the required one-sided CAD polyline offset. Closed-polygon topology may be useful with explicit integer scaling, error and range contracts.",
+      "remainingChecks": [
+        "Pin bundled Clipper2 revision and source/build provenance",
+        "Review complete license and generated WASM bindings",
+        "Define model-unit quantization/error/range policy before integration",
+        "Own WASM allocations and cancellation cleanup",
+        "Use independent collapse/split/hole and small-scale fixtures"
+      ]
+    },
+    {
+      "component": "clipper2-js",
+      "purpose": "Alternative TypeScript polygon clipping/offset implementation",
+      "source": "https://github.com/IRobot1/clipper2-ts",
+      "candidateVersion": "1.2.4",
+      "documentedLicense": "Boost Software License (registry label; exact source text pending)",
+      "integrationStatus": "research_only_not_integrated",
+      "coverageSource": "https://github.com/IRobot1/clipper2-ts/blob/master/projects/clipper2-js/README.md",
+      "coverageObservation": "README documents integer rounding and acknowledges some failing polygon tests. Not selected as default for M7.",
+      "remainingChecks": [
+        "Inspect pinned source tests and resolve actual failures before adoption",
+        "Define explicit coordinate scaling and topology coverage"
+      ]
+    },
+    {
+      "component": "JSTS",
+      "purpose": "Candidate planar topology and raw offset curve support",
+      "source": "https://github.com/bjornharrtell/jsts",
+      "candidateVersion": "2.12.1",
+      "documentedLicense": "EDL-1.0 OR EPL-1.0",
+      "registryIntegrity": "sha512-aaiCZeGfeU5o9TbrYF1KF0VvhGGLtG3w7vNynmaTjC8XRmS2v15lq+2Bxa8lMtprsFFJiIpAayJZguLruiHd0w==",
+      "integrationStatus": "research_only_not_integrated",
+      "probeEvidence": "verification/programmer/jsts-offset-probe.log",
+      "coverageObservation": "Isolated raw miter builder produces expected one-sided L offsets, but inward6 on a10x10square yields an inverted raw loop if mistaken for a validated offset result. This is a raw-helper limitation, not a general verdict on JSTS topology algorithms.",
+      "remainingChecks": [
+        "Find supported topological offset API and its coverage before integration",
+        "Verify raw output topology, collapse and split semantics",
+        "Review complete pinned source license and package cost",
+        "Do not use buffer polygons as one-sided open CAD offset results"
       ]
     }
   ]

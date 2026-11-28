@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T18:41:15.834854+00:00",
+  "updatedAt": "2026-11-28T18:55:59.659086+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M7 execution slice: analytic and polyline Offset workflows",
+  "currentMilestone": "M7 verified checkpoint; M8 curved polyline foundation next",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -72,7 +72,13 @@
     "Final macOS and Linux arm64 package mouse Trim and native IPC save/reopen passed",
     "10 packaged application, renderer and license files byte-match across macOS/Linux/workspace",
     "Programmer smoke verifier now terminates its owned disposable process group; observed exit0 and no remaining test processes",
-    "108 curated capabilities recorded with explicit separate Quick/extrapolation/projection gaps"
+    "108 curated capabilities recorded with explicit separate Quick/extrapolation/projection gaps",
+    "M7 fixed-distance Offset for lines/circles/arcs and simple straight polylines with miter joins",
+    "Independent failure exposed large-coordinate wrong-distance offsets; achieved-distance validation now rejects with recovery and retains representable controls",
+    "97 combined source tests passed on macOS and Linux arm64; independent suite67/67",
+    "Chrome/Firefox repeated pointer Offset and macOS/Linux packaged IPC save/reopen passed",
+    "11 packaged application, renderer and license files byte-match across macOS/Linux/workspace",
+    "Real v3 six-entity producer fixture captured and hashed before next native schema migration"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -82,12 +88,14 @@
     "WebKit26.0 build2248 failed before app load with SIGBUS on macOS14.2; root cause unresolved",
     "M5 actual window-blur and physical pointercancel gesture behavior unverified; headless tab switching did not produce blur",
     "Linux test uses Debian12 arm64 container/Xvfb and test-only --no-sandbox; physical desktop/OSsandbox/other architectures unverified",
-    "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending"
+    "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending",
+    "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets"
   ],
   "next": [
-    "Implement Offset for current analytic shapes and straight polylines with explicit side/distance/topology semantics",
-    "Independently verify offset distance, corner handling, invalid/collapsed outcomes, identity/history and exchange",
-    "Continue other 2D workflows, DWG fidelity, exact3D and remaining platform gaps"
+    "Implement v4 ordered polyline vertex/bulge model and strict prior-version migration",
+    "Share signed curved segment interpretation across drawing, Properties, bounds/snaps, selection, SVG/PDF, DXF and Trim/Extend boundaries",
+    "Independently verify signed/major/closing/dormant bulges, source endpoint continuity, native migration, exchange and rendered physical orientation",
+    "Continue remaining 2D workflows, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -96,5 +104,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "de53126"
+  "lastCheckpoint": "f4497e2"
 }

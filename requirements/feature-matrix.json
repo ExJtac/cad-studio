@@ -561,8 +561,8 @@
     {
       "id": "edit.offset",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Offset supported analytic curves with explicit side, distance and degenerate results.",
       "referenceCommands": [
         {
@@ -571,7 +571,12 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "verification/m7-regression.log",
+        "verification/external-offset.log"
+      ],
+      "implementedScope": "Fixed-distance, explicit-side offsets of line/circle/arc and simple open/closed straight polylines with miter joins. Source retained; new ID on source layer; atomic undo/redo. Materially unrepresentable distance, ambiguous side, collapse, reversal, self-touch/cross and topology-changing outcomes refuse with recovery. Normal/radial distance relative allowance sqrt(Number.EPSILON), approximately 1.49e-8. Through, chain, erase/current-layer options, curved polyline and multi-contour offsets remain pending."
     },
     {
       "id": "edit.fillet-chamfer",
@@ -2048,7 +2053,40 @@
         }
       ],
       "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.offset-options",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Through-point, repeated/chained, source erase and source/current-layer offset options preserve explicit caller choices.",
+      "referenceCommands": [
+        {
+          "name": "OFFSET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C0E4246D-C420-42BD-A6FC-8B1852EFD005.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.offset-joins",
+      "milestone": "M3",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Offset polyline gaps use projected intersections, true circular fillets or defined chamfers, retaining editable curve segments.",
+      "referenceCommands": [
+        {
+          "name": "OFFSETGAPTYPE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-EB2A74E1-E6C8-4690-9658-7F731AB7FD84.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/m7-regression.log"
+      ],
+      "implementedScope": "Projected support-line intersections for simple straight polyline miter joins. Circular fillet and chamfer joins remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T18:41:15.834854+00:00"
+  "reviewedAt": "2026-11-28T18:49:09.374578+00:00"
 }

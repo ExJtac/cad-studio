@@ -908,6 +908,248 @@
         "Removing unrelated disjoint boundary does not change the result",
         "Actual overlapping intervals require explicit handling, not fabricated unique intersection"
       ]
+    },
+    {
+      "id": "offset.open-l-miter",
+      "feature": "edit.offset",
+      "basis": "One-sided analytic CAD offset oracle; distinct from stroke/buffer polygon inflation",
+      "inputs": {
+        "polyline": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "distance": 2
+      },
+      "oracle": {
+        "left": [
+          [
+            0,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        "right": [
+          [
+            0,
+            -2
+          ],
+          [
+            12,
+            -2
+          ],
+          [
+            12,
+            10
+          ]
+        ]
+      },
+      "checks": [
+        "Remain one open polyline in source vertex order",
+        "Adjacent offset support lines intersect at the true miter",
+        "Source stays unchanged and output has a new identity",
+        "Distance and side decisions use model coordinates, not screen geometry"
+      ]
+    },
+    {
+      "id": "offset.closed-collapse",
+      "feature": "edit.offset",
+      "basis": "Geometric topology oracle and isolated raw offset-helper probe",
+      "inputs": {
+        "polyline": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            0,
+            10
+          ]
+        ],
+        "closed": true
+      },
+      "oracle": {
+        "inward2": [
+          [
+            2,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            2,
+            8
+          ]
+        ],
+        "inward6": "No valid single inward offset loop; refuse current single-result operation without mutation"
+      },
+      "checks": [
+        "Do not emit inverted2x2loop after source edges reverse",
+        "Outward result retains intended winding and constant edge offsets",
+        "Topology-changing split/vanishing results need an explicit broader contract, not silent repair",
+        "Equivalent reversed vertex order gives the same geometric side result"
+      ]
+    },
+    {
+      "id": "offset.distance-representability",
+      "feature": "edit.offset",
+      "basis": "Independent M7 failure reproduction with translated working control",
+      "inputs": {
+        "line": [
+          [
+            1e+16,
+            1e+16
+          ],
+          [
+            1.000000000000001e+16,
+            1.000000000000001e+16
+          ]
+        ],
+        "distance": 2,
+        "sidePoint": [
+          1e+16,
+          1.000000000000001e+16
+        ]
+      },
+      "oracle": {
+        "mustNotAcceptDistance": 2.8284271247461903
+      },
+      "checks": [
+        "Validate achieved signed perpendicular distance rather than only checking that endpoint values changed",
+        "Radius1e16 plus requested3 must not silently become an offset of4",
+        "Equivalent geometry moved to the origin remains a working control",
+        "Large aligned coordinates with genuinely representable offsets remain usable",
+        "Refusal preserves document, selection and undo/redo; expose current relative precision contract and recovery"
+      ]
+    },
+    {
+      "id": "polyline.bulge-sign-and-semicircle",
+      "feature": "draw.polyline-arcs",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_DatabaseServices_Polyline_GetBulgeAt_int.html",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          10,
+          0
+        ]
+      },
+      "oracle": {
+        "bulge1": {
+          "center": [
+            5,
+            0
+          ],
+          "radius": 5,
+          "midpoint": [
+            5,
+            -5
+          ],
+          "traversal": "CCW"
+        },
+        "bulgeMinus1": {
+          "center": [
+            5,
+            0
+          ],
+          "radius": 5,
+          "midpoint": [
+            5,
+            5
+          ],
+          "traversal": "CW"
+        }
+      },
+      "checks": [
+        "Bulge belongs to the starting vertex of its segment",
+        "Positive bulge is CCW; for this left-to-right chord its arc lies below the chord",
+        "Keep native/source bulge and traversal rather than replacing it with rounded tessellation",
+        "Derived canonical CCW arc may reverse endpoints for a negative bulge, but source traversal remains available",
+        "Independent ezdxf producer/consumer and absolute rendered orientation controls"
+      ]
+    },
+    {
+      "id": "polyline.bulge-major",
+      "feature": "draw.polyline-arcs",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_DatabaseServices_Polyline_GetBulgeAt_int.html",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          10,
+          0
+        ],
+        "bulge": 2
+      },
+      "oracle": {
+        "center": [
+          5,
+          -3.75
+        ],
+        "radius": 6.25,
+        "sweepDegrees": 253.73979529168804,
+        "bounds": {
+          "minX": -1.25,
+          "maxX": 11.25,
+          "minY": -10,
+          "maxY": 0
+        }
+      },
+      "checks": [
+        "A bulge above1 defines a major arc, not the minor complement",
+        "Curve extrema and midpoint snaps follow the arc rather than chord or control bounds",
+        "Zero bulge remains a line; closed return segment uses final vertex bulge",
+        "Translate/rotate/positive uniform scale preserve segment topology and source identity",
+        "Share one segment interpretation across rendering, bounds, snaps, selection, plot and exchange"
+      ]
+    },
+    {
+      "id": "polyline.dxf-vertex-records",
+      "feature": "files.dxf",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm",
+      "checks": [
+        "Group10 begins a vertex record;20 and optional42 belong to that vertex",
+        "Missing bulge defaults to0; repeated vertices and closed flag must retain their ordered semantics",
+        "Do not flatten variable width, nondefault extrusion, elevation or unsupported metadata into ordinary planar stroke without reporting loss",
+        "Versioned native migration uses an actual prior-v3 producer fixture and preserves IDs, units and coordinates",
+        "Unknown future schemas and obsolete representations in current versions fail before replacing active work",
+        "Retain finite dormant last-vertex bulge in an open polyline without deriving a closing arc; closing activates that segment and requires validation"
+      ],
+      "supportingReference": "https://ezdxf.readthedocs.io/en/stable/dxfentities/lwpolyline.html"
     }
   ]
 }

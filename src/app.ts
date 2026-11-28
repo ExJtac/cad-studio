@@ -37,6 +37,7 @@ const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
+const offsetDistance = html<HTMLInputElement>("offset-distance");
 const allSnapModes = Object.keys(snapModeLabels) as SnapMode[];
 const enabledSnapModes = new Set(allSnapModes);
 const snapModeInputs = new Map<SnapMode, HTMLInputElement>();
@@ -56,6 +57,7 @@ const toolDefinitions = {
   scale: ["Scale", "S", "M5 5h14v14H5zM5 13h6v6M13 11l5-5m-5 0h5v5"],
   trim: ["Trim", "I", "M4 18l11-11m-8 2 2 2m3 3 2 2m3-3V6h-6m-5 9 2 2"],
   extend: ["Extend", "E", "M4 12h15m-5-4 4 4-4 4M20 5v14"],
+  offset: ["Offset", "F", "M4 16l10-10M9 20l10-10m-2-4h4v4"],
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
@@ -125,6 +127,7 @@ function instructions() {
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
+    offset: selected.size === 1 ? "Offset · Enter a distance and click the side for the new geometry." : "Offset · Select one source entity before choosing Offset.",
     pan: "Pan · Drag to move the view.",
   }[tool];
 }
@@ -146,7 +149,8 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
-  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool);
+  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || tool === "offset";
+  html("offset-settings").hidden = tool !== "offset";
   html("dimension-settings").hidden = tool !== "dimension";
   if (tool === "dimension") dimensionHeight.value = defaultCapHeight();
   coordinateInput.value = "";
@@ -738,6 +742,11 @@ function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, 
   }
 }
 
+function offsetTarget(targetId: string, distance: number, side: Point) {
+  execute({ type: "offset", targetId, newId: id("entity"), distance, side });
+  message("Offset created.");
+}
+
 function coordinate(source: string) {
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
@@ -767,6 +776,11 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (keyword === "offset" && tokens.length) {
+    if (tokens.length !== 3 || tokens[1].quoted || tokens[2].quoted) throw new Error("Use offset targetId distance P.");
+    offsetTarget(tokens[0].value, scalar(tokens[1].value), resolvePoint(tokens[2].value));
+    return;
+  }
   if (isEdgeTool(keyword) && tokens.length) {
     if (tokens.length < 3 || tokens[1].quoted) {
       throw new Error(keyword === "trim" ? "Use trim targetId P boundaryId …" : "Use extend targetId start|end boundaryId …");
@@ -933,6 +947,13 @@ canvas.addEventListener("pointerdown", event => {
     run(() => editEdgeFromPointer(operation, event, position));
     return;
   }
+  if (tool === "offset") {
+    run(() => {
+      if (selected.size !== 1) throw new Error("Select one entity to offset.");
+      offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position);
+    });
+    return;
+  }
   run(() => pointInput(snapped(position)));
 });
 
@@ -948,7 +969,7 @@ canvas.addEventListener("pointermove", event => {
   const rect = canvas.getBoundingClientRect();
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
   moveSelectionDrag(event, raw);
-  if (!panStart && tool !== "select" && tool !== "pan" && !isEdgeTool(tool)) {
+  if (!panStart && tool !== "select" && tool !== "pan" && tool !== "offset" && !isEdgeTool(tool)) {
     cursor = snapped(raw);
     cursorReadout(cursor);
     renderPreview();

@@ -3,6 +3,7 @@ import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
+import { offsetGeometry } from "./offset.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
 export const unitMillimetres = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 } as const;
@@ -36,6 +37,7 @@ export type CadCommand =
   | { type: "edit-geometry"; id: string; geometry: Shape }
   | { type: "trim"; targetId: string; boundaryIds: readonly string[]; pick: Point; splitId?: string }
   | { type: "extend"; targetId: string; boundaryIds: readonly string[]; endpoint: ExtendEndpoint }
+  | { type: "offset"; targetId: string; newId: string; distance: number; side: Point }
   | { type: "put-layer"; layer: Layer }
   | { type: "activate-layer"; id: string }
   | { type: "set-units"; units: Unit }
@@ -285,6 +287,12 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const updated = entity({ ...command.geometry, id: item.id, layerId: item.layerId }, document.version);
       if (JSON.stringify(item) === JSON.stringify(updated)) return document;
       return { ...document, entities: document.entities.map(candidate => candidate === item ? updated : candidate) };
+    }
+    case "offset": {
+      const target = editableEntities(new Set([command.targetId])).get(command.targetId)!;
+      const shape = offsetGeometry(target, command.distance, command.side);
+      const copy = { ...shape, id: command.newId, layerId: target.layerId };
+      return { ...document, entities: document.entities.flatMap(item => item === target ? [target, copy] : [item]) };
     }
     case "trim":
     case "extend": {

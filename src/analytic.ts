@@ -1,0 +1,79 @@
+import type { Point } from "./cad.ts";
+
+export const roundoff = 16 * Number.EPSILON;
+export type LineFrame = Readonly<{ origin: Point; end: Point; axis: Point; length: number }>;
+export const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
+export const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
+
+export function finite(value: number): number {
+  if (!Number.isFinite(value)) throw new Error("Geometry exceeds available numeric range.");
+  return value;
+}
+
+export function difference(a: Point, b: Point): Point {
+  return { x: finite(a.x - b.x), y: finite(a.y - b.y) };
+}
+
+export function alongAxis(base: Point, axis: Point, amount: number): Point {
+  return { x: finite(base.x + axis.x * amount), y: finite(base.y + axis.y * amount) };
+}
+
+export function lineFrame(line: Readonly<{ start: Point; end: Point }>): LineFrame {
+  const delta = difference(line.end, line.start);
+  const length = finite(Math.hypot(delta.x, delta.y));
+  if (!length) throw new Error("The segment has zero length.");
+  return { origin: line.start, end: line.end, axis: { x: delta.x / length, y: delta.y / length }, length };
+}
+
+const ieee = new DataView(new ArrayBuffer(8));
+const mantissaBit = 1n << 52n;
+
+// Encode finite binary64 coordinates as exact integer multiples of 2^-1074.
+export function lattice(value: number): bigint {
+  ieee.setFloat64(0, value);
+  const bits = ieee.getBigUint64(0);
+  const exponent = Number((bits >> 52n) & 0x7ffn);
+  const mantissa = bits & (mantissaBit - 1n);
+  const coefficient = exponent === 0 ? mantissa : (mantissa + mantissaBit) << BigInt(exponent - 1);
+  return bits >> 63n ? -coefficient : coefficient;
+}
+
+export function exactDelta(a: Point, b: Point) {
+  return { x: lattice(a.x) - lattice(b.x), y: lattice(a.y) - lattice(b.y) };
+}
+
+export function latticeLength(numerator: bigint, denominator: bigint): number {
+  if (numerator === 0n) return 0;
+  const top = (value: bigint) => {
+    const shift = Math.max(0, value.toString(2).length - 53);
+    return { scale: shift, value: Number(value >> BigInt(shift)) };
+  };
+  const n = top(numerator);
+  const d = top(denominator);
+  const exponent = (n.scale - d.scale) / 2 - 1074;
+  const base = Math.sqrt(n.value / d.value);
+  const length = exponent < -1074 ? base * 2 ** (exponent + 1074) * Number.MIN_VALUE : base * 2 ** exponent;
+  if (length === 0) throw new Error("The intersection is below available coordinate precision.");
+  return finite(length);
+}
+
+export function orientation(first: Point, second: Point, sample: Point): -1 | 0 | 1 {
+  const left = (second.x - first.x) * (sample.y - first.y);
+  const right = (second.y - first.y) * (sample.x - first.x);
+  const determinant = left - right;
+  const error = roundoff * Math.abs(left) + roundoff * Math.abs(right);
+  if (Math.abs(determinant) > error) return determinant > 0 ? 1 : -1;
+  const axis = exactDelta(second, first);
+  const arm = exactDelta(sample, first);
+  const exact = axis.x * arm.y - axis.y * arm.x;
+  return exact === 0n ? 0 : exact > 0n ? 1 : -1;
+}
+
+export function radialSide(center: Point, radius: number, point: Point): -1 | 0 | 1 {
+  const distance = Math.hypot(point.x - center.x, point.y - center.y);
+  if (!Number.isFinite(distance)) return 1;
+  if (Math.abs(distance - radius) > roundoff * Math.max(distance, radius)) return distance > radius ? 1 : -1;
+  const arm = exactDelta(point, center);
+  const comparison = arm.x ** 2n + arm.y ** 2n - lattice(radius) ** 2n;
+  return comparison === 0n ? 0 : comparison > 0n ? 1 : -1;
+}

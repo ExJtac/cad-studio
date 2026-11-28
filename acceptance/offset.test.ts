@@ -1,0 +1,55 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {History,parseDocument,serializeDocument} from '../src/cad.ts';import {offsetGeometry} from '../src/offset.ts';import {writeDxf} from '../src/dxf.ts';import {writeFileSync} from 'node:fs';
+const p=(x:number,y:number)=>({x,y});
+const L={kind:'polyline' as const,closed:false,points:[p(0,0),p(10,0),p(10,10)]};
+const square={kind:'polyline' as const,closed:true,points:[p(0,0),p(10,0),p(10,10),p(0,10)]};
+test('open L is a single oriented mitered path on either side',()=>{
+ assert.deepEqual(offsetGeometry(L,2,p(5,3)),{kind:'polyline',closed:false,points:[p(0,2),p(8,2),p(8,10)]});
+ assert.deepEqual(offsetGeometry(L,2,p(5,-3)),{kind:'polyline',closed:false,points:[p(0,-2),p(12,-2),p(12,10)]});
+});
+test('closed square and simple concave polygon preserve direction without collapse',()=>{
+ assert.deepEqual(offsetGeometry(square,2,p(5,5)),{kind:'polyline',closed:true,points:[p(2,2),p(8,2),p(8,8),p(2,8)]});
+ assert.throws(()=>offsetGeometry(square,6,p(5,5)));
+ const concave={kind:'polyline' as const,closed:true,points:[p(0,0),p(8,0),p(8,3),p(3,3),p(3,8),p(0,8)]};
+ assert.deepEqual(offsetGeometry(concave,1,p(1.5,1.5)),{kind:'polyline',closed:true,points:[p(1,1),p(7,1),p(7,2),p(2,2),p(2,7),p(1,7)]});
+});
+test('line, circle, arc offsets retain analytic type and reject degenerate radius',()=>{
+ const l={kind:'line' as const,start:p(0,0),end:p(10,0)};
+ assert.deepEqual(offsetGeometry(l,2,p(5,3)),{kind:'line',start:p(0,2),end:p(10,2)});
+ const c={kind:'circle' as const,center:p(0,0),radius:5};
+ assert.deepEqual(offsetGeometry(c,2,p(0,0)),{kind:'circle',center:p(0,0),radius:3});assert.throws(()=>offsetGeometry(c,5,p(0,0)));
+ const a={kind:'arc' as const,center:p(0,0),radius:5,startAngle:350,sweepAngle:40};
+ assert.deepEqual(offsetGeometry(a,2,p(10,0)),{...a,radius:7});
+});
+test('ambiguous, on-stroke, self-crossing and invalid offsets reject',()=>{
+ for(const [shape,distance,side] of [[L,0,p(5,3)],[L,2,p(5,0)],[square,2,p(5,0)],[{kind:'polyline',closed:true,points:[p(0,0),p(10,10),p(0,10),p(10,0)]},1,p(5,5)]] as const) assert.throws(()=>offsetGeometry(shape,distance,side));
+});
+test('repeated offsets keep source, layer, identities, history and native/DXF facts',()=>{
+ const h=new History();h.execute({type:'put-layer',layer:{id:'trade',name:'Trade',color:'#00ff00',visible:true,locked:false}});
+ h.execute({type:'add',entity:{id:'source',layerId:'trade',...L}});const before=h.document;
+ h.execute({type:'offset',targetId:'source',newId:'one',distance:2,side:p(5,3)});h.execute({type:'offset',targetId:'source',newId:'two',distance:2,side:p(5,-3)});
+ assert.deepEqual(new Set(h.document.entities.map(e=>e.id)),new Set(['source','one','two']));assert.ok(h.document.entities.every(e=>e.layerId==='trade'));
+ assert.deepEqual(h.document.entities[0],{id:'source',layerId:'trade',...L});assert.deepEqual(parseDocument(serializeDocument(h.document)),h.document);
+ writeFileSync('verification/offset-control.dxf',writeDxf(h.document).source);
+ h.undo();h.undo();assert.deepEqual(h.document,before);h.redo();h.redo();assert.equal(h.document.entities.length,3);
+ const old=h.document;assert.throws(()=>h.execute({type:'offset',targetId:'source',newId:'one',distance:2,side:p(5,3)}));assert.equal(h.document,old);
+});
+test('locked and hidden source cannot be offset',()=>{
+ for(const hidden of [false,true]){const h=new History();h.execute({type:'add',entity:{id:'source',layerId:'0',...L}});h.execute({type:'put-layer',layer:{id:'0',name:'0',color:'#b5d9e8',visible:!hidden,locked:!hidden}});const d=h.document;assert.throws(()=>h.execute({type:'offset',targetId:'source',newId:'new',distance:2,side:p(5,3)}));assert.equal(h.document,d);}
+});
+test('equidistant open segments with conflicting oriented sides reject ambiguity',()=>{
+ const shape={kind:'polyline' as const,closed:false,points:[p(0,0),p(10,0),p(12,0),p(12,8),p(-2,8),p(-2,4),p(0,4),p(10,4)]};
+ assert.throws(()=>offsetGeometry(shape,1,p(5,2)));
+});
+test('offsets cannot silently change requested distance at large coordinates',()=>{
+ const dist=(shape:ReturnType<typeof offsetGeometry>,origin:number)=>{
+  assert.equal(shape.kind,'line');if(shape.kind!=='line')return 0;
+  return ((shape.start.y-origin)-(shape.start.x-origin))/Math.SQRT2;
+ };
+ const origin={kind:'line' as const,start:p(0,0),end:p(10,10)};
+ const working=offsetGeometry(origin,2,p(0,10));assert.ok(Math.abs(dist(working,0)-2)<1e-12);
+ const representable=offsetGeometry({kind:'line',start:p(1e16,1e16),end:p(1e16+10,1e16)},4,p(1e16,1e16+10));assert.equal(representable.kind,'line');if(representable.kind==='line')assert.equal(representable.start.y-1e16,4);
+ const large={kind:'line' as const,start:p(1e16,1e16),end:p(1e16+10,1e16+10)};
+ try{const result=offsetGeometry(large,2,p(1e16,1e16+10));assert.ok(Math.abs(dist(result,1e16)-2)<1e-12,'large-coordinate line offset changed physical distance');}catch(e){if(e instanceof assert.AssertionError) throw e;assert.match(String(e),/represent|precision/i);}
+ try{const result=offsetGeometry({kind:'circle',center:p(0,0),radius:1e16},3,p(2e16,0));assert.equal(result.kind,'circle');if(result.kind==='circle')assert.equal(result.radius-1e16,3,'large-radius offset changed radial distance');}catch(e){if(e instanceof assert.AssertionError) throw e;assert.match(String(e),/represent|precision/i);}
+});
