@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:00:11.674355+00:00",
+  "updatedAt": "2026-11-28T20:01:45.993473+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M13 verified checkpoint: explicit-source Join",
+  "currentMilestone": "M14 execution slice: source-less multiple-group JOIN",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -145,21 +145,26 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "15148b4",
+  "lastCheckpoint": "8e8fe01",
   "activeSlice": {
-    "id": "M13",
-    "sourceStatus": "verified_checkpoint",
+    "id": "M14",
+    "sourceStatus": "implementation_in_progress_not_yet_verified",
     "contract": [
-      "Explicit LINE source joins collinear line candidates including gaps and overlaps using source direction and original extreme endpoints",
-      "Explicit ARC source joins exact co-circular candidates counterclockwise from source start within a sub360 arc; Close explicitly converts source to circle",
-      "ARC candidates requiring a full turn are retained/reported with Close recovery; precise overlap/anchor compatibility remains unverified",
-      "Open POLYLINE source joins unique connected line/arc/open-polyline chain or cycle while preserving source traversal",
-      "Source ID/layer retained; accepted candidates consumed in one transaction; incompatible/disconnected candidates retained with reasons",
-      "Participating locked/hidden sources or ambiguous connected branches abort atomically",
-      "Authored endpoints match exactly; only projected ARC endpoints may use bounded arithmetic uncertainty with chord-scale cap and reconstructed curve verification",
-      "Preserve dormant bulge if its original forward terminal role remains; report disposal when reversal/concatenation makes it unrepresentable, never activate accidentally",
-      "Explicit source UI/command; source-less automatic groups and circle completion remain separately planned"
+      "Source-less join partitions by actual endpoint connectivity; preserves mixed/noncollinear/nonconcentric path and cycle components",
+      "Gap merging applies only to remaining homogeneous collinear LINE or same-circle ARC components, preserving separate rectangular loops",
+      "Multiple independent outputs commit atomically; unresolved branched/ambiguous groups remain with reasons, without suppressing independent valid groups",
+      "Participating locked/hidden writes abort entire transaction",
+      "First drawing-order member supplies output ID/layer and line/path orientation anchor",
+      "Same-circle exact full angular coverage yields CIRCLE; otherwise join spans internal gaps and excludes largest uncovered gap, with deterministic documented tie policy",
+      "Reuse explicit-source endpoint/path ownership and conversion precision checks, without synthetic source entities",
+      "Source-less selection UI and join multiple command; explicit-source JOIN semantics unchanged",
+      "Dormant bulges retain terminal ownership where possible, with explicit report when discarded"
     ],
-    "pendingReview": []
+    "pendingReview": [
+      "Grouping precedence on disconnected rectangles, homogeneous gaps and overlaps",
+      "Same-circle wrap, complete coverage and largest-gap tie behavior",
+      "Identity, partial group reports, unchanged ambiguous components and one-step undo",
+      "Actual mixed Explode\u2192Join browser/desktop workflow and independent DXF consumer"
+    ]
   }
 }

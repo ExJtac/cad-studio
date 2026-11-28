@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T19:58:26.949232+00:00",
+  "reviewedAt": "2026-11-28T20:01:45.993473+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1986,6 +1986,128 @@
         "A 180degree sweep reconstructs exact signed unit bulge, avoiding translated midpoint drift from approximate tan(pi/4)",
         "279 admitted signed/rotated/translated/major/shallow cases pass bounded rejoin probe;105 other cases refused at Explode boundary before Join",
         "Probe does not establish universal conversion compatibility or exact reference product behavior"
+      ]
+    },
+    {
+      "id": "join.multiple-separate-rectangles",
+      "feature": "edit.join-multiple",
+      "basis": "Independent geometry plus declared component-before-gap grouping policy",
+      "inputs": {
+        "rectangleA": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            0,
+            10
+          ]
+        ],
+        "rectangleB": [
+          [
+            20,
+            0
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            30,
+            10
+          ],
+          [
+            20,
+            10
+          ]
+        ],
+        "representation": "Eight independent LINE entities"
+      },
+      "oracle": {
+        "outputs": 2,
+        "kind": "polyline",
+        "closed": true,
+        "segmentsPerOutput": 4
+      },
+      "checks": [
+        "Coincident horizontal supports across loops do not bridge the separate components",
+        "First drawing-order member of each group retains identity/layer",
+        "One undo restores all eight original entities exactly",
+        "A separate unresolved branched group remains and reports why while valid loops commit"
+      ]
+    },
+    {
+      "id": "join.multiple-arc-coverage",
+      "feature": "edit.join-multiple",
+      "basis": "Analytic angular coverage; source-less automatic circle behavior and declared minimal-envelope policy",
+      "inputs": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10
+      },
+      "oracle": {
+        "halfCircles": {
+          "arcs": [
+            [
+              0,
+              180
+            ],
+            [
+              180,
+              180
+            ]
+          ],
+          "result": "circle"
+        },
+        "gapped": {
+          "arcs": [
+            [
+              0,
+              45
+            ],
+            [
+              90,
+              45
+            ]
+          ],
+          "result": {
+            "startAngle": 0,
+            "sweepAngle": 135
+          }
+        },
+        "wrapped": {
+          "arcs": [
+            [
+              350,
+              20
+            ],
+            [
+              30,
+              30
+            ]
+          ],
+          "result": {
+            "startAngle": 350,
+            "sweepAngle": 70
+          }
+        }
+      },
+      "checks": [
+        "Inputs encode start and sweep degrees, not end angles",
+        "Full exact support coverage produces circle while tiny uncovered gaps remain explicit geometry",
+        "Equal largest-gap ties use documented deterministic rule; reference runtime priority unverified",
+        "Source-selected mode still requires explicit Close, independent of multiple-mode behavior",
+        "Independent DXF consumer confirms circle or arc result kind and geometry"
       ]
     }
   ]
