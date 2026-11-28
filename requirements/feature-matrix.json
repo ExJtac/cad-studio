@@ -3053,13 +3053,32 @@
           "name": "DIMORDINATE",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7F5C4A2C-117A-486B-A26E-6F8AC2BD9D8A.htm",
           "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "About Creating Ordinate Dimensions",
+          "url": "https://help.autodesk.com/view/ACD/2027/ENU/?caas=caas%2Fdocumentation%2FACD%2F2014%2FENU%2Ffiles%2FGUID-24923907-5C17-441B-B674-AB95EED8A786-htm.html",
+          "lookupStatus": "primary_reference_read",
+          "contentDate": "2013-04-10 legacy content surfaced in 2027 help"
+        },
+        {
+          "name": "Create Ordinate Dimensions (.NET)",
+          "url": "https://help.autodesk.com/cloudhelp/2026/ENU/OARX-DevGuide-Managed/files/GUID-7CA392C3-307C-4794-9EE6-30246672943F.htm",
+          "lookupStatus": "primary_reference_read",
+          "referenceVersion": "2026"
+        },
+        {
+          "name": "AutoCAD 2027.1 Fixed Issues",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-ReleaseNotes/files/autocad_2027_updates/AUTOCAD_2027_1_FIXED_ISSUES.html",
+          "lookupStatus": "primary_reference_read",
+          "contentDate": "2026-07-27"
         }
       ],
       "acceptanceEvidence": [],
-      "plannedScope": "Measure a feature offset from a datum. Automatic selection measures X when the leader displacement has greater absolute Y extent; otherwise it measures Y, including an equal-displacement tie. Explicit Xdatum/Ydatum choose the measured axis. Leader orientation, text angle and formatted overrides need independent validation.",
-      "unresolvedSemantics": "Datum frame/UCS persistence, signed measurement behavior and transform semantics require further reference review and concrete contracts. No implementation evidence yet.",
-      "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified."
+      "plannedScope": "Measure a feature coordinate relative to a datum frame. The 2026 managed API guide specifies the absolute coordinate value; current UCS origin and orientation define that datum. Automatic axis selection uses leader displacement: greater absolute Y selects X, otherwise Y. Text follows the leader orientation. Preserve datum/frame meaning through editing and persistence; validate rotated and negative-coordinate cases.",
+      "unresolvedSemantics": "Full UCS behavior, leader jog/fit details and exact runtime formatting remain unverified. A stable per-annotation datum is a proposed representation, not a claim about AutoCAD internal storage.",
+      "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified.",
+      "regressionBasis": "The 2027.1 release notes report a fix for ordinate shifts after UCS changes and save/reopen with UCSVP=0. Cover annotation persistence independently from later active-frame changes."
     }
   ],
-  "reviewedAt": "2026-11-28T23:26:03.844045+00:00"
+  "reviewedAt": "2026-11-28T23:28:03.553621+00:00"
 }

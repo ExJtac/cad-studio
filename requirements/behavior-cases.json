@@ -3860,6 +3860,46 @@
         "Relative placement anchors to computed intersection in both input flows.",
         "Native v12 cannot admit line-pair source via trusted current primitives."
       ]
+    },
+    {
+      "id": "annotation.ordinate-datum-frame",
+      "feature": "annotation.ordinate",
+      "basis": "2026 managed API guide absolute-coordinate rule; 2027 DIMORDINATE axis choice; 2027.1 ordinate persistence fix",
+      "inputs": {
+        "datumOrigin": [
+          100,
+          200
+        ],
+        "datumXAxisRotationDegrees": 90,
+        "feature": [
+          97,
+          205
+        ],
+        "negativeLocalFeature": [
+          103,
+          195
+        ]
+      },
+      "oracle": {
+        "featureLocalCoordinates": [
+          5,
+          3
+        ],
+        "negativeFeatureLocalCoordinates": [
+          -5,
+          -3
+        ],
+        "absoluteXMeasurement": 5,
+        "absoluteYMeasurement": 3,
+        "autoAxis": "Select X if absolute local leader deltaY exceeds deltaX, otherwise Y, including ties."
+      },
+      "checks": [
+        "Keep raw source coordinates separate from absolute display measurement.",
+        "Changing the active coordinate system must not unexpectedly shift saved annotations.",
+        "Feature/datum/leader transforms and measurement scaling must remain explicit and testable.",
+        "Persisted native data, SVG/PDF leader orientation and text use the same datum frame."
+      ],
+      "implementationStatus": "planned_not_implemented"
     }
   ]
 }
