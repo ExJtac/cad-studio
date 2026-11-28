@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:32:26.794674+00:00",
+  "updatedAt": "2026-11-28T20:36:50.277558+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -128,7 +128,8 @@
     "M16 shared planar Mirror supports all six primitive kinds with retain/erase, signed-curve orientation and readable text baseline policy",
     "223 combined tests passed on macOS/Linux arm64;155 independent tests and independent ezdxf reflected line/arc/bulges checks",
     "Chrome/Firefox/Linux WebKit actual two-pointer axis/preview/retry/cancel and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match",
-    "Real M16 v4 producer fixture captured before block schema migration, including six primitive types, units/layers and signed major/dormant curves"
+    "Real M16 v4 producer fixture captured before block schema migration, including six primitive types, units/layers and signed major/dormant curves",
+    "Isolated DWG candidate module workers pass four pinned fixture JSON-fact parity and truncated-header error cleanup in Chrome/Firefox; integration/complete DWG coverage remain pending"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",

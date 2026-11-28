@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T20:24:39.149921+00:00",
+  "reviewedAt": "2026-11-28T20:36:50.277558+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -449,7 +449,7 @@
       },
       "documentedLicense": "Registry GPL-3.0; fork C source headers GPL-3.0-or-later, exact source COPYING downloaded. Complete wrapper/build dependency distribution review pending.",
       "artifactLicenseObservation": "Npm artifact includes no complete COPYING/license text; require full corresponding notices and source/rebuild material before integration.",
-      "integrationStatus": "isolated_node_probe_partial_findings_not_integrated",
+      "integrationStatus": "isolated_node_and_browser_worker_probes_partial_findings_not_integrated",
       "probe": {
         "runner": "verification/research/probe-libredwg.mjs",
         "independentComparison": "verification/research/compare-libredwg.py",
@@ -530,8 +530,31 @@
         {
           "path": "verification/research/libredwg-independent-dxf.log",
           "sha256": "634eea4913bfe414e5434d6097107de4a078d309f82216f1d3c5d8457b8b34e1"
+        },
+        {
+          "path": "verification/research/libredwg-chrome-worker-initial.log",
+          "sha256": "392f66ded57f7bc8eecef252029dd528ccecc65373ec0127bed06ee43e40b4d9"
+        },
+        {
+          "path": "verification/research/libredwg-chrome-worker.log",
+          "sha256": "bee188b39f9840556402d4c8ab24b2e539c81df6d0a81c745b34b372b9903d42"
+        },
+        {
+          "path": "verification/research/libredwg-firefox-worker.log",
+          "sha256": "10ca0315e9bbc5c03b9f173f997e0a50c5e5a39f20428f0444fb4c9102b64f0d"
         }
-      ]
+      ],
+      "browserWorkerProbe": {
+        "runner": "verification/research/probe-libredwg-worker.mjs",
+        "environment": "macOS arm64, pinned Playwright1.58.2 Chrome158.0.8127.37/Firefox146.0.1",
+        "scope": "Two fresh native module Workers per engine decode four pinned R2007 files; JSON-visible entities and stats equal Node baseline. Six-byte AC1021 truncated header returns raw error2048 and allocated pointer, freed in finally. Temporary virtual files removed; workers/browser/owned loopback server closed.",
+        "limits": [
+          "No application integration or independent browser CAD consumer",
+          "Mid-operation cancellation, traps, sustained memory behavior and browser WebKit unverified",
+          "Same selected-fixture geometry coverage as Node; zero unknown count still does not prove completeness"
+        ],
+        "harnessNote": "Initial Chrome comparison retained structured-clone undefined optional keys while persisted Node JSON omitted them. Final comparison explicitly uses matching JSON serialization boundary; initial log retained."
+      }
     }
   ]
 }
