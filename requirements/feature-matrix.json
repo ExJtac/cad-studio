@@ -525,8 +525,8 @@
     {
       "id": "edit.mirror",
       "milestone": "M16",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Reflect current planar geometry around a two-point axis, retain or erase source atomically, preserve layer/identity policies and signed orientation. Define readable-text placement and independent dimensions explicitly.",
       "referenceCommands": [
         {
@@ -540,8 +540,13 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
-      "scopeDecision": "M16 covers current six entity types and readable baseline text; glyph reversal/MIRRTEXT=1, blocks and 3D mirror remain pending. Readable rotation and baseline anchoring are declared CAD Studio policy; exact AutoCAD rotated-text alignment is not reference-runtime verified."
+      "acceptanceEvidence": [
+        "progress/m16-checkpoint.json",
+        "verification/status.json",
+        "verification/external-mirror.log"
+      ],
+      "scopeDecision": "M16 covers current six entity types and readable baseline text; glyph reversal/MIRRTEXT=1, blocks and 3D mirror remain pending. Readable rotation and baseline anchoring are declared CAD Studio policy; exact AutoCAD rotated-text alignment is not reference-runtime verified.",
+      "implementedScope": "Two-point planar Mirror for all six current entity types. Keep adds fresh IDs on source layers; erase keeps IDs/order. Signed active/dormant bulges reverse, canonical arcs preserve radius/sweep, dimensions preserve measurements. Readable text reflects baseline span with explicit CAD Studio policy. Atomic failed/no-op edits preserve history. Actual pointer preview, retry/cancel and native/DXF output verified. Glyph reversal, blocks and 3D mirror remain pending."
     },
     {
       "id": "edit.trim-extend",
@@ -2444,5 +2449,5 @@
       "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T20:21:12.964533+00:00"
+  "reviewedAt": "2026-11-28T20:30:03.443382+00:00"
 }

@@ -1,14 +1,15 @@
 import { breakGeometry } from "./break.ts";
 import { joinGeometry, joinMultipleGeometry } from "./join.ts";
-import { checkRadialExtent } from "./analytic.ts";
-import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
-import { angleComponents, normalizeAngle } from "./angles.ts";
+import { alongAxis, checkRadialExtent } from "./analytic.ts";
+import { arcEndAngle, arcEndpoints, arcPointAt, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
+import { angleComponents, normalizeAngle, readableAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
 import { offsetGeometry } from "./offset.ts";
 import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
+import { reflectionFrame, reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
@@ -45,6 +46,7 @@ export type CadCommand =
   | { type: "delete"; ids: readonly string[] }
   | { type: "move"; ids: readonly string[]; delta: Point }
   | { type: "copy"; copies: readonly { id: string; newId: string }[]; delta: Point }
+  | { type: "mirror"; copies: readonly { id: string; newId?: string }[]; axisStart: Point; axisEnd: Point; erase?: boolean }
   | { type: "rotate"; ids: readonly string[]; base: Point; angle: number }
   | { type: "scale"; ids: readonly string[]; base: Point; factor: number }
   | { type: "edit-geometry"; id: string; geometry: Shape }
@@ -264,24 +266,76 @@ function offsetBy(delta: Point): (position: Point) => Point {
 }
 
 function transform(
-  item: Entity, project: (position: Point) => Point, factor = 1, angle = 0,
+  item: Entity, project: (position: Point) => Point, factor = 1, angle = 0, reflection?: ReflectionFrame,
 ): Entity {
+  const mapAngle = reflection?.angle ?? ((direction: number) => normalizeAngle(direction + angle));
   switch (item.kind) {
-    case "line": return { ...item, start: project(item.start), end: project(item.end) };
-    case "polyline": return { ...item, vertices: item.vertices.map(vertex => ({ ...vertex, point: project(vertex.point) })) };
+    case "line": {
+      const start = project(item.start);
+      const end = project(item.end);
+      reflection?.verifySegment(item.start, item.end, start, end);
+      return { ...item, start, end };
+    }
+    case "polyline": {
+      const vertices = item.vertices.map(vertex => ({
+        point: project(vertex.point), bulge: reflection ? -vertex.bulge || 0 : vertex.bulge,
+      }));
+      if (reflection) {
+        const count = item.closed ? vertices.length : vertices.length - 1;
+        for (let i = 0; i < count; i++) {
+          const next = (i + 1) % vertices.length;
+          reflection.verifySegment(item.vertices[i].point, item.vertices[next].point, vertices[i].point, vertices[next].point);
+        }
+      }
+      return { ...item, vertices };
+    }
     case "circle": return { ...item, center: project(item.center), radius: item.radius * factor };
-    case "text": return {
-      ...item, position: project(item.position), height: item.height * factor,
-      rotation: normalizeAngle(item.rotation + angle),
-    };
+    case "text": {
+      let position = project(item.position);
+      let rotation = mapAngle(item.rotation);
+      if (reflection) {
+        const { advance } = layoutText(item);
+        const oldEnd = alongAxis(item.position, angleComponents(item.rotation), advance);
+        const reflectedEnd = reflection.sample(oldEnd);
+        const readable = readableAngle(rotation);
+        const opposite = readable !== rotation;
+        const expectedEnd = opposite ? position : reflectedEnd;
+        if (opposite) position = reflectedEnd;
+        rotation = readable;
+        const actualEnd = alongAxis(position, angleComponents(rotation), advance);
+        const length = Math.hypot(actualEnd.x - position.x, actualEnd.y - position.y);
+        if (Math.abs(length / advance - 1) > reflectionPrecision ||
+            Math.hypot(actualEnd.x - expectedEnd.x, actualEnd.y - expectedEnd.y) > advance * reflectionPrecision) {
+          throw new Error(reflectionPrecisionError);
+        }
+      }
+      return { ...item, position, rotation, height: item.height * factor };
+    }
     case "dimension": {
       const changed = { start: project(item.start), end: project(item.end), placement: project(item.placement), textHeight: item.textHeight * factor };
-      return item.mode === "linear" ? { ...item, ...changed, angle: normalizeAngle(item.angle + angle) % 180 } : { ...item, ...changed };
+      const result = item.mode === "linear" ? { ...item, ...changed, angle: mapAngle(item.angle) % 180 } : { ...item, ...changed };
+      if (reflection && Math.abs(dimensionLayout(result).measurement / dimensionLayout(item).measurement - 1) > reflectionPrecision) {
+        throw new Error(reflectionPrecisionError);
+      }
+      return result;
     }
-    case "arc": return {
-      ...item, center: project(item.center), radius: item.radius * factor,
-      startAngle: normalizeAngle(item.startAngle + angle),
-    };
+    case "arc": {
+      const arc = {
+        ...item, center: project(item.center), radius: item.radius * factor,
+        startAngle: mapAngle(reflection ? arcEndAngle(item) : item.startAngle),
+      };
+      if (reflection) {
+        const span = item.radius * (item.sweepAngle < 180 ? Math.sin(item.sweepAngle * Math.PI / 360) : 1);
+        for (const parameter of [0, 0.5, 1]) {
+          const expected = reflection.sample(arcPointAt(item, parameter));
+          const actual = arcPointAt(arc, 1 - parameter);
+          if (Math.hypot(actual.x - expected.x, actual.y - expected.y) > span * reflectionPrecision) {
+            throw new Error(reflectionPrecisionError);
+          }
+        }
+      }
+      return arc;
+    }
   }
 }
 
@@ -391,6 +445,27 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const project = offsetBy(point(command.delta));
       const sources = editableEntities(new Set(command.copies.map(copy => copy.id)));
       const copies = command.copies.map(({ id, newId }) => ({ ...transform(sources.get(id)!, project), id: newId }));
+      return { ...document, entities: [...document.entities, ...copies] };
+    }
+    case "mirror": {
+      const reflection = reflectionFrame(point(command.axisStart), point(command.axisEnd));
+      const erase = command.erase === undefined ? false : boolean(command.erase, "erase source");
+      if (!command.copies.length) return document;
+      const ids = new Set(command.copies.map(copy => copy.id));
+      if (ids.size !== command.copies.length) throw new Error("Mirror requires each source entity only once.");
+      const sources = editableEntities(ids);
+      if (erase) {
+        const entities = document.entities.map(item => {
+          if (!ids.has(item.id)) return item;
+          const result = transform(item, reflection.project, 1, 0, reflection);
+          return JSON.stringify(result) === JSON.stringify(item) ? item : result;
+        });
+        return entities.every((item, index) => item === document.entities[index]) ? document : { ...document, entities };
+      }
+      const copies = command.copies.map(({ id, newId }) => {
+        if (!newId) throw new Error("Keeping a Mirror source requires a new entity ID.");
+        return { ...transform(sources.get(id)!, reflection.project, 1, 0, reflection), id: newId };
+      });
       return { ...document, entities: [...document.entities, ...copies] };
     }
     case "move":

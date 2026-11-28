@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-28T20:19:59.050238+00:00",
+  "verifiedAt": "2026-11-28T20:30:03.443382+00:00",
   "containerName": "cad-studio-linux-m6",
   "containerId": "e9f787a0a7a0420b68c3ebc5f0c112f5a5465150c06c4e4a39a9cd7eb5b9e38b",
   "purpose": "Reusable isolated local Linux verification environment for active CAD goal",
@@ -31,11 +31,11 @@
   ],
   "reproduction": "acceptance/README.md",
   "evidence": [
-    "verification/programmer/m15-linux-build.log",
-    "verification/m15-linux-combined-tests.log",
-    "verification/m15-linux-desktop.log",
-    "verification/m15-package-parity.log",
-    "verification/m15-linux-webkit-rerun.log"
+    "verification/programmer/m16-linux-build.log",
+    "verification/m16-linux-combined-tests.log",
+    "verification/m16-linux-desktop.log",
+    "verification/m16-package-parity.log",
+    "verification/m16-linux-webkit.log"
   ],
   "limitations": [
     "Local Linux container under Colima virtualization, not physical desktop",
@@ -66,9 +66,9 @@
       "Linux WebKit engine only; native macOS Safari and prior macOS SIGBUS unresolved"
     ],
     "latestFollowup": {
-      "milestone": "M15",
-      "log": "verification/m15-linux-webkit-rerun.log",
-      "scope": "Actual Break first-point override, off-curve projection, exact-center failure/retry, Break at Point and stale-draft success/no-op/failure behavior",
+      "milestone": "M16",
+      "log": "verification/m16-linux-webkit.log",
+      "scope": "Actual two-pointer Mirror axis/preview, keep/erase, coincident-axis failure/retry and Escape",
       "cleanup": "Owned direct preview/browser cleanup exited normally"
     }
   }

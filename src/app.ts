@@ -42,6 +42,7 @@ const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const mirrorErase = html<HTMLInputElement>("mirror-erase");
 const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
 const cornerTrim = html<HTMLInputElement>("corner-trim");
@@ -63,6 +64,7 @@ const toolDefinitions = {
   dimension: ["Dimension", "D", "M4 5v14m16-14v14M4 10h16M7 7l-3 3 3 3m10-6 3 3-3 3"],
   move: ["Move", "M", "M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"],
   copy: ["Copy", "O", "M8 8h12v12H8zM16 8V4H4v12h4"],
+  mirror: ["Mirror", "W", "M12 3v18M4 17V7l5 4zM20 17V7l-5 4z"],
   rotate: ["Rotate", "T", "M19 9a8 8 0 1 0 .5 7M19 4v5h-5"],
   scale: ["Scale", "S", "M5 5h14v14H5zM5 13h6v6M13 11l5-5m-5 0h5v5"],
   trim: ["Trim", "I", "M4 18l11-11m-8 2 2 2m3 3 2 2m3-3V6h-6m-5 9 2 2"],
@@ -154,6 +156,8 @@ function instructions() {
     polyline: count ? `Polyline · ${count} vertices. Add a vertex, or enter “finish” or “close”.` : "Polyline · Specify first vertex.",
     move: !selected.size ? "Move · Select geometry first." : count ? "Move · Specify destination." : "Move · Specify base point, or type “move dX,dY” in Command.",
     copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
+    mirror: !selected.size ? "Mirror · Select geometry first." : count
+      ? "Mirror · Specify the second point of the axis." : "Mirror · Specify the first point of the axis.",
     rotate: !selected.size ? "Rotate · Select geometry first." : count ? "Rotate · Enter degrees counterclockwise, or pick a direction from +X." : "Rotate · Specify base point.",
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
@@ -196,6 +200,8 @@ function setTool(next: Tool, announce = true) {
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
+  html("mirror-settings").hidden = tool !== "mirror";
+  if (tool === "mirror") mirrorErase.checked = false;
   html("break-settings").hidden = tool !== "break";
   html("join-settings").hidden = tool !== "join";
   html("offset-settings").hidden = tool !== "offset";
@@ -359,7 +365,7 @@ function renderPreview() {
   let draft: Shape | undefined;
   if (first && cursor) {
     if (tool === "line") draft = { kind: "line", start: points.at(-1)!, end: cursor };
-    if (tool === "move" || tool === "copy" || tool === "rotate" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
+    if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "mirror" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
     if (tool === "rectangle" && first.x !== cursor.x && first.y !== cursor.y) draft = rectangleShape(first, cursor);
     if (tool === "arc" && !samePoint(first, cursor)) {
       const start = points[1];
@@ -382,6 +388,7 @@ function renderPreview() {
     const node = geometry(draft);
     if (node) {
       node.setAttribute("class", "preview-geometry");
+      if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
       preview.append(node);
     }
   }
@@ -719,6 +726,13 @@ function pointInput(position: Point) {
     const last = points.at(-1);
     if (last && last.x === position.x && last.y === position.y) throw new Error("Polyline has a duplicate vertex.");
     points.push(position);
+  } else if (tool === "mirror") {
+    if (!selected.size) throw new Error("Select geometry to mirror.");
+    if (first) {
+      mirrorSelection(first, position, mirrorErase.checked);
+      return;
+    }
+    points = [position];
   } else if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "scale") {
     if (!selected.size) throw new Error(`Select geometry to ${tool}.`);
     if (first) {
@@ -778,6 +792,18 @@ function editSelection(edit: SelectionEdit) {
   setTool("select", false);
   const status = { copy: "copied", move: "moved", rotate: "rotated", scale: "scaled" };
   message(`Selection ${status[edit.type]}.`);
+}
+
+function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
+  if (!selected.size) throw new Error("Select geometry to mirror.");
+  const copies = [...selected].map(source => erase ? { id: source } : { id: source, newId: id("entity") });
+  const changed = execute({ type: "mirror", copies, axisStart, axisEnd, erase });
+  if (!erase && changed) {
+    selected = new Set(copies.map(copy => copy.newId!));
+    updateSelection();
+  }
+  setTool("select", false);
+  message(changed ? "Selection mirrored." : "The selected geometry is unchanged by this mirror axis.");
 }
 
 function deleteSelection() {
@@ -1068,6 +1094,16 @@ function command(source: string) {
     const operation: CornerOperation = keyword === "fillet" ? { kind: keyword, radius: scalar(tokens[4].value) } :
       { kind: keyword, firstDistance: scalar(tokens[4].value), secondDistance: scalar(tokens[5].value) };
     applyCorner(operation, first, second, trim);
+    return;
+  }
+  if (keyword === "mirror" && tokens.length) {
+    if (tokens.length < 2 || tokens.length > 3 || tokens.some(token => token.quoted)) {
+      throw new Error("Use mirror P1 P2 [keep|erase].");
+    }
+    const mode = tokens[2]?.value.toLowerCase() ?? "keep";
+    if (mode !== "keep" && mode !== "erase") throw new Error("Choose keep or erase for the Mirror source.");
+    const [first, second] = resolvePoints(tokens.slice(0, 2).map(token => token.value));
+    mirrorSelection(first, second, mode === "erase");
     return;
   }
   if (isBreakTool(keyword) && tokens.length) {

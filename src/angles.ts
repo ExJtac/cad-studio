@@ -22,3 +22,9 @@ export function angleComponents(degrees: number): Point {
   }
 }
 
+
+
+export function readableAngle(degrees: number): number {
+  const angle = normalizeAngle(degrees);
+  return angle > 90 && angle <= 270 ? normalizeAngle(angle + 180) : angle;
+}

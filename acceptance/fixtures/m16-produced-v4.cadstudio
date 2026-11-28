@@ -1,0 +1,152 @@
+{
+  "format": "cad-studio",
+  "version": 4,
+  "name": "M16 produced",
+  "units": "in",
+  "activeLayerId": "trade",
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "color": "#b5d9e8",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "trade",
+      "name": "Trade",
+      "color": "#123456",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "entities": [
+    {
+      "id": "line",
+      "layerId": "trade",
+      "kind": "line",
+      "start": {
+        "x": 1,
+        "y": 2
+      },
+      "end": {
+        "x": 3,
+        "y": 4
+      }
+    },
+    {
+      "id": "poly",
+      "layerId": "trade",
+      "kind": "polyline",
+      "vertices": [
+        {
+          "point": {
+            "x": 0,
+            "y": 0
+          },
+          "bulge": 1
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 0
+          },
+          "bulge": -2
+        },
+        {
+          "point": {
+            "x": 20,
+            "y": 0
+          },
+          "bulge": 0.75
+        }
+      ],
+      "closed": false
+    },
+    {
+      "id": "circle",
+      "layerId": "trade",
+      "kind": "circle",
+      "center": {
+        "x": 8,
+        "y": 9
+      },
+      "radius": 2
+    },
+    {
+      "id": "arc",
+      "layerId": "trade",
+      "kind": "arc",
+      "center": {
+        "x": 2,
+        "y": 3
+      },
+      "radius": 5,
+      "startAngle": 350,
+      "sweepAngle": 40
+    },
+    {
+      "id": "text",
+      "layerId": "trade",
+      "kind": "text",
+      "position": {
+        "x": 1,
+        "y": 2
+      },
+      "text": "  Café Ω  ",
+      "height": 1,
+      "rotation": 30,
+      "fontId": "noto-sans-regular-5.3.0"
+    },
+    {
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "x": 3,
+        "y": 4
+      },
+      "placement": {
+        "x": 7,
+        "y": 8
+      },
+      "textHeight": 1,
+      "fontId": "noto-sans-regular-5.3.0",
+      "mode": "linear",
+      "angle": 90,
+      "id": "dim",
+      "layerId": "trade",
+      "kind": "dimension"
+    },
+    {
+      "id": "mirror-poly",
+      "layerId": "trade",
+      "kind": "polyline",
+      "vertices": [
+        {
+          "point": {
+            "x": 0,
+            "y": 0
+          },
+          "bulge": -1
+        },
+        {
+          "point": {
+            "x": -10,
+            "y": 0
+          },
+          "bulge": 2
+        },
+        {
+          "point": {
+            "x": -20,
+            "y": 0
+          },
+          "bulge": -0.75
+        }
+      ],
+      "closed": false
+    }
+  ]
+}

@@ -636,5 +636,41 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m16": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "planar mirror geometry and transactions",
+        "evidence": "verification/mirror-core.log, verification/m16-regression.log, verification/m16-linux-source.log",
+        "details": "10 focused and 155 independent source tests across line, circle, arc, open/closed polyline, text and aligned/linear dimensions; analytic axes, canonical arc reversal, signed/dormant bulges, readable text baseline, dimensions, keep/erase IDs/layers, collisions/locks, double reflection, no-op redo and native roundtrip."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-mirror.log",
+        "details": "ezdxf validates reflected line/layer, canonical arc angles and signed/dormant polyline bulges."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/mirror-browser.log, verification/mirror-firefox.log, verification/m16-linux-webkit.log",
+        "details": "Chrome, Firefox and Linux WebKit actual two-pointer axis and preview, keep/erase, coincident-axis failure/retry, Escape and undo."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m16-desktop.log",
+        "details": "Actual two-pointer mirror and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m16-linux-desktop.log, verification/m16-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual two-pointer mirror and real IPC save/reopen, 155 independent source tests; root test uses --no-sandbox, OS dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Reflected text follows declared CAD Studio readable-baseline policy, not claimed AutoCAD alignment or MIRRTEXT=1",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

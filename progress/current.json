@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:24:39.149921+00:00",
+  "updatedAt": "2026-11-28T20:30:03.443382+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M16 execution slice: planar Mirror",
+  "currentMilestone": "M16 verified: planar Mirror; M17 reusable blocks contract preparation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -124,7 +124,11 @@
     "Review fixed shallow-slice tangential/normal precision budgets and revision-sensitive Break draft invalidation",
     "209 combined tests passed on macOS/Linux arm64;145 independent acceptance tests and independent ezdxf complement-arc check",
     "Chrome/Firefox/Linux WebKit actual override/retry/point split and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match workspace",
-    "Isolated @mlightcad/libredwg-web0.9.5 raw decode and independent ezdxf comparison pass selected geometry in four pinned R2007 fixture pairs; raw default/flag semantics and incomplete omission count documented before integration"
+    "Isolated @mlightcad/libredwg-web0.9.5 raw decode and independent ezdxf comparison pass selected geometry in four pinned R2007 fixture pairs; raw default/flag semantics and incomplete omission count documented before integration",
+    "M16 shared planar Mirror supports all six primitive kinds with retain/erase, signed-curve orientation and readable text baseline policy",
+    "223 combined tests passed on macOS/Linux arm64;155 independent tests and independent ezdxf reflected line/arc/bulges checks",
+    "Chrome/Firefox/Linux WebKit actual two-pointer axis/preview/retry/cancel and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match",
+    "Real M16 v4 producer fixture captured before block schema migration, including six primitive types, units/layers and signed major/dormant curves"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -144,11 +148,12 @@
     "Source-anchored arc overlap/priority follows declared policy without reference-runtime equivalence proof",
     "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
     "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
-    "Break supports current planar line/arc/circle/polylines; unrepresentable shallow child curves may refuse, and closed-polyline traversal is explicit CAD Studio policy without AutoCAD runtime equivalence"
+    "Break supports current planar line/arc/circle/polylines; unrepresentable shallow child curves may refuse, and closed-polyline traversal is explicit CAD Studio policy without AutoCAD runtime equivalence",
+    "Mirror text uses declared readable-baseline policy; full glyph reversal/MIRRTEXT1, block instance mirror and 3D mirror remain pending"
   ],
   "next": [
-    "Implement reviewed M16 planar Mirror with retain/erase source and explicit readable-text policy",
-    "Continue broader 2D editing, blocks/layouts, DWG fidelity, exact3D and platform gaps"
+    "Implement M17 reusable primitive block definitions/instances with atomic redefinition, native v5, shared projection and DXF BLOCK/INSERT exchange",
+    "Continue DWG fidelity, richer drafting/annotations/layouts, exact3D and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -160,7 +165,7 @@
   "lastCheckpoint": "c343224",
   "activeSlice": {
     "id": "M16",
-    "sourceStatus": "implementation_in_progress_not_yet_verified",
+    "sourceStatus": "targeted_verification_passed",
     "contract": [
       "Two distinct finite axis points; UI snapped/typed two-point workflow and preview, CLI mirror P1 P2 [keep|erase]",
       "Keep default adds fresh IDs on source layers; erase replaces in place preserving source IDs/order",
@@ -169,11 +174,6 @@
       "Dimensions reflect origins/placement/linear axis, retain measured values and regenerate readable annotation",
       "Text reflects baseline advance span with readable direction/anchor policy; glyph reversal and exact AutoCAD alignment equivalence pending"
     ],
-    "pendingReview": [
-      "Reflection coordinate precision and shared transform ownership",
-      "Signed curve radius/endpoints/midpoint and reflected dimensions",
-      "Readable text baseline anchor, source identities and no-op behavior",
-      "Independent browser/package/DXF evidence and exact build/test checkpoint"
-    ]
+    "pendingReview": []
   }
 }

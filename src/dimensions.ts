@@ -1,4 +1,4 @@
-import { angleComponents, normalizeAngle } from "./angles.ts";
+import { angleComponents, readableAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 
@@ -84,8 +84,7 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   if (![...line, ...extensions.flat(), ...arrows.flat()].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
     throw new Error("Dimension annotation exceeds the numeric range.");
   }
-  const axisAngle = normalizeAngle(Math.atan2(axis.y, axis.x) * 180 / Math.PI);
-  const rotation = axisAngle > 90 && axisAngle <= 270 ? normalizeAngle(axisAngle + 180) : axisAngle;
+  const rotation = readableAngle(Math.atan2(axis.y, axis.x) * 180 / Math.PI);
   const writingDirection = angleComponents(rotation);
   const above = { x: -writingDirection.y, y: writingDirection.x };
   const labelStyle = {
