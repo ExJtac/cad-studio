@@ -290,5 +290,54 @@
       "WebKit launch SIGBUS on macOS 14.2; cause unresolved",
       "Windows runtime, general CAD parity and production readiness"
     ]
+  },
+  "m8": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "bulge and migration",
+        "evidence": "verification/bulge-test.log, verification/m8-regression.log",
+        "details": "79 independent source tests: signed and major arcs, source traversal, closed two-vertex, dormant terminal, shallow midpoint/quadrant/bounds and rotation, strict v1–v3 migration and v4 schema, selection/snaps, curved trim boundary and offset rejection."
+      },
+      {
+        "area": "independent DXF and raster",
+        "evidence": "verification/external-bulge.log, verification/bulge-render.log",
+        "details": "ezdxf generated and read back signed, major, closing and dormant bulges; Chrome SVG and Poppler PDF independently measured signed semicircle 5 mm sagitta at 254 dpi."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/bulge-browser.log, verification/bulge-firefox.log, verification/m8-browser-regression.log",
+        "details": "Chrome and Firefox Properties active/dormant bulges and undo/redo; prior Chrome M1–M7 workflows passed on v4."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m8-desktop.log",
+        "details": "Actual bulge Properties, real Electron IPC filesystem save/reopen; OS save dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m8-linux-desktop.log, verification/m8-linux-source.log",
+        "details": "Debian 12 arm64 Xvfb: packaged bulge Properties and real IPC save/reopen; 79 independent source tests. Root test uses --no-sandbox, OS dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "shallow quadrant precision",
+        "evidence": "verification/bulge-quadrant-initial.log and verification/bulge-test.log",
+        "details": "Shallow cardinal point drifted from symmetric midpoint; corrected and validated against ±1e-8 and ±1/±2 controls."
+      },
+      {
+        "area": "rotated shallow admission",
+        "evidence": "verification/bulge-rotation-initial.log and verification/bulge-test.log",
+        "details": "Representable rotated shallow segment was rejected; corrected, with midpoint and bounds verified."
+      }
+    ],
+    "unverified": [
+      "Curved polyline Offset is unsupported",
+      "Some shallow drawn curves explicitly refuse Trim/Extend boundary operations when precision is insufficient",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "WebKit launch SIGBUS on macOS 14.2, cause unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

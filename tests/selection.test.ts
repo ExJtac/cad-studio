@@ -3,6 +3,7 @@ import test from "node:test";
 import type { PathCommand } from "fontkit";
 import { History, type Entity, type Point } from "../src/cad.ts";
 import { inkCrosses, selectInRegion } from "../src/selection.ts";
+import { straightPolyline } from "../src/polyline.ts";
 import { CAD_TEXT_FONT } from "../src/typography.ts";
 
 const p = (x: number, y: number): Point => ({ x, y });
@@ -12,7 +13,7 @@ test("crossing selects actual curves and strokes, while window uses tight contai
   const entities: Entity[] = [
     { kind: "circle", center: p(0, 0), radius: 10, id: "circle", layerId: "0" },
     { kind: "arc", center: p(0, 0), radius: 10, startAngle: 350, sweepAngle: 100, id: "arc", layerId: "0" },
-    { kind: "polyline", points: [p(-9, -9), p(9, -9), p(9, 9), p(-9, 9)], closed: true, id: "loop", layerId: "0" },
+    { ...straightPolyline([p(-9, -9), p(9, -9), p(9, 9), p(-9, 9)], true), id: "loop", layerId: "0" },
     { kind: "line", start: p(-12, 12), end: p(12, -12), id: "line", layerId: "0" },
   ];
   history.execute(entities.map(entity => ({ type: "add", entity })));

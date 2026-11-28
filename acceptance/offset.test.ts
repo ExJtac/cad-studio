@@ -1,17 +1,17 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {History,parseDocument,serializeDocument} from '../src/cad.ts';import {offsetGeometry} from '../src/offset.ts';import {writeDxf} from '../src/dxf.ts';import {writeFileSync} from 'node:fs';
 const p=(x:number,y:number)=>({x,y});
-const L={kind:'polyline' as const,closed:false,points:[p(0,0),p(10,0),p(10,10)]};
-const square={kind:'polyline' as const,closed:true,points:[p(0,0),p(10,0),p(10,10),p(0,10)]};
+const L={kind:'polyline' as const,closed:false,vertices:[p(0,0),p(10,0),p(10,10)].map(point=>({point,bulge:0}))};
+const square={kind:'polyline' as const,closed:true,vertices:[p(0,0),p(10,0),p(10,10),p(0,10)].map(point=>({point,bulge:0}))};
 test('open L is a single oriented mitered path on either side',()=>{
- assert.deepEqual(offsetGeometry(L,2,p(5,3)),{kind:'polyline',closed:false,points:[p(0,2),p(8,2),p(8,10)]});
- assert.deepEqual(offsetGeometry(L,2,p(5,-3)),{kind:'polyline',closed:false,points:[p(0,-2),p(12,-2),p(12,10)]});
+ assert.deepEqual(offsetGeometry(L,2,p(5,3)),{kind:'polyline',closed:false,vertices:[p(0,2),p(8,2),p(8,10)].map(point=>({point,bulge:0}))});
+ assert.deepEqual(offsetGeometry(L,2,p(5,-3)),{kind:'polyline',closed:false,vertices:[p(0,-2),p(12,-2),p(12,10)].map(point=>({point,bulge:0}))});
 });
 test('closed square and simple concave polygon preserve direction without collapse',()=>{
- assert.deepEqual(offsetGeometry(square,2,p(5,5)),{kind:'polyline',closed:true,points:[p(2,2),p(8,2),p(8,8),p(2,8)]});
+ assert.deepEqual(offsetGeometry(square,2,p(5,5)),{kind:'polyline',closed:true,vertices:[p(2,2),p(8,2),p(8,8),p(2,8)].map(point=>({point,bulge:0}))});
  assert.throws(()=>offsetGeometry(square,6,p(5,5)));
- const concave={kind:'polyline' as const,closed:true,points:[p(0,0),p(8,0),p(8,3),p(3,3),p(3,8),p(0,8)]};
- assert.deepEqual(offsetGeometry(concave,1,p(1.5,1.5)),{kind:'polyline',closed:true,points:[p(1,1),p(7,1),p(7,2),p(2,2),p(2,7),p(1,7)]});
+ const concave={kind:'polyline' as const,closed:true,vertices:[p(0,0),p(8,0),p(8,3),p(3,3),p(3,8),p(0,8)].map(point=>({point,bulge:0}))};
+ assert.deepEqual(offsetGeometry(concave,1,p(1.5,1.5)),{kind:'polyline',closed:true,vertices:[p(1,1),p(7,1),p(7,2),p(2,2),p(2,7),p(1,7)].map(point=>({point,bulge:0}))});
 });
 test('line, circle, arc offsets retain analytic type and reject degenerate radius',()=>{
  const l={kind:'line' as const,start:p(0,0),end:p(10,0)};
@@ -22,7 +22,7 @@ test('line, circle, arc offsets retain analytic type and reject degenerate radiu
  assert.deepEqual(offsetGeometry(a,2,p(10,0)),{...a,radius:7});
 });
 test('ambiguous, on-stroke, self-crossing and invalid offsets reject',()=>{
- for(const [shape,distance,side] of [[L,0,p(5,3)],[L,2,p(5,0)],[square,2,p(5,0)],[{kind:'polyline',closed:true,points:[p(0,0),p(10,10),p(0,10),p(10,0)]},1,p(5,5)]] as const) assert.throws(()=>offsetGeometry(shape,distance,side));
+ for(const [shape,distance,side] of [[L,0,p(5,3)],[L,2,p(5,0)],[square,2,p(5,0)],[{kind:'polyline',closed:true,vertices:[p(0,0),p(10,10),p(0,10),p(10,0)].map(point=>({point,bulge:0}))},1,p(5,5)]] as const) assert.throws(()=>offsetGeometry(shape,distance,side));
 });
 test('repeated offsets keep source, layer, identities, history and native/DXF facts',()=>{
  const h=new History();h.execute({type:'put-layer',layer:{id:'trade',name:'Trade',color:'#00ff00',visible:true,locked:false}});
@@ -38,7 +38,7 @@ test('locked and hidden source cannot be offset',()=>{
  for(const hidden of [false,true]){const h=new History();h.execute({type:'add',entity:{id:'source',layerId:'0',...L}});h.execute({type:'put-layer',layer:{id:'0',name:'0',color:'#b5d9e8',visible:!hidden,locked:!hidden}});const d=h.document;assert.throws(()=>h.execute({type:'offset',targetId:'source',newId:'new',distance:2,side:p(5,3)}));assert.equal(h.document,d);}
 });
 test('equidistant open segments with conflicting oriented sides reject ambiguity',()=>{
- const shape={kind:'polyline' as const,closed:false,points:[p(0,0),p(10,0),p(12,0),p(12,8),p(-2,8),p(-2,4),p(0,4),p(10,4)]};
+ const shape={kind:'polyline' as const,closed:false,vertices:[p(0,0),p(10,0),p(12,0),p(12,8),p(-2,8),p(-2,4),p(0,4),p(10,4)].map(point=>({point,bulge:0}))};
  assert.throws(()=>offsetGeometry(shape,1,p(5,2)));
 });
 test('offsets cannot silently change requested distance at large coordinates',()=>{

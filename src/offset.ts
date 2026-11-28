@@ -1,8 +1,8 @@
 import { alongAxis, cross, difference, dot, exactDelta, finite, lineFrame, orientation, radialSide, roundoff, type LineFrame } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 import { samePoint } from "./geometry.ts";
+import { polylineSegments, type Polyline } from "./polyline.ts";
 
-type Polyline = Extract<Shape, { kind: "polyline" }>;
 type PathEdge = LineFrame & Readonly<{ index: number; minX: number; maxX: number; minY: number; maxY: number }>;
 
 const normalOf = (axis: Point): Point => ({ x: -axis.y, y: axis.x });
@@ -160,7 +160,11 @@ function joinedPoint(point: Point, previous: LineFrame, next: LineFrame, distanc
 }
 
 function offsetPolyline(target: Polyline, distance: number, pick: Point): Polyline {
-  const { points, closed } = target;
+  const { closed, vertices } = target;
+  const points = vertices.map(vertex => vertex.point);
+  if (polylineSegments(target).some(segment => segment.kind === "arc")) {
+    throw new Error("Offset requires straight polyline segments. Select a straight polyline or a separate arc.");
+  }
   if (points.length < (closed ? 3 : 2)) throw new Error("The source polyline has too few vertices to offset.");
   const original = pathEdges(points, closed);
   requireSimple(original, closed, "The source polyline");
@@ -194,7 +198,7 @@ function offsetPolyline(target: Polyline, distance: number, pick: Point): Polyli
     const nesting = pickedSide === 1 ? closedSide(original, result[0]) : closedSide(output, points[0]);
     if (nesting !== 1 || loopOrientation(result) !== loop) throw new Error("The offset would collapse or invert the polyline loop.");
   }
-  return { kind: "polyline", points: result, closed };
+  return { kind: "polyline", vertices: result.map((point, i) => ({ point, bulge: vertices[i].bulge })), closed };
 }
 
 export function offsetGeometry(target: Shape, distance: number, side: Point): Shape {

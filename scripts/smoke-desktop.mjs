@@ -234,7 +234,30 @@ try {
     distance: document.querySelector('#offset-distance').value,
   })`);
   assert.deepEqual(resultAfterOffset, { message: 'Offset created.', count: offsetSource.count + 1, source: true, distance: '2' });
-  console.log('PASS packaged drafting, window selection, numeric Properties, pointer Trim and Offset, numeric Extend, undo/redo and sandboxed save bridge.');
+  const polylinePosition = await evaluate(`(() => {
+    document.querySelector('[data-testid=tool-select]').click();
+    const input = document.querySelector('#command-input');
+    input.value = 'polyline 80,27 90,27';
+    input.form.requestSubmit();
+    const item = [...document.querySelectorAll('[data-kind=polyline]')].at(-1);
+    const path = item.querySelector('.geometry');
+    const point = path.getPointAtLength(path.getTotalLength() / 2);
+    const global = new DOMPoint(point.x, point.y).matrixTransform(path.getScreenCTM());
+    return { x: global.x, y: global.y, id: item.dataset.entityId };
+  })()`);
+  await click({ x: polylinePosition.x, y: polylinePosition.y });
+  const bulgeResult = await evaluate(`(() => {
+    const vertices = document.querySelector('#edit-vertices');
+    vertices.value = ['80,27 | 1', '90,27 | -0.25'].join(String.fromCharCode(10));
+    vertices.form.requestSubmit();
+    return {
+      arc: document.querySelector('[data-entity-id="${polylinePosition.id}"] .geometry').getAttribute('d'),
+      vertices: document.querySelector('#edit-vertices').value,
+    };
+  })()`);
+  assert.match(bulgeResult.arc, / A 20 20 0 0 0 /);
+  assert.deepEqual(bulgeResult.vertices.split(String.fromCharCode(10)), ['80, 27 | 1', '90, 27 | -0.25']);
+  console.log('PASS packaged drafting, curved polyline Properties, window selection, pointer Trim and Offset, numeric Extend, undo/redo and sandboxed save bridge.');
 } finally {
   socket?.close();
   if (child.pid && child.exitCode === null && child.signalCode === null) {

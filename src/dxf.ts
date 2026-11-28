@@ -10,7 +10,7 @@ const palette: Readonly<Record<number, string>> = {
   1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff",
   5: "#0000ff", 6: "#ff00ff", 7: "#ffffff", 8: "#808080", 9: "#c0c0c0",
 };
-export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, straight LWPOLYLINE and basic TEXT in model space, with supported units and basic layer settings."
+export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, straight or bulged LWPOLYLINE and basic TEXT in model space, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 function scan(source: string): Pair[] {
@@ -93,20 +93,26 @@ function headerValue(groups: Pair[], name: string, code: number): string | undef
 }
 
 function polyline(groups: Pair[]): Shape {
-  const points: Point[] = [];
-  let x: number | undefined;
+  const vertices: { x: number; y?: number; bulge?: number }[] = [];
   for (const [code, raw] of groups) {
     if (code === 10) {
-      if (x !== undefined) throw new Error("DXF polyline vertex is missing Y.");
-      x = value(raw, code);
-    } else if (code === 20) {
-      if (x === undefined) throw new Error("DXF polyline vertex is missing X.");
-      points.push({ x, y: value(raw, code) });
-      x = undefined;
+      vertices.push({ x: value(raw, code) });
+    } else if (code === 20 || code === 42) {
+      const vertex = vertices.at(-1);
+      const field = code === 20 ? "y" : "bulge";
+      if (!vertex || vertex[field] !== undefined) throw new Error(`DXF polyline has misplaced or duplicate vertex group ${code}.`);
+      vertex[field] = value(raw, code);
     }
   }
-  if (x !== undefined || integer(text(groups, 90), 90) !== points.length) throw new Error("DXF polyline vertex count does not match the data.");
-  return { kind: "polyline", points, closed: Boolean(integer(text(groups, 70), 70, 0) & 1) };
+  if (integer(text(groups, 90), 90) !== vertices.length) throw new Error("DXF polyline vertex count does not match the data.");
+  return {
+    kind: "polyline",
+    vertices: vertices.map(({ x, y, bulge }) => {
+      if (y === undefined) throw new Error("DXF polyline vertex is missing Y.");
+      return { point: { x, y }, bulge: bulge ?? 0 };
+    }),
+    closed: Boolean(integer(text(groups, 70), 70, 0) & 1),
+  };
 }
 
 function usesDxfTextCodes(content: string): boolean {
@@ -189,8 +195,8 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       skip(`non-planar ${type} geometry`);
       continue;
     }
-    if (type === "LWPOLYLINE" && groups.some(([code, raw]) => [40, 41, 42, 43].includes(code) && value(raw, code) !== 0)) {
-      skip("LWPOLYLINE with arc bulges or widths");
+    if (type === "LWPOLYLINE" && groups.some(([code, raw]) => [40, 41, 43].includes(code) && value(raw, code) !== 0)) {
+      skip("LWPOLYLINE with widths");
       continue;
     }
     if (type === "LWPOLYLINE" && (integer(text(groups, 70), 70, 0) & ~1)) warnings.add("Polyline linetype flags were omitted.");
@@ -353,8 +359,11 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
       add(100, "AcDbText"); coords(item.position);
       add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 100, "AcDbText", 73, 0);
     } else {
-      add(100, "AcDbPolyline", 90, item.points.length, 70, item.closed ? 1 : 0);
-      for (const point of item.points) coords(point);
+      add(100, "AcDbPolyline", 90, item.vertices.length, 70, item.closed ? 1 : 0);
+      for (const vertex of item.vertices) {
+        coords(vertex.point);
+        if (vertex.bulge !== 0) add(42, vertex.bulge);
+      }
     }
   }
   end();

@@ -12,7 +12,8 @@ test('hand-authored DXF imports known geometry and closure', () => {
   assert.deepEqual(entities.map(e=>e.kind), ['line','circle','polyline']);
   assert.deepEqual(entities[0].kind === 'line' && [entities[0].start, entities[0].end], [{x:-10.5,y:2.25},{x:20,y:32.75}]);
   assert.deepEqual(entities[1].kind === 'circle' && [entities[1].center,entities[1].radius], [{x:5.5,y:-8.25},3.75]);
-  assert.deepEqual(entities[2].kind === 'polyline' && [entities[2].points,entities[2].closed], [[{x:0,y:0},{x:10,y:0},{x:10,y:5}],true]);
+  assert.deepEqual(entities[2].kind === 'polyline' && [entities[2].vertices.map(v=>v.point),entities[2].closed], [[{x:0,y:0},{x:10,y:0},{x:10,y:5}],true]);
+  assert.ok(entities[2].kind==='polyline' && entities[2].vertices.every(v=>v.bulge===0));
   assert.equal(result.document.layers.find(l=>l.id===entities[0].layerId)?.name,'Survey');
 });
 

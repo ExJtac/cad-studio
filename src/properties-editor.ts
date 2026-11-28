@@ -1,5 +1,5 @@
 import { normalizeAngle } from "./angles.ts";
-import { resolvePoint, resolvePoints, scalar } from "./command-input.ts";
+import { resolvePoint, scalar } from "./command-input.ts";
 import { direction } from "./geometry.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
 import { TEXT_LIMIT } from "./typography.ts";
@@ -56,15 +56,25 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
       const textarea = document.createElement("textarea");
       textarea.rows = 4;
       textarea.spellcheck = false;
-      textarea.title = "Enter one vertex per line.";
-      const vertices = addField("vertices", "Vertices, one per line", textarea, item.points.map(displayPoint).join("\n"));
+      textarea.title = "Enter X,Y | bulge on each line. Omit | bulge for a straight segment.";
+      const initialVertices = item.vertices.map(vertex => displayPoint(vertex.point) + (vertex.bulge === 0 ? "" : ` | ${vertex.bulge}`));
+      const vertices = addField("vertices", "Vertices and optional bulge", textarea, initialVertices.join("\n"));
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       const closed = addField("closed", "Closed", checkbox, "");
       closed.checked = item.closed;
       readGeometry = () => {
-        const tokens = vertices.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
-        return { kind: "polyline", points: resolvePoints(tokens, item.points[0]), closed: closed.checked };
+        let previous = item.vertices[0].point;
+        const rows = vertices.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+        const edited = rows.map(row => {
+          const parts = row.split("|");
+          if (parts.length > 2) throw new Error("Enter each vertex as X,Y or X,Y | bulge.");
+          const point = resolvePoint(parts[0], previous);
+          const bulge = parts.length === 2 ? scalar(parts[1].trim()) : 0;
+          previous = point;
+          return { point, bulge };
+        });
+        return { kind: "polyline", vertices: edited, closed: closed.checked };
       };
       break;
     }

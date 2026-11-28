@@ -8,7 +8,7 @@ try{
  await p.mouse.click(box.x+pts[0][0]+5*scale,box.y+pts[0][1]-3*scale);
  const target=resolve('verification/m7-desktop-save.cadstudio');await app.evaluate(({dialog},target)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:target});},target);
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();let d=JSON.parse(await readFile(target,'utf8'));
- assert.equal(d.entities.length,2);assert.deepEqual(d.entities[1].points,[{x:0,y:2},{x:8,y:2},{x:8,y:10}]);assert.notEqual(d.entities[0].id,d.entities[1].id);
+ assert.equal(d.entities.length,2);assert.deepEqual(d.entities[1].vertices.map(v=>v.point),[{x:0,y:2},{x:8,y:2},{x:8,y:10}]);assert.notEqual(d.entities[0].id,d.entities[1].id);
  await p.locator('#new-native').click();await p.locator('#file-input').setInputFiles(target);await p.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();assert.deepEqual(JSON.parse(await readFile(target,'utf8')),d);
  console.log('PASS packaged desktop pointer L offset and real IPC filesystem save/reopen; OS dialog stubbed');
 }finally{await app.close();}

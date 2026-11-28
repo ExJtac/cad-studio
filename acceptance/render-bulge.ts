@@ -1,0 +1,2 @@
+import {writeFileSync} from 'node:fs';import {History} from '../src/cad.ts';import {plotSvg,plotPdf} from '../src/plot.ts';
+for(const [name,bulge] of [['positive',1],['negative',-1]] as const){const h=new History();h.execute({type:'add',entity:{id:'p',layerId:'0',kind:'polyline',closed:false,vertices:[{point:{x:0,y:0},bulge},{point:{x:10,y:0},bulge:0}]}});writeFileSync(`verification/bulge-${name}.svg`,plotSvg(h.document,1));writeFileSync(`verification/bulge-${name}.pdf`,await plotPdf(h.document,1));}

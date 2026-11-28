@@ -1,6 +1,6 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import { bounds, unitMillimetres, visibleEntities, type CadDocument, type Point } from "./cad.ts";
-import { shapeOutline, svgArcPath } from "./geometry.ts";
+import { shapeOutline, svgArcPath, svgCurvePath } from "./geometry.ts";
 import { projectTextPaths } from "./typography.ts";
 
 function plot(document: CadDocument, denominator: number) {
@@ -28,6 +28,11 @@ export function plotSvg(document: CadDocument, denominator: number): string {
       return `<circle cx="${center.x}" cy="${center.y}" r="${outline.radius * scale}"/>`;
     }
     if (outline.kind === "arc") return `<path d="${svgArcPath(position(outline.start), position(outline.end), outline.radius * scale, outline.sweepAngle)}"/>`;
+    if (outline.kind === "curve-path") {
+      const path = svgCurvePath(outline, position, scale);
+      if (!path) throw new Error("Polyline projection exceeds the numeric range.");
+      return `<path d="${path}"/>`;
+    }
     if (outline.kind === "glyphs") {
       const path = projectTextPaths(outline.paths, position);
       if (!path) throw new Error("Text projection exceeds the numeric range.");
@@ -62,6 +67,10 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
       page.drawCircle({ ...position(outline.center), size: outline.radius * scale * pointsPerMm, borderWidth: thickness, borderColor: color });
     } else if (outline.kind === "arc") {
       const path = svgArcPath(svgPosition(outline.start), svgPosition(outline.end), outline.radius * scale * pointsPerMm, outline.sweepAngle);
+      page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
+    } else if (outline.kind === "curve-path") {
+      const path = svgCurvePath(outline, svgPosition, scale * pointsPerMm);
+      if (!path) throw new Error("Polyline projection exceeds the numeric range.");
       page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
     } else if (outline.kind === "glyphs") {
       const path = projectTextPaths(outline.paths, svgPosition);

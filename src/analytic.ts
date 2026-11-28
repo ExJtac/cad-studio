@@ -77,3 +77,11 @@ export function radialSide(center: Point, radius: number, point: Point): -1 | 0 
   const comparison = arm.x ** 2n + arm.y ** 2n - lattice(radius) ** 2n;
   return comparison === 0n ? 0 : comparison > 0n ? 1 : -1;
 }
+
+export function midpoint(a: Point, b: Point): Point {
+  const half = (start: number, end: number) => {
+    const delta = end - start;
+    return Number.isFinite(delta) ? start + delta / 2 : start / 2 + end / 2;
+  };
+  return { x: half(a.x, b.x), y: half(a.y, b.y) };
+}

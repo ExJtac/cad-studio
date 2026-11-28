@@ -5,10 +5,10 @@ import { parseDocument, serializeDocument } from '../src/cad.ts';
 const source=readFileSync('acceptance/fixtures/m1-v1.cadstudio','utf8');
 test('actual M1 v1 file migrates rectangle preserving geometry, IDs, layers and units',()=>{
  const d=parseDocument(source);
- assert.equal(d.version,3); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
+ assert.equal(d.version,4); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
  assert.deepEqual(d.layers[1],{id:'survey',name:'Survey',color:'#12ab34',visible:true,locked:false});
  assert.deepEqual(d.entities,[
-  {id:'rect-1',layerId:'survey',kind:'polyline',closed:true,points:[{x:-2.5,y:1.25},{x:4.75,y:1.25},{x:4.75,y:3.5},{x:-2.5,y:3.5}]},
+  {id:'rect-1',layerId:'survey',kind:'polyline',closed:true,vertices:[{x:-2.5,y:1.25},{x:4.75,y:1.25},{x:4.75,y:3.5},{x:-2.5,y:3.5}].map(point=>({point,bulge:0}))},
   {id:'line-1',layerId:'survey',kind:'line',start:{x:-8,y:0},end:{x:9.5,y:12}},
   {id:'circle-1',layerId:'survey',kind:'circle',center:{x:3,y:-6},radius:1.5}
  ]);

@@ -69,9 +69,9 @@
     {
       "id": "draw.polyline-arcs",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
-      "requirement": "Preserve mixed arc and straight segments, signed bulges, and variable widths.",
+      "status": "partial",
+      "verification": "some_subcases_tested",
+      "requirement": "Preserve ordered mixed straight/circular segments, signed bulges, closure and dormant terminal bulge. Width behavior is tracked separately under draw.polyline-widths.",
       "referenceCommands": [
         {
           "name": "PLINE",
@@ -79,7 +79,13 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "verification/m8-regression.log",
+        "verification/external-bulge.log",
+        "verification/bulge-render.log"
+      ],
+      "implementedScope": "Native v4 ordered point/bulge vertices preserve signed minor/major/closing and dormant terminal arcs. Numeric Properties and DXF can create/edit mixed curves; shared chord-relative geometry feeds bounds, snapping, selection and vector output. Small-arc rotation and cardinal extrema verified. Interactive tangent/angle/radius construction, width behavior and active curved-polyline Offset remain separate gaps."
     },
     {
       "id": "draw.circle",
@@ -556,7 +562,7 @@
         "acceptance/trim-browser.mjs",
         "acceptance/external_trim.py"
       ],
-      "implementedScope": "Planar Standard-style finite boundaries (line/circle/arc/straight polyline edges); line/arc trim and extension, circle-to-arc trim, picked intervals and split identity, atomic history and explicit failures. Polyline targets, Quick mode, extrapolation and 3D projection remain pending."
+      "implementedScope": "Planar Standard-style finite line/circle/arc and straight or curved polyline boundaries; line/arc trim and extension, circle-to-arc trim, picked intervals and split identity with atomic history. Unresolved canonical curved-boundary precision refuses explicitly while the source remains drawable. Polyline targets, Quick mode, extrapolation and 3D projection remain pending."
     },
     {
       "id": "edit.offset",
@@ -583,17 +589,17 @@
       "milestone": "M2",
       "status": "planned",
       "verification": "not_verified",
-      "requirement": "Construct tangent fillets/chamfers and optionally trim originals transactionally.",
+      "requirement": "Construct picked-side 2D tangent fillets/chamfers with explicit Trim/No Trim, zero-size corners and atomic identity/history. Same-layer inputs place new geometry there; otherwise use current layer. General curved input combinations remain distinct coverage.",
       "referenceCommands": [
         {
           "name": "FILLET",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-64F8B700-23B3-4BD6-8C03-66121AA13E8F.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "CHAMFER",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1DCF991-90A7-4DB0-96FC-BDA3FB76337C.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         }
       ],
       "acceptanceEvidence": []
@@ -1090,7 +1096,8 @@
         "acceptance/browser.mjs",
         "acceptance/desktop.mjs"
       ],
-      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity.",
+      "implementedScope": "Strict native v4 document with ordered point/bulge vertices. Real v1/v2/v3 producer fixtures migrate preserving identities, units, source geometry and text/dimension facts. Unsupported versions/fields reject before replacement."
     },
     {
       "id": "files.recovery",
@@ -1132,7 +1139,8 @@
       ],
       "acceptanceEvidence": [
         "verification/status.json"
-      ]
+      ],
+      "implementedScope": "Planar LINE, CIRCLE, ARC, straight/bulged LWPOLYLINE and supported baseline-left TEXT with units/basic layers. Per-vertex signed bulges retain major, closing and dormant terminal facts. Nonzero widths, nonplanar records, unsupported text controls and dimensions are reported omissions; broad DXF fidelity remains pending."
     },
     {
       "id": "files.dxf-full",
@@ -2086,7 +2094,127 @@
         "verification/m7-regression.log"
       ],
       "implementedScope": "Projected support-line intersections for simple straight polyline miter joins. Circular fillet and chamfer joins remain pending."
+    },
+    {
+      "id": "draw.polyline-construction",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Interactive line/arc switching, tangent continuation, arc angle/center/radius/direction/three-point construction, segment length, Close and segment Undo. Numeric bulge editing alone does not fulfill these workflows.",
+      "referenceCommands": [
+        {
+          "name": "PLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.polyline-widths",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Per-segment start/end widths and half-width entry, tapered segments and documented join behavior, with centerline source geometry retained. Subsequent width defaults follow explicit state.",
+      "referenceCommands": [
+        {
+          "name": "PLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "appearance.polyline-pattern",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Linetype generation can restart at each vertex or continue across vertices; distinguish defaults for new polylines from per-entity changes to existing geometry.",
+      "referenceCommands": [
+        {
+          "name": "PLINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.polyline-conversion",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Explicitly convert lines/arcs/splines into polylines, with source retention choice and bounded spline approximation precision. Distinguish exact circular conversion from spline approximation.",
+      "referenceCommands": [
+        {
+          "name": "PEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0C422AA9-23DD-4650-AD66-68E9D7989E3F.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.fillet-polyline",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Polyline fillets retain single-entity segments, process eligible corners, and report skipped short edges. Existing intervening curve replacement and No Trim behavior need distinct tests.",
+      "referenceCommands": [
+        {
+          "name": "FILLET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-64F8B700-23B3-4BD6-8C03-66121AA13E8F.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.chamfer-methods",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Chamfers support ordered distance pairs and distance/angle construction; object selection order determines parameter assignment. Zero-distance corner and Trim/No Trim behavior are explicit.",
+      "referenceCommands": [
+        {
+          "name": "CHAMFER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1DCF991-90A7-4DB0-96FC-BDA3FB76337C.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.edge-fillets",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Kernel-backed solid/surface edge fillets, tangent chains, face loops, equal-radius corner blends and expression-driven radii. Validate topology and affected-face identity.",
+      "referenceCommands": [
+        {
+          "name": "FILLET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-64F8B700-23B3-4BD6-8C03-66121AA13E8F.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "model.edge-chamfers",
+      "milestone": "M4",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Kernel-backed solid/surface chamfers with explicit base face, ordered distances, edge/loop selection and expressions. Validate topology and affected-face identity.",
+      "referenceCommands": [
+        {
+          "name": "CHAMFER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1DCF991-90A7-4DB0-96FC-BDA3FB76337C.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T18:49:09.374578+00:00"
+  "reviewedAt": "2026-11-28T18:57:04.937280+00:00"
 }

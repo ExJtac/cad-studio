@@ -1,5 +1,7 @@
 import type { Point } from "./cad.ts";
 
+export const cardinalAngles = [0, 90, 180, 270] as const;
+
 export function normalizeAngle(degrees: number): number {
   const remainder = degrees % 360;
   const angle = remainder < 0 ? remainder + 360 : remainder;

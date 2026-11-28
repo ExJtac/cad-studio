@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { History, type Point, type Shape } from "../src/cad.ts";
+import { straightPolyline } from "../src/polyline.ts";
 import { offsetGeometry } from "../src/offset.ts";
 
 const p = (x: number, y: number): Point => ({ x, y });
 const line = (x: number, y: number, x2: number, y2: number) => ({ kind: "line", start: p(x, y), end: p(x2, y2) } as const);
-const polyline = (pairs: readonly (readonly [number, number])[], closed: boolean) => ({
-  kind: "polyline", points: pairs.map(([x, y]) => p(x, y)), closed,
-} as const);
+const polyline = (pairs: readonly (readonly [number, number])[], closed: boolean) =>
+  straightPolyline(pairs.map(([x, y]) => p(x, y)), closed);
 const square = polyline([[0, 0], [10, 0], [10, 10], [0, 10]], true);
 
 test("analytic OFFSET retains direction or angles and distinguishes exact and near radial side picks", () => {
@@ -33,7 +33,7 @@ test("open and closed polylines get one directional mitered path with preserved 
   assert.deepEqual(offsetGeometry(open, 2, p(4, -3)), polyline([[0, -2], [12, -2], [12, 10]], false));
   assert.deepEqual(offsetGeometry(square, 2, p(5, 5)), polyline([[2, 2], [8, 2], [8, 8], [2, 8]], true));
   assert.deepEqual(offsetGeometry(square, 2, p(10, 11)), polyline([[-2, -2], [12, -2], [12, 12], [-2, 12]], true));
-  const reversed = { ...square, points: [...square.points].reverse() };
+  const reversed = { ...square, vertices: [...square.vertices].reverse() };
   assert.deepEqual(offsetGeometry(reversed, 2, p(5, 5)), polyline([[2, 8], [8, 8], [8, 2], [2, 2]], true));
   const collinear = polyline([[0, 0], [5, 0], [10, 0]], false);
   assert.deepEqual(offsetGeometry(collinear, 2, p(2, 10)), polyline([[0, 2], [5, 2], [10, 2]], false));

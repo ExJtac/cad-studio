@@ -30,7 +30,7 @@ test('physical unit reinterpretation affects plotted size', () => {
 
 test('unrepresentable span is rejected instead of producing invalid output', async () => {
   const h = new History();
-  h.execute({type:'add',entity:{id:'p',layerId:'0',kind:'polyline',closed:false,points:[{x:-1e308,y:0},{x:1e308,y:1}]}});
+  h.execute({type:'add',entity:{id:'p',layerId:'0',kind:'polyline',closed:false,vertices:[{x:-1e308,y:0},{x:1e308,y:1}].map(point=>({point,bulge:0}))}});
   assert.throws(() => plotSvg(h.document,1), /numeric range/);
   await assert.rejects(plotPdf(h.document,1), /numeric range/);
 });

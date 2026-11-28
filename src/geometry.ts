@@ -1,7 +1,9 @@
 import type { Point, Shape } from "./cad.ts";
-import { angleComponents, normalizeAngle } from "./angles.ts";
+import { midpoint } from "./analytic.ts";
+import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import { layoutText } from "./typography.ts";
 import { dimensionLayout } from "./dimensions.ts";
+import { polylineArcQuadrants, polylineSegments, straightPolyline, type PolylineSegment } from "./polyline.ts";
 
 export type Arc = Extract<Shape, { kind: "arc" }>;
 
@@ -22,18 +24,13 @@ export function arcFromAngles(center: Point, radius: number, start: number, end:
 
 export function rectangleShape(start: Point, end: Point): Extract<Shape, { kind: "polyline" }> {
   if (start.x === end.x || start.y === end.y) throw new Error("Degenerate rectangle.");
-  return {
-    kind: "polyline", closed: true,
-    points: [start, { x: end.x, y: start.y }, end, { x: start.x, y: end.y }],
-  };
+  return straightPolyline([start, { x: end.x, y: start.y }, end, { x: start.x, y: end.y }], true);
 }
 
 function pointOnCircle(center: Point, radius: number, angle: number): Point {
   const direction = angleComponents(angle);
   return { x: center.x + radius * direction.x, y: center.y + radius * direction.y };
 }
-
-const quadrants = [0, 90, 180, 270];
 
 export function arcEndAngle({ startAngle, sweepAngle }: Arc): number {
   return normalizeAngle(startAngle + sweepAngle);
@@ -48,7 +45,7 @@ export function includesArcAngle(arc: Arc, angle: number): boolean {
 }
 
 function quadrantPositions(shape: Extract<Shape, { kind: "arc" | "circle" }>): readonly Point[] {
-  return quadrants.filter(angle => shape.kind !== "arc" || includesArcAngle(shape, angle))
+  return cardinalAngles.filter(angle => shape.kind !== "arc" || includesArcAngle(shape, angle))
     .map(angle => pointOnCircle(shape.center, shape.radius, angle));
 }
 
@@ -60,12 +57,18 @@ export type OutlinePrimitive =
   | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean; filled?: true }>
   | Extract<Shape, { kind: "circle" }>
   | (Arc & Readonly<{ start: Point; end: Point }>)
-  | Readonly<{ kind: "glyphs"; paths: ReturnType<typeof layoutText>["paths"] }>;
+  | Readonly<{ kind: "glyphs"; paths: ReturnType<typeof layoutText>["paths"] }>
+  | Readonly<{ kind: "curve-path"; segments: readonly PolylineSegment[]; closed: boolean }>;
 
 export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
   switch (shape.kind) {
     case "line": return [{ kind: "path", points: [shape.start, shape.end], closed: false }];
-    case "polyline": return [{ kind: "path", points: shape.points, closed: shape.closed }];
+    case "polyline": {
+      const segments = polylineSegments(shape);
+      return segments.some(segment => segment.kind === "arc")
+        ? [{ kind: "curve-path", segments, closed: shape.closed }]
+        : [{ kind: "path", points: shape.vertices.map(vertex => vertex.point), closed: shape.closed }];
+    }
     case "circle": return [shape];
     case "text": return [{ kind: "glyphs", paths: layoutText(shape).paths }];
     case "arc": {
@@ -86,7 +89,10 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
 export function extentPoints(shape: Shape): readonly Point[] {
   switch (shape.kind) {
     case "line": return [shape.start, shape.end];
-    case "polyline": return shape.points;
+    case "polyline": return [
+      ...shape.vertices.map(vertex => vertex.point),
+      ...polylineSegments(shape).flatMap(segment => segment.kind === "arc" ? polylineArcQuadrants(segment).map(item => item.point) : []),
+    ];
     case "text": {
       const { min, max } = layoutText(shape);
       return [min, max];
@@ -107,24 +113,20 @@ export const snapModeLabels: Readonly<Record<SnapMode, string>> = {
   endpoint: "Endpoint", midpoint: "Midpoint", center: "Center", quadrant: "Quadrant", insertion: "Insertion", node: "Node",
 };
 
-function midpoint(a: Point, b: Point): Point {
-  const half = (start: number, end: number) => {
-    const delta = end - start;
-    return Number.isFinite(delta) ? start + delta / 2 : start / 2 + end / 2;
-  };
-  return { x: half(a.x, b.x), y: half(a.y, b.y) };
-}
-
 export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
   const candidates = (mode: SnapMode, points: readonly Point[]): SnapCandidate[] => points.map(point => ({ mode, point }));
   switch (shape.kind) {
     case "line":
       return [...candidates("endpoint", [shape.start, shape.end]), { mode: "midpoint", point: midpoint(shape.start, shape.end) }];
     case "polyline": {
-      const target = candidates("endpoint", shape.points);
-      const segments = shape.closed ? shape.points.length : shape.points.length - 1;
-      for (let index = 0; index < segments; index++) {
-        target.push({ mode: "midpoint", point: midpoint(shape.points[index], shape.points[(index + 1) % shape.points.length]) });
+      const target = candidates("endpoint", shape.vertices.map(vertex => vertex.point));
+      for (const segment of polylineSegments(shape)) {
+        if (segment.kind === "line") {
+          target.push({ mode: "midpoint", point: midpoint(segment.start, segment.end) });
+        } else {
+          target.push({ mode: "midpoint", point: segment.midpoint }, { mode: "center", point: segment.arc.center });
+          target.push(...candidates("quadrant", polylineArcQuadrants(segment).map(item => item.point)));
+        }
       }
       return target;
     }
@@ -144,6 +146,31 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
   }
 }
 
+function svgArcCommand(end: Point, radius: number, signedSweep: number): string {
+  return `A ${radius} ${radius} 0 ${Math.abs(signedSweep) > 180 ? 1 : 0} ${signedSweep > 0 ? 0 : 1} ${end.x} ${end.y}`;
+}
+
 export function svgArcPath(start: Point, end: Point, radius: number, sweepAngle: number): string {
-  return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${sweepAngle > 180 ? 1 : 0} 0 ${end.x} ${end.y}`;
+  return `M ${start.x} ${start.y} ${svgArcCommand(end, radius, sweepAngle)}`;
+}
+
+export function svgCurvePath(
+  outline: Extract<OutlinePrimitive, { kind: "curve-path" }>, project: (point: Point) => Point, scale: number,
+): string | undefined {
+  const first = project(outline.segments[0].start);
+  if (![first.x, first.y].every(Number.isFinite)) return;
+  const commands = [`M ${first.x} ${first.y}`];
+  for (const segment of outline.segments) {
+    const last = project(segment.end);
+    if (![last.x, last.y].every(Number.isFinite)) return;
+    if (segment.kind === "line") {
+      commands.push(`L ${last.x} ${last.y}`);
+    } else {
+      const r = segment.arc.radius * scale;
+      if (!Number.isFinite(r) || r <= 0) return;
+      commands.push(svgArcCommand(last, r, Math.sign(segment.bulge) * segment.arc.sweepAngle));
+    }
+  }
+  if (outline.closed) commands.push("Z");
+  return commands.join(" ");
 }

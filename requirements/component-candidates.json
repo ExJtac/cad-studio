@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T18:43:31.985035+00:00",
+  "reviewedAt": "2026-11-28T18:59:18.394535+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -26,15 +26,56 @@
       "component": "OpenCascade.js",
       "purpose": "Candidate WebAssembly bindings for OCCT",
       "source": "https://github.com/donalffons/opencascade.js",
-      "candidateVersion": null,
+      "candidateVersion": "1.1.1 (latest tag); 2.0.0-beta.b5ff984 (beta tag), evaluation pending",
       "remainingChecks": [
-        "Resolve maintained release and bundled OCCT version",
-        "Compare binding coverage and maintenance with custom narrow bindings",
-        "Identify upstream modifications and license files",
-        "Measure startup size, complete task latency and retained WASM memory",
-        "Do not assume compatibility with OCCT 8.0.2"
+        "Verify bundled OCCT and bindings in exact npm artifacts; do not equate npm latest with current OCCT",
+        "Compare maintained bindings/forks and narrow custom build against current OCCT",
+        "Pin complete source/build recipe, upstream patches and full licenses",
+        "Test same kernel operations under browser worker and desktop, including memory ownership and cancellation",
+        "Measure complete-task startup/download and retained WASM memory only at integration evaluation",
+        "Test topology validity, analytic volume/area and independent STEP roundtrip"
       ],
-      "integrationStatus": "research_only_not_integrated"
+      "integrationStatus": "research_only_not_integrated",
+      "registrySource": "https://registry.npmjs.org/opencascade.js",
+      "versionObservation": {
+        "latestTag": "1.1.1",
+        "latestPublishedAt": "2020-09-27T06:39:09.279Z",
+        "betaTag": "2.0.0-beta.b5ff984",
+        "betaPublishedAt": "2023-03-23T11:48:50.674Z",
+        "upstreamCommit": "5ff2b750ba4b9a9fdfbff8842712cbb562e78ce7",
+        "upstreamDockerfile": "https://github.com/donalffons/opencascade.js/blob/5ff2b750ba4b9a9fdfbff8842712cbb562e78ce7/Dockerfile",
+        "upstreamBuildOCCTCommit": "bb368e271e24f63078129283148ce83db6b9670a",
+        "upstreamBuildOCCTVersion": "7.6.2 (Standard_Version.hxx at pinned upstream build commit)",
+        "upstreamEmscriptenImage": "emscripten/emsdk:3.1.14",
+        "scope": "Source build recipe metadata inspected; this does not establish bundled version or behavior of npm artifacts."
+      },
+      "documentedLicense": "LGPL-2.1-only in npm/package metadata; full artifact notices and OCCT exception review pending",
+      "researchEvidence": [
+        {
+          "path": "verification/research/occt-ocjs-version.log",
+          "sha256": "d0bd77890e1f18b14a096da1d92dfaf0a4086a1e3527d8008d65daedaf498559"
+        },
+        {
+          "path": "verification/research/ocjs-dockerfile.log",
+          "sha256": "e135df28a4180dc2e46086d2d4a10e59ca4719a426c93ec1ac45c287fcb8d2df"
+        },
+        {
+          "path": "verification/research/ocjs-head.log",
+          "sha256": "e0ca1e13eef9667fe0a292a7de1466f90a544bcc79cf618f074d1d966c8f3276"
+        },
+        {
+          "path": "verification/research/ocjs-npm.log",
+          "sha256": "ac4aa64490712517e473016ae2d6d853b06746e495e3b4bb920add7d813e83eb"
+        },
+        {
+          "path": "verification/research/ocjs-package.log",
+          "sha256": "2095d5bc427c831b48c02f34fcae5e0690a3f6c616c1bbbd4b1889d1510b26cc"
+        },
+        {
+          "path": "verification/research/ocjs-registry.log",
+          "sha256": "d5899864b4ab1ca7ffdb6020da194c4914d887271e148c9c5eb2cc29965a2944"
+        }
+      ]
     },
     {
       "component": "LibreDWG",

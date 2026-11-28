@@ -51,7 +51,7 @@ test('curved glyph exact top tangent intersects and outward gap excludes',()=>{
  assert.deepEqual(r(h,[4,top+0.001],[7,top+1],'crossing'),[]);
 });
 test('closed unfilled polyline does not select a box in its interior',()=>{
- const h=new History();h.execute({type:'add',entity:{id:'p',layerId:'0',kind:'polyline',closed:true,points:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}});
+ const h=new History();h.execute({type:'add',entity:{id:'p',layerId:'0',kind:'polyline',closed:true,vertices:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}].map(point=>({point,bulge:0}))}});
  assert.deepEqual(r(h,[4,4],[6,6],'crossing'),[]);
  assert.deepEqual(r(h,[-1,4],[1,6],'crossing'),['p']);
 });

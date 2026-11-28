@@ -3,7 +3,7 @@ import {
   History, bounds, createDocument, parseDocument, serializeDocument,
   snapCandidates, unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
-import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
+import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
@@ -12,6 +12,7 @@ import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from 
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
+import { straightPolyline } from "./polyline.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number> = {}) => {
@@ -210,6 +211,10 @@ function projectPrimitive(shape: OutlinePrimitive): SVGElement | undefined {
     if (![start.x, start.y, end.x, end.y, radius].every(Number.isFinite) || radius <= 0) return;
     return svg("path", { d: svgArcPath(start, end, radius, shape.sweepAngle) });
   }
+  if (shape.kind === "curve-path") {
+    const path = svgCurvePath(shape, toScreen, scale);
+    return path ? svg("path", { d: path }) : undefined;
+  }
   if (shape.kind === "glyphs") {
     const path = projectTextPaths(shape.paths, toScreen);
     return path ? svg("path", { d: path, "data-filled": "" }) : undefined;
@@ -295,7 +300,7 @@ function renderPreview() {
         : { kind: "line", start: first, end: cursor };
     }
     if (tool === "circle") draft = { kind: "circle", center: first, radius: distance(first, cursor) };
-    if (tool === "polyline") draft = { kind: "polyline", points: [...points, cursor], closed: false };
+    if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
   preview.replaceChildren();
   if (draft) {
@@ -369,7 +374,7 @@ function renderProperties() {
     pairs.set("Measurement", `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
   } else if (item.kind === "polyline") {
-    pairs.set("Vertex count", String(item.points.length));
+    pairs.set("Vertex count", String(item.vertices.length));
   }
   const list = document.createElement("dl");
   for (const [label, value] of pairs) {
@@ -587,7 +592,7 @@ function createLines(vertices: readonly Point[], closed: boolean) {
 }
 
 function finishPolyline(closed: boolean) {
-  appendShape({ kind: "polyline", points, closed });
+  appendShape(straightPolyline(points, closed));
   points = [];
   renderViewport();
   message(closed ? "Closed polyline created." : "Polyline created.");
@@ -835,7 +840,7 @@ function command(source: string) {
     const closed = args.at(-1)?.toLowerCase() === "close";
     const vertices = resolvePoints(closed ? args.slice(0, -1) : args, reference);
     if (keyword === "line") createLines(vertices, closed);
-    else appendShape({ kind: "polyline", points: vertices, closed });
+    else appendShape(straightPolyline(vertices, closed));
   } else if (keyword === "rectangle" && args.length === 2) {
     const [start, end] = resolvePoints(args, reference);
     appendShape(rectangleShape(start, end));
@@ -895,7 +900,7 @@ function addSample() {
   const shapes: (Shape & { layerId: string })[] = [
     { ...rectangleShape({ x: 0, y: 0 }, { x: 160, y: 100 }), layerId: "0" },
     { ...rectangleShape({ x: 7, y: 7 }, { x: 153, y: 93 }), layerId: "0" },
-    { kind: "polyline", points: [{ x: 45, y: 29 }, { x: 115, y: 29 }, { x: 126, y: 40 }, { x: 126, y: 60 }, { x: 115, y: 71 }, { x: 45, y: 71 }, { x: 34, y: 60 }, { x: 34, y: 40 }], closed: true, layerId: layer.id },
+    { ...straightPolyline([{ x: 45, y: 29 }, { x: 115, y: 29 }, { x: 126, y: 40 }, { x: 126, y: 60 }, { x: 115, y: 71 }, { x: 45, y: 71 }, { x: 34, y: 60 }, { x: 34, y: 40 }], true), layerId: layer.id },
     ...[[22, 22], [22, 78], [138, 22], [138, 78]].map(([x, y]): Shape & { layerId: string } => ({ kind: "circle", center: { x, y }, radius: 6.5, layerId: layer.id })),
   ];
   example.execute([{ type: "put-layer", layer }, ...shapes.map((item, i): CadCommand => ({

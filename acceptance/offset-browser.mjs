@@ -8,7 +8,7 @@ const browser=await launchBrowser();try{
  poly=p.locator('[data-kind="polyline"] .geometry').first();pts=(await poly.getAttribute('points')).split(' ').map(v=>v.split(',').map(Number));box=await p.locator('#drawing').boundingBox();let scale=(pts[1][0]-pts[0][0])/10;
  await p.mouse.click(box.x+pts[0][0]+5*scale,box.y+pts[0][1]-3*scale);console.log('first',await p.locator('#status').innerText());await p.mouse.click(box.x+pts[0][0]+5*scale,box.y+pts[0][1]+3*scale);console.log('second',await p.locator('#status').innerText());
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();const d=JSON.parse(await p.evaluate(()=>window.testSaved));
- assert.equal(d.entities.length,3);assert.deepEqual(d.entities[0].points,[{x:0,y:0},{x:10,y:0},{x:10,y:10}]);
- assert.ok(d.entities.some(e=>JSON.stringify(e.points)===JSON.stringify([{x:0,y:2},{x:8,y:2},{x:8,y:10}])));assert.ok(d.entities.some(e=>JSON.stringify(e.points)===JSON.stringify([{x:0,y:-2},{x:12,y:-2},{x:12,y:10}])));
+ assert.equal(d.entities.length,3);assert.deepEqual(d.entities[0].vertices.map(v=>v.point),[{x:0,y:0},{x:10,y:0},{x:10,y:10}]);
+ assert.ok(d.entities.some(e=>JSON.stringify(e.vertices?.map(v=>v.point))===JSON.stringify([{x:0,y:2},{x:8,y:2},{x:8,y:10}])));assert.ok(d.entities.some(e=>JSON.stringify(e.vertices?.map(v=>v.point))===JSON.stringify([{x:0,y:-2},{x:12,y:-2},{x:12,y:10}])));
  assert.equal(new Set(d.entities.map(e=>e.id)).size,3);console.log('PASS pointer offset repeated left/right, source retained and unique IDs');await ctx.close();
 }finally{await browser.close();}

@@ -2,6 +2,7 @@ import { normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, includesArcAngle, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
 import { alongAxis, cross, difference, dot, exactDelta, finite, lattice, latticeLength, lineFrame, roundoff, type LineFrame } from "./analytic.ts";
+import { intersectionArc, polylineSegments } from "./polyline.ts";
 
 type Line = Extract<Shape, { kind: "line" }>;
 type Arc = Extract<Shape, { kind: "arc" }>;
@@ -143,15 +144,11 @@ function boundariesOf(inputs: readonly Shape[]): readonly Boundary[] {
       case "circle":
         result.push(shape);
         break;
-      case "polyline": {
-        const segments = shape.closed ? shape.points.length : shape.points.length - 1;
-        for (let index = 0; index < segments; index++) {
-          result.push({ kind: "line", start: shape.points[index], end: shape.points[(index + 1) % shape.points.length] });
-        }
+      case "polyline":
+        for (const segment of polylineSegments(shape)) result.push(segment.kind === "arc" ? intersectionArc(segment) : segment);
         break;
-      }
       default:
-        throw new Error("Use lines, arcs, circles or straight polylines as boundaries.");
+        throw new Error("Use lines, arcs, circles or polylines as boundaries.");
     }
   }
   return result;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-28T18:55:59.659086+00:00",
+  "verifiedAt": "2026-11-28T19:09:01.785403+00:00",
   "containerName": "cad-studio-linux-m6",
   "containerId": "e9f787a0a7a0420b68c3ebc5f0c112f5a5465150c06c4e4a39a9cd7eb5b9e38b",
   "purpose": "Reusable isolated local Linux verification environment for active CAD goal",
@@ -31,10 +31,10 @@
   ],
   "reproduction": "acceptance/README.md",
   "evidence": [
-    "verification/programmer/m7-linux-build.log",
-    "verification/m7-linux-combined-tests.log",
-    "verification/m7-linux-desktop.log",
-    "verification/m7-package-parity.log"
+    "verification/programmer/m8-linux-build.log",
+    "verification/m8-linux-combined-tests.log",
+    "verification/m8-linux-desktop.log",
+    "verification/m8-package-parity.log"
   ],
   "limitations": [
     "Local Linux container under Colima virtualization, not physical desktop",

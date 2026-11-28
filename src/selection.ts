@@ -2,11 +2,14 @@ import { Bezier } from "bezier-js";
 import type { Path } from "fontkit";
 import { bounds, visibleEntities, type CadDocument, type Point } from "./cad.ts";
 import { direction, includesArcAngle, samePoint, shapeOutline, type OutlinePrimitive } from "./geometry.ts";
+import { polylineArcPoint, polylineArcQuadrants, type CurvedPolylineSegment } from "./polyline.ts";
 
 export type RegionSelectionMode = "window" | "crossing";
 type Box = NonNullable<ReturnType<typeof bounds>>;
 type Axis = "x" | "y";
 type Interval = readonly [number, number];
+type SampleCurve = (parameter: number) => Point;
+type AxisStops = Readonly<Record<Axis, readonly number[]>>;
 type Edge = { kind: "line"; start: Point; end: Point } | { kind: "bezier"; curve: Bezier };
 
 const axes: readonly Axis[] = ["x", "y"];
@@ -122,9 +125,9 @@ function monotoneStops(curve: Bezier): { x: number[]; y: number[] } {
   return { x: stops("x"), y: stops("y") };
 }
 
-function pointAtAxis(curve: Bezier, axis: Axis, value: number, start: number, end: number): Point {
-  const a = curve.get(start);
-  const b = curve.get(end);
+function pointAtAxis(sample: SampleCurve, axis: Axis, value: number, start: number, end: number): Point {
+  const a = sample(start);
+  const b = sample(end);
   if (value === a[axis]) return a;
   if (value === b[axis]) return b;
   const increasing = b[axis] > a[axis];
@@ -132,16 +135,18 @@ function pointAtAxis(curve: Bezier, axis: Axis, value: number, start: number, en
   for (let iteration = 0; iteration < 54; iteration++) {
     const middle = (start + end) / 2;
     if (middle === start || middle === end) break;
-    const p = curve.get(middle);
+    const p = sample(middle);
     if (p[axis] === value) return p;
     if ((p[axis] < value) === increasing) start = middle;
     else end = middle;
   }
-  return curve.get((start + end) / 2);
+  return sample((start + end) / 2);
 }
 
-function bezierCrosses(box: Box, curve: Bezier, stops: ReturnType<typeof monotoneStops>): boolean {
-  if (containsPoint(box, curve.get(0)) || containsPoint(box, curve.get(1))) return true;
+function sampledCurveCrosses(
+  box: Box, sample: SampleCurve, stops: AxisStops, constantSpan?: (axis: Axis, boundary: number) => Interval | undefined,
+): boolean {
+  if (containsPoint(box, sample(0)) || containsPoint(box, sample(1))) return true;
   for (const axis of axes) {
     const other = otherAxis(axis);
     const [low, high] = axisBounds(box, other);
@@ -149,23 +154,34 @@ function bezierCrosses(box: Box, curve: Bezier, stops: ReturnType<typeof monoton
       for (let index = 1; index < stops[axis].length; index++) {
         const t0 = stops[axis][index - 1];
         const t1 = stops[axis][index];
-        const first = curve.get(t0);
-        const last = curve.get(t1);
+        const first = sample(t0);
+        const last = sample(t1);
         if (!within(boundary, first[axis], last[axis])) continue;
         if (first[axis] === last[axis]) {
           if (within(first[other], low, high) || within(last[other], low, high)) return true;
-          if (curve.points.every(point => point[axis] === boundary)) {
-            const span = curve.bbox()[other];
-            if (span.min <= high && span.max >= low) return true;
-          }
+          const span = constantSpan?.(axis, boundary);
+          if (span && span[0] <= high && span[1] >= low) return true;
         } else {
-          const intersection = pointAtAxis(curve, axis, boundary, t0, t1);
+          const intersection = pointAtAxis(sample, axis, boundary, t0, t1);
           if (within(intersection[other], low, high)) return true;
         }
       }
     }
   }
   return false;
+}
+
+function bezierCrosses(box: Box, curve: Bezier, stops: AxisStops): boolean {
+  return sampledCurveCrosses(box, t => curve.get(t), stops, (axis, boundary) => {
+    if (!curve.points.every(point => point[axis] === boundary)) return;
+    const span = curve.bbox()[otherAxis(axis)];
+    return [span.min, span.max];
+  });
+}
+
+function bulgeCrosses(box: Box, segment: CurvedPolylineSegment): boolean {
+  const stops = [...new Set([0, 1, ...polylineArcQuadrants(segment).map(item => item.parameter)])].sort((a, b) => a - b);
+  return sampledCurveCrosses(box, t => polylineArcPoint(segment, t), { x: stops, y: stops });
 }
 
 function windingOfBezier(curve: Bezier, stops: readonly number[], point: Point): number {
@@ -177,7 +193,7 @@ function windingOfBezier(curve: Bezier, stops: readonly number[], point: Point):
     const last = curve.get(t1).y;
     const enters = first <= point.y && point.y < last;
     const exits = last <= point.y && point.y < first;
-    if ((enters || exits) && pointAtAxis(curve, "y", point.y, t0, t1).x > point.x) winding += enters ? 1 : -1;
+    if ((enters || exits) && pointAtAxis(t => curve.get(t), "y", point.y, t0, t1).x > point.x) winding += enters ? 1 : -1;
   }
   return winding;
 }
@@ -207,6 +223,8 @@ function outlineCrosses(box: Box, item: OutlinePrimitive): boolean {
     case "path": return pathCrosses(box, item.points, item.closed, item.filled);
     case "circle": return circleCrosses(box, item.center, item.radius);
     case "arc": return arcCrosses(box, item);
+    case "curve-path": return item.segments.some(segment => segment.kind === "line"
+      ? segmentCrosses(box, segment.start, segment.end) : bulgeCrosses(box, segment));
     case "glyphs": return inkCrosses(box, item.paths);
   }
 }

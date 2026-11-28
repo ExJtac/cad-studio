@@ -4,6 +4,7 @@ import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
 import { offsetGeometry } from "./offset.ts";
+import { polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
 export const unitMillimetres = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 } as const;
@@ -11,7 +12,7 @@ export type Unit = keyof typeof unitMillimetres;
 export type Layer = Readonly<{ id: string; name: string; color: string; visible: boolean; locked: boolean }>;
 export type Shape =
   | Readonly<{ kind: "line"; start: Point; end: Point }>
-  | Readonly<{ kind: "polyline"; points: readonly Point[]; closed: boolean }>
+  | Polyline
   | Readonly<{ kind: "circle"; center: Point; radius: number }>
   | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>
   | (Readonly<{ kind: "text" }> & TextStyle)
@@ -19,7 +20,7 @@ export type Shape =
 export type Entity = Shape & Readonly<{ id: string; layerId: string }>;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 3;
+  version: 4;
   name: string;
   units: Unit;
   activeLayerId: string;
@@ -45,7 +46,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 3, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 4, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     entities: [],
   });
@@ -107,7 +108,7 @@ function radialGeometry(data: Record<string, unknown>) {
   return { center, radius };
 }
 
-function entity(value: unknown, version: 1 | 2 | 3): Entity {
+function entity(value: unknown, version: 1 | 2 | 3 | 4): Entity {
   const data = record(value, "entity");
   const identity = { id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID") };
   const common = ["id", "layerId", "kind"];
@@ -122,7 +123,10 @@ function entity(value: unknown, version: 1 | 2 | 3): Entity {
       if (!Number.isFinite(end.x - start.x) || !Number.isFinite(end.y - start.y)) throw new Error("Entity extent exceeds the numeric range.");
       if (data.kind === "line") return Object.freeze({ ...identity, kind: "line", start, end });
       const rectangle = rectangleShape(start, end);
-      return Object.freeze({ ...identity, ...rectangle, points: Object.freeze(rectangle.points.map(point)) });
+      return Object.freeze({
+        ...identity, ...rectangle,
+        vertices: Object.freeze(rectangle.vertices.map(vertex => Object.freeze({ point: point(vertex.point), bulge: vertex.bulge }))),
+      });
     }
     case "circle": {
       fields(data, [...common, "center", "radius"], "circle");
@@ -179,16 +183,32 @@ function entity(value: unknown, version: 1 | 2 | 3): Entity {
       return dimension;
     }
     case "polyline": {
-      fields(data, [...common, "points", "closed"], "polyline");
       const closed = boolean(data.closed, "polyline closure");
-      if (!Array.isArray(data.points) || data.points.length < (closed ? 3 : 2)) {
-        throw new Error(closed ? "A closed polyline needs at least three vertices." : "A polyline needs at least two vertices.");
+      let vertices: readonly PolylineVertex[];
+      if (version < 4) {
+        fields(data, [...common, "points", "closed"], "polyline");
+        if (!Array.isArray(data.points)) throw new Error("Invalid polyline point list.");
+        vertices = straightPolyline(data.points.map(point), closed).vertices.map(vertex => Object.freeze(vertex));
+      } else {
+        fields(data, [...common, "vertices", "closed"], "polyline");
+        if (!Array.isArray(data.vertices)) throw new Error("Invalid polyline vertex list.");
+        vertices = data.vertices.map(value => {
+          const vertex = record(value, "polyline vertex");
+          fields(vertex, ["point", "bulge"], "polyline vertex");
+          return Object.freeze({ point: point(vertex.point), bulge: number(vertex.bulge, "polyline bulge") });
+        });
       }
-      const points = data.points.map(point);
-      if (points.some((p, i) => i > 0 && samePoint(p, points[i - 1])) || (closed && samePoint(points[0], points.at(-1)!))) {
+      const curvedClosure = version === 4 && vertices.length === 2 && vertices.some(vertex => vertex.bulge !== 0);
+      if (vertices.length < (closed && !curvedClosure ? 3 : 2)) {
+        throw new Error(closed ? "A closed straight polyline needs three vertices. A curved one needs at least two." : "A polyline needs at least two vertices.");
+      }
+      if (vertices.some((vertex, i) => i > 0 && samePoint(vertex.point, vertices[i - 1].point)) ||
+          (closed && samePoint(vertices[0].point, vertices.at(-1)!.point))) {
         throw new Error("Polyline has consecutive duplicate vertices.");
       }
-      return Object.freeze({ ...identity, kind: "polyline", points: Object.freeze(points), closed });
+      const polyline = Object.freeze({ ...identity, kind: "polyline" as const, vertices: Object.freeze(vertices), closed });
+      if (vertices.some((vertex, index) => vertex.bulge !== 0 && (closed || index < vertices.length - 1))) polylineSegments(polyline);
+      return polyline;
     }
     default:
       throw new Error(`Unsupported entity kind "${String(data.kind)}".`);
@@ -198,7 +218,7 @@ function entity(value: unknown, version: 1 | 2 | 3): Entity {
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4)) throw new Error("Unsupported CAD Studio document format or version.");
   fields(data, ["format", "version", "name", "units", "activeLayerId", "layers", "entities"], "document");
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
@@ -215,7 +235,7 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   return Object.freeze({
-    format: "cad-studio", version: 3, name, units, activeLayerId,
+    format: "cad-studio", version: 4, name, units, activeLayerId,
     layers: Object.freeze(layers), entities: Object.freeze(entities),
   });
 }
@@ -240,7 +260,7 @@ function transform(
 ): Entity {
   switch (item.kind) {
     case "line": return { ...item, start: project(item.start), end: project(item.end) };
-    case "polyline": return { ...item, points: item.points.map(project) };
+    case "polyline": return { ...item, vertices: item.vertices.map(vertex => ({ ...vertex, point: project(vertex.point) })) };
     case "circle": return { ...item, center: project(item.center), radius: item.radius * factor };
     case "text": return {
       ...item, position: project(item.position), height: item.height * factor,

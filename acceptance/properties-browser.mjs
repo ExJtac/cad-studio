@@ -2,7 +2,7 @@ import {launchBrowser} from './browser-launch.mjs';import assert from 'node:asse
 const browser=await launchBrowser();
 const cases=[
  {name:'line',command:'line 0,0 3,4',field:'edit-end',valid:'8.123456789123,9',invalid:'0,0',key:'end',value:{x:8.123456789123,y:9}},
- {name:'polyline',command:'polyline 0,0 3,0 3,4',field:'edit-vertices',valid:'0,0\n5,0\n5,4',invalid:'0,0\n0,0',key:'points',value:[{x:0,y:0},{x:5,y:0},{x:5,y:4}]},
+ {name:'polyline',command:'polyline 0,0 3,0 3,4',field:'edit-vertices',valid:'0,0\n5,0\n5,4',invalid:'0,0\n0,0',key:'vertices',value:[{point:{x:0,y:0},bulge:0},{point:{x:5,y:0},bulge:0},{point:{x:5,y:4},bulge:0}]},
  {name:'circle',command:'circle 0,0 5',field:'edit-radius',valid:'7.25',invalid:'0',key:'radius',value:7.25},
  {name:'arc',command:'arc 0,0 5 0 90',field:'edit-sweep-angle',valid:'135',invalid:'0',key:'sweepAngle',value:135},
  {name:'text',command:'text 0,0 2 0 "Before"',field:'edit-text-content',valid:'  Ω text  ',invalid:'مرحبا',key:'text',value:'  Ω text  '},

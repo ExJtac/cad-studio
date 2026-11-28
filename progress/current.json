@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T18:55:59.659086+00:00",
+  "updatedAt": "2026-11-28T19:09:01.785403+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M7 verified checkpoint; M8 curved polyline foundation next",
+  "currentMilestone": "M8 verified checkpoint; M9 line-pair Fillet/Chamfer next",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -78,7 +78,13 @@
     "97 combined source tests passed on macOS and Linux arm64; independent suite67/67",
     "Chrome/Firefox repeated pointer Offset and macOS/Linux packaged IPC save/reopen passed",
     "11 packaged application, renderer and license files byte-match across macOS/Linux/workspace",
-    "Real v3 six-entity producer fixture captured and hashed before next native schema migration"
+    "Real v3 six-entity producer fixture captured and hashed before next native schema migration",
+    "M8 native v4 signed bulge vertices with strict real v1/v2/v3 producer migration",
+    "Shared chord-relative curve owner supplies exact source endpoints, stable shallow midpoint/quadrants, bounds, snaps, selection and SVG/PDF paths",
+    "Fixed shallow cardinal drift and orientation-dependent admission; canonical Trim/Extend precision is checked at boundary conversion",
+    "Independent ezdxf signed/major/closing/dormant bulge exchange and SVG/PDF 5 mm signed sagitta controls passed",
+    "115 combined source tests passed on macOS/Linux arm64; 79 independent acceptance tests",
+    "Chrome/Firefox curved Properties and macOS/Linux packaged IPC save/reopen passed;11 packaged files match host/Linux/workspace"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -89,13 +95,14 @@
     "M5 actual window-blur and physical pointercancel gesture behavior unverified; headless tab switching did not produce blur",
     "Linux test uses Debian12 arm64 container/Xvfb and test-only --no-sandbox; physical desktop/OSsandbox/other architectures unverified",
     "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending",
-    "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets"
+    "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
+    "Curved polyline creation currently uses numeric Properties or DXF; interactive tangent/angle/radius modes and widths pending",
+    "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient"
   ],
   "next": [
-    "Implement v4 ordered polyline vertex/bulge model and strict prior-version migration",
-    "Share signed curved segment interpretation across drawing, Properties, bounds/snaps, selection, SVG/PDF, DXF and Trim/Extend boundaries",
-    "Independently verify signed/major/closing/dormant bulges, source endpoint continuity, native migration, exchange and rendered physical orientation",
-    "Continue remaining 2D workflows, DWG fidelity, exact3D and platform gaps"
+    "Implement line-pair Fillet/Chamfer with explicit retained rays, ordered parameters, Trim/No Trim and atomic geometry/layer/history",
+    "Independently verify tangency, zero-size corners, source retention, locks, output and packaged interactions",
+    "Continue polyline corner editing, remaining 2D workflows, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -104,5 +111,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "f4497e2"
+  "lastCheckpoint": "2160eba"
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { History, type Point, type Shape } from "../src/cad.ts";
+import { straightPolyline } from "../src/polyline.ts";
 import { chooseExtendEndpoint, extendGeometry, trimGeometry } from "../src/edge-edits.ts";
 
 const p = (x: number, y: number): Point => ({ x, y });
@@ -20,7 +21,7 @@ test("middle TRIM leaves the outside pieces and finite boundaries do not extrapo
     assert.throws(() => trimGeometry(target, [line(3 * scale, scale, 3 * scale, 2 * scale)], p(5 * scale, 0)), /do not cut/);
     assert.throws(() => trimGeometry(target, [line(8 * scale, 0, 12 * scale, 0)], p(5 * scale, 0)), /Coincident.*overlap/);
   }
-  const closed: Shape = { kind: "polyline", points: [p(2, -1), p(8, -1), p(8, 1), p(2, 1)], closed: true };
+  const closed: Shape = straightPolyline([p(2, -1), p(8, -1), p(8, 1), p(2, 1)], true);
   assert.deepEqual(trimGeometry(line(0, 0, 10, 0), [closed], p(5, 0)), [line(0, 0, 2, 0), line(8, 0, 10, 0)]);
   assert.throws(() => trimGeometry(line(-2, 0, 2, 0), [line(0, 1, 1, 1 + Number.EPSILON)], p(0, 0)), /near-parallel/);
 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { History, parseDocument, serializeDocument, snapCandidates, type Entity } from "../src/cad.ts";
+import { straightPolyline } from "../src/polyline.ts";
 import { parseDisplacement, resolvePoint, resolvePoints, tokenizeCommand } from "../src/command-input.ts";
 
 test("Cartesian and signed polar coordinates resolve from the prior operation point", () => {
@@ -47,7 +48,7 @@ test("guarded history undo checks the currently owned revision and does not cros
 
 test("typed polyline midpoint candidates include closures and arc midpoints follow the circular sweep", () => {
   const polyline: Entity = {
-    kind: "polyline", id: "poly", layerId: "0", closed: true, points: [{ x: 0, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 6 }],
+    ...straightPolyline([{ x: 0, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 6 }], true), id: "poly", layerId: "0",
   };
   const midpoints = (entity: Entity) => snapCandidates(entity).filter(snap => snap.mode === "midpoint").map(snap => snap.point);
   assert.deepEqual(midpoints(polyline), [{ x: 4, y: 0 }, { x: 8, y: 3 }, { x: 4, y: 3 }]);

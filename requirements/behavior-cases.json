@@ -1150,6 +1150,325 @@
         "Retain finite dormant last-vertex bulge in an open polyline without deriving a closing arc; closing activates that segment and requires validation"
       ],
       "supportingReference": "https://ezdxf.readthedocs.io/en/stable/dxfentities/lwpolyline.html"
+    },
+    {
+      "id": "polyline.shallow-bulge",
+      "feature": "draw.polyline-arcs",
+      "basis": "Chord/sagitta analytic oracle with representable near-origin control",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          10,
+          0
+        ],
+        "bulge": 1e-08
+      },
+      "oracle": {
+        "midpoint": [
+          5,
+          -5e-08
+        ],
+        "bounds": {
+          "minX": 0,
+          "maxX": 10,
+          "minY": -5e-08,
+          "maxY": 0
+        }
+      },
+      "checks": [
+        "Retain visible model curvature and exact source endpoints without center-minus-radius cancellation",
+        "A valid shallow arc must not be silently flattened or refused because an unstable derived formula lost precision",
+        "Extreme unresolved curvature returns specific range/precision failure without replacing current drawing"
+      ]
+    },
+    {
+      "id": "polyline.curve-selection-and-boundary",
+      "feature": "draw.polyline-arcs",
+      "basis": "Circle/chord geometric discrimination oracle",
+      "inputs": {
+        "polylineVertices": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "bulge": 1
+          },
+          {
+            "point": [
+              10,
+              0
+            ],
+            "bulge": 0
+          }
+        ],
+        "closed": false
+      },
+      "oracle": {
+        "crossingBoxAroundChord": {
+          "min": [
+            4,
+            -1
+          ],
+          "max": [
+            6,
+            1
+          ],
+          "matches": false
+        },
+        "crossingBoxAroundArc": {
+          "min": [
+            4,
+            -6
+          ],
+          "max": [
+            6,
+            -4
+          ],
+          "matches": true
+        },
+        "trimHorizontalYMinus4": {
+          "target": [
+            [
+              -5,
+              -4
+            ],
+            [
+              15,
+              -4
+            ]
+          ],
+          "pick": [
+            5,
+            -4
+          ],
+          "survivors": [
+            [
+              [
+                -5,
+                -4
+              ],
+              [
+                2,
+                -4
+              ]
+            ],
+            [
+              [
+                8,
+                -4
+              ],
+              [
+                15,
+                -4
+              ]
+            ]
+          ]
+        }
+      },
+      "checks": [
+        "Use actual curve for selection and boundary intersections, not chord or enclosing box",
+        "Canonical CCW projection must preserve original source endpoint facts and signed traversal",
+        "Symmetric negative bulge has symmetric positive-Y results"
+      ]
+    },
+    {
+      "id": "fillet.line-pair-radius2",
+      "feature": "edit.fillet-chamfer",
+      "basis": "Analytic right-angle tangency oracle",
+      "inputs": {
+        "firstLine": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "secondLine": [
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "radius": 2,
+        "retainedRays": "left along first, up along second"
+      },
+      "oracle": {
+        "firstLine": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "secondLine": [
+          [
+            10,
+            2
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "arc": {
+          "center": [
+            8,
+            2
+          ],
+          "radius": 2,
+          "startAngle": 270,
+          "sweepAngle": 90
+        }
+      },
+      "checks": [
+        "Tangents agree with both source support lines",
+        "One atomic edit preserves source IDs and adds exactly one new arc ID",
+        "No Trim keeps originals unchanged while adding same tangent arc",
+        "Radius zero joins at support intersection without a zero-radius entity",
+        "Too-short retained portion or unresolved side fails explicitly; no partial edit"
+      ]
+    },
+    {
+      "id": "chamfer.ordered-distances",
+      "feature": "edit.chamfer-methods",
+      "basis": "Analytic unequal-distance right-angle oracle",
+      "inputs": {
+        "firstLine": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "secondLine": [
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "firstDistance": 2,
+        "secondDistance": 3
+      },
+      "oracle": {
+        "trimmedFirst": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "trimmedSecond": [
+          [
+            10,
+            3
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "chamfer": [
+          [
+            8,
+            0
+          ],
+          [
+            10,
+            3
+          ]
+        ]
+      },
+      "checks": [
+        "Changing selection order swaps parameter ownership rather than sorting entities",
+        "Zero/zero gives corner without a degenerate added line",
+        "No Trim preserves original source geometry",
+        "Destination layer and locks checked before any mutation"
+      ]
+    },
+    {
+      "id": "fillet.polyline-quarter-circle",
+      "feature": "edit.fillet-polyline",
+      "basis": "Exact tangent circular segment represented as signed bulge",
+      "inputs": {
+        "polyline": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "radius": 2
+      },
+      "oracle": {
+        "vertices": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "bulge": 0
+          },
+          {
+            "point": [
+              8,
+              0
+            ],
+            "bulge": 0.41421356237309503
+          },
+          {
+            "point": [
+              10,
+              2
+            ],
+            "bulge": 0
+          },
+          {
+            "point": [
+              10,
+              10
+            ],
+            "bulge": 0
+          }
+        ],
+        "bulgeFormula": "tan(pi/8) = sqrt(2)-1"
+      },
+      "checks": [
+        "Keep a single source polyline identity",
+        "Reflected right-turn corner uses negative bulge",
+        "Adjacent corner radius choices must not reverse the remaining source edge",
+        "Separately test closed return corner, retained dormant endpoint facts and short-edge handling"
+      ]
     }
   ]
 }

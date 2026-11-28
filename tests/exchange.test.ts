@@ -22,13 +22,13 @@ test("DXF preserves supported units, current layer, layer style and precise plan
   assert.deepEqual(importedLayer, { ...layer, id: reopened.activeLayerId, visible: false, locked: true });
   const importedShape = reopened.entities[0];
   assert.equal(importedShape.kind, "polyline");
-  assert.deepEqual(importedShape.kind === "polyline" && importedShape.points, [{ x: -3.25, y: 4 }, { x: 6, y: 4 }, { x: 6, y: 8 }, { x: -3.25, y: 8 }]);
+  assert.deepEqual(importedShape.kind === "polyline" && importedShape.vertices.map(vertex => vertex.point), [{ x: -3.25, y: 4 }, { x: 6, y: 4 }, { x: 6, y: 8 }, { x: -3.25, y: 8 }]);
   const corrupt = exported.source.replace("0\nENDTAB\n0\nTABLE\n2\nBLOCK_RECORD", "0\nBROKEN\n0\nTABLE\n2\nBLOCK_RECORD");
   assert.throws(() => readDxf(corrupt), /table record/);
-  const bulge = exported.source.replace("90\n4\n70\n1", "90\n4\n70\n1\n42\n1");
-  const omission = readDxf(bulge);
+  const width = exported.source.replace("90\n4\n70\n1", "90\n4\n70\n1\n43\n1");
+  const omission = readDxf(width);
   assert.equal(omission.document.entities.length, 0);
-  assert.match(omission.warnings.join(" "), /arc bulges/);
+  assert.match(omission.warnings.join(" "), /widths/);
 });
 
 test("SVG dimensions and PDF media box match physical units and selected scale", async () => {
