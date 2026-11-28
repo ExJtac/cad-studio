@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:19:07.315990+00:00",
+  "updatedAt": "2026-11-28T19:22:17.225807+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M9 verified checkpoint; Linux WebKit investigation and polyline corner expansion next",
+  "currentMilestone": "Linux WebKit verification of M9; M10 polyline-corner design",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -90,7 +90,9 @@
     "Pending first operand has visible feedback; failed second pick retains it, successful document changes or corner no-ops clear it",
     "Independent acute/obtuse/translated/small-scale tangency, ezdxf ARC and browser recovery checks passed",
     "131 combined source tests passed on macOS/Linux arm64;90 independent acceptance tests",
-    "Chrome/Firefox and final macOS/Linux package corner workflows passed;11 packaged application/renderer/license files match"
+    "Chrome/Firefox and final macOS/Linux package corner workflows passed;11 packaged application/renderer/license files match",
+    "Pinned WebKit26.0 build2248 runs on Debian12 arm64; held M9 production workflows pass fillet/chamfer/recovery, native file API simulations, scaled SVG, snaps, Unicode text, dimensions and bulged Properties",
+    "Independent WebKit preview/browser process cleanup verified; native Safari/macOS SIGBUS gap remains distinct"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -118,5 +120,21 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "df1f0a2"
+  "lastCheckpoint": "4128705",
+  "activeSlice": {
+    "id": "M10",
+    "sourceStatus": "design_in_progress",
+    "parallelVerification": {
+      "sourceCheckpoint": "4128705",
+      "environment": "cad-studio-linux-m6 /work/cad-studio held M9 production dist",
+      "browser": "Playwright1.58.2 WebKit26.0 build2248 Debian12 arm64",
+      "installLog": "verification/linux-webkit-install.log",
+      "status": "targeted workflows passed; owned browser/preview cleaned up"
+    },
+    "pendingReview": [
+      "Polyline corner eligibility, stable traversal and source facts",
+      "Short-edge and adjacent-corner overlap reports",
+      "Trim vs No Trim and corner replacement history"
+    ]
+  }
 }

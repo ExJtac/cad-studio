@@ -67,3 +67,18 @@ M8 curved-polyline controls: `node --experimental-strip-types --test acceptance/
 Curved Offset is outside the implemented scope. Stable drawable shallow curves may explicitly refuse Trim/Extend when canonical boundary intersection cannot be resolved reliably; the acceptance suite checks that actionable refusal separately from drawing, bounds and snap precision.
 
 M9 line-pair fillet/chamfer controls: `node --experimental-strip-types --test acceptance/*.test.ts` produces `verification/corner-control.dxf`; `acceptance/.venv/bin/python acceptance/external_corner.py` independently reads the resulting ARC. `node acceptance/corner-browser.mjs` tests pointer fillet/chamfer and recovery; set `CAD_BROWSER=firefox` for Firefox. `node acceptance/m9-desktop.mjs` tests the packaged app; Linux Xvfb invocation follows M6 with `CAD_DESKTOP_PATH` and `CAD_TEST_NO_SANDBOX=1`. General curve and polyline-corner fillets, 3D operations and parallel support lines remain outside the tested/implemented slice.
+
+Linux WebKit evidence: in the isolated Debian 12 arm64 container at M9 commit `4128705`, Playwright 1.58.2 WebKit 26.0 build 2248 passed the workflows in `verification/linux-webkit-workflows.log` against production `dist`. Reproduce after installing the pinned Playwright WebKit browser and OS dependencies in the disposable container:
+
+```sh
+node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5173 --strictPort > verification/webkit-preview.log 2>&1 &
+preview_pid=$!
+trap 'kill "$preview_pid" 2>/dev/null || true; wait "$preview_pid" 2>/dev/null || true' EXIT
+CAD_BROWSER=webkit node acceptance/corner-browser.mjs
+CAD_BROWSER=webkit node acceptance/browser.mjs
+CAD_BROWSER=webkit node acceptance/text-browser.mjs
+CAD_BROWSER=webkit node acceptance/dimension-browser.mjs
+CAD_BROWSER=webkit node acceptance/bulge-browser.mjs
+```
+
+Wait for the preview to be ready before running the workflows. These browser tests mock the file picker and writes. The first setup attempt checked port 5173 while Vite defaulted to 4173; its owned child was explicitly stopped. The successful run used the direct Vite process and trap above and left no browser or preview processes. Linux WebKit evidence does not establish native macOS Safari behavior; the separate macOS WebKit SIGBUS remains unresolved.

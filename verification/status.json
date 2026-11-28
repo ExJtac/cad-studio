@@ -375,5 +375,29 @@
       "WebKit launch SIGBUS on macOS 14.2, cause unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "linuxWebKit": {
+    "status": "targeted-verification-passed",
+    "environment": {
+      "source": "M9 commit 4128705 production dist",
+      "host": "Debian 12 arm64 isolated container",
+      "engine": "Playwright 1.58.2 WebKit 26.0 build 2248",
+      "server": "Vite preview 127.0.0.1:5173 --strictPort"
+    },
+    "evidence": "verification/linux-webkit-workflows.log",
+    "passed": [
+      "Pointer fillet and chamfer with failed-pick recovery and stale-selection reset",
+      "Mocked browser save cancellation/failure/success and native reopen",
+      "Malformed import preservation",
+      "1:2 SVG scale and endpoint snapping at two zooms",
+      "Unicode text edit, dimension selection/move/undo and curved-polyline Properties"
+    ],
+    "limitations": [
+      "Browser picker and writes mocked",
+      "Linux WebKit engine in container does not establish native Safari on macOS",
+      "macOS WebKit launch SIGBUS remains unresolved",
+      "General parity and production readiness remain unverified"
+    ],
+    "harnessNote": "First preview attempt used Vite default port 4173 while readiness checked 5173; owned npm child survived wrapper shutdown and was explicitly stopped. Direct Vite process with explicit port and trap then passed; no product defect. Final process table had only container init and sleep."
   }
 }

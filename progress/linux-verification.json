@@ -46,5 +46,23 @@
     "Sync held source and test files only; never copy host node_modules or .venv",
     "Use pinned npm ci when lockfile changes",
     "Do not alter unrelated containers, images or volumes"
-  ]
+  ],
+  "browserVerification": {
+    "sourceCheckpoint": "4128705",
+    "testedAt": "2026-11-28T19:22:17.225247+00:00",
+    "playwright": "1.58.2",
+    "engine": "WebKit26.0",
+    "build": "2248",
+    "platform": "debian12-arm64",
+    "installCommand": "node acceptance/node_modules/playwright/cli.js install --with-deps webkit",
+    "preview": "Held M9 dist via direct Vite preview,127.0.0.1:5173 --strictPort",
+    "installLog": "verification/linux-webkit-install.log",
+    "workflowLog": "verification/linux-webkit-workflows.log",
+    "screenshot": "verification/linux-webkit-dimensions.png",
+    "cleanup": "Observed only docker-init and intended sleep after browser/preview exit",
+    "limitations": [
+      "Mocked browser file picker/write APIs",
+      "Linux WebKit engine only; native macOS Safari and prior macOS SIGBUS unresolved"
+    ]
+  }
 }
