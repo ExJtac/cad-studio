@@ -1,0 +1,118 @@
+{
+  "format": "cad-studio",
+  "version": 4,
+  "name": "Rounded fixture",
+  "units": "mm",
+  "activeLayerId": "0",
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "color": "#b5d9e8",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "entities": [
+    {
+      "id": "rounded-L",
+      "layerId": "0",
+      "kind": "polyline",
+      "vertices": [
+        {
+          "point": {
+            "x": 0,
+            "y": 0
+          },
+          "bulge": 0
+        },
+        {
+          "point": {
+            "x": 8,
+            "y": 0
+          },
+          "bulge": 0.41421356237309515
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 2
+          },
+          "bulge": 0
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 10
+          },
+          "bulge": 0.75
+        }
+      ],
+      "closed": false
+    },
+    {
+      "id": "rounded-square",
+      "layerId": "0",
+      "kind": "polyline",
+      "vertices": [
+        {
+          "point": {
+            "x": 2,
+            "y": 0
+          },
+          "bulge": 0
+        },
+        {
+          "point": {
+            "x": 8,
+            "y": 0
+          },
+          "bulge": 0.41421356237309515
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 2
+          },
+          "bulge": 0
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 8
+          },
+          "bulge": 0.41421356237309515
+        },
+        {
+          "point": {
+            "x": 8,
+            "y": 10
+          },
+          "bulge": 0
+        },
+        {
+          "point": {
+            "x": 2,
+            "y": 10
+          },
+          "bulge": 0.41421356237309515
+        },
+        {
+          "point": {
+            "x": 0,
+            "y": 8
+          },
+          "bulge": 0
+        },
+        {
+          "point": {
+            "x": 0,
+            "y": 2
+          },
+          "bulge": 0.41421356237309515
+        }
+      ],
+      "closed": true
+    }
+  ]
+}

@@ -66,3 +66,35 @@ test("shallow fillets retain requested radius across the signed sweep", () => {
     assert.ok(Math.abs(join.arc.radius - 2) < 1e-10, `actual radius ${join.arc.radius}`);
   }
 });
+
+test("rounded span accepts either endpoint and supports resize, removal, and No Trim", () => {
+  const path = straightPolyline([point(0, 0), point(8, 0), point(10, 2), point(10, 10)], false);
+  const rounded = { ...path, vertices: path.vertices.map((vertex, index) => ({
+    ...vertex, bulge: index === 1 ? Math.tan(Math.PI / 8) : index === 3 ? -2 : 0,
+  })) };
+  const result = polylineCornerGeometry(rounded, fillet(3), 3);
+  assert.deepEqual(result.applied, [2]);
+  assert.deepEqual(result.polyline.vertices.map(vertex => vertex.point), [point(0, 0), point(7, 0), point(10, 3), point(10, 10)]);
+  assert.equal(result.polyline.vertices[3], rounded.vertices[3]);
+  assert.equal(polylineCornerGeometry(rounded, fillet(2), 2).polyline, rounded);
+
+  const sharp = polylineCornerGeometry(rounded, fillet(0), "all");
+  assert.deepEqual(sharp.applied, [2]);
+  assert.deepEqual(sharp.polyline.vertices, [rounded.vertices[0], { point: point(10, 0), bulge: 0 }, rounded.vertices[3]]);
+
+  const separate = polylineCornerGeometry(rounded, fillet(1), "all", false);
+  assert.equal(separate.polyline, rounded);
+  assert.deepEqual(separate.joins, [{ kind: "arc", center: point(9, 1), radius: 1, startAngle: 270, sweepAngle: 90 }]);
+  assert.equal(polylineCornerGeometry(rounded, fillet(0), "all", false).joins.length, 0);
+});
+
+test("removing a closed seam fillet consumes only that wrapping span", () => {
+  const path = straightPolyline([point(10, 2), point(10, 10), point(0, 10), point(0, 0), point(8, 0)], true);
+  const rounded = { ...path, vertices: path.vertices.map((vertex, index) => ({
+    ...vertex, bulge: index === 4 ? Math.tan(Math.PI / 8) : 0,
+  })) };
+  const result = polylineCornerGeometry(rounded, fillet(0), 1);
+  assert.deepEqual(result.applied, [5]);
+  assert.deepEqual(result.polyline.vertices, [...rounded.vertices.slice(1, 4), { point: point(10, 0), bulge: 0 }]);
+  assert.equal(result.polyline.closed, true);
+});

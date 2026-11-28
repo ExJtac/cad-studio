@@ -447,5 +447,36 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m11": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "rounded span geometry and transactions",
+        "evidence": "verification/replace-corner-core.log, verification/m11-regression.log",
+        "details": "9 focused and 110 independent source tests: radius2→1 and zero removal, closed square and seam, signed shallow controls, M10-produced and analytic fixtures, mixed curve/dormant preservation, No Trim, invalid parallel, identity/history/native."
+      },
+      {
+        "area": "browser pointer selection",
+        "evidence": "verification/replace-corner-browser.log, verification/replace-corner-firefox.log, verification/m11-linux-webkit.log",
+        "details": "Chrome, Firefox and Linux WebKit production preview: actual arc-stroke and endpoint picks, replacement, dormant bulge and undo."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m11-desktop.log",
+        "details": "Actual arc-stroke replacement and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m11-linux-desktop.log, verification/m11-linux-source.log",
+        "details": "Debian 12 arm64 Xvfb: actual arc-stroke replacement and real IPC save/reopen; 110 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      }
+    ],
+    "interpretation": "An intervening non-tangent arc is eligible when its surrounding straight supports produce a valid corner; an initial contrary staged test expectation was corrected before acceptance.",
+    "unverified": [
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

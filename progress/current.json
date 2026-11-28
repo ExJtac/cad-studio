@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:31:33.334749+00:00",
+  "updatedAt": "2026-11-28T19:42:57.326937+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M10 verified checkpoint; existing polyline round replacement/removal next",
+  "currentMilestone": "M11 verified checkpoint: rounded polyline corner replacement/removal",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -99,7 +99,11 @@
     "Review exposed shallow radius drift in ARC-to-bulge conversion; local ray sweep and resulting-radius validation fix it with independent ezdxf controls",
     "146 combined source tests passed on macOS/Linux arm64;101 independent acceptance tests",
     "Chrome/Firefox and fresh macOS/Linux package polyline-corner workflows pass;11 package files match",
-    "Fresh M10 production polyline-corner and prior line-corner workflows pass Linux WebKit with owned process cleanup"
+    "Fresh M10 production polyline-corner and prior line-corner workflows pass Linux WebKit with owned process cleanup",
+    "M11 existing straight\u2013arc\u2013straight polyline fillets resize or remove at zero radius, from either endpoint or actual arc stroke",
+    "Closed seams, signed shallow arcs, dormant facts, No Trim and actual M10 producer fixtures verified",
+    "157 combined tests passed on macOS/Linux arm64;110 independent acceptance tests",
+    "Chrome/Firefox/Linux WebKit and packaged macOS/Linux real IPC save/reopen passed;11 package files match workspace"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -113,11 +117,11 @@
     "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
     "Curved polyline creation currently uses numeric Properties or DXF; interactive tangent/angle/radius modes and widths pending",
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
-    "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners; existing rounded polyline corner replacement/removal, general curves, parallel-line fillets and angle-method chamfers pending",
+    "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
     "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified"
   ],
   "next": [
-    "Add replacement/removal of existing polyline rounded corners with zero-radius and changed-radius workflows",
+    "Implement polyline Explode with faithful standalone line/arc components and atomic history",
     "Continue broader 2D editing, blocks/layouts, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
@@ -127,5 +131,20 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "4128705"
+  "lastCheckpoint": "0c5108b",
+  "activeSlice": {
+    "id": "M11",
+    "sourceStatus": "verified_checkpoint",
+    "contract": [
+      "Change radius or remove an arc separating straight polyline segments, preserving one polyline identity and untouched source geometry",
+      "Radius zero removes existing rounded join and extends adjacent straight segments to their supporting intersection",
+      "One/All candidate spans require explicit ownership and overlap handling before one atomic transaction",
+      "Preserve signed traversal, closed return spans, dormant source facts and truthful change/skip reports",
+      "Rounded candidate consumes original arc start/end vertices with straight neighbors; One uses canonical arc-start index, All enumerates once",
+      "No Trim adds independent replacement-radius arc while preserving original rounded source; zero No Trim remains unchanged",
+      "Cyclic seam reconstructed by owned source indices; no double deletion or arbitrary priority",
+      "Existing-arc Chamfer replacement remains separate scope"
+    ],
+    "pendingReview": []
+  }
 }

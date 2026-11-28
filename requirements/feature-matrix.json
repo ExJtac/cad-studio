@@ -607,7 +607,7 @@
         "verification/m9-regression.log",
         "verification/external-corner.log"
       ],
-      "implementedScope": "Nonparallel line pairs with retained endpoint or pointer side, radius fillets and ordered-distance chamfers; polyline One/All eligible straight corners. Trim/No Trim, zero-size corner/no-op, join-layer policy and atomic identity/history verified. General curved operands, existing rounded-corner replacement, parallel-line fillets and angle-method chamfers remain pending."
+      "implementedScope": "Nonparallel line pairs with retained endpoint or pointer side, radius fillets and ordered-distance chamfers; polyline One/All eligible straight corners plus Fillet replacement/removal of intervening arcs. Trim/No Trim, zero-size corner/no-op, join-layer policy and atomic identity/history verified. General curved operands, parallel-line fillets and angle-method chamfers remain pending."
     },
     {
       "id": "edit.break-join",
@@ -2176,9 +2176,13 @@
       "acceptanceEvidence": [
         "verification/status.json",
         "verification/m10-regression.log",
-        "verification/external-polycorner.log"
+        "verification/external-polycorner.log",
+        "verification/m11-regression.log",
+        "verification/m11-linux-webkit.log",
+        "verification/m11-desktop.log",
+        "verification/m11-linux-desktop.log"
       ],
-      "implementedScope": "One vertex or All eligible straight/straight corners in open/closed mixed polylines. Trim retains source identity with signed bulge joins; No Trim adds standalone arcs. Finite-edge fit and symmetric adjacent-conflict skips are reported after atomic commit; No Trim candidates remain independent. Existing arc replacement/removal and AutoCAD-specific conflict priority remain pending. Shallow resulting radius checked against requested radius."
+      "implementedScope": "One vertex or All eligible straight/straight corners in open/closed mixed polylines. Trim retains source identity with signed bulge joins; No Trim adds standalone arcs. Finite-edge fit and symmetric adjacent-conflict skips are reported after atomic commit; No Trim candidates remain independent. Intervening arcs with straight neighbors can be resized from either endpoint or arc stroke; zero radius restores the support intersection. Closed seams and No Trim replacement are supported. AutoCAD-specific conflict priority remains pending. Shallow resulting radius checked against requested radius."
     },
     {
       "id": "edit.chamfer-methods",
@@ -2264,5 +2268,5 @@
       "implementedScope": "Eligible straight/straight corners in open/closed mixed polylines; finite-edge fits, shared-edge conflict skips in Trim, standalone independent No Trim joins, one atomic history step. Intervening-segment replacement and angle method remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T18:57:04.937280+00:00"
+  "reviewedAt": "2026-11-28T19:42:57.326937+00:00"
 }

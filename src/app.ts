@@ -12,8 +12,8 @@ import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from 
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
-import { straightPolyline } from "./polyline.ts";
-import type { PolylineCornerSelection } from "./polyline-corner.ts";
+import { polylineSegments, straightPolyline } from "./polyline.ts";
+import { isRoundedPolylineCorner, roundedCornerAtVertex, type PolylineCornerSelection } from "./polyline-corner.ts";
 import type { CornerEnd, CornerOperation, CornerPick } from "./line-corner.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -122,7 +122,9 @@ function run(action: () => void) {
 
 function cornerInstructions(kind: "fillet" | "chamfer") {
   const label = kind === "fillet" ? "Fillet" : "Chamfer";
-  if (cornerScope.value === "vertex") return `${label} · Pick a polyline vertex where two straight segments meet.`;
+  if (cornerScope.value === "vertex") return kind === "fillet"
+    ? "Fillet · Pick a straight corner, or an arc between two straight segments."
+    : "Chamfer · Pick a polyline vertex where two straight segments meet.";
   if (cornerScope.value === "all") return `${label} · Pick a polyline to apply the settings to all eligible corners.`;
   if (cornerFirst) return `${label} · Pick the part of the second line to retain.`;
   const size = kind === "fillet" ? "a radius" : "the two distances";
@@ -290,6 +292,17 @@ function renderViewport() {
     if (item.kind === "dimension") group.setAttribute("aria-label", `Dimension ${dimensionLayout(item).label.text}`);
     hit.setAttribute("class", "hit-target");
     group.append(shape, hit);
+    if (item.kind === "polyline" && tool === "fillet" && cornerScope.value === "vertex") {
+      const segments = polylineSegments(item);
+      for (const [index, segment] of segments.entries()) {
+        if (segment.kind !== "arc" || !isRoundedPolylineCorner(segments, index, item.vertices.length)) continue;
+        const hitArc = projectPrimitive({ kind: "curve-path", segments: [segment], closed: false });
+        if (!hitArc) continue;
+        hitArc.setAttribute("class", "hit-target");
+        hitArc.dataset.roundedCornerVertex = String(index + 1);
+        group.append(hitArc);
+      }
+    }
     fragment.append(group);
   }
   document.querySelector("#entities")!.replaceChildren(fragment);
@@ -802,7 +815,9 @@ function applyPolylineCorner(sourceId: string, operation: CornerOperation, selec
   cornerFirst = undefined;
   if (result.changed) render();
   else renderViewport();
-  const status = result.applied.length ? `${result.applied.length} polyline ${result.applied.length === 1 ? "corner" : "corners"} applied.` :
+  const vertex = result.applied[0];
+  const status = result.applied.length ? `${result.applied.length} polyline ${result.applied.length === 1 ? "corner" : "corners"} applied.` +
+    (selection !== "all" ? ` Vertex ${vertex}.` : "") :
     "The polyline geometry is unchanged.";
   const skipped = result.skipped.slice(0, 8).map(({ vertex, reason }) => `Vertex ${vertex}: ${reason}`);
   if (result.skipped.length > skipped.length) skipped.push(`And ${result.skipped.length - skipped.length} more skipped.`);
@@ -818,6 +833,13 @@ function pickPolylineCorner(operation: CornerOperation, event: PointerEvent, pos
     applyPolylineCorner(target.id, operation, "all", cornerTrim.checked);
     return;
   }
+  const hitArc = operation.kind === "fillet"
+    ? (event.target as Element).closest<SVGElement>("[data-rounded-corner-vertex]")
+    : undefined;
+  if (targetId && hitArc) {
+    applyPolylineCorner(targetId, operation, Number(hitArc.dataset.roundedCornerVertex), cornerTrim.checked);
+    return;
+  }
   let nearest: { id: string; vertex: number } | undefined;
   let distance = 12 / scale;
   // Prefer the hit polyline when the pointer is on its stroke.
@@ -827,7 +849,8 @@ function pickPolylineCorner(operation: CornerOperation, event: PointerEvent, pos
       const candidate = Math.hypot(vertex.point.x - position.x, vertex.point.y - position.y);
       if (candidate < distance) {
         distance = candidate;
-        nearest = { id: item.id, vertex: index + 1 };
+        const rounded = operation.kind === "fillet" ? roundedCornerAtVertex(item, index) : undefined;
+        nearest = { id: item.id, vertex: (rounded ?? index) + 1 };
       }
     }
   }

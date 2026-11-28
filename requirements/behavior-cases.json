@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T18:26:43.044720+00:00",
+  "reviewedAt": "2026-11-28T19:42:57.326937+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1675,6 +1675,49 @@
         "Keep positive/negative and rotated working controls",
         "External DXF consumer independently reconstructs stored bulge radius",
         "Initial incorrect positive-turn radii1.9999984134350453 and2.0002485553628198 must not recur"
+      ]
+    },
+    {
+      "id": "fillet.replace-existing-rounded-span",
+      "feature": "edit.fillet-polyline",
+      "basis": "Actual M10-produced v4 fixture and analytic tangent supports; FILLET documented intervening-arc replacement",
+      "inputs": {
+        "sourceFixture": "acceptance/fixtures/m10-produced-v4.cadstudio",
+        "radius": 1
+      },
+      "oracle": {
+        "roundedLContacts": [
+          [
+            9,
+            0
+          ],
+          [
+            10,
+            1
+          ]
+        ],
+        "zeroRadiusPoints": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      },
+      "checks": [
+        "Either rounded endpoint and the arc stroke resolve the same original span",
+        "Zero removes old arc; positive radius derives from surrounding straight supports even for a non-tangent original arc",
+        "One atomic edit retains source ID/layer, unrelated curves and dormant terminal bulge",
+        "Closed return spans and signed shallow turns retain traversal and requested radius",
+        "No Trim keeps original source exact; zero No Trim preserves redo",
+        "General curved operands and existing-arc Chamfer remain separate gaps"
       ]
     }
   ]
