@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:44:21.392638+00:00",
+  "updatedAt": "2026-11-28T23:46:05.972013+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -223,8 +223,8 @@
       "Native v14, actual pointer/numeric/Properties, shared leader geometry, similarities/nested blocks and vector outputs"
     ],
     "contract": [
-      "Native ordinate source stores datum origin/rotation/handedness, feature and actual leader endpoint placement, resolved axis x/y, textHeight and fontId. No global active-UCS dependency or association IDs.",
-      "Datum X direction derives from rotation; Y is handedness times left(X). Preserve signed local coordinates separately from displayed absolute measurement. Zero coordinate is valid.",
+      "Native ordinate source stores datum origin/rotation/handedness, authoritative localFeature/localLeader, resolved axis x/y, textHeight and fontId. No redundant persisted world placement, global active-UCS dependency or association IDs.",
+      "Datum X direction derives from rotation; Y is handedness times left(X). Preserve signed local source coordinates separately from displayed absolute measurement. Zero coordinate is valid. Derived world feature/leader points come from one owner.",
       "Auto resolves once: absolute feature-to-leader local deltaY greater than deltaX selects X; otherwise Y including ties. Placement edits retain stored axis until explicit Auto reselection.",
       "Numeric form dimordinate auto|x|y ORIGIN ROTATION FEATURE LEADER HEIGHT. Points are world coordinates; relative feature anchors to datum origin, relative leader to feature. GUI picks datum origin, X direction, feature and leader; Coordinates follows same anchors.",
       "In source-local leader coordinates u is measured axis and v perpendicular. du=leader.u-feature.u and dv=leader.v-feature.v. If du=0 and dv!=0, emit a straight leader.",
@@ -232,9 +232,10 @@
       "Reject coincident feature/leader and unrepresentable nonzero path with actionable recovery. Explicit-axis zero perpendicular displacement remains supported, including the documented API example feature(5,5),leader(10,5),Xdatum.",
       "No arrowheads. Text uses readable perpendicular-axis orientation and lies beyond leader endpoint in final approach direction by half actual shaped advance plus0.35*textHeight. This jog/label policy is explicitly CAD Studio behavior, not full AutoCAD style equivalence.",
       "One authoritative typed leader path supplies rendering, geometry, selection, snaps, SVG and PDF. Remove obsolete single-line assumptions instead of flattening a fake chord into existing variants.",
-      "Rotation/reflection transform the entire datum frame including handedness; uniform scale scales source geometry/label while preserving signed coordinate meaning up to scale. Zero measurements require explicit validation rather than ratio/NaN comparisons.",
-      "Properties expose datum/frame, actual feature/leader, resolved axis, signed local coordinate and absolute measurement. Atomic invalid edits, revision-owned drafts and source snapshots survive unrelated edits and native reopen.",
-      "Preserve genuine v1-v13 fixture inputs and structured DWG report. New variants strictly require v14; dimension exchange remains explicitly unsupported. Keep raw local facts distinct from any justified layout classification."
+      "Rotation/reflection transform the datum frame including handedness; uniform scale scales authoritative local coordinates and textHeight directly. Preserve exact local zero and sign without zeroing cancellation residuals from recomputed world geometry. Zero measurements require explicit validation rather than ratio/NaN comparisons.",
+      "Properties edit explicitly labeled datum-local feature/leader coordinates, datum/frame, resolved axis and text height; expose signed local coordinate and absolute measurement. Datum changes preserve local source meaning. Atomic invalid edits and revision-owned drafts persist through native reopen.",
+      "Preserve genuine v1-v13 fixture inputs and structured DWG report. New variants strictly require v14; dimension exchange remains explicitly unsupported. Keep raw local facts distinct from any justified layout classification.",
+      "World pointer/CLI coordinates inverse-project once at the owning boundary with exact dyadic arithmetic and forward reconstruction/local-vector fidelity checks. Reject unresolved geometry instead of silently erasing small authored signed components. Reuse compensated affine projection for derived world geometry."
     ],
     "deferred": [
       "Global UCS manager and3Dframes",

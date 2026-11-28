@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T22:52:53.778863+00:00",
+  "reviewedAt": "2026-11-28T23:46:40.088121+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3900,6 +3900,83 @@
         "Persisted native data, SVG/PDF leader orientation and text use the same datum frame."
       ],
       "implementationStatus": "planned_not_implemented"
+    },
+    {
+      "id": "annotation.arc-length-source-radius",
+      "feature": "annotation.arc-length",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-280C95BF-1CD6-451C-8093-C70ECBF8D7E7.htm",
+      "inputs": {
+        "sourceRadius": 10,
+        "sourceSweepDegrees": 90,
+        "displayRadius": 20
+      },
+      "oracle": {
+        "sourceArcLength": "5*pi",
+        "displayArcLength": "10*pi",
+        "measurementIsSourceLength": true
+      },
+      "checks": [
+        "Display offset must not alter measured source length",
+        "Uniform scale multiplies curve measurement; rotation/reflection preserve it",
+        "Signed source traversal does not make displayed length negative",
+        "Partial-span source parameters remain distinct from display placement"
+      ]
+    },
+    {
+      "id": "annotation.baseline-versus-continued",
+      "feature": "annotation.baseline",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-19EA3161-D4A0-4280-9707-0A003C5B8A90.htm",
+      "inputs": {
+        "horizontalBaseOrigins": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "nextFeature": [
+          25,
+          0
+        ]
+      },
+      "oracle": {
+        "baselineMeasurement": 25,
+        "continuedMeasurement": 15
+      },
+      "checks": [
+        "Baseline retains first origin; continue reuses previous second origin",
+        "Explicit selection may select the other base extension according to pick",
+        "Inherited style and layer both obey the selected source/current policy",
+        "Command-local Undo must not erase unrelated earlier edits"
+      ]
+    },
+    {
+      "id": "annotation.jogged-radius-true-center",
+      "feature": "annotation.jogged-radius",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3FC7CFBD-DAAC-48E0-8C4E-1DC795A34D12.htm",
+      "inputs": {
+        "trueCenter": [
+          1000,
+          2000
+        ],
+        "trueRadius": 500,
+        "displayCenterOverride": [
+          0,
+          0
+        ]
+      },
+      "oracle": {
+        "measurement": 500,
+        "displayCenterDoesNotReplaceSourceCenter": true
+      },
+      "checks": [
+        "Editing display override or jog position preserves true measured radius",
+        "Keep true source center available for arc span and extension calculations",
+        "Mirror/scale transforms both source and display facts without conflating them"
+      ]
     }
   ]
 }

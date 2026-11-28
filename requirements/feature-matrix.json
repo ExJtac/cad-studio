@@ -3096,7 +3096,91 @@
         }
       ],
       "layoutPolicyStatus": "Primary reference images visually reviewed; exact style dimensions not inferred. Declared bounded CAD Studio layout in progress/current.json."
+    },
+    {
+      "id": "annotation.arc-length",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Arc length dimensions for ARC and curved polyline segments, including partial spans and symbol/leader options.",
+      "referenceCommands": [
+        {
+          "name": "DIMARC",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-280C95BF-1CD6-451C-8093-C70ECBF8D7E7.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Measure the source curve length, not the dimension arc at its display radius. Partial mode reduces the measured span. The dimension may use radial or orthogonal extension lines; an arc mark appears before or above its label. An optional center-directed radial leader is offered only for spans above90degrees.",
+      "unresolvedSemantics": "Exact partial-pick parameter rules, extension direction selection, symbol metrics and full style/text behavior require additional review.",
+      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified."
+    },
+    {
+      "id": "annotation.jogged-radius",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Foreshortened radius dimensions with independent true center, displayed center override and jog location.",
+      "referenceCommands": [
+        {
+          "name": "DIMJOGGED",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3FC7CFBD-DAAC-48E0-8C4E-1DC795A34D12.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Circle, ARC and curved polyline sources retain true radius measurement. A display-center override moves the line origin without changing measured radius. Dimension placement chooses line direction/text position; off-span placement can add arc extension. A picked jog midpoint and style-controlled transverse angle define the break.",
+      "unresolvedSemantics": "Full jog shape/angle defaults, center override projection and fit behavior require geometry and runtime validation.",
+      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified."
+    },
+    {
+      "id": "annotation.baseline",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Repeated linear, angular and ordinate dimensions sharing a selected baseline, with spacing and source inheritance.",
+      "referenceCommands": [
+        {
+          "name": "DIMBASELINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-19EA3161-D4A0-4280-9707-0A003C5B8A90.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMCONTINUEMODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2424CA1C-B005-449B-A61A-C4F2D38C4E66.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Linear/angular defaults use the first extension origin; explicit base selection chooses the extension nearest the pick. Ordinate baseline uses the base leader endpoint with new feature positions. Repeated creation supports command-local Undo and changing the selected base. DIMDLI controls baseline spacing.",
+      "unresolvedSemantics": "Angular ordering, ordinate leader placement and selection ties need explicit behavior contracts; no inferred chained association.",
+      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
+      "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
+    },
+    {
+      "id": "annotation.continued",
+      "milestone": "future-annotation",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Repeated linear, angular and ordinate dimensions continuing from a previous or explicitly selected dimension.",
+      "referenceCommands": [
+        {
+          "name": "DIMCONTINUE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-27CF5248-EECB-4F5E-9A25-39ED399EA1EC.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMCONTINUEMODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2424CA1C-B005-449B-A61A-C4F2D38C4E66.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "plannedScope": "Linear/angular dimensions start the next annotation at the prior second extension origin and align dimension lines. Ordinate creation keeps the base endpoint and accepts another feature. Creation supports selecting a different base and command-local Undo.",
+      "unresolvedSemantics": "Continue selection, angular/reflex sectors, chain cancellation and nonassociative versus associative behavior require validation.",
+      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
+      "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
     }
   ],
-  "reviewedAt": "2026-11-28T23:42:23.804064+00:00"
+  "reviewedAt": "2026-11-28T23:46:40.086142+00:00"
 }
