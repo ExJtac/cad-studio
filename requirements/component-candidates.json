@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T19:56:09.370421+00:00",
+  "reviewedAt": "2026-11-28T20:04:40.349498+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -311,7 +311,7 @@
       },
       "documentedLicense": "Wrapper/build tooling MIT OR Apache-2.0; compiled kernel LGPL-2.1 with upstream OCCT exception requiring exact distribution review",
       "artifactLicenseObservation": "Inspected npm artifact includes README license summary but no full license texts; exact upstream texts downloaded and hashed for future complete distribution notices.",
-      "integrationStatus": "isolated_node_probe_passed_not_integrated",
+      "integrationStatus": "isolated_node_and_browser_worker_probes_passed_not_integrated",
       "probe": {
         "environment": "macOS arm64, Node22.22.2; extracted integrity-verified artifact under /tmp/cad-studio-occt-wasm-5.18.6; no application dependency change",
         "runner": "verification/research/probe-occt-wasm.mjs",
@@ -325,7 +325,7 @@
         ],
         "unverified": [
           "Independent STEP consumer",
-          "Browser worker and desktop integration",
+          "Application/browser/desktop integration beyond isolated module-worker probe",
           "Cancellation, WASM trap recovery and realistic memory bounds",
           "Full modeling coverage and sustained production workloads"
         ]
@@ -370,8 +370,25 @@
         {
           "path": "verification/research/occt-wasm-upstream-exception.log",
           "sha256": "04580a884ea6cea294402649ff7b5cbb167d47462d1340a4ed33e550db10a81b"
+        },
+        {
+          "path": "verification/research/occt-wasm-chrome-worker.log",
+          "sha256": "d9f69ac77b25e8d450de5b4131da030a8039c16d51e48c20fb413f9a34a9bc82"
+        },
+        {
+          "path": "verification/research/occt-wasm-firefox-worker.log",
+          "sha256": "1cf07425e9f975b6f214c62db79be66185fa0710ecf23a7283b0973820baaa2b"
         }
-      ]
+      ],
+      "browserWorkerProbe": {
+        "runner": "verification/research/probe-occt-worker.mjs",
+        "environment": "macOS arm64; pinned acceptance Playwright1.58.2; Chrome158 and Firefox146",
+        "scope": "Two fresh native module Workers per engine load the integrity-verified local artifact over an owned ephemeral loopback HTTP server; analytic overlapping-box volumes/validity, invalid-dimension input preservation and shapeCount0 after explicit release pass. Each worker terminated, browser closed and server closed.",
+        "limits": [
+          "Custom isolated worker probe, not Comlink adapter or application integration",
+          "Mid-operation cancellation, WASM trap recovery, sustained memory behavior, WebKit and desktop worker integration unverified"
+        ]
+      }
     },
     {
       "component": "occt.ts (LAU-MARS/opencascade-ts)",
