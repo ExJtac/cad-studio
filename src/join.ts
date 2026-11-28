@@ -1,0 +1,208 @@
+import { orientation, roundoff } from "./analytic.ts";
+import type { Entity, Point, Shape } from "./cad.ts";
+import { arcEndAngle, arcEndpoints, arcPointAt, samePoint, type Arc } from "./geometry.ts";
+import { polylineSegments, type Polyline, type PolylineVertex } from "./polyline.ts";
+
+type Line = Extract<Shape, { kind: "line" }>;
+type OpenComponent = Entity & (Line | Arc | Polyline);
+type Skip = Readonly<{ id: string; reason: string }>;
+type Dormant = Readonly<{ id: string; bulge: number }>;
+type JoinPlan = Readonly<{ shape: Shape; consumedIds: readonly string[]; skipped: readonly Skip[]; lostDormantBulges: readonly Dormant[] }>;
+const curvePrecision = Math.sqrt(Number.EPSILON);
+
+export function joinGeometry(source: Entity, candidates: readonly Entity[], close = false): JoinPlan {
+  if (close) {
+    if (source.kind !== "arc" || candidates.length) throw new Error("Close requires a source arc and no other objects.");
+    return { shape: { kind: "circle", center: source.center, radius: source.radius }, consumedIds: [], skipped: [], lostDormantBulges: [] };
+  }
+  if (source.kind === "polyline") {
+    if (source.closed) throw new Error("Choose an open source polyline.");
+    return joinPolyline(source, candidates);
+  }
+  if (source.kind !== "line" && source.kind !== "arc") throw new Error("Choose a line, arc or open polyline as the Join source.");
+  const consumedIds: string[] = [];
+  const skipped: Skip[] = [];
+  const shape = source.kind === "line"
+    ? joinLines(source, candidates, consumedIds, skipped)
+    : joinArcs(source, candidates, consumedIds, skipped);
+  return { shape, consumedIds, skipped, lostDormantBulges: [] };
+}
+
+function joinLines(source: Line, candidates: readonly Entity[], consumed: string[], skips: Skip[]): Line {
+  const axis = Math.abs(source.end.x - source.start.x) >= Math.abs(source.end.y - source.start.y) ? "x" : "y";
+  const direction = source.end[axis] >= source.start[axis] ? 1 : -1;
+  let { start, end } = source;
+  for (const item of candidates) {
+    if (item.kind !== "line" || orientation(source.start, source.end, item.start) ||
+        orientation(source.start, source.end, item.end)) {
+      skips.push({ id: item.id, reason: "A line source only joins collinear lines." });
+      continue;
+    }
+    for (const point of [item.start, item.end]) {
+      if (direction * point[axis] < direction * start[axis]) start = point;
+      if (direction * point[axis] > direction * end[axis]) end = point;
+    }
+    consumed.push(item.id);
+  }
+  return { kind: "line", start, end };
+}
+
+function joinArcs(source: Arc, candidates: readonly Entity[], consumed: string[], skips: Skip[]): Arc {
+  let { sweepAngle } = source;
+  for (const item of candidates) {
+    if (item.kind !== "arc" || item.radius !== source.radius || !samePoint(item.center, source.center)) {
+      skips.push({ id: item.id, reason: "An arc source only joins arcs with the same center and radius." });
+      continue;
+    }
+    const fromStart = item.startAngle >= source.startAngle ? item.startAngle - source.startAngle :
+      (360 - source.startAngle) + item.startAngle;
+    const end = fromStart + item.sweepAngle;
+    const extended = { ...source, sweepAngle: end };
+    if (end >= 360 || arcEndAngle(extended) === source.startAngle) {
+      skips.push({ id: item.id, reason: "This arc cannot fit a partial counterclockwise sweep from the source start. Use Join Close for a circle." });
+      continue;
+    }
+    sweepAngle = Math.max(sweepAngle, end);
+    consumed.push(item.id);
+  }
+  return { kind: "arc", center: source.center, radius: source.radius, startAngle: source.startAngle, sweepAngle };
+}
+
+type End = Readonly<{ component: OpenComponent; side: 0 | 1; point: Point; errorX: number; errorY: number }>;
+type Component = Readonly<{ start: End; end: End }>;
+type Traversal = Readonly<{ entry: End; exit: End }>;
+
+function componentEnds(component: OpenComponent): Component {
+  const [start, end] = component.kind === "arc" ? arcEndpoints(component) :
+    component.kind === "line" ? [component.start, component.end] :
+      [component.vertices[0].point, component.vertices.at(-1)!.point];
+  let errorX = 0;
+  let errorY = 0;
+  if (component.kind === "arc") {
+    const cap = Math.hypot(end.x - start.x, end.y - start.y) * curvePrecision;
+    errorX = Math.min(cap, roundoff * Math.abs(component.center.x) + roundoff * component.radius);
+    errorY = Math.min(cap, roundoff * Math.abs(component.center.y) + roundoff * component.radius);
+  }
+  return {
+    start: { component, side: 0, point: start, errorX, errorY },
+    end: { component, side: 1, point: end, errorX, errorY },
+  };
+}
+
+function endpointLinks(components: ReadonlyMap<string, Component>): Map<End, End[]> {
+  const endpoints = [...components.values()].flatMap(({ start, end }) => [start, end]);
+  const limits = endpoints.map(endpoint => ({
+    endpoint, minX: endpoint.point.x - endpoint.errorX, maxX: endpoint.point.x + endpoint.errorX,
+  })).sort((a, b) => a.minX - b.minX);
+  const links = new Map<End, End[]>();
+  type Limit = typeof limits[number];
+  let active: Limit[] = [];
+  const add = (end: End, neighbor: End) => {
+    const existing = links.get(end);
+    if (!existing) links.set(end, [neighbor]);
+    else if (existing.length < 2) existing.push(neighbor);
+  };
+  for (const current of limits) {
+    active = active.filter(previous => previous.maxX >= current.minX);
+    const a = current.endpoint;
+    for (const { endpoint: b } of active) {
+      if (a.component === b.component) continue;
+      if (Math.abs(a.point.x - b.point.x) <= a.errorX + b.errorX &&
+          Math.abs(a.point.y - b.point.y) <= a.errorY + b.errorY) {
+        add(a, b);
+        add(b, a);
+      }
+    }
+    active.push(current);
+  }
+  return links;
+}
+
+function joinPolyline(source: Entity & Polyline, candidates: readonly Entity[]): JoinPlan {
+  const starts = componentEnds(source);
+  const components = new Map([[source.id, starts]]);
+  const skipped: Skip[] = [];
+  for (const item of candidates) {
+    if (item.kind === "line" || item.kind === "arc" || (item.kind === "polyline" && !item.closed)) {
+      components.set(item.id, componentEnds(item));
+    } else skipped.push({ id: item.id, reason: "A polyline source joins lines, arcs and open polylines." });
+  }
+  const links = endpointLinks(components);
+  const visited = new Set([source.id]);
+  function walk(from: End, opposite: End) {
+    const traversals: Traversal[] = [];
+    let current = from;
+    while (true) {
+      const peers = links.get(current) ?? [];
+      if (peers.length > 1) throw new Error("The source path has a branch or ambiguous endpoint. Select one continuous path.");
+      const [entry] = peers;
+      if (!entry) return { traversals, closed: false };
+      if ((links.get(entry)?.length ?? 0) > 1) throw new Error("The source path has a branch or ambiguous endpoint. Select one continuous path.");
+      if (entry === opposite) return { traversals, closed: true };
+      const id = entry.component.id;
+      if (visited.has(id)) throw new Error("The source path visits the same entity twice. Select one continuous path.");
+      visited.add(id);
+      const component = components.get(id)!;
+      const exit = entry.side === 0 ? component.end : component.start;
+      traversals.push({ entry, exit });
+      current = exit;
+    }
+  }
+  const forward = walk(starts.end, starts.start);
+  const before = forward.closed ? [] : walk(starts.start, starts.end).traversals.reverse().map(({ entry, exit }) => ({ entry: exit, exit: entry }));
+  for (const id of components.keys()) {
+    if (!visited.has(id)) skipped.push({ id, reason: "The object is disconnected from the source endpoints." });
+  }
+  const chain = [...before, { entry: starts.start, exit: starts.end }, ...forward.traversals];
+  const consumedIds = chain.map(({ entry }) => entry.component.id).filter(id => id !== source.id);
+  if (!consumedIds.length) return { shape: source, consumedIds, skipped, lostDormantBulges: [] };
+
+  const joints = chain.map(({ exit }, index) => {
+    const entry = chain[index + 1]?.entry ?? (forward.closed ? chain[0].entry : undefined);
+    return entry && exit.component.kind === "arc" && entry.component.kind !== "arc" ? entry.point : exit.point;
+  });
+  const vertices: PolylineVertex[] = [];
+  const lostDormantBulges: Dormant[] = [];
+  for (const [index, { entry, exit }] of chain.entries()) {
+    const item = entry.component;
+    const initial = joints[index - 1] ?? (forward.closed ? joints.at(-1)! : entry.point);
+    const final = joints[index];
+    const reversed = entry.side === 1;
+    let terminalBulge = 0;
+    if (item.kind === "polyline") {
+      const last = item.vertices.at(-1)!;
+      if (index === chain.length - 1 && !reversed && !forward.closed) terminalBulge = last.bulge;
+      else if (last.bulge !== 0) lostDormantBulges.push({ id: item.id, bulge: last.bulge });
+      if (reversed) {
+        for (let i = item.vertices.length - 1; i > 0; i--) vertices.push({
+          point: item.vertices[i].point, bulge: -item.vertices[i - 1].bulge || 0,
+        });
+      } else {
+        for (const vertex of item.vertices.slice(0, -1)) vertices.push(vertex);
+      }
+    } else if (item.kind === "arc") {
+      vertices.push(arcVertex(item, initial, final, reversed));
+    } else {
+      vertices.push({ point: initial, bulge: 0 });
+    }
+    if (index === chain.length - 1 && !forward.closed) vertices.push({ point: exit.point, bulge: terminalBulge });
+  }
+  return { shape: { kind: "polyline", vertices, closed: forward.closed }, consumedIds, skipped, lostDormantBulges };
+}
+
+function arcVertex(arc: Arc & { id: string }, start: Point, end: Point, reversed: boolean): PolylineVertex {
+  const magnitude = arc.sweepAngle === 180 ? 1 : Math.tan(arc.sweepAngle * Math.PI / 720);
+  const bulge = reversed ? -magnitude : magnitude;
+  const vertex = { point: start, bulge };
+  const [segment] = polylineSegments({ kind: "polyline", vertices: [vertex, { point: end, bulge: 0 }], closed: false });
+  if (segment.kind !== "arc") throw new Error(`Join cannot retain the curvature of arc "${arc.id}".`);
+  const middle = arcPointAt(arc, 0.5);
+  const sagitta = Math.abs(bulge) * (segment.chord.length / 2);
+  const centerShift = Math.hypot(segment.arc.center.x - arc.center.x, segment.arc.center.y - arc.center.y);
+  const midpointShift = Math.hypot(segment.midpoint.x - middle.x, segment.midpoint.y - middle.y);
+  if (Math.abs(segment.arc.radius / arc.radius - 1) > curvePrecision ||
+      centerShift > arc.radius * curvePrecision || midpointShift > sagitta * curvePrecision) {
+    throw new Error(`Join cannot retain the radius and curvature of arc "${arc.id}" at these coordinates. Keep the arc separate or try moving it nearer the origin.`);
+  }
+  return vertex;
+}

@@ -2294,8 +2294,8 @@
     {
       "id": "edit.join-lines",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Join collinear line sources, including separated intervals, into one line; preserve explicit source selection and distinguish from polyline chaining.",
       "referenceCommands": [
         {
@@ -2304,13 +2304,21 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m13-regression.log",
+        "verification/external-join.log",
+        "verification/join-browser.log",
+        "verification/join-mixed-browser.log",
+        "verification/m13-desktop.log",
+        "verification/m13-linux-desktop.log"
+      ],
+      "implementedScope": "Explicit-source collinear lines join over gaps and overlaps using original extreme endpoints; source direction/ID/layer retained. Incompatible candidates reported; participating locked/hidden layers refuse atomically. Source-less mode pending."
     },
     {
       "id": "edit.join-arcs",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Source-selected co-circular arcs extend counterclockwise; explicit Close converts source to circle. Distinguish source-less joining, whose command reference permits automatic full-circle results. Verify overlap/anchor and selection-order behavior separately.",
       "referenceCommands": [
         {
@@ -2324,13 +2332,21 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m13-regression.log",
+        "verification/external-join.log",
+        "verification/join-browser.log",
+        "verification/join-mixed-browser.log",
+        "verification/m13-desktop.log",
+        "verification/m13-linux-desktop.log"
+      ],
+      "implementedScope": "Explicit-source same-center/radius arcs extend counterclockwise from original start while result stays sub360. Explicit Close yields same-ID circle. Candidates requiring fullturn retained/reported with recovery; anchored overlap priority is declared CAD Studio policy, not reference-runtime verified. Source-less completion pending."
     },
     {
       "id": "edit.join-polylines",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Join contiguous coplanar lines, arcs and open polylines into one polyline, including reversed traversal. Define source order, branching, unsupported inputs and identity policy; distinguish source-object and multi-object modes.",
       "referenceCommands": [
         {
@@ -2339,7 +2355,15 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m13-regression.log",
+        "verification/external-join.log",
+        "verification/join-browser.log",
+        "verification/join-mixed-browser.log",
+        "verification/m13-desktop.log",
+        "verification/m13-linux-desktop.log"
+      ],
+      "implementedScope": "Open source joins unique connected line/arc/open-polyline paths and cycles, preserving source traversal/ID/layer, signed bulges and retained terminal facts. Lost dormant facts reported. Authored endpoints exact; projected ARC endpoints use bounded rounding admission and reconstructed radius/center/midpoint checks. Branches/ambiguity abort. Source-less grouping pending."
     },
     {
       "id": "edit.join-multiple",
@@ -2362,5 +2386,5 @@
       "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T19:51:40.842163+00:00"
+  "reviewedAt": "2026-11-28T19:58:26.949232+00:00"
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:51:40.842163+00:00",
+  "updatedAt": "2026-11-28T20:00:11.674355+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M13 execution slice: explicit-source JOIN",
+  "currentMilestone": "M13 verified checkpoint: explicit-source Join",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -108,7 +108,13 @@
     "Shared canonical arc conversion owns representability checks and context-specific recovery for Explode and Trim/Extend",
     "167 combined tests passed on macOS/Linux arm64;117 independent acceptance tests and independent ezdxf arc facts",
     "Chrome/Firefox/Linux WebKit actual mixed-selection Explode, later piece editing and undo pass",
-    "Fresh macOS/Linux packages pass actual Explode and real IPC save/reopen;11 application/license files match workspace"
+    "Fresh macOS/Linux packages pass actual Explode and real IPC save/reopen;11 application/license files match workspace",
+    "M13 explicit-source JOIN supports exact collinear line envelopes, co-circular arc CCW extension/Close and unique mixed polyline paths/cycles",
+    "Atomic source ID/layer retention, skip reasons, dormant-fact reporting and undo/redo preservation verified",
+    "Exact semicircle bulge conversion fixes translated midpoint drift; all279 M12-admitted curves in bounded signed/rotated/translated probe rejoin",
+    "181 combined tests passed on macOS/Linux arm64;126 independent acceptance tests and independent ezdxf joined-path control",
+    "Chrome/Firefox/Linux WebKit verify source picking, explicitClose and reversed arc\u2192polyline joins; macOS/Linux packages verify real IPC save/reopen",
+    "Isolated integrity-verified occt-wasm5.18.6 Node probe passes analytic solids/booleans, STEP self-roundtrip and explicit handle cleanup; not integrated"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -124,10 +130,12 @@
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
     "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
     "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified",
-    "Explode currently supports polylines; other compound entity types pending, and some drawable bulge arcs cannot be converted faithfully to current standalone ARC representation"
+    "Explode currently supports polylines; other compound entity types pending, and some drawable bulge arcs cannot be converted faithfully to current standalone ARC representation",
+    "JOIN currently requires explicit source; automatic multiple result groups pending. Source-anchored arc overlap/priority follows declared policy without reference-runtime equivalence proof",
+    "Modern OCCT WASM candidate has only isolated Node evaluation; browser workers, independent STEP consumer, rebuild provenance and complete packaging remain unverified"
   ],
   "next": [
-    "Implement JOIN with explicit source-type rules for lines, arcs and polylines",
+    "Implement source-less JOIN for multiple independent groups, including mixed Explode\u2192Join workflows",
     "Continue broader 2D editing, blocks/layouts, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
@@ -140,7 +148,7 @@
   "lastCheckpoint": "15148b4",
   "activeSlice": {
     "id": "M13",
-    "sourceStatus": "implementation_in_progress_not_yet_verified",
+    "sourceStatus": "verified_checkpoint",
     "contract": [
       "Explicit LINE source joins collinear line candidates including gaps and overlaps using source direction and original extreme endpoints",
       "Explicit ARC source joins exact co-circular candidates counterclockwise from source start within a sub360 arc; Close explicitly converts source to circle",
@@ -152,11 +160,6 @@
       "Preserve dormant bulge if its original forward terminal role remains; report disposal when reversal/concatenation makes it unrepresentable, never activate accidentally",
       "Explicit source UI/command; source-less automatic groups and circle completion remain separately planned"
     ],
-    "pendingReview": [
-      "Curve matching bounds and real-gap controls, no transitive fuzzy grouping",
-      "Source selected vs source-less behavior distinction and contradictory/generalized reference wording",
-      "Dormant fact ownership through reversal, closing chains and failed edits",
-      "Independent numerical oracles and browser/package persistence"
-    ]
+    "pendingReview": []
   }
 }

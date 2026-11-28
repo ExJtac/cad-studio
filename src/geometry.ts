@@ -32,12 +32,16 @@ function pointOnCircle(center: Point, radius: number, angle: number): Point {
   return { x: center.x + radius * direction.x, y: center.y + radius * direction.y };
 }
 
+export function arcPointAt(arc: Arc, parameter: number): Point {
+  return pointOnCircle(arc.center, arc.radius, arc.startAngle + arc.sweepAngle * parameter);
+}
+
 export function arcEndAngle({ startAngle, sweepAngle }: Arc): number {
   return normalizeAngle(startAngle + sweepAngle);
 }
 
 export function arcEndpoints(shape: Arc): readonly [Point, Point] {
-  return [pointOnCircle(shape.center, shape.radius, shape.startAngle), pointOnCircle(shape.center, shape.radius, arcEndAngle(shape))];
+  return [arcPointAt(shape, 0), arcPointAt(shape, 1)];
 }
 
 export function includesArcAngle(arc: Arc, angle: number): boolean {
@@ -137,7 +141,7 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
         { mode: "center", point: shape.center },
         ...candidates("endpoint", arcEndpoints(shape)),
         ...candidates("quadrant", quadrantPositions(shape)),
-        { mode: "midpoint", point: pointOnCircle(shape.center, shape.radius, normalizeAngle(shape.startAngle + shape.sweepAngle / 2)) },
+        { mode: "midpoint", point: arcPointAt(shape, 0.5) },
       ];
     case "text":
       return [{ mode: "insertion", point: shape.position }];

@@ -41,6 +41,7 @@ const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
 const cornerTrim = html<HTMLInputElement>("corner-trim");
 const filletRadius = html<HTMLInputElement>("fillet-radius");
@@ -65,6 +66,7 @@ const toolDefinitions = {
   scale: ["Scale", "S", "M5 5h14v14H5zM5 13h6v6M13 11l5-5m-5 0h5v5"],
   trim: ["Trim", "I", "M4 18l11-11m-8 2 2 2m3 3 2 2m3-3V6h-6m-5 9 2 2"],
   extend: ["Extend", "E", "M4 12h15m-5-4 4 4-4 4M20 5v14"],
+  join: ["Join", "J", "M4 16l8-8 2 2m-4 4 2 2 8-8m-4 4-8-8"],
   offset: ["Offset", "F", "M4 16l10-10M9 20l10-10m-2-4h4v4"],
   fillet: ["Fillet", "G", "M5 19h5a9 9 0 0 0 9-9V5M4 19h1m14-15v1"],
   chamfer: ["Chamfer", "B", "M5 19h7l7-7V5"],
@@ -151,6 +153,9 @@ function instructions() {
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
+    join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
+      ? "Join · Pick the source to keep. The selection supplies the objects to join."
+      : "Join · Select the objects to join, then choose Join and pick the source to keep.",
     offset: selected.size === 1 ? "Offset · Enter a distance and click the side for the new geometry." : "Offset · Select one source entity before choosing Offset.",
     fillet: cornerInstructions("fillet"),
     chamfer: cornerInstructions("chamfer"),
@@ -176,10 +181,11 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
-  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || tool === "offset";
+  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || tool === "offset" || tool === "join";
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
+  html("join-settings").hidden = tool !== "join";
   html("offset-settings").hidden = tool !== "offset";
   html("dimension-settings").hidden = tool !== "dimension";
   if (tool === "dimension") dimensionHeight.value = defaultCapHeight();
@@ -754,6 +760,24 @@ function deleteSelection() {
   message("Selection deleted.");
 }
 
+function applyJoin(source: string, candidates: readonly string[], close = false) {
+  const result = history.joinEntities(source, candidates, close);
+  if (result.changed) {
+    const consumed = new Set(result.consumedIds);
+    selected = new Set([...selected].filter(id => !consumed.has(id)));
+    selected.add(source);
+    setTool("select", false);
+    render();
+  }
+  const count = result.consumedIds.length;
+  const summary = close ? "Source arc closed into a circle." : count
+    ? `Joined ${count} ${count === 1 ? "object" : "objects"} to ${source}.`
+    : "No compatible objects joined.";
+  const skips = result.skipped.map(({ id, reason }) => `Skipped ${id}. ${reason}`);
+  const dormant = result.lostDormantBulges.map(({ id, bulge }) => `Dormant terminal bulge ${bulge} on ${id} had no terminal role in the joined path.`);
+  message([summary, ...skips, ...dormant].join(" "));
+}
+
 function explodeSelection() {
   if (!selected.size) throw new Error("Select one or more polylines to explode.");
   const result = history.explodePolylines([...selected], () => id("entity"));
@@ -964,6 +988,13 @@ function command(source: string) {
     applyCorner(operation, first, second, trim);
     return;
   }
+  if (keyword === "join" && tokens.length) {
+    const [source, ...candidates] = tokens;
+    if (!candidates.length) throw new Error("Use join sourceId candidateId … or join sourceId close.");
+    const close = candidates.length === 1 && !candidates[0].quoted && candidates[0].value.toLowerCase() === "close";
+    applyJoin(source.value, close ? [] : candidates.map(candidate => candidate.value), close);
+    return;
+  }
   if (keyword === "offset" && tokens.length) {
     if (tokens.length !== 3 || tokens[1].quoted || tokens[2].quoted) throw new Error("Use offset targetId distance P.");
     offsetTarget(tokens[0].value, scalar(tokens[1].value), resolvePoint(tokens[2].value));
@@ -1114,6 +1145,8 @@ canvas.addEventListener("wheel", event => {
   zoom(Math.exp(-Math.max(-160, Math.min(160, event.deltaY)) / 350), event.clientX - rect.x, event.clientY - rect.y);
 }, { passive: false });
 
+joinClose.addEventListener("change", () => message(instructions()));
+
 cornerScope.addEventListener("change", () => {
   cornerFirst = undefined;
   renderViewport();
@@ -1145,6 +1178,15 @@ canvas.addEventListener("pointerdown", event => {
   if (isCornerTool(tool)) {
     const operation = tool;
     run(() => pickCorner(operation, event, position));
+    return;
+  }
+  if (tool === "join") {
+    run(() => {
+      const source = entityAt(event);
+      if (!source) throw new Error("Pick a visible Join source.");
+      if (!joinClose.checked && ![...selected].some(id => id !== source)) throw new Error("Select objects to join before picking a source.");
+      applyJoin(source, joinClose.checked ? [] : [...selected], joinClose.checked);
+    });
     return;
   }
   if (tool === "offset") {

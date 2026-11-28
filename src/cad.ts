@@ -1,3 +1,4 @@
+import { joinGeometry } from "./join.ts";
 import { checkRadialExtent } from "./analytic.ts";
 import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
@@ -283,12 +284,14 @@ function transform(
   }
 }
 
+function requireEditableLayer(document: CadDocument, id: string): void {
+  const target = document.layers.find(item => item.id === id);
+  if (!target) throw new Error("Layer does not exist.");
+  if (target.locked || !target.visible) throw new Error(`Layer "${target.name}" must be visible and unlocked.`);
+}
+
 function apply(document: CadDocument, command: CadCommand): CadDocument {
-  const requireEditable = (id: string) => {
-    const target = document.layers.find(item => item.id === id);
-    if (!target) throw new Error("Layer does not exist.");
-    if (target.locked || !target.visible) throw new Error(`Layer "${target.name}" must be visible and unlocked.`);
-  };
+  const requireEditable = (id: string) => requireEditableLayer(document, id);
   const editableEntities = (ids: ReadonlySet<string>) => {
     const entities = new Map<string, Entity>();
     for (const item of document.entities) {
@@ -464,12 +467,36 @@ export class History {
       const candidate = apply(next, step);
       if (candidate !== next) next = validateDocument(candidate);
     }
+    return this.#commit(next);
+  }
+
+  #commit(next: CadDocument): boolean {
     if (next === this.document) return false;
     this.#past.push(this.#current);
     if (this.#past.length > 100) this.#past.shift();
     this.#current = { document: next, id: this.#nextRevision++ };
     this.#future = [];
     return true;
+  }
+
+  joinEntities(sourceId: string, candidateIds: readonly string[], close = false) {
+    const document = this.document;
+    const source = document.entities.find(item => item.id === sourceId);
+    if (!source) throw new Error(`Entity "${sourceId}" does not exist.`);
+    requireEditableLayer(document, source.layerId);
+    const candidates = new Set(candidateIds);
+    candidates.delete(sourceId);
+    const inputs = document.entities.filter(item => candidates.delete(item.id));
+    if (candidates.size) throw new Error(`Entity "${candidates.values().next().value}" does not exist.`);
+    const { shape, consumedIds, skipped, lostDormantBulges } = joinGeometry(source, inputs, close);
+    if (!close && !consumedIds.length) return { changed: false, sourceId, consumedIds, skipped, lostDormantBulges };
+
+    const consumed = new Set(consumedIds);
+    for (const item of inputs) if (consumed.has(item.id)) requireEditableLayer(document, item.layerId);
+    const entities = document.entities.filter(item => !consumed.has(item.id)).map(item =>
+      item === source ? { ...shape, id: source.id, layerId: source.layerId } : item);
+    const changed = this.#commit(validateDocument({ ...document, entities }));
+    return { changed, sourceId, consumedIds, skipped, lostDormantBulges };
   }
 
   explodePolylines(ids: readonly string[], createId: () => string) {

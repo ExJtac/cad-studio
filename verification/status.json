@@ -515,5 +515,42 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m13": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source-object JOIN geometry and history",
+        "evidence": "verification/join-core.log, verification/m13-regression.log",
+        "details": "9 focused and 126 independent source tests: gapped collinear source direction, offset skip, source-anchored CCW and explicit Close, mixed reversed chain and cycle, dormant bulge preserve/disclosure, authored/derived gap controls, branch/lock rollback and redo, M12-derived translated arc."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-join.log",
+        "details": "ezdxf validates source-layer joined mixed line/semicircle chain and traversal."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/join-browser.log, verification/join-firefox.log, verification/join-mixed-browser.log, verification/join-mixed-firefox.log, verification/m13-linux-webkit.log",
+        "details": "Chrome, Firefox and Linux WebKit actual candidate/source pointer join, skipped reporting, Close arc→same-ID circle, reversed signed bulge and undo."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m13-desktop.log",
+        "details": "Actual candidate/source pointer join and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m13-linux-desktop.log, verification/m13-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual pointer join and real IPC save/reopen; 126 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Source-less automatic JOIN grouping is outside this slice",
+      "ARC anchor-straddling skip is CAD Studio policy; AutoCAD edgecase priority is unverified",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }
