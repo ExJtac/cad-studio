@@ -1005,5 +1005,37 @@
       "Two-line and circle-pick angular workflows, quadrant lock, DIMSTYLE and overrides remain future scope",
       "Exact AutoCAD runtime equivalence, native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m25": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "circle and line pair angular sources",
+        "evidence": "verification/m25-regression.log, verification/m25-source-second.log, verification/m25-large-gap.log, verification/m25-contact-sibling.log",
+        "details": "259 independent source tests: circle projection and 90\u00b0/270\u00b0, four line-pair sectors and reversed endpoints, acute/obtuse oblique facts, finite edge/gap classification incl high-radius +4 units, snapshot/undo, reflected nested Explode, and v12 report migration."
+      },
+      {
+        "area": "physical geometry output",
+        "evidence": "verification/m25-circle-svg.log, verification/m25-lines-svg.log, verification/m25-circle-pdf.log, verification/m25-lines-pdf.log",
+        "details": "Chrome SVG and Poppler PDF at 254dpi show the analytic arc midpoint and empty chord-only point for both source types."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m25-chrome-draft-final.log, verification/m25-firefox-draft-final.log, verification/m25-desktop.log",
+        "details": "Chrome/Firefox real circle/line picks, parallel retry, relative Coordinates/commands, ordered polyline indexes and curved rejection, Properties/undo, and draft invalidation. Packaged macOS v13 IPC save/reopen; OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "finite edge interval and contact",
+        "evidence": "verification/m25-finite-extension-initial.log, verification/m25-large-gap.log, verification/m25-contact-sibling.log",
+        "details": "Local finite extension survives distant endpoints and large radii; model-equal noncardinal contacts do not fabricate extensions while genuine short excess remains."
+      }
+    ],
+    "unverified": [
+      "Linux M25 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; prior M21a Linux evidence remains separate",
+      "Line-pair angle uses four strict sub-180 sectors; DIMSTYLE, overrides and full AutoCAD runtime equivalence remain unverified",
+      "Native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

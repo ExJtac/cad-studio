@@ -37,9 +37,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 12;
+const currentDocumentVersion = 13;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -176,13 +176,29 @@ function radialSource(value: unknown): RadialSource {
     signedSweepAngle:number(data.signedSweepAngle,"radial source signed sweep")});
 }
 
-function angularSource(value: unknown): AngularSource {
+function angularSource(value: unknown, version: DocumentVersion): AngularSource {
   const data = record(value,"angular dimension source");
   if (data.kind === "points") {
     fields(data,["kind","vertex","first","second"],"angular point source");
     return Object.freeze({kind:data.kind,vertex:point(data.vertex),first:point(data.first),second:point(data.second)});
   }
-  if (data.kind !== "arc" && data.kind !== "polyline-arc") throw new Error("Angular dimension source needs three points or a curved arc.");
+  if (data.kind === "circle-angle") {
+    if (version < 13) throw new Error("Circle-picked angular dimensions require CAD Studio document version 13.");
+    fields(data,["kind","center","radius","firstAngle","second"],"angular circle source");
+    return Object.freeze({kind:data.kind,center:point(data.center),radius:number(data.radius,"source circle radius"),
+      firstAngle:number(data.firstAngle,"source circle rim angle"),second:point(data.second)});
+  }
+  if (data.kind === "line-pair") {
+    if (version < 13) throw new Error("Two-line angular dimensions require CAD Studio document version 13.");
+    fields(data,["kind","first","second"],"angular line-pair source");
+    const segment = (value: unknown) => {
+      const data = record(value,"angular line source segment");
+      fields(data,["start","end"],"angular line source segment");
+      return Object.freeze({start:point(data.start),end:point(data.end)});
+    };
+    return Object.freeze({kind:data.kind,first:segment(data.first),second:segment(data.second)});
+  }
+  if (data.kind !== "arc" && data.kind !== "polyline-arc") throw new Error("Angular dimension source needs three points, a curved arc, a circle pick or two straight segments.");
   return radialSource(value) as AngularSource;
 }
 
@@ -260,7 +276,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
       if (mode === "angular") {
         if (version < 12) throw new Error("Angular dimensions require CAD Studio document version 12.");
         fields(data,[...shared,"source"],"angular dimension");
-        shape = {...facts,mode,source:angularSource(data.source)};
+        shape = {...facts,mode,source:angularSource(data.source,version)};
       } else if (mode === "radius" || mode === "diameter") {
         if (version < 10) throw new Error("Radial dimensions require CAD Studio document version 10.");
         if (version === 10) {
@@ -356,7 +372,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;

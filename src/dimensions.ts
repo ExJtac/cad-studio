@@ -1,5 +1,5 @@
 import { defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
-import { exactDelta, latticeLength, radialSide, roundoff } from "./analytic.ts";
+import { checkRadialExtent, exactDelta, lattice, latticeLength, lineFrame, orientation, radialSide, roundLatticeRatio, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
 import { diameterSign, diameterSymbolCost, layoutDiameterLabel } from "./diameter-label.ts";
 import { LayoutCache } from "./layout-cache.ts";
 import { angleComponents, cardinalAngles, includesArcAngle, normalizeAngle, readableAngle } from "./angles.ts";
@@ -15,8 +15,12 @@ export type LinearDimensionStyle = LabelFacts & Readonly<{ start: Point; end: Po
 );
 export type RadialMode = "radius" | "diameter";
 export type RadialDimensionStyle = LabelFacts & Readonly<{ mode: RadialMode; source: RadialSource; extension: RadialExtensionStyle }>;
+type SourceSegment = Readonly<{start:Point;end:Point}>;
+export type AngularCircleSource = Readonly<{kind:"circle-angle";center:Point;radius:number;firstAngle:number;second:Point}>;
+export type AngularLinePair = Readonly<{kind:"line-pair";first:SourceSegment;second:SourceSegment}>;
 export type AngularSource =
   | Readonly<{ kind: "points"; vertex: Point; first: Point; second: Point }>
+  | AngularCircleSource | AngularLinePair
   | Exclude<RadialSource, { kind: "circle" }>;
 export type AngularDimensionStyle = LabelFacts & Readonly<{ mode: "angular"; source: AngularSource }>;
 export type DimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle;
@@ -32,6 +36,7 @@ type DimensionLayout = Readonly<{
   measurement: number;
   measurementUnit: "drawing" | "degrees";
   center?: Point;
+  sourceNodes?: readonly Point[];
   dimensionLine: Readonly<{ kind: "segment"; start: Point; end: Point }> | ArcOutline;
   extensions: readonly Segment[];
   arcExtensions: readonly ArcOutline[];
@@ -170,17 +175,23 @@ export function dimensionFramePoints(style: DimensionStyle): readonly Point[] {
   if (!("source" in style)) return [style.start,style.end];
   const source = style.source;
   if (source.kind === "points") return [source.vertex,source.first,source.second];
+  if (source.kind === "circle-angle") return [source.center,angularCircleRim(source),source.second];
+  if (source.kind === "line-pair") return [angularLineVertex(source),source.first.start,source.first.end,source.second.start,source.second.end];
   return radialSourceWitnesses(source);
 }
 
 export function angularDimensionFromSource(
   source: AngularSource, placement: Point, textHeight: number,
 ): AngularDimensionStyle & { kind: "dimension" } {
-  const snapshot = source.kind === "points"
-    ? {...source,vertex:{...source.vertex},first:{...source.first},second:{...source.second}}
-    : source.kind === "polyline-arc"
-      ? {...source,start:{...source.start},end:{...source.end}}
-      : {...source,center:{...source.center}};
+  const copySegment = ({start,end}: SourceSegment) => ({start:{...start},end:{...end}});
+  let snapshot: AngularSource;
+  switch (source.kind) {
+    case "points": snapshot = {...source,vertex:{...source.vertex},first:{...source.first},second:{...source.second}}; break;
+    case "polyline-arc": snapshot = {kind:source.kind,bulge:source.bulge,...copySegment(source)}; break;
+    case "circle-angle": snapshot = {...source,center:{...source.center},second:{...source.second}}; break;
+    case "line-pair": snapshot = {...source,first:copySegment(source.first),second:copySegment(source.second)}; break;
+    case "arc": snapshot = {...source,center:{...source.center}}; break;
+  }
   const dimension = {kind:"dimension",mode:"angular",source:snapshot,placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
   dimensionLayout(dimension);
   return dimension;
@@ -203,23 +214,163 @@ function exactTurn(a: ExactRay,b: ExactRay): number {
   return normalizeAngle(Math.atan2(scaled(cross),scaled(dot))*(180/Math.PI));
 }
 
+type AngularBoundary = Readonly<{origin: Point; ray: ExactRay; axis: Point; angle: number;
+  projected?: true;
+  support?: Readonly<{frame:LineFrame; parameter:bigint; denominator:bigint; axisSquared:bigint; sign:number}>}>;
 type AngularFrame = Readonly<{
   vertex: Point;
-  first: Point;
-  second: Point;
-  curve?: Readonly<{firstAngle: number; secondAngle: number; signedSweep: number}>;
+  first: AngularBoundary;
+  second: AngularBoundary;
+  sourceNodes: readonly Point[];
+  signedSweep?: number;
 }>;
 
-function angularFrame(source: AngularSource): AngularFrame {
-  if (source.kind === "points") return source;
-  const {center,span} = radialSourceFrame(source);
+const zeroPoint = {x:0,y:0};
+const rayAngle = (ray: Point) => normalizeAngle(Math.atan2(ray.y,ray.x)*(180/Math.PI));
+function pointBoundary(vertex: Point, origin: Point): AngularBoundary {
+  const arm = subtract(origin,vertex);
+  const length = Math.hypot(arm.x,arm.y);
+  if (length === 0) throw new Error("Angular dimension rays must differ from the vertex.");
+  if (!Number.isFinite(length)) throw new Error(precisionMessage);
+  const axis = {x:arm.x/length,y:arm.y/length};
+  return {origin,ray:exactDelta(origin,vertex),axis,angle:rayAngle(arm)};
+}
+function angleBoundary(origin: Point, angle: number): AngularBoundary {
+  const axis = angleComponents(angle);
+  return {origin,ray:exactDelta(axis,zeroPoint),axis,angle,projected:true};
+}
+
+export function angularCircleRim(source: Omit<AngularCircleSource,"second">): Point {
+  if (!(source.radius > 0) || !(source.firstAngle >= 0 && source.firstAngle < 360)) {
+    throw new Error("Angular circle source needs a positive radius and a rim angle in [0°, 360°).");
+  }
+  checkRadialExtent(source.center,source.radius);
+  return checkedOffset(source.center,angleComponents(source.firstAngle),source.radius);
+}
+
+export function angularCircleFirstAngle(circle: Readonly<{center:Point;radius:number}>, pick: Point): number {
+  const firstAngle = rayAngle(pointBoundary(circle.center,pick).axis);
+  angularCircleRim({...circle,kind:"circle-angle",firstAngle});
+  return firstAngle;
+}
+
+function linePairFrame(source: AngularLinePair) {
+  const first = lineFrame(source.first);
+  const second = lineFrame(source.second);
+  const a = exactDelta(first.end,first.origin);
+  const b = exactDelta(second.end,second.origin);
+  const determinant = exactCross(a,b);
+  if (determinant === 0n) throw new Error("Parallel or coincident segments cannot define an angular dimension.");
+  const crossing = supportingLineIntersection(first,second);
+  if (crossing.kind !== "crossing") throw new Error("The angular dimension intersection cannot be resolved at this coordinate precision.");
+  const shared = [first.origin,first.end].find(point => equal(point,second.origin) || equal(point,second.end));
+  const displacement = exactDelta(second.origin,first.origin);
+  const parameter = exactCross(displacement,b);
+  const secondParameter = exactCross(displacement,a);
+  const denominator = determinant < 0n ? -determinant : determinant;
+  const root = exactDelta(first.origin,zeroPoint);
+  // Reconstruct the world vertex from the authored dyadic lines. Independently
+  // rounded station products can lose model units in far-endpoint cancellation.
+  const coordinate = (origin: bigint,direction: bigint): number =>
+    roundLatticeRatio(origin*determinant+direction*parameter,determinant);
+  const vertex = shared ?? {x:coordinate(root.x,a.x),y:coordinate(root.y,a.y)};
+  const tolerance = Math.min(first.length,second.length)*Math.sqrt(Number.EPSILON);
+  const verifyStation = (frame: LineFrame, station: number): void => {
+    if (shared) return;
+    const arm = subtract(vertex,frame.origin);
+    const residual = subtract(arm,{x:frame.axis.x*station,y:frame.axis.y*station});
+    if (!(Math.hypot(residual.x,residual.y) <= tolerance) || (station !== 0 && equal(vertex,frame.origin))) {
+      throw new Error("The angular dimension intersection cannot be resolved at this coordinate precision.");
+    }
+  };
+  verifyStation(first,crossing.first);
+  verifyStation(second,crossing.second);
+  const sign = determinant < 0n ? -1n : 1n;
+  return {vertex,first,second,a,b,denominator,firstParameter:sign*parameter,secondParameter:sign*secondParameter};
+}
+
+export function angularLineVertex(source: AngularLinePair): Point {
+  return linePairFrame(source).vertex;
+}
+
+function circleAngularFrame(source: AngularCircleSource): AngularFrame {
+  const {center:vertex,second} = source;
+  const first = angularCircleRim(source);
+  const boundary = pointBoundary(vertex,second);
+  if (unresolvedCurveBoundary(vertex,first,second)) {
+    throw new Error("Choose a second endpoint in a different direction from the first rim point.");
+  }
+  return {vertex,first:angleBoundary(first,source.firstAngle),second:boundary,sourceNodes:[vertex,first,second]};
+}
+
+export function angularCircleWithSecond(source: Omit<AngularCircleSource,"second">, second: Point): AngularCircleSource {
+  const snapshot = {...source,second};
+  circleAngularFrame(snapshot);
+  return snapshot;
+}
+
+function angularFrame(source: AngularSource, placement: Point): AngularFrame {
+  if (source.kind === "points") {
+    const {vertex,first,second} = source;
+    return {vertex,first:pointBoundary(vertex,first),second:pointBoundary(vertex,second),sourceNodes:[vertex,first,second]};
+  }
+  if (source.kind === "circle-angle") return circleAngularFrame(source);
+  if (source.kind === "line-pair") {
+    const {vertex,first,second,a,b,denominator,firstParameter,secondParameter} = linePairFrame(source);
+    const firstSide = orientation(first.origin,first.end,placement);
+    const secondSide = orientation(second.origin,second.end,placement);
+    const pick = exactDelta(placement,vertex);
+    const sign = (value: bigint) => value > 0n ? 1 : value < 0n ? -1 : 0;
+    if (!firstSide || !secondSide || sign(exactCross(a,pick)) !== firstSide || sign(exactCross(b,pick)) !== secondSide) {
+      throw new Error("Place the angular dimension inside a sector, away from its boundary lines.");
+    }
+    const side = sign(exactCross(a,b));
+    const boundary = (frame: LineFrame, ray: ExactRay, parameter: bigint, sign: number): AngularBoundary => {
+      const axis = {x:frame.axis.x*sign,y:frame.axis.y*sign};
+      return {origin:frame.origin,ray:{x:ray.x*BigInt(sign),y:ray.y*BigInt(sign)},
+        axis,angle:rayAngle(axis),support:{frame,parameter,denominator,axisSquared:exactDot(ray,ray),sign}};
+    };
+    return {vertex,first:boundary(first,a,firstParameter,-secondSide*side),second:boundary(second,b,secondParameter,firstSide*side),
+      sourceNodes:[vertex,first.origin,first.end,second.origin,second.end]};
+  }
+  const {center:vertex,span} = radialSourceFrame(source);
   if (!span) throw new Error("Angular dimension needs an arc span.");
   const forward = span.sourceStartsAtCcwStart;
   const [first,second] = forward ? [span.start,span.end] : [span.end,span.start];
   const firstAngle = source.kind === "arc" ? source.startAngle : forward ? span.ccwStart : span.ccwEnd;
   const signedSweep = source.kind === "arc" ? source.signedSweepAngle : 4*Math.atan(source.bulge)*(180/Math.PI);
-  const secondAngle = normalizeAngle(firstAngle+signedSweep);
-  return {vertex:center,first,second,curve:{firstAngle,secondAngle,signedSweep}};
+  return {vertex,first:angleBoundary(first,firstAngle),second:angleBoundary(second,normalizeAngle(firstAngle+signedSweep)),
+    signedSweep,sourceNodes:[vertex,first,second]};
+}
+
+function angularExtension(vertex: Point, boundary: AngularBoundary, tip: Point, radius: number): Segment | undefined {
+  const {support,origin} = boundary;
+  if (!support) {
+    const arm = subtract(origin,vertex);
+    const length = Math.hypot(arm.x,arm.y);
+    if (!Number.isFinite(length)) throw new Error(precisionMessage);
+    if (length === radius || equal(origin,tip)) return;
+    return [origin,tip];
+  }
+  // Along the authored segment the virtual vertex is parameter/denominator.
+  // Compare the signed dimension radius to each endpoint distance by squaring
+  // both magnitudes in the coordinate lattice. No distant coordinate, length
+  // or parent-radius epsilon can hide a representable outside interval.
+  const {frame,parameter,denominator,axisSquared,sign} = support;
+  const radialSquared = (lattice(radius)*denominator)**2n;
+  const compare = (endpoint: Point, endpointParameter: bigint): number => {
+    const distance = endpointParameter-parameter;
+    const side = distance < 0n ? -1 : distance > 0n ? 1 : 0;
+    if (sign !== side) return sign;
+    // Contact is also exact in the model when both authored radial distances
+    // round to the same annotation radius. This avoids a spurious one-ULP
+    // stroke at an irrational radius, without treating adjacent radii as equal.
+    if (Math.hypot(endpoint.x-vertex.x,endpoint.y-vertex.y) === radius) return 0;
+    const difference = radialSquared-distance**2n*axisSquared;
+    return difference < 0n ? -sign : difference > 0n ? sign : 0;
+  };
+  if (compare(frame.origin,0n) < 0 && !equal(frame.origin,tip)) return [frame.origin,tip];
+  if (compare(frame.end,denominator) > 0 && !equal(frame.end,tip)) return [frame.end,tip];
 }
 
 function unresolvedCurveBoundary(vertex: Point, endpoint: Point, pick: Point): boolean {
@@ -241,66 +392,57 @@ function unresolvedCurveBoundary(vertex: Point, endpoint: Point, pick: Point): b
 }
 
 function angularLayout(style: AngularDimensionStyle): DimensionLayout {
-  const {vertex,first,second,curve} = angularFrame(style.source);
   const {placement,textHeight,fontId} = style;
-  if (![vertex,first,second,placement].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
+  const {vertex,first,second,sourceNodes,signedSweep} = angularFrame(style.source,placement);
+  if (![...sourceNodes,placement].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
     throw new Error(precisionMessage);
   }
-  const zero = {x:0,y:0};
-  const a = curve ? exactDelta(angleComponents(curve.firstAngle),zero) : exactDelta(first,vertex);
-  const b = curve ? exactDelta(angleComponents(curve.secondAngle),zero) : exactDelta(second,vertex);
+  const a = first.ray, b = second.ray;
   const pick = exactDelta(placement,vertex);
-  if (!exactDot(a,a) || !exactDot(b,b)) throw new Error("Angular dimension rays must differ from the vertex.");
   if (!exactDot(pick,pick)) throw new Error("Angular dimension placement must differ from the vertex.");
   const determinant = exactCross(a,b);
-  const side = curve
-    ? Math.sign(curve.signedSweep)*(Math.abs(curve.signedSweep) < 180 ? 1 : Math.abs(curve.signedSweep) > 180 ? -1 : 0)
-    : Number(determinant > 0n) - Number(determinant < 0n);
+  const side = signedSweep === undefined ? Number(determinant > 0n) - Number(determinant < 0n)
+    : Math.sign(signedSweep)*(Math.abs(signedSweep) < 180 ? 1 : Math.abs(signedSweep) > 180 ? -1 : 0);
   if (side === 0 && exactDot(a,b) > 0n) throw new Error("Angular dimension rays must point in different directions.");
   const fromFirst = exactCross(a,pick);
   const beforeSecond = exactCross(pick,b);
-  const curveBoundary = curve &&
-    (unresolvedCurveBoundary(vertex,first,placement) || unresolvedCurveBoundary(vertex,second,placement));
-  if (curveBoundary || (!fromFirst && exactDot(a,pick) > 0n) || (!beforeSecond && exactDot(b,pick) > 0n)) {
+  const unresolvedBoundary = [first,second].some(boundary =>
+    boundary.projected && unresolvedCurveBoundary(vertex,boundary.origin,placement));
+  if (unresolvedBoundary || (!fromFirst && exactDot(a,pick) > 0n) || (!beforeSecond && exactDot(b,pick) > 0n)) {
     throw new Error("Place the angular dimension inside a sector, away from its boundary rays.");
   }
   const firstSector = side < 0 ? fromFirst > 0n || beforeSecond > 0n : fromFirst > 0n && beforeSecond > 0n;
-  const [startOrigin,endOrigin] = firstSector ? [first,second] : [second,first];
-  const arm = subtract(startOrigin,vertex);
-  const endArm = subtract(endOrigin,vertex);
-  const startAngle = curve ? firstSector ? curve.firstAngle : curve.secondAngle
-    : normalizeAngle(Math.atan2(arm.y,arm.x)*(180/Math.PI));
-  const firstSweep = curve ? (curve.signedSweep > 0 ? curve.signedSweep : 360+curve.signedSweep) : exactTurn(a,b);
-  const secondSweep = curve ? (curve.signedSweep < 0 ? -curve.signedSweep : 360-curve.signedSweep) : exactTurn(b,a);
+  const [startBoundary,endBoundary] = firstSector ? [first,second] : [second,first];
+  const startAngle = startBoundary.angle;
+  const firstSweep = signedSweep === undefined ? exactTurn(a,b) : signedSweep > 0 ? signedSweep : 360+signedSweep;
+  const secondSweep = signedSweep === undefined ? exactTurn(b,a) : signedSweep < 0 ? -signedSweep : 360-signedSweep;
   const sweepAngle = firstSector ? firstSweep : secondSweep;
   const openSweep = firstSector ? secondSweep : firstSweep;
   const radius = Math.hypot(placement.x-vertex.x,placement.y-vertex.y);
   const chordLength = 2*Math.sin(Math.min(sweepAngle,openSweep)*(Math.PI/360));
   const endAngle = normalizeAngle(startAngle+sweepAngle);
-  if (!(sweepAngle > 0 && sweepAngle < 360 && chordLength > 0) || endAngle === startAngle) throw new Error(precisionMessage);
+  if (!(sweepAngle > 0 && sweepAngle < (style.source.kind === "line-pair" ? 180 : 360) && chordLength > 0) || endAngle === startAngle) {
+    throw new Error(precisionMessage);
+  }
   const startAxis = angleComponents(startAngle);
   const endAxis = angleComponents(endAngle);
   const start = checkedOffset(vertex,startAxis,radius);
   const end = checkedOffset(vertex,endAxis,radius);
-  const startLength = Math.hypot(arm.x,arm.y);
-  const endLength = Math.hypot(endArm.x,endArm.y);
   const actualChord = subtract(end,start);
   const midTangent = leftNormal(angleComponents(startAngle+sweepAngle/2));
-  const expectedChord = curve ? {x:midTangent.x*chordLength,y:midTangent.y*chordLength} : {
-    x:endArm.x/endLength-arm.x/startLength,
-    y:endArm.y/endLength-arm.y/startLength,
-  };
-  if (equal(start,end) || !Number.isFinite(startLength) || !Number.isFinite(endLength) ||
-      Math.hypot(actualChord.x/radius-expectedChord.x,actualChord.y/radius-expectedChord.y) > chordLength*Math.sqrt(Number.EPSILON)) {
+  const ideal = signedSweep === undefined ? subtract(endBoundary.axis,startBoundary.axis)
+    : {x:midTangent.x*chordLength,y:midTangent.y*chordLength};
+  if (equal(start,end) ||
+      Math.hypot(actualChord.x/radius-ideal.x,actualChord.y/radius-ideal.y) > chordLength*Math.sqrt(Number.EPSILON)) {
     throw new Error(precisionMessage);
   }
   const dimensionLine = {kind:"arc",center:vertex,radius,startAngle,sweepAngle,start,end} as const;
   for (const angle of cardinalAngles) {
     if (includesArcAngle(dimensionLine,angle)) checkedOffset(vertex,angleComponents(angle),radius);
   }
-  const extensions: Segment[] = [];
-  if (startLength !== radius && !equal(startOrigin,start)) extensions.push([startOrigin,start]);
-  if (endLength !== radius && !equal(endOrigin,end)) extensions.push([endOrigin,end]);
+  const extensions = [
+    angularExtension(vertex,startBoundary,start,radius),angularExtension(vertex,endBoundary,end,radius),
+  ].filter((item): item is Segment => item !== undefined);
 
   // Tangent arrow length is bounded by the angular span at each endpoint.
   const arrowLength = Math.min(textHeight*0.55,radius*Math.min(sweepAngle*(Math.PI/720),0.25));
@@ -316,7 +458,7 @@ function angularLayout(style: AngularDimensionStyle): DimensionLayout {
     position:checkedOffset(middle,middleAxis,textHeight*0.35),
     text:numberLabel(sweepAngle)+"°",height:textHeight,rotation:readableAngle(middleAngle+90),handedness:1,fontId,
   });
-  return {measurement:sweepAngle,measurementUnit:"degrees",dimensionLine,extensions,arcExtensions:[],
+  return {measurement:sweepAngle,measurementUnit:"degrees",sourceNodes,dimensionLine,extensions,arcExtensions:[],
     arrows:[arrow(start,startAxis,1),arrow(end,endAxis,-1)],label};
 }
 
@@ -330,6 +472,8 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
     style.placement,
     ...("source" in style ? [style.source,...Object.values(style.source).filter(value => typeof value === "object")] : [style.start,style.end]),
     ...(isRadialDimension(style) ? [style.extension] : []),
+    ...(style.mode === "angular" && style.source.kind === "line-pair" ?
+      [style.source.first.start,style.source.first.end,style.source.second.start,style.source.second.end] : []),
   ];
   if (Object.isFrozen(style) && anchors.every(Object.isFrozen)) cache.set(style,result,4096+glyphPathCost(result.label.paths));
   return result;

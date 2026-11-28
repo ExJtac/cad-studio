@@ -163,8 +163,7 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
       const {dimensionLine} = layout;
       const ends = candidates("endpoint",[dimensionLine.start,dimensionLine.end]);
       if (dimensionLine.kind === "arc") {
-        const [vertex,...origins] = dimensionFramePoints(shape);
-        return [...ends,...candidates("node",[vertex,origins[0],origins.at(-1)!]),
+        return [...ends,...candidates("node",layout.sourceNodes ?? []),
           ...candidates("center",[dimensionLine.center]),...candidates("midpoint",[arcPointAt(dimensionLine,0.5)]),
           ...candidates("quadrant",quadrantPositions(dimensionLine))];
       }

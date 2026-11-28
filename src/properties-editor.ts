@@ -151,6 +151,18 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
           const first = point("first","First ray point",source.first);
           const second = point("second","Second ray point",source.second);
           readSource = () => ({kind:"points",vertex:vertex(),first:first(),second:second()});
+        } else if (source.kind === "circle-angle") {
+          const center = point("center","Circle center",source.center);
+          const radius = number("radius","Circle radius",source.radius);
+          const firstAngle = number("first-angle","First rim angle (°)",source.firstAngle);
+          const second = point("second","Second endpoint",source.second);
+          readSource = () => ({kind:"circle-angle",center:center(),radius:radius(),firstAngle:normalizeAngle(firstAngle()),second:second()});
+        } else if (source.kind === "line-pair") {
+          const firstStart = point("first-start","First segment start",source.first.start);
+          const firstEnd = point("first-end","First segment end",source.first.end);
+          const secondStart = point("second-start","Second segment start",source.second.start);
+          const secondEnd = point("second-end","Second segment end",source.second.end);
+          readSource = () => ({kind:"line-pair",first:{start:firstStart(),end:firstEnd()},second:{start:secondStart(),end:secondEnd()}});
         } else if (source.kind === "polyline-arc") {
           const start = point("start","Source start",source.start);
           const end = point("end","Source end",source.end);
@@ -190,7 +202,9 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         }
         readGeometry = () => {
           const source = readSource();
-          if (source.kind === "points") throw new Error("Radial dimensions require a curved source.");
+          if (source.kind !== "circle" && source.kind !== "arc" && source.kind !== "polyline-arc") {
+            throw new Error("Radial dimensions require a curved source.");
+          }
           return {...facts(),mode:mode.value === "diameter" ? "diameter" : "radius",source,extension:readExtension()};
         };
         break;

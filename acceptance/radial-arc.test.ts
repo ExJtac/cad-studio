@@ -63,7 +63,7 @@ test('extension enabled and gap affect only annotation, never source or measurem
 test('genuine v10 producer migrates while preserving immutable DWG report and entity facts', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m22-produced-v10.cadstudio', 'utf8'));
   const next = parseDocument(JSON.stringify(old));
-  assert.equal(next.version, 12);
+  assert.equal(next.version, 13);
   assert.deepEqual(JSON.parse(JSON.stringify(next.dwgImport)), old.dwgImport);
   assert.deepEqual(next.layers, old.layers);
   assert.equal(next.units, old.units);
@@ -192,7 +192,9 @@ test('exact arc-length gap consumption hides continuation without hiding real re
 });
 
 test('finite polyline picker resolves curved seam and rejects ties, crossings and straight winners', async () => {
-  const { pickProjectedPolylineArc } = await import('../src/curve-projection.ts');
+  const { pickProjectedSegment } = await import('../src/curve-projection.ts');
+  const { polylineSegments } = await import('../src/polyline.ts');
+  const pick = (shape: any, point: { x: number; y: number }) => pickProjectedSegment(polylineSegments(shape), point);
   const lens = {
     kind: 'polyline' as const,
     closed: true,
@@ -201,9 +203,9 @@ test('finite polyline picker resolves curved seam and rejects ties, crossings an
       { point: p(10, 0), bulge: .5 },
     ],
   };
-  assert.equal(pickProjectedPolylineArc(lens, p(5, -2.5)), 0);
-  assert.equal(pickProjectedPolylineArc(lens, p(5, 2.5)), 1);
-  assert.throws(() => pickProjectedPolylineArc(lens, p(0, 0)), /ambiguous/i);
+  assert.equal(pick(lens, p(5, -2.5)), 0);
+  assert.equal(pick(lens, p(5, 2.5)), 1);
+  assert.throws(() => pick(lens, p(0, 0)), /ambiguous/i);
   const mixed = {
     kind: 'polyline' as const,
     closed: false,
@@ -213,7 +215,7 @@ test('finite polyline picker resolves curved seam and rejects ties, crossings an
       { point: p(20, 0), bulge: 0 },
     ],
   };
-  assert.throws(() => pickProjectedPolylineArc(mixed, p(15, 0)), /curved/i);
+  assert.equal(pick(mixed, p(15, 0)), 1, 'nearest straight edge wins before arc admission');
   const crossing = {
     kind: 'polyline' as const,
     closed: false,
@@ -224,7 +226,7 @@ test('finite polyline picker resolves curved seam and rejects ties, crossings an
       { point: p(10, 0), bulge: 0 },
     ],
   };
-  assert.throws(() => pickProjectedPolylineArc(crossing, p(5, -5)), /ambiguous/i);
+  assert.throws(() => pick(crossing, p(5, -5)), /ambiguous/i);
 });
 
 test('authored major bulge endpoint stays on-span and a real nearby off-span turn remains visible', () => {

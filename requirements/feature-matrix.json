@@ -2998,7 +2998,7 @@
     },
     {
       "id": "annotation.angular-construction",
-      "milestone": "M24",
+      "milestone": "M25",
       "status": "partial",
       "verification": "targeted_subcases_passed",
       "requirement": "Angular dimensions from three points, arcs, circles and pairs of straight segments.",
@@ -3013,16 +3013,19 @@
         "progress/m24-checkpoint.json",
         "acceptance/angular-dimension.test.ts",
         "acceptance/angular-browser.mjs",
-        "acceptance/m24-desktop.mjs"
+        "acceptance/m24-desktop.mjs",
+        "progress/m25-checkpoint.json",
+        "acceptance/angular-circle-lines.test.ts",
+        "acceptance/angular-circle-lines-browser.mjs",
+        "acceptance/m25-desktop.mjs"
       ],
       "plannedScope": "Arc endpoints and center define the angle; a circle uses the picked point plus a second endpoint. Two-line dimensions use the supporting-line intersection and an arc below 180 degrees. Three-point mode takes a vertex and two endpoints. Preserve distinct source modes and define placement/reflex behavior explicitly.",
       "unresolvedSemantics": "The reference allows a coincident three-point vertex/endpoint, but the associated direction semantics are unresolved. Do not invent a direction or claim that case supported without runtime evidence.",
-      "verificationScope": "347 combined source tests (245 independent), actual Chrome/Firefox and packaged macOS IPC, SVG/PDF arc-versus-chord controls. Linux/WebKit M24 unverified. No full DIMANGULAR parity claim.",
-      "implementationStatus": "M24_bounded_slice_verified_M25_remaining_sources_in_progress",
+      "verificationScope": "361 combined source tests (259 independent), actual Chrome/Firefox, packaged macOS IPC and SVG/PDF arc controls. Linux/WebKit M25 unverified. No full DIMANGULAR parity claim.",
+      "implementationStatus": "M24_M25_bounded_sources_verified",
       "proposedFirstSlice": "Three-point and standalone ARC/curved-polyline independent source snapshots. Placement selects a complementary sector, including reflex angles. Two-line/circle input, coincident source rays, full quadrant-lock/style behavior and associativity are deferred.",
-      "implementedScope": "Independent three-point, ARC and signed curved-polyline sources with placement-selected complementary sectors including reflex and semicircles. Source-aware Properties and degree units; transforms/Mirror/nested blocks, native v12 and shared true-arc SVG/PDF geometry.",
-      "remainingScope": "Circle-picked and two-line constructions, quadrant lock, full DIMSTYLE/fit/text overrides, associativity, dimension exchange and coincident-endpoint reference behavior remain unfinished.",
-      "proposedNextSlice": "Distinct circle-angle and finite line-pair snapshots with source-aware pointer/numeric/Properties and shared angular output. Circle supports an independent second endpoint; line sources use strict sub180 sectors and original finite-edge extension origins."
+      "implementedScope": "Independent points, ARC, signed curved-polyline, circle-picked first ray with off-circle second endpoint, and finite line-pair sources including actual straight polyline segments. Nativev13, source-aware Properties, similarities/nested blocks and shared true-arc output.",
+      "remainingScope": "Quadrant lock, full DIMSTYLE/fit/text overrides, associativity, dimension exchange and coincident-endpoint reference behavior remain unfinished."
     },
     {
       "id": "annotation.angular-placement",
@@ -3080,5 +3083,5 @@
       "regressionBasis": "The 2027.1 release notes report a fix for ordinate shifts after UCS changes and save/reopen with UCSVP=0. Cover annotation persistence independently from later active-frame changes."
     }
   ],
-  "reviewedAt": "2026-11-28T23:28:03.553621+00:00"
+  "reviewedAt": "2026-11-28T23:42:23.804064+00:00"
 }

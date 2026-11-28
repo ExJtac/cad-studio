@@ -81,7 +81,7 @@ export function radialSourceFrame(source: RadialSource): RadialFrame {
       } };
     } catch (error) {
       if (!(error instanceof CanonicalPolylineArcError)) throw error;
-      throw new Error("The radial dimension cannot preserve this polyline arc’s center and curvature. Choose a representable curved segment or adjust its bulge.", { cause: error });
+      throw new Error("The dimension cannot preserve this polyline arc’s center and curvature. Choose a representable curved segment or adjust its bulge.", { cause: error });
     }
   }
 

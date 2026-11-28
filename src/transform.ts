@@ -5,7 +5,7 @@ import { angleComponents, readableAngle } from "./angles.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
 import { dimensionFramePoints, dimensionLayout, isRadialDimension } from "./dimensions.ts";
-import { arcEndAngle, arcPointAt } from "./geometry.ts";
+import { arcEndAngle, arcPointAt, samePoint } from "./geometry.ts";
 import { reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
 import { layoutText, textFramePoints } from "./typography.ts";
 
@@ -92,6 +92,12 @@ export function transformPrimitive(
         const {source} = item;
         if (source.kind === "points") {
           result = {...item,...changed,source:{kind:"points",vertex:project(source.vertex),first:project(source.first),second:project(source.second)}};
+        } else if (source.kind === "circle-angle") {
+          result = {...item,...changed,source:{...source,center:project(source.center),radius:source.radius*factor,
+            firstAngle:mapAngle(source.firstAngle),second:project(source.second)}};
+        } else if (source.kind === "line-pair") {
+          const segment = ({start,end}: typeof source.first) => ({start:project(start),end:project(end)});
+          result = {...item,...changed,source:{kind:"line-pair",first:segment(source.first),second:segment(source.second)}};
         } else {
           const transformed = transformRadialSource(source,project,mapAngle,factor,handedness);
           if (transformed.kind === "circle") throw new Error("Angular source must preserve its arc.");
@@ -109,13 +115,30 @@ export function transformPrimitive(
         const [newCenter,...newPoints] = dimensionFramePoints(result);
         reflection.verifySegment(oldCenter,item.placement,newCenter,result.placement);
         for (const [index,point] of oldPoints.entries()) {
-          reflection.verifySegment(oldCenter,point,newCenter,newPoints[index]);
+          const target = newPoints[index];
+          if (samePoint(oldCenter,point)) {
+            if (!samePoint(newCenter,target)) throw new Error(reflectionPrecisionError);
+          } else reflection.verifySegment(oldCenter,point,newCenter,target);
+        }
+        if (item.mode === "angular" && result.mode === "angular" &&
+            item.source.kind === "line-pair" && result.source.kind === "line-pair") {
+          for (const operand of ["first","second"] as const) {
+            const original = item.source[operand];
+            const mapped = result.source[operand];
+            reflection.verifySegment(original.start,original.end,mapped.start,mapped.end);
+          }
         }
       }
       if (reflection || item.mode === "angular") {
-        const expected = dimensionLayout(item).measurement;
-        const actual = dimensionLayout(result).measurement;
-        if (Math.abs(actual/expected-1) > reflectionPrecision) throw new Error(reflectionPrecisionError);
+        const before = dimensionLayout(item);
+        const after = dimensionLayout(result);
+        const precisionError = reflection ? reflectionPrecisionError : "The transform cannot preserve the angular dimension at this coordinate precision.";
+        if (Math.abs(after.measurement/before.measurement-1) > reflectionPrecision) throw new Error(precisionError);
+        if (before.dimensionLine.kind === "arc" && after.dimensionLine.kind === "arc") {
+          const expected = angleComponents(mapAngle(before.dimensionLine.startAngle+before.dimensionLine.sweepAngle/2));
+          const actual = angleComponents(after.dimensionLine.startAngle+after.dimensionLine.sweepAngle/2);
+          if (Math.hypot(actual.x-expected.x,actual.y-expected.y) > reflectionPrecision) throw new Error(precisionError);
+        }
       }
       return result;
     }

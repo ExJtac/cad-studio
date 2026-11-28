@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { angleComponents } from "../src/angles.ts";
-import { pickProjectedPolylineArc } from "../src/curve-projection.ts";
+import { pickProjectedSegment } from "../src/curve-projection.ts";
 import { dimensionLayout, radialDimensionFromSource } from "../src/dimensions.ts";
+import { polylineSegments } from "../src/polyline.ts";
 import type { RadialSource } from "../src/radial-source.ts";
 
 const point = (x: number, y: number) => ({ x, y });
@@ -25,15 +26,16 @@ test("boundary placements omit continuations while a distinguishable off-span pl
   }
 });
 
-test("finite polyline picks use the actual edge and reject a competing endpoint or straight edge", () => {
+test("finite polyline picks resolve the actual edge kind and reject a competing endpoint", () => {
   const polyline = {kind:"polyline",closed:false,vertices:[
     {point:point(0,0),bulge:1},
     {point:point(10,0),bulge:0},
     {point:point(20,0),bulge:0},
   ]} as const;
-  assert.equal(pickProjectedPolylineArc(polyline,point(5,-5)),0);
-  assert.throws(() => pickProjectedPolylineArc(polyline,point(10,0)),/ambiguous/);
-  assert.throws(() => pickProjectedPolylineArc(polyline,point(15,0)),/curved/);
+  const segments = polylineSegments(polyline);
+  assert.equal(segments[pickProjectedSegment(segments,point(5,-5))].kind,"arc");
+  assert.throws(() => pickProjectedSegment(segments,point(10,0)),/ambiguous/);
+  assert.equal(segments[pickProjectedSegment(segments,point(15,0))].kind,"line");
 });
 
 test("an exactly consumed extension gap leaves measurement intact and a real remainder is rendered", () => {

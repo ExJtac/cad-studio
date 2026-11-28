@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M25",
+  "updatedAt": "2026-11-28T23:42:23.804064+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "baselineCheckpoint": "e511287",
+  "contractCommit": "c507d1b",
+  "findings": [
+    {
+      "id": "finite-extension-scale",
+      "rootCause": "Whole-edge and parent-radius tolerances hid short representable gaps.",
+      "fix": "Compare finite support stations and dimension radius using exact rational/lattice quantities, independently of remote endpoint scale.",
+      "evidence": [
+        "verification/coordinator/m25-finite-extension-review.log",
+        "verification/m25-large-gap.log",
+        "verification/coordinator/m25-extension-final.log"
+      ],
+      "status": "fixed_and_verified"
+    },
+    {
+      "id": "irrational-radius-contact",
+      "rootCause": "Squared exact comparisons treated a rounded irrational model radius as a tiny extension beyond an endpoint.",
+      "fix": "Recognize same-directed endpoints with equal computed model radius as contact before exact outside comparison. Retain actual short excess and opposite-ray extensions.",
+      "evidence": [
+        "verification/coordinator/m25-contact-review.log",
+        "verification/m25-contact-sibling.log",
+        "verification/coordinator/m25-extension-final.log"
+      ],
+      "status": "fixed_and_verified"
+    },
+    {
+      "id": "virtual-intersection-rounding",
+      "rootCause": "Distance-oriented square-root ratio conversion rounded an exactly representable rational intersection incorrectly.",
+      "fix": "Analytic owner rounds exact lattice ratios directly to binary64 ties-to-even; support stations retain exact rational facts.",
+      "evidence": [
+        "verification/programmer/m25-exact-intersection.log",
+        "verification/coordinator/m25-ratio-review.log",
+        "verification/coordinator/m25-ratio-oracles.json"
+      ],
+      "status": "fixed_and_verified"
+    },
+    {
+      "id": "physical-sector-and-zero-witness",
+      "rootCause": "Equal scalar angles alone cannot verify physical quadrant; a zero source witness was passed to nonzero reflection segment validation.",
+      "fix": "Verify mapped mid-arc direction, explicitly preserve zero witness equality, and independently validate both finite source operands. Existing block vector owner already handles zero witnesses.",
+      "evidence": [
+        "verification/coordinator/m25-physical-sector-review.log",
+        "verification/m25-mirror-vertex.log"
+      ],
+      "status": "fixed_and_verified"
+    }
+  ],
+  "remainingCleanup": [],
+  "limitations": [
+    "Linux/WebKit and Linux package M25 unverified; last named verified Linux release remains M21a.",
+    "Independent source snapshots; associativity, quadrant locking, full DIMSTYLE/fit/text overrides and dimension exchange unfinished.",
+    "Coincident three-point vertex/endpoint reference semantics unresolved.",
+    "Declared sector, label and numerical precision policies are not proof of full AutoCAD runtime equivalence.",
+    "Native OS dialog UI, Windows and other architectures unverified."
+  ]
+}

@@ -73,7 +73,7 @@ test('angular dimension arc is selected where its chord is absent', () => {
 test('genuine v11 fixture and immutable DWG report migrate without source loss', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m23-produced-v11.cadstudio', 'utf8'));
   const drawing = parseDocument(JSON.stringify(old));
-  assert.equal(drawing.version, 12);
+  assert.equal(drawing.version, 13);
   assert.deepEqual(JSON.parse(JSON.stringify(drawing.dwgImport)), old.dwgImport);
   assert.deepEqual(drawing.layers, old.layers);
   assert.deepEqual(drawing.entities, old.entities);

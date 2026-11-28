@@ -38,7 +38,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   let drawing = JSON.parse(await page.evaluate(() => window.testSaved));
-  assert.equal(drawing.version, 12);
+  assert.equal(drawing.version, 13);
   const angular = drawing.entities.filter(entity => entity.kind === 'dimension' && entity.mode === 'angular');
   assert.equal(angular.length, 2);
   assert.ok(angular.some(entity => entity.source.kind === 'polyline-arc' && entity.source.bulge === .5 && entity.source.start.x === 10));

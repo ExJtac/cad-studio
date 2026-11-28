@@ -54,6 +54,23 @@ export function exactDelta(a: Point, b: Point) {
   return { x: lattice(a.x) - lattice(b.x), y: lattice(a.y) - lattice(b.y) };
 }
 
+// Round an exact rational in coordinate lattice units (2^-1074) to binary64.
+export function roundLatticeRatio(numerator: bigint, denominator: bigint): number {
+  if (denominator === 0n) throw new GeometryDomainError("A coordinate ratio needs a nonzero denominator.");
+  if (numerator === 0n) return 0;
+  const negative = (numerator < 0n) !== (denominator < 0n);
+  const magnitude = numerator < 0n ? -numerator : numerator;
+  const divisor = denominator < 0n ? -denominator : denominator;
+  const integer = magnitude/divisor;
+  const shift = Math.max(0,integer.toString(2).length-53);
+  const grid = divisor<<BigInt(shift);
+  const significand = magnitude/grid;
+  const remainder = magnitude%grid;
+  const roundUp = remainder*2n > grid || (remainder*2n === grid && significand%2n !== 0n);
+  const rounded = Number(significand+BigInt(roundUp))*2**(shift-1074);
+  return finite(negative ? -rounded : rounded) || 0;
+}
+
 export function latticeLength(numerator: bigint, denominator: bigint): number {
   if (numerator === 0n) return 0;
   const top = (value: bigint) => {

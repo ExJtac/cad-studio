@@ -2,7 +2,7 @@ import { alongAxis, cross, difference, dot, lineFrame, roundoff } from "./analyt
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
-import { polylineArcPoint, polylineSegments, type CurvedPolylineSegment, type Polyline, type PolylineSegment } from "./polyline.ts";
+import { polylineArcPoint, type CurvedPolylineSegment, type PolylineSegment } from "./polyline.ts";
 
 export type ProjectableEdge = PolylineSegment | Readonly<{ kind: "round"; arc: Arc }>;
 type EdgeProjection = Readonly<{ point: Point; parameter: number; distance: number; uncertainty: number; ambiguous: boolean }>;
@@ -66,8 +66,7 @@ export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly 
   return values;
 }
 
-export function pickProjectedPolylineArc(polyline: Polyline, pick: Point): number {
-  const segments = polylineSegments(polyline);
+export function pickProjectedSegment(segments: readonly PolylineSegment[], pick: Point): number {
   const projections = segments.flatMap((edge,index) => projectFiniteEdge(edge,pick).map(projection => ({...projection,index})));
   const best = projections.reduce<typeof projections[number] | undefined>((prior,value) =>
     !prior || value.distance < prior.distance ? value : prior,undefined);
@@ -75,8 +74,7 @@ export function pickProjectedPolylineArc(polyline: Polyline, pick: Point): numbe
   if (best.ambiguous || projections.some(candidate =>
     (candidate.index !== best.index || candidate.parameter !== best.parameter) &&
     Math.abs(candidate.distance-best.distance) <= candidate.uncertainty+best.uncertainty)) {
-    throw new Error("The polyline segment pick is ambiguous. Pick closer to a single curved segment.");
+    throw new Error("The polyline segment pick is ambiguous. Pick closer to a single segment.");
   }
-  if (segments[best.index].kind !== "arc") throw new Error("Pick a curved polyline segment.");
   return best.index;
 }

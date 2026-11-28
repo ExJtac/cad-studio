@@ -1,0 +1,37 @@
+{
+  "scope": "M25 independent circle-angle and finite line-pair angular snapshots",
+  "circle": {
+    "center": [0, 0], "radius": 10, "firstPick": [10, 0], "second": [0, 25],
+    "cases": [
+      {"placement": [10, 10], "degrees": 90},
+      {"placement": [-10, -10], "degrees": 270}
+    ],
+    "controls": ["project first pick onto rim", "second endpoint remains arbitrary", "all relative numeric points anchor circle center"]
+  },
+  "orthogonalLines": {
+    "first": {"start": [-10, 0], "end": [10, 0]},
+    "second": {"start": [0, -10], "end": [0, 10]},
+    "placements": [[5, 5], [-5, 5], [-5, -5], [5, -5]],
+    "degrees": 90,
+    "controls": ["reverse each authored endpoint order", "source edit/delete leaves snapshot unchanged", "mirror changes physical sector and nested Explode preserves it"]
+  },
+  "oblique": {
+    "firstDirection": [1, 0], "secondDirection": [0.6, 0.8],
+    "acuteDegrees": 53.13010235415598, "obtuseDegrees": 126.86989764584402
+  },
+  "finiteExtension": {
+    "first": [[2, 0], [8, 0]], "second": [[0, 3], [0, 9]],
+    "intersection": [0, 0], "nearestEndpoints": [[2, 0], [0, 3]],
+    "policy": "connect supporting intersection to nearest endpoint when intersection is outside each finite edge"
+  },
+  "controls": [
+    "parallel, coincident, ray-boundary, uncertain intersection and zero direction reject atomically with redo",
+    "nearest segment considers both straight and curved edges; shared vertex or crossing tie refuses",
+    "1-based numeric index supplied for each polyline in operand order; no standalone sentinel",
+    "second-pick failure retains first and draft revision cancellation prevents stale operations",
+    "actual pointer/Coordinates and Properties, native v12 migration with original DWG report",
+    "true SVG/PDF arc versus chord sample and physically scaled output"
+  ],
+  "excluded": ["general line/arc automatic grouping", "DIMSTYLE and overrides", "AutoCAD runtime equivalence"],
+  "platformLimit": "Linux M25 package and WebKit remain unverified unless environment is restored separately."
+}

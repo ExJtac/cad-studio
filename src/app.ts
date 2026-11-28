@@ -1,4 +1,4 @@
-import { pickProjectedPolylineArc } from "./curve-projection.ts";
+import { pickProjectedSegment } from "./curve-projection.ts";
 import { radialSourceFrame, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
@@ -15,7 +15,7 @@ import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
-import { angularDimensionFromSource, dimensionFromPoints, dimensionLayout, radialDimensionFromSource, type AngularSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
+import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, dimensionFromPoints, dimensionLayout, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -119,6 +119,15 @@ let selected = new Set<string>();
 let points: Point[] = [];
 type CurvedDimensionPick = Readonly<{ id: string; source: RadialSource; center: Point }>;
 let curveDimensionDraft: (CurvedDimensionPick & {revision:number}) | undefined;
+type PickedLine = Readonly<{id:string;index?:number;segment:AngularLinePair["first"]}>;
+type AngularPickDraft =
+  | Readonly<{kind:"circle";revision:number;id:string;source:Omit<AngularCircleSource,"second">;second?:Point}>
+  | Readonly<{kind:"lines";revision:number;first:PickedLine;pair?:Readonly<{second:PickedLine;source:AngularLinePair;vertex:Point}>}>;
+let angularPickDraft: AngularPickDraft | undefined;
+
+function angularPickAnchor(): Point | undefined {
+  return angularPickDraft?.kind === "circle" ? angularPickDraft.source.center : angularPickDraft?.pair?.vertex;
+}
 function radialMode(): RadialMode | undefined {
   const mode = dimensionMode.value;
   return mode === "radius" || mode === "diameter" ? mode : undefined;
@@ -193,7 +202,13 @@ function instructions() {
     dimension: dimensionMode.value === "angular-points" ? [
       "Angular · Specify the vertex.","Angular · Specify the first ray point.","Angular · Specify the second ray point.",
       "Angular · Specify the arc radius and sector with an interior point.",
-    ][count] : dimensionMode.value === "angular-arc"
+    ][count] : dimensionMode.value === "angular-circle"
+      ? (angularPickDraft?.kind !== "circle" ? "Angular · Pick the first ray on a visible circle." : angularPickDraft.second
+        ? "Angular · Specify the arc radius and sector with an interior point." : "Angular · Specify the second endpoint.")
+      : dimensionMode.value === "angular-lines"
+      ? (angularPickDraft?.kind !== "lines" ? "Angular · Pick the first straight edge." : angularPickDraft.pair
+        ? "Angular · Specify the arc radius and quadrant with an interior point." : "Angular · Pick a different straight edge.")
+      : dimensionMode.value === "angular-arc"
       ? (curveDimensionDraft ? "Angular · Specify the arc radius and sector with an interior point." : "Angular · Pick a visible arc or curved polyline segment.")
       : radialMode() ? (curveDimensionDraft ? "Dimension · Specify the label placement." : "Dimension · Pick a visible circle, arc or curved polyline segment.") : count === 2 ? "Dimension · Specify the dimension line position." : count
       ? "Dimension · Specify the second extension origin."
@@ -232,6 +247,7 @@ function clearPointerPreview() {
 function resetDraft() {
   points = [];
   curveDimensionDraft = undefined;
+  angularPickDraft = undefined;
   cornerFirst = undefined;
   breakDraft = undefined;
   lineRevisions = [];
@@ -365,6 +381,9 @@ function renderViewport() {
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
     const pendingCurve = tool === "dimension" && curveDimensionDraft?.id === item.id ? curveDimensionDraft.source.kind : undefined;
     if (pendingCurve) group.dataset.dimensionSource = pendingCurve;
+    if (tool === "dimension" && angularPickDraft?.kind === "circle" && angularPickDraft.id === item.id) {
+      group.dataset.dimensionSource = "circle";
+    }
     if (pendingCorner) group.dataset.cornerOperand = "first";
     if (pendingBreak) group.dataset.breakTarget = "true";
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
@@ -451,7 +470,8 @@ function renderPreview() {
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
   const radial = tool === "dimension" ? curveDimensionDraft : undefined;
-  if (radial && cursor) draft = {kind:"line",start:radial.center,end:cursor};
+  const anchor = tool === "dimension" ? radial?.center ?? angularPickAnchor() : undefined;
+  if (anchor && cursor && !samePoint(anchor,cursor)) draft = {kind:"line",start:anchor,end:cursor};
   html("dimension-arc-settings").hidden = !radialMode() || !radial || radial.source.kind === "circle";
   preview.replaceChildren();
   if (tool === "dimension" && dimensionMode.value === "angular-points" && first) {
@@ -473,6 +493,30 @@ function renderPreview() {
       picked.setAttribute("class","preview-geometry");
       picked.setAttribute("data-testid","radial-segment-preview");
       preview.append(picked);
+    }
+  }
+  if (tool === "dimension" && angularPickDraft?.kind === "circle") {
+    const {source,second} = angularPickDraft;
+    for (const endpoint of [angularCircleRim(source),second]) {
+      if (!endpoint) continue;
+      const ray = geometry({kind:"line",start:source.center,end:endpoint});
+      if (ray) {
+        ray.setAttribute("class","preview-geometry");
+        ray.setAttribute("data-testid","angular-circle-ray-preview");
+        preview.append(ray);
+      }
+    }
+  }
+  if (tool === "dimension" && angularPickDraft?.kind === "lines") {
+    const picks = [angularPickDraft.first,angularPickDraft.pair?.second];
+    for (const pick of picks) {
+      if (!pick) continue;
+      const edge = geometry({kind:"line",...pick.segment});
+      if (edge) {
+        edge.setAttribute("class","preview-geometry");
+        edge.setAttribute("data-testid","angular-line-preview");
+        preview.append(edge);
+      }
     }
   }
   const activeBreak = isBreakTool(tool) ? breakDraft : undefined;
@@ -555,7 +599,9 @@ function renderProperties() {
     pairs.set("Measurement", dimension.measurementUnit === "degrees" ? `${dimension.measurement}°` : `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
     if ("source" in item) {
-      pairs.set("Source",item.source.kind === "polyline-arc" ? "Curved polyline segment" : item.source.kind);
+      const labels = {points:"Three points","polyline-arc":"Curved polyline segment",arc:"Arc",circle:"Circle",
+        "circle-angle":"Circle rim and second endpoint","line-pair":"Two straight segments"};
+      pairs.set("Source",labels[item.source.kind]);
       if (item.source.kind === "polyline-arc") {
         const source = radialSourceFrame(item.source);
         pairs.set("Derived center",formatPoint(source.center));
@@ -632,6 +678,8 @@ function render() {
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
+  const staleAngularPick = angularPickDraft !== undefined && angularPickDraft.revision !== history.revision;
+  if (staleAngularPick) angularPickDraft = undefined;
   if (staleDimensionCurve) curveDimensionDraft = undefined;
   const current = history.document;
   nameInput.value = current.name;
@@ -644,7 +692,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleBreak && isBreakTool(tool)) || (staleDimensionCurve && tool === "dimension")) message(instructions());
+  if ((staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -825,14 +873,50 @@ function defaultCapHeight() {
   return String(Number((2.5 / unitMillimetres[history.document.units]).toPrecision(8)));
 }
 
+function visibleDimensionEntity(id: string | undefined) {
+  const drawing = history.document;
+  const item = drawing.entities.find(candidate => candidate.id === id);
+  return item && drawing.layers.find(layer => layer.id === item.layerId)?.visible ? item : undefined;
+}
+
+function activeAngularCircle(id: string | undefined) {
+  const item = visibleDimensionEntity(id);
+  if (item?.kind !== "circle") throw new Error("Pick a visible circle for the angular dimension.");
+  return item;
+}
+
+function dimensionSegment(item: Extract<Entity,{kind:"polyline"}>, pick: number | Point) {
+  const segments = polylineSegments(item);
+  const index = typeof pick === "number" ? pick-1 : pickProjectedSegment(segments,pick);
+  const edge = Number.isSafeInteger(index) && index >= 0 ? segments[index] : undefined;
+  if (!edge) throw new Error("The polyline segment index is out of range.");
+  return {index,edge};
+}
+
+function pickedAngularLine(item: Entity | undefined,pick: number | Point | undefined): PickedLine {
+  if (item?.kind === "line") return {id:item.id,segment:{start:item.start,end:item.end}};
+  if (item?.kind !== "polyline") throw new Error("Pick a visible line or straight polyline segment.");
+  if (pick === undefined) throw new Error("Specify a 1-based segment index for each polyline operand.");
+  const {index,edge} = dimensionSegment(item,pick);
+  if (edge.kind !== "line") throw new Error("Pick a straight polyline segment.");
+  return {id:item.id,index,segment:{start:edge.start,end:edge.end}};
+}
+
+function angularLinePair(first: PickedLine, second: PickedLine) {
+  if (first.id === second.id && first.index === second.index) throw new Error("Pick a different straight edge.");
+  const source: AngularLinePair = {kind:"line-pair",first:first.segment,second:second.segment};
+  return {source,second,vertex:angularLineVertex(source)};
+}
+
+function angularCirclePick({center,radius}: Readonly<{center:Point;radius:number}>, pick: Point): Omit<AngularCircleSource,"second"> {
+  return {kind:"circle-angle",center,radius,firstAngle:angularCircleFirstAngle({center,radius},pick)};
+}
+
 function curvedDimensionPick(id: string | undefined, segment?: number | Point, allowCircle = true): CurvedDimensionPick {
   const sourceError = allowCircle ? "Pick a visible circle, arc or curved polyline segment for the radial dimension."
     : "Pick a visible arc or curved polyline segment for the angular dimension.";
-  const drawing = history.document;
-  const item = drawing.entities.find(candidate => candidate.id === id);
-  if (!item || !drawing.layers.find(layer => layer.id === item.layerId)?.visible) {
-    throw new Error(sourceError);
-  }
+  const item = visibleDimensionEntity(id);
+  if (!item) throw new Error(sourceError);
   let source: RadialSource;
   if ((allowCircle && item.kind === "circle") || item.kind === "arc") {
     if (typeof segment === "number") throw new Error("A segment index is only used with a polyline.");
@@ -841,9 +925,7 @@ function curvedDimensionPick(id: string | undefined, segment?: number | Point, a
       {kind:"arc",center,radius,startAngle:item.startAngle,signedSweepAngle:item.sweepAngle};
   } else if (item.kind === "polyline") {
     if (segment === undefined) throw new Error("Specify a 1-based segment index for a polyline source.");
-    const index = typeof segment === "number" ? segment-1 : pickProjectedPolylineArc(item,segment);
-    const edge = Number.isSafeInteger(index) && index >= 0 ? polylineSegments(item)[index] : undefined;
-    if (!edge) throw new Error("The polyline segment index is out of range.");
+    const {edge} = dimensionSegment(item,segment);
     if (edge.kind !== "arc") throw new Error("The dimension source must be a curved polyline segment.");
     source = {kind:"polyline-arc",start:edge.start,end:edge.end,bulge:edge.bulge};
   } else {
@@ -862,6 +944,7 @@ function addRadialDimension(mode: RadialMode, source: RadialSource, placement: P
 function addAngularDimension(source: AngularSource, placement: Point, height: number) {
   appendShape(angularDimensionFromSource(source,placement,height));
   curveDimensionDraft = undefined;
+  angularPickDraft = undefined;
   points = [];
   renderViewport();
   message("Angular dimension created.");
@@ -890,6 +973,24 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
+    if (dimensionMode.value === "angular-circle") {
+      const draft = angularPickDraft;
+      if (draft?.kind !== "circle" || draft.revision !== history.revision) throw new Error("Pick the first ray on a visible circle.");
+      if (draft.second) addAngularDimension({...draft.source,second:draft.second},position,scalar(dimensionHeight.value));
+      else {
+        const source = angularCircleWithSecond(draft.source,position);
+        angularPickDraft = {...draft,second:source.second};
+        renderViewport();
+        message(instructions());
+      }
+      return;
+    }
+    if (dimensionMode.value === "angular-lines") {
+      const draft = angularPickDraft;
+      if (draft?.kind !== "lines" || !draft.pair || draft.revision !== history.revision) throw new Error("Pick two straight edges first.");
+      addAngularDimension(draft.pair.source,position,scalar(dimensionHeight.value));
+      return;
+    }
     if (dimensionMode.value === "angular-arc") {
       const source = curveDimensionDraft?.source;
       if (!source || source.kind === "circle" || curveDimensionDraft?.revision !== history.revision) {
@@ -1341,7 +1442,7 @@ function coordinate(source: string) {
   } else if (tool === "scale" && points.length) {
     editSelection({ type: "scale", base: points[0], factor: scalar(source) });
   } else {
-    pointInput(resolvePoint(source, curveDimensionDraft?.center ?? points.at(-1)));
+    pointInput(resolvePoint(source, curveDimensionDraft?.center ?? angularPickAnchor() ?? points.at(-1)));
   }
 }
 
@@ -1404,6 +1505,31 @@ function command(source: string) {
     return;
   }
   if (keyword === "dimangular") {
+    const mode = tokens[0]?.quoted ? undefined : tokens[0]?.value.toLowerCase();
+    if (mode === "circle") {
+      if (tokens.length !== 6 || tokens.slice(2).some(token => token.quoted)) {
+        throw new Error("Use dimangular circle ID FIRST_PICK SECOND P HEIGHT.");
+      }
+      const circle = activeAngularCircle(tokens[1].value);
+      const pick = resolvePoint(tokens[2].value,circle.center);
+      const second = resolvePoint(tokens[3].value,circle.center);
+      const source: AngularCircleSource = {...angularCirclePick(circle,pick),second};
+      addAngularDimension(source,resolvePoint(tokens[4].value,circle.center),scalar(tokens[5].value));
+      return;
+    }
+    if (mode === "lines") {
+      if (tokens.length < 5 || tokens.length > 7 || tokens.slice(3).some(token => token.quoted)) {
+        throw new Error("Use dimangular lines ID1 ID2 P HEIGHT [SEGMENTS...].");
+      }
+      const operands = tokens.slice(1,3).map(token => visibleDimensionEntity(token.value));
+      const count = operands.filter(item => item?.kind === "polyline").length;
+      if (tokens.length !== 5+count) throw new Error("Specify one 1-based segment index for each polyline operand, in operand order.");
+      let next = 5;
+      const [first,second] = operands.map(item => pickedAngularLine(item,item?.kind === "polyline" ? scalar(tokens[next++].value) : undefined));
+      const {source,vertex} = angularLinePair(first,second);
+      addAngularDimension(source,resolvePoint(tokens[3].value,vertex),scalar(tokens[4].value));
+      return;
+    }
     if (tokens.length === 5 && !tokens.some(token => token.quoted)) {
       const [vertex,first,second,placement] = resolvePoints(tokens.slice(0,4).map(token => token.value));
       addAngularDimension({kind:"points",vertex,first,second},placement,scalar(tokens[4].value));
@@ -1683,6 +1809,27 @@ canvas.addEventListener("pointerdown", event => {
     run(() => {
       if (selected.size !== 1) throw new Error("Select one entity to offset.");
       offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position);
+    });
+    return;
+  }
+  if (tool === "dimension" && dimensionMode.value === "angular-circle" && !angularPickDraft) {
+    run(() => {
+      const item = activeAngularCircle(entityAt(event));
+      angularPickDraft = {kind:"circle",revision:history.revision,id:item.id,source:angularCirclePick(item,position)};
+      renderViewport();
+      message(instructions());
+    });
+    return;
+  }
+  if (tool === "dimension" && dimensionMode.value === "angular-lines" &&
+      (angularPickDraft?.kind !== "lines" || !angularPickDraft.pair)) {
+    run(() => {
+      const pick = pickedAngularLine(visibleDimensionEntity(entityAt(event)),position);
+      const draft = angularPickDraft;
+      angularPickDraft = draft?.kind === "lines" ? {...draft,pair:angularLinePair(draft.first,pick)}
+        : {kind:"lines",revision:history.revision,first:pick};
+      renderViewport();
+      message(instructions());
     });
     return;
   }

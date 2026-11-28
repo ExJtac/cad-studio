@@ -23,7 +23,7 @@ test('open terminal bulge remains dormant, roundtrips and closes when activated'
  const closed={...s,closed:true};assert.equal(polylineSegments(closed)[1].kind,'arc');
 });
 test('M7 v3 fixture migrates straight polylines and all identity/facts',()=>{
- const source=JSON.parse(readFileSync('acceptance/fixtures/m7-v3.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,12);assert.equal(d.units,source.units);assert.deepEqual(d.layers,source.layers);assert.equal(d.activeLayerId,source.activeLayerId);
+ const source=JSON.parse(readFileSync('acceptance/fixtures/m7-v3.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,13);assert.equal(d.units,source.units);assert.deepEqual(d.layers,source.layers);assert.equal(d.activeLayerId,source.activeLayerId);
  assert.deepEqual(d.entities.map(e=>e.id),source.entities.map((e:{id:string})=>e.id));
  for(const entity of d.entities.filter(e=>e.kind!=='polyline')) assert.deepEqual(entity,entity.kind==='text'?{...source.entities.find((old:{id:string})=>old.id===entity.id),handedness:1}:source.entities.find((old:{id:string})=>old.id===entity.id));
  const poly=d.entities.find(e=>e.kind==='polyline');assert.ok(poly&&poly.kind==='polyline');assert.deepEqual(poly.vertices,source.entities.find((e:{kind:string})=>e.kind==='polyline').points.map((point:unknown)=>({point,bulge:0})));

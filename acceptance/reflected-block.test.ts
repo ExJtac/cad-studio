@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import {r
 import {History,parseDocument,serializeDocument} from '../src/cad.ts';import {projectedEntities} from '../src/blocks.ts';import {readDxf,writeDxf} from '../src/dxf.ts';
 const p=(x:number,y:number)=>({x,y});const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 test('genuine v7 fixture migrates to v8 with proper parity and default MIRRTEXT',()=>{
- const old=JSON.parse(readFileSync('acceptance/fixtures/m19-produced-v7.cadstudio','utf8'));const d=parseDocument(JSON.stringify(old));assert.equal(d.version,12);assert.equal(d.mirrorText,false);assert.deepEqual(d.layers,old.layers);assert.equal(d.units,old.units);
+ const old=JSON.parse(readFileSync('acceptance/fixtures/m19-produced-v7.cadstudio','utf8'));const d=parseDocument(JSON.stringify(old));assert.equal(d.version,13);assert.equal(d.mirrorText,false);assert.deepEqual(d.layers,old.layers);assert.equal(d.units,old.units);
  for(const e of [...d.entities,...d.blocks.flatMap(b=>b.entities)])if(e.kind==='text'||e.kind==='insert')assert.equal(e.handedness,1);
  const prior={...old,mirrorText:true};assert.throws(()=>parseDocument(JSON.stringify(prior)));const illegal=structuredClone(old);illegal.entities.find((e:any)=>e.kind==='insert').handedness=-1;assert.throws(()=>parseDocument(JSON.stringify(illegal)));
 });
