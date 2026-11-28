@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T21:11:55.869771+00:00",
+  "updatedAt": "2026-11-28T21:14:19.535412+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M19 contract preparation and resource probes: nested positive-uniform blocks",
+  "currentMilestone": "M19 implementation: nested positive-uniform blocks and bounded derived geometry",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -182,18 +182,22 @@
   "lastCheckpoint": "28b4bcb",
   "activeSlice": {
     "id": "M19",
-    "sourceStatus": "contract_and_resource_preparation",
+    "sourceStatus": "implementation_in_progress",
     "contract": [
       "Native v7 definitions may contain primitive or nested positive-uniform insert entities; real v1-v6 migration and version-specific validation",
       "One dependency graph owner validates missing/cyclic references including unused definitions and supplies transitive redefine closure",
       "Composed local similarities apply once per leaf; immutable projection carries member occurrence path, effective layer and ancestor gates under outer selection owner",
       "One-level Explode retains nested references and refuses if resulting native placement cannot preserve prior world geometry",
-      "Genuine nested DXF shared definitions support forward reference resolution and dependency-aware whole-definition omissions"
+      "Genuine nested DXF shared definitions support forward reference resolution and dependency-aware whole-definition omissions",
+      "64MiB weighted expansion planning budget with measured leaf/occurrence/vertex/glyph weights, saturating preflight before materialization and explicit atomic recovery",
+      "Bound derived projection/text/dimension caching independently from archived history; trusted version-aware immutable reuse may avoid duplicate source layouts"
     ],
     "pendingReview": [
-      "Measured weighted expansion resource contract before source implementation",
-      "Independent nested transform/visibility/explode/forward-DXF fixtures",
-      "Source ownership design and transitive cache/projection semantics"
+      "Nested occurrence path identity and composed transform precision",
+      "Ancestor layer visibility and one-level Explode preservation",
+      "Transitive redefine and dependency-aware DXF loss accounting",
+      "Resource estimator placement before materialization; dimension complexity and cache ownership",
+      "Independent source/browser/desktop and memory-regression checks"
     ]
   }
 }

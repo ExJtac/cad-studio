@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T21:11:55.869771+00:00",
+  "reviewedAt": "2026-11-28T21:14:19.535412+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3185,6 +3185,38 @@
         "Preflight repeated occurrence/geometry cost before expansion using measured resource contract; excessive fanout refuses honestly with effective limit/count/recovery",
         "Unreachable definitions validate references/cycles but do not materialize unplaced geometry",
         "DXF resolves forward named references in two passes; unsupported definitions propagate to dependent definitions/top inserts with reasons and counts, without flattening or silently partial blocks"
+      ]
+    },
+    {
+      "id": "blocks.nested-expansion-and-cache-ownership",
+      "feature": "blocks.nested",
+      "basis": "Measured M18 retained materialization costs and observed unchanged-geometry history growth; progress/m19-resource-study.json",
+      "inputs": {
+        "exponentialGraph": "Repeated nested references to one child at each of twenty or more levels, small source graph",
+        "history": "24 repeated long-text block leaves followed by six unrelated rename revisions",
+        "deepLinear": "Acyclic chain whose total occurrence cost remains below planning budget"
+      },
+      "oracle": {
+        "budgetWeightedBytes": 67108864,
+        "weights": {
+          "primitiveLeaf": 8192,
+          "insertionOccurrence": 2048,
+          "polylineVertex": 768,
+          "glyphPathCommand": 128,
+          "glyphArgument": 48
+        },
+        "overBudget": "Refuse before materializing repeated leaves; preserve prior document/revision/redo; report limit and recovery",
+        "history": "Derived geometry retention does not multiply with every unchanged source snapshot; archived source remains fully undoable",
+        "deepLinear": "Iterative graph/projection traversal with no arbitrary depth limit, within resource budget"
+      },
+      "checks": [
+        "Preflight hidden reachable content too; unused definitions undergo graph-integrity checks without occurrence expansion",
+        "Weights are planning estimates, not measured process-memory limits; documentation states observed basis and unmeasured costs",
+        "Complexity estimates include glyph paths and polyline vertices, not just entity/DOM counts",
+        "Dimension label estimates account for transformed measurement text",
+        "Bound caches for block projection and text/dimension derived geometry; source snapshot retention alone must not pin repeated full materializations",
+        "Reuse validated immutable objects only through trusted owner admission and applicable native version; arbitrary frozen input must still validate",
+        "Undo/redo and failed import/edit cannot return geometry from another drawing or stale definition revision"
       ]
     }
   ]

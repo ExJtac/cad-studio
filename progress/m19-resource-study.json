@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-28T21:14:19.535412+00:00",
+  "purpose": "Bound nested block expansion before materialization and prevent archived history from multiplying derived geometry",
+  "sourceCheckpoint": "28b4bcb",
+  "environments": [
+    "Node22.22.2 macOS arm64",
+    "Chrome158 production browser bundle",
+    "Electron45.5.0 packaged renderer Chrome156"
+  ],
+  "method": "Small representative same-family zero baselines and three GC-stabilized retained-heap samples; no nested exponential fanout materialized. Largest sampled fixture160 leaves.",
+  "observations": {
+    "lineBytesPerLeafMaxRenderer": 7515,
+    "bulge8BytesPerLeafMaxRenderer": 12236,
+    "bulge24BytesPerLeafMaxRenderer": 19939,
+    "text9BytesPerLeafMaxRenderer": 33705,
+    "text54BytesPerLeafMaxNode": 181662,
+    "text54BytesPerLeafMaxChrome": 117967,
+    "text54BytesPerLeafMaxElectron": 110647,
+    "archivedProjectionGrowth": {
+      "longTextInstances": 24,
+      "renameRevisions": 6,
+      "retainedNodeBytes": 26779992
+    }
+  },
+  "planningPolicy": {
+    "budgetWeightedBytes": 67108864,
+    "basePerPrimitiveLeaf": 8192,
+    "perInsertionOccurrence": 2048,
+    "perPolylineVertex": 768,
+    "perGlyphPathCommand": 128,
+    "perGlyphPathArgument": 48,
+    "dimensionPolicy": "Account for generated label complexity conservatively at its semantic owner; transformed measurement text may differ from source label",
+    "scope": "Preflight all reachable occurrences including hidden ones, before expansion; graph integrity also validates unreachable definitions, which are not expanded",
+    "arithmetic": "Saturating integer estimates stop at limit+1; never allocate the full repeated occurrence tree merely to count it",
+    "exceedance": "Atomic refusal with effective estimate, limit and recovery; never render a truncated drawing as complete",
+    "cacheOwnership": "Derived projection/layout caches bounded independently of the number of archived immutable history snapshots; preserve undo/redo and version-aware validation"
+  },
+  "limitations": [
+    "Weights conservatively exceed these selected retained samples; not a guarantee of total process, renderer, browser or OS memory",
+    "Small samples do not establish large-drawing latency, worst-case glyph behavior or total memory peaks",
+    "Application source geometry, undo edits, fonts, temporary work, external consumers and other browser processes have additional costs",
+    "Wall/CPU time, peak process-family memory and token cost were not characterized by this retained-memory study; no speed or total-memory improvement claim"
+  ],
+  "evidence": [
+    {
+      "path": "verification/programmer/m19-resource-model.log",
+      "sha256": "b6f2db081c433cd63fb6d795774ea02b1b18cc59b3bf97b44416bc9e68fac38a"
+    },
+    {
+      "path": "verification/programmer/m19-resource-chrome.log",
+      "sha256": "f939e2fdd4a66a75a6af2e48eec3878aca749ca8ec8388139df38f6d7b541224"
+    },
+    {
+      "path": "verification/programmer/m19-resource-electron.log",
+      "sha256": "f4e53cbc0e118d7f50c7b55e4da302f18385c1e537127ffcf413675527b68bd0"
+    },
+    {
+      "path": "verification/programmer/m19-resource-weights.log",
+      "sha256": "83bc64a36f5adaf226c231e018573aa37552cc6b163c5aa7502e2ac5a55cf378"
+    }
+  ]
+}
