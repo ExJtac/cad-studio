@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T17:32:59.998654+00:00",
+  "reviewedAt": "2026-11-28T17:40:25.424243+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -149,6 +149,74 @@
         "Strict v1 must reject unknown v2 entity kinds",
         "Strict v2 must reject obsolete rectangle representation and unknown fields",
         "Do not convert source units or infer missing data"
+      ]
+    },
+    {
+      "id": "text.baseline-cap-height",
+      "feature": "annotation.text",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D1C664DD-63D9-467E-8EC1-2F5A1777A924.htm",
+      "scope": "Initial baseline-left single-line subset; other justifications, styles and MTEXT pending",
+      "inputs": {
+        "text": "H",
+        "insertion": [
+          10,
+          20
+        ],
+        "height": 5,
+        "rotation": 0
+      },
+      "oracle": {
+        "baselineY": 20,
+        "uppercaseTopY": 25
+      },
+      "checks": [
+        "Height uses actual font capHeight, not em square or browser CSS font size",
+        "90 degree rotation places uppercase height on negative X side of insertion",
+        "Preserve Unicode and leading/trailing spaces through editing, native save and exchange",
+        "No silent missing-glyph substitution or unsupported contextual-script corruption",
+        "Measure independent rendered output at 1:1 and 1:2; SVG/PDF agreement alone is insufficient"
+      ]
+    },
+    {
+      "id": "dimensions.projected-measurement",
+      "feature": "annotation.dimensions",
+      "references": [
+        "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D7C05A85-8985-4576-B22C-5A795DD5B179.htm",
+        "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E908848F-4621-43D2-B377-FD3FBC2B8848.htm"
+      ],
+      "scope": "Initial explicit origin points and placement; nonassociative, no arbitrary displayed-value override",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          3,
+          4
+        ]
+      },
+      "oracle": {
+        "aligned": 5,
+        "horizontal": 3,
+        "vertical": 4
+      },
+      "checks": [
+        "Derived measurement drives label",
+        "Placement selects dimension line location without changing measured origins",
+        "Dimension rotation carries its measurement axis; uniform scale carries text size and measurement",
+        "One native entity remains editable/undoable, not a bag of independent drawing segments",
+        "Explicitly report unsupported DXF dimension exchange rather than claiming complete export"
+      ]
+    },
+    {
+      "id": "text.dxf-payload",
+      "feature": "files.dxf",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-62E5383D-8A14-47B4-BFC4-35824CAE8363.htm",
+      "checks": [
+        "Preserve raw group 1 whitespace while parsing group codes and numeric values separately",
+        "Do not flatten nondefault alignment/width/oblique/generation flags into ordinary text",
+        "Declare font substitution when source style cannot be reproduced",
+        "Independent external producer/consumer checks include Unicode and control code policy"
       ]
     }
   ]

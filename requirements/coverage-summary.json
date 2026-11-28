@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "scope": "Command/system-variable topics and supplemental command references; developer APIs and non-command workflows remain in source indexes",
+  "allFeaturesDiscovered": false,
+  "fullParityClaim": false,
+  "countsAreDistinctProductFeatures": false,
+  "records": 5044,
+  "recordsLinkedToBoundedRequirements": 123,
+  "byKind": {
+    "command-topic": 2357,
+    "supplemental-reference": 704,
+    "system-variable-topic": 1983
+  },
+  "sourceSnapshots": [
+    {
+      "path": "requirements/reference/acad_e-2027.json",
+      "sha256": "c9dea62f9354117676f9c0b8b3079df6271fd26abf066ce5981cf30f3c6f872e"
+    },
+    {
+      "path": "requirements/reference/acadweb-current.json",
+      "sha256": "fa89ae25a1e96b3c63ab19cf64ab2730f4e0a7243eb413ef65ca379f605c9cde"
+    },
+    {
+      "path": "requirements/reference/acd-2027.json",
+      "sha256": "84f153e6efc7c988fee708634cd365c6f9a3573c20b29450ef69ea01744c0025"
+    },
+    {
+      "path": "requirements/reference/acdmac-2027.json",
+      "sha256": "ac3a1f98ab9ab1f9157186e58b29a63f2c9c6ae2762a0129c4abfd4574a1f8fd"
+    },
+    {
+      "path": "requirements/reference/amech_pp-2027.json",
+      "sha256": "77fdc13f0a8ad1ecfc71c1fdd047385e7d4cb631ee49d93d0188d6d6546ab155"
+    },
+    {
+      "path": "requirements/reference/archdesk-2027.json",
+      "sha256": "36a1c26d26d084ecd104c60821b311b24d94f72c8cf9dbddf4c31a25927171bb"
+    },
+    {
+      "path": "requirements/reference/bldsys-2027.json",
+      "sha256": "bcd6ce22aacf62cfaa2cb3768b39a31b36a2a897d5add40ab704bbb648527b54"
+    },
+    {
+      "path": "requirements/reference/map-2027.json",
+      "sha256": "9afe0798d28abb6ea0de2015b14f53898c681c6cf2ba1aad89fbd95591554774"
+    },
+    {
+      "path": "requirements/reference/oarx-2027.json",
+      "sha256": "51f470fa6f5d0a2a7760d184facac577c1fb357b22f1f0b785114d801278275a"
+    },
+    {
+      "path": "requirements/reference/plnt3d-2027.json",
+      "sha256": "bad1c12d7b696f8a1c7e9925e019f190b6ac188ac63f38d1907ad158e7704311"
+    },
+    {
+      "path": "requirements/reference/rstr-2027.json",
+      "sha256": "a40d1a4a82dcce7ec3c49c658bf6780a426a50a8efd277a7ccf8b35938c59dcf"
+    },
+    {
+      "path": "requirements/reference/supplemental-browser.json",
+      "sha256": "62df366871cb446e2deba1242d0a39cf0c49ceb54175233a4ffd836002fb592e"
+    },
+    {
+      "path": "requirements/reference/supplemental-electrical.json",
+      "sha256": "ee64c5cf78e860ff761e75e425c67a6409cc0f560a8b9c9719dbb8a00c7ee314"
+    },
+    {
+      "path": "requirements/reference/supplemental-map.json",
+      "sha256": "e4f0ff10f64e21f0d87e499c2f3624b488e6af0d77648bea5c09eaa3862edea6"
+    },
+    {
+      "path": "requirements/reference/supplemental-raster.json",
+      "sha256": "a2f61c55ccd97c20ef41e526770f7fb1608f5c76ad12bd693c3ebd664688fd9e"
+    }
+  ],
+  "inventorySha256": "5b2f4f4a45170ae4383d03794e35bfd15bdcb6d67f31a32c58b36f338ccc5f38",
+  "limitations": [
+    "Entries overlap across topics, platforms and toolsets",
+    "Requirements may cover only part of a command",
+    "Indexed reference coverage is not executed-product evidence",
+    "Command options, UI workflows, API behavior and platform applicability require further review"
+  ]
+}
