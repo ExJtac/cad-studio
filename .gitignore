@@ -4,3 +4,6 @@ release/
 .DS_Store
 verification/**/*.log
 __pycache__/
+
+public/dwg-decoder/
+/.dwg-stage-*/

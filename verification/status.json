@@ -877,5 +877,36 @@
       "evidence": "verification/m21a-package-parity.log",
       "details": "Coordinator verified12workspace/Mac/Linux application, renderer and license files byte-identical; final ASAR artifacts hashed."
     }
+  },
+  "m21b": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "native report and adapter",
+        "evidence": "verification/m21b-report-final.log, verification/m21b-sample-final.log, verification/m21b-example-final-held.log, verification/m21b-boundary-final.log",
+        "details": "v8\u2192v9 migration, strict complete source-index coverage, retained historical report and rollback; real pinned R2000 clean and R2007 status4 fixtures, numeric circle, per-handle omissions, dependent blocks and appearance; raw API boundary proxies with owner contradictions and missing visibility/xref facts."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/m21b-chrome-final.log, verification/m21b-firefox-final.log, verification/m21b-cancel-error-retry.log",
+        "details": "Real FileReader and worker for clean/status4, review cancel/accept, filtered rows, downloaded report, v9 save/reopen and malformed preservation. Controlled Worker proxy tests cancellation/supersession/late errors/fresh real retry; native instruction timing unobserved."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m21b-mac-desktop.log",
+        "details": "Actual integrated ASAR worker fetches decoder, imports clean and partial DWG and supports report review/v9 IPC save/reopen; OS save dialog stubbed."
+      },
+      {
+        "area": "large drawing bound",
+        "evidence": "verification/m21b-dynblocks-resource.log",
+        "details": "One 48,101-object status4 drawing refused before candidate at 64MiB block expansion planning limit; wall 1.318s and Node single-process max RSS 340,312,064 bytes, no baseline or process-family memory claim."
+      }
+    ],
+    "unverified": [
+      "Linux M21b package and WebKit remain unverified: shared VM had I/O errors and isolated replacement could not be provisioned with available disk; prior M21a Linux evidence is separate",
+      "Status4 represents partial decode, not complete DWG fidelity",
+      "Fixture-specific upstream rights and same-name DWG/DXF equivalence are unverified",
+      "AutoCAD DWG parity, Windows and other architectures, production readiness"
+    ]
   }
 }

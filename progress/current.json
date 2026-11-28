@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:25:02.893826+00:00",
+  "updatedAt": "2026-11-28T22:29:38.920610+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M21b verification: audited DWG import with durable coverage report",
+  "currentMilestone": "M21b source checkpoint: browser/macOS verified; Linux runtime gate pending",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -153,7 +153,10 @@
     "M21a291combinedtests passed on macOS/Linux; delayed lifecycle workflows passed Chrome/Firefox/LinuxWebKit and bothdesktoppackages; unmockedDXF/nativeopensavecontrols passed",
     "M21a12packageapplication/renderer/licensefiles match workspace and116build/testinputs matchLinux",
     "M21 DWG baseline independently rebuilt from fresh downloaded/pinnedsource+SDK with exactthreeartifacthashmatch; ownedbuildcontainerremoved",
-    "M21b independent LinuxWebKitworker termination/retry and clean/partial/truncateddiagnostic controls passed, separatefromappintegration"
+    "M21b independent LinuxWebKitworker termination/retry and clean/partial/truncateddiagnostic controls passed, separatefromappintegration",
+    "M21b nativev9 audited DWG subset with per-object source report, strict ownership/unknown flag handling, report filtering and atomic worker Open",
+    "M21b298combinedhosttests passed; real clean/status4 controls plusChrome/Firefox and actualmacOSASAR import/review/IPCsave/reopen passed",
+    "M21b389DWGmodule/WASM/license/sourcefiles match stagedassets andmacOSASAR; genuineguardedv9importfixture captured"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -180,12 +183,14 @@
     "Ellipses support center/major-endpoint/minor-radius and parameter-angle arc construction; endpoint-axis/Rotation/Isocircle/geometric-angle modes and ellipse edge editing remain pending",
     "Ellipse midpoint and rotated quadrant snaps follow declared CAD Studio policy; exact AutoCAD runtime behavior unverified",
     "Precision-sensitive ellipse axes/short chords refuse when world coordinates cannot preserve local geometry; PDF uses bounded cubic approximation before rounding",
-    "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement"
+    "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement",
+    "M21b integrated Linux/WebKit and Linux package remain unverified: sharedVM EIO; isolatedCADprofile creation exceeded available disk and was stopped for removal. Last verified namedLinuxpackage remainsM21a.",
+    "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only."
   ],
   "next": [
-    "Complete held M21b browser/macOS/Linux package gates and document supported/omitted DWG coverage",
-    "Checkpoint verified M21b with immutable v9 fixture and provenance; do not claim full DWG compatibility",
-    "Continue richer annotations/layouts, exact 3D and remaining platform gaps"
+    "Preserve M21b source checkpoint and pending Linux execution gate without full readiness claim",
+    "Continue next bounded CAD feature contract and implementation on working host/browser/macOS",
+    "Retry Linux gates only after healthy isolated runtime/resources are available"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -197,7 +202,7 @@
   "lastCheckpoint": "8ed4a95",
   "activeSlice": {
     "id": "M21b",
-    "sourceStatus": "held_for_final_verification",
+    "sourceStatus": "reviewed_browser_and_macos_verified_linux_pending",
     "contract": [
       "Native v9 optional immutable import-time dwgImport snapshot: exact source filename/size/SHA, decoder build identity, format/read diagnostics, source index/handle/explicit+resolved ownership, historical imported IDs, per-row disposition and issues; summary derived from rows; strict realv1-v8 migration",
       "Scoped raw-first decoder-visible inventory and admitted per-entity mapping; never infer completeness from converterunknownEntityCount or silently adopt ownerless records into modelspace",
@@ -210,10 +215,9 @@
       "Package verifiedrebuiltassets, complete relevant notices and correspondingsource/buildmaterials; preserveElectron sandbox/contextisolation and staticfilemoduleworker behavior"
     ],
     "pendingReview": [
-      "Final held-source combined tests and actual browser/package DWG worker import/report/save/reopen/cancellation",
-      "Cross-platform source and complete staged decoder/license/source asset parity",
-      "Capture genuine v9 producer fixture and update exact partial feature coverage after gates",
-      "Fresh full patched decoder rebuild remains unverified due limited disk; independent unpatched full rebuild and patched binding controls are distinct evidence"
+      "Integrated Linux/WebKit and Linux packaged DWG execution when healthy runtime resources are available",
+      "Fresh full patched decoder rebuild remains unverified; independent full baseline rebuild and actual patched BT controls are distinct evidence",
+      "Retain exact source/asset parity before any later package gate"
     ]
   }
 }

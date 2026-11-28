@@ -1,0 +1,12 @@
+diff --git a/bindings/javascript/embind/binding_dynapi.cpp b/bindings/javascript/embind/binding_dynapi.cpp
+--- a/bindings/javascript/embind/binding_dynapi.cpp
++++ b/bindings/javascript/embind/binding_dynapi.cpp
+@@ -120,7 +120,7 @@
+   } else if (strEQc (f->type, "RS") || strEQc (f->type, "BS")) {
+     // INT16
+     result.set("data", *reinterpret_cast<BITCODE_BS*>(&((char *)_obj)[f->offset]));
+-  } else if (strEQc(f->type, "RD") || strEQc(f->type, "BD")) {
++  } else if (strEQc(f->type, "RD") || strEQc(f->type, "BD") || strEQc(f->type, "BT")) {
+     // DOUBLE
+     result.set("data", *reinterpret_cast<BITCODE_BD*>(&((char *)_obj)[f->offset]));
+   } else if (strEQc(f->type, "RC") || strEQc(f->type, "BB") || strEQc(f->type, "B")) {

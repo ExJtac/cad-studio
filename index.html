@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:; object-src 'none'; base-uri 'none'">
 <title>CAD Studio</title>
 </head>
 <body>
@@ -13,8 +13,9 @@
     <button id="new-native" data-testid="new-native">New</button>
     <button id="open-native" data-testid="open-native">Open</button>
     <button id="open-cancel" data-testid="open-cancel" hidden>Cancel open</button>
+    <button id="dwg-report-open" data-testid="dwg-report-open" hidden>Import report</button>
     <button id="save-native" data-testid="save-native">Save</button>
-    <input id="file-input" type="file" accept=".cadstudio,.json,.dxf" hidden>
+    <input id="file-input" type="file" accept=".cadstudio,.json,.dxf,.dwg" hidden>
   </div>
   <div class="doc-tab"><span class="doc-indicator" id="dirty-indicator" aria-hidden="true"></span><input id="drawing-name" aria-label="Drawing name" spellcheck="false"></div>
   <div class="top-right">
@@ -121,6 +122,34 @@
   </aside>
 </main>
 <footer class="statusbar"><span id="cursor-position" data-testid="cursor-position"><span id="cursor-coordinates">X 0.000 &nbsp; Y 0.000</span><span id="snap-readout"></span></span><span id="entity-count" data-testid="entity-count">0 entities</span><span>XY plane</span><span id="footer-unit">mm</span></footer>
+<dialog id="dwg-report-dialog" aria-labelledby="dwg-report-title">
+  <form method="dialog">
+    <header><h2 id="dwg-report-title">DWG import report</h2></header>
+    <p id="dwg-report-summary" data-testid="dwg-report-summary"></p>
+    <ul id="dwg-report-notes"></ul>
+    <details>
+      <summary>Source object details</summary>
+      <label for="dwg-report-filter">Show objects</label>
+      <select id="dwg-report-filter" data-testid="dwg-report-filter">
+        <option value="all">All</option>
+        <option value="omitted">Omitted</option>
+        <option value="unresolved">Unresolved</option>
+        <option value="changed">Retained with changes</option>
+      </select>
+      <p id="dwg-report-page"></p>
+      <ul id="dwg-report-rows" data-testid="dwg-report-rows"></ul>
+      <div>
+        <button id="dwg-report-previous" type="button">Previous objects</button>
+        <button id="dwg-report-next" type="button">Next objects</button>
+      </div>
+    </details>
+    <footer>
+      <button id="dwg-report-download" data-testid="dwg-report-download" type="button">Download JSON report</button>
+      <button id="dwg-report-close" value="cancel">Close</button>
+      <button id="dwg-import-confirm" data-testid="dwg-import-confirm" value="accept" hidden>Import drawing</button>
+    </footer>
+  </form>
+</dialog>
 <dialog id="export-dialog">
   <form method="dialog">
     <header><h2>Export drawing</h2><button value="cancel" aria-label="Close export">×</button></header>

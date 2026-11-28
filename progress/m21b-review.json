@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:25:02.893826+00:00",
+  "updatedAt": "2026-11-28T22:29:38.920610+00:00",
   "milestone": "M21b",
-  "status": "final_verification_pending",
+  "status": "browser_macos_verified_linux_pending",
   "reviewFindings": [
     {
       "area": "source ownership",
@@ -22,12 +22,12 @@
     {
       "area": "large report review",
       "result": "Outcome filter added alongside pagination; original JSON records remain intact.",
-      "verification": "Final browser tests pending"
+      "verification": "Final Chrome and Firefox filtered report and complete JSON indexes passed"
     },
     {
       "area": "distribution rebuild materials",
       "result": "Staged patched recipe instructions and source/runtime manifests checked against current repository during production build.",
-      "verification": "Final package asset parity pending"
+      "verification": "389 staged DWG assets matched actual macOS ASAR byte-for-byte"
     }
   ],
   "resourceObservation": {
@@ -50,8 +50,33 @@
     "cleanup": "verification/coordinator/m21b-owned-scratch-cleanup.json"
   },
   "limitations": [
-    "Not a release checkpoint; final browser/package gates pending",
+    "Source checkpoint only; Linux integrated application and package gate pending",
     "No complete AutoCAD or DWG feature parity claim",
-    "Large drawing refusal establishes bounded admission, not a successful 48101-object import"
-  ]
+    "Large drawing refusal establishes bounded admission, not a successful48101-object import",
+    "Mac OS save dialogs stubbed; realIPC save and realFileReader/moduleWorker exercised"
+  ],
+  "hostCombinedTests": 298,
+  "macAsarSha256": "9705f28493acc9330541814536c946d5f2148867b96312539fb7c1fff242a8f3",
+  "macDwgAssetParityFiles": 389,
+  "v9Fixture": {
+    "path": "acceptance/fixtures/m21b-produced-v9.cadstudio",
+    "sha256": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb",
+    "guard": "acceptance/capture-m21b-v9.ts"
+  },
+  "finalEvidence": [
+    "verification/m21b-chrome-final.log",
+    "verification/m21b-firefox-final.log",
+    "verification/m21b-mac-desktop.log",
+    "verification/m21b-boundary-final.log",
+    "verification/m21b-sample-final.log",
+    "verification/m21b-example-final-held.log",
+    "verification/programmer/m21b-macos-dwg-package-parity.log"
+  ],
+  "linuxGate": {
+    "status": "pending_environment_recovery",
+    "sharedVmFailure": "OCI runc/resolv.conf I/O errors; CAD-owned testcontainer stopped; sharedVM not restarted",
+    "isolatedAttempt": "CAD-only profile exceeded disk floor; stopped and deleted with owned data disk. Host recovered5.4GiB; active Docker context unchanged.",
+    "evidence": "verification/programmer/m21b-linux-environment.log",
+    "priorLinuxRelease": "M21a preserved"
+  }
 }

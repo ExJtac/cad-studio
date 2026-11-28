@@ -1,9 +1,11 @@
+import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
+import { readDwgFile } from "./dwg-open.ts";
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
 import { projectBreakPoint } from "./break.ts";
 import "./style.css";
 import { blockNameKey, projectedEntities, projectedSnapCandidates, visibleProjectedEntities } from "./blocks.ts";
 import {
-  History, bounds, createDocument, parseDocument, serializeDocument,
+  History, bounds, createDocument, parseDocument, serializeDocument, validateDocument,
   unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
 import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, svgEllipsePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
@@ -31,6 +33,13 @@ const properties = html("properties");
 const commandInput = html<HTMLInputElement>("command-input");
 const coordinateInput = html<HTMLInputElement>("coordinate-input");
 const coordinateForm = html<HTMLFormElement>("coordinate-form");
+const reportDialog = html<HTMLDialogElement>("dwg-report-dialog");
+const reportOpen = html<HTMLButtonElement>("dwg-report-open");
+const reportConfirm = html<HTMLButtonElement>("dwg-import-confirm");
+const reportFilter = html<HTMLSelectElement>("dwg-report-filter");
+const reportClose = html<HTMLButtonElement>("dwg-report-close");
+let displayedDwgReport: DwgImportReport | undefined;
+let dwgReportPage = 0;
 const openCancel = html<HTMLButtonElement>("open-cancel");
 const fileInput = html<HTMLInputElement>("file-input");
 const gridInput = html<HTMLInputElement>("grid-spacing");
@@ -562,6 +571,7 @@ function updateSelection() {
 }
 
 function render() {
+  reportOpen.hidden = history.document.dwgImport === undefined;
   mirrorText.checked = history.document.mirrorText;
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
@@ -1403,11 +1413,11 @@ function fileName(extension: string, drawing = history.document) {
   return `${safe || "Drawing"}.${extension}`;
 }
 
-function download(bytes: BlobPart, type: string, extension: string) {
+function download(bytes: BlobPart, type: string, extension: string, drawingName = fileName(extension)) {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = fileName(extension);
+  anchor.download = drawingName;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
@@ -1696,6 +1706,80 @@ function readOpenFile(file: File, signal: AbortSignal): Promise<ArrayBuffer> {
   });
 }
 
+function confirmOpenRevision(revision: number) {
+  return history.revision === revision
+    ? allowDiscard()
+    : window.confirm("This drawing changed while the file was opening. Replace the current drawing?");
+}
+
+function renderDwgReportRows() {
+  const report = displayedDwgReport;
+  if (!report) return;
+  const pageSize = 15;
+  const start = dwgReportPage * pageSize;
+  const filter = reportFilter.value;
+  const shown = filter === "all" ? report.rows : report.rows.filter(row =>
+    filter === "changed" ? row.outcome === "imported" && row.reasons.length > 0 : row.outcome === filter);
+  const end = Math.min(start + pageSize,shown.length);
+  html("dwg-report-page").textContent = shown.length ? `Objects ${start+1}–${end} of ${shown.length}` : "No matching source objects.";
+  const rows = shown.slice(start,end).map(row => {
+    const item = document.createElement("li");
+    item.textContent = `${row.handle ?? `Index ${row.index}`} · ${row.type} · ${row.scope} · ${row.outcome}${row.reasons.length ? ` · ${row.reasons.join(" ")}` : ""}`;
+    return item;
+  });
+  html("dwg-report-rows").replaceChildren(...rows);
+  html<HTMLButtonElement>("dwg-report-previous").disabled = start === 0;
+  html<HTMLButtonElement>("dwg-report-next").disabled = end === shown.length;
+}
+
+function showDwgReport(report: DwgImportReport, review: boolean) {
+  displayedDwgReport = report;
+  dwgReportPage = 0;
+  reportFilter.value = "all";
+  renderDwgReportRows();
+  const counts = dwgReportSummary(report);
+  html("dwg-report-title").textContent = review ? "Review DWG import" : "DWG import report";
+  html("dwg-report-summary").textContent = `${report.sourceName} · ${report.dwgVersion} · Decoder status ${report.readStatus} · ${report.objectCount} examined objects. ${counts.imported} retained, ${counts.omitted} omitted, ${counts.unresolved} unresolved, ${counts.presentation} retained with presentation changes.`;
+  const notes = html("dwg-report-notes");
+  notes.replaceChildren();
+  for (const text of [`This report records the initial import. The compiled decoder has a ${dwgWasmCeilingMiB} MiB linear-memory ceiling.`, ...report.settings]) {
+    const note = document.createElement("li");
+    note.textContent = text;
+    notes.append(note);
+  }
+  reportConfirm.hidden = !review;
+  reportClose.textContent = review ? "Cancel import" : "Close";
+  reportDialog.returnValue = "";
+  reportDialog.showModal();
+}
+
+function reviewDwg(report: DwgImportReport, signal: AbortSignal): Promise<boolean> {
+  return new Promise(resolve => {
+    const abort = () => reportDialog.close();
+    reportDialog.addEventListener("close", () => {
+      signal.removeEventListener("abort",abort);
+      resolve(!signal.aborted && reportDialog.returnValue === "accept");
+    },{once:true});
+    signal.addEventListener("abort",abort,{once:true});
+    showDwgReport(report,true);
+  });
+}
+
+reportFilter.addEventListener("change", () => { dwgReportPage = 0; renderDwgReportRows(); });
+html("dwg-report-previous").addEventListener("click", () => { dwgReportPage--; renderDwgReportRows(); });
+html("dwg-report-next").addEventListener("click", () => { dwgReportPage++; renderDwgReportRows(); });
+reportOpen.addEventListener("click", () => {
+  const report = history.document.dwgImport;
+  if (report) showDwgReport(report,false);
+});
+html("dwg-report-download").addEventListener("click", () => {
+  if (displayedDwgReport) {
+    const safe = displayedDwgReport.sourceName.replace(/[<>:"/\\|?*\u0000-\u001f]/g,"_");
+    download(JSON.stringify(displayedDwgReport,null,2) + "\n","application/json",".json",`${safe}.import-report.json`);
+  }
+});
+reportDialog.addEventListener("close", () => { displayedDwgReport = undefined; });
+
 async function openFile(file: File) {
   cancelOpen();
   const job = new AbortController();
@@ -1704,10 +1788,23 @@ async function openFile(file: File) {
   openCancel.hidden = false;
   message(`Opening "${file.name}"…`);
   try {
-    if (file.size > 32 * 1024 * 1024) throw new Error("Open supports files up to 32 MiB.");
+    if (file.size > drawingFileLimit) throw new Error("Open supports files up to 32 MiB.");
     const dxf = /\.dxf$/i.test(file.name);
     const bytes = await readOpenFile(file, job.signal);
     if (openJob !== job) return;
+    if (/\.dwg$/i.test(file.name)) {
+      message(`Decoding "${file.name}"…`);
+      const candidate = await readDwgFile(file.name,bytes,job.signal);
+      if (openJob !== job) return;
+      const drawing = validateDocument(candidate);
+      if (!drawing.dwgImport) throw new Error("DWG decoder did not return an import report.");
+      const accepted = await reviewDwg(drawing.dwgImport,job.signal);
+      if (openJob !== job) return;
+      if (!accepted || !confirmOpenRevision(revision)) { message("Open canceled."); return; }
+      replace(drawing,false);
+      message(`Imported "${file.name}" as an editable CAD Studio drawing.`);
+      return;
+    }
     let source: string;
     try { source = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
     catch {
@@ -1718,10 +1815,7 @@ async function openFile(file: File) {
     const { document: drawing, warnings } = dxf
       ? readDxf(source, file.name.replace(/\.dxf$/i, ""))
       : { document: parseDocument(source), warnings: [] };
-    const confirmed = history.revision === revision
-      ? allowDiscard()
-      : window.confirm("This drawing changed while the file was opening. Replace the current drawing?");
-    if (!confirmed) { message("Open canceled."); return; }
+    if (!confirmOpenRevision(revision)) { message("Open canceled."); return; }
     replace(drawing, !dxf);
     message(dxf
       ? `DXF import · ${dxfImportCoverage}${warnings.length ? ` ${warnings.join(" ")}` : ""}`

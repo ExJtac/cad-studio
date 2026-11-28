@@ -15,6 +15,12 @@ CAD Studio uses the following direct dependencies. The package lock pins their v
 
 The packaged Electron runtime includes its own license and Chromium third-party notices. The browser build and the desktop renderer include the bundled JavaScript dependencies and their licenses in `BUNDLE_LICENSES.md`.
 
+## DWG decoder and linked runtime
+
+CAD Studio uses the JavaScript wrapper from [@mlightcad/libredwg-web 0.9.5](https://github.com/mlightcad/libredwg-web/tree/43488eeb89d1d367d7e89a8e81aeb0a898aa7c2c) and a patched build of that LibreDWG source under GPL-3.0-or-later. The CAD Studio patch exposes the source thickness scalar and the build sets explicit WebAssembly memory sizes.
+
+The distribution includes decoder notices in `dwg-decoder/licenses/` and corresponding source archives, patch and build instructions in `dwg-decoder/source/`. The notices cover LibreDWG, the jsmn source submodule, Emscripten, musl, mimalloc and the applicable LLVM runtimes. The pinned runtime manifest records the final linker inputs and decoder hashes.
+
 ## Bezier.js MIT license
 
 Copyright (c) Pomax

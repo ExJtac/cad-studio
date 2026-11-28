@@ -1,3 +1,4 @@
+import { validateDwgReport, type DwgImportReport } from "./dwg-report.ts";
 import { affectedBlockIds, validateBlockGraph } from "./block-graph.ts";
 import { validateEllipse, type Ellipse } from "./ellipse.ts";
 import { blockNameKey, explodeBlockMembers, projectedEntities, validateBlockProjection } from "./blocks.ts";
@@ -35,10 +36,11 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 8;
+  version: 9;
+  dwgImport?: DwgImportReport;
   mirrorText: boolean;
   name: string;
   units: Unit;
@@ -79,7 +81,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 8, mirrorText: false, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 9, mirrorText: false, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     blocks: [], entities: [],
   });
@@ -144,7 +146,7 @@ function radialGeometry(data: Record<string, unknown>) {
 const trustedPrimitives = new WeakSet<object>();
 
 function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
-  if (version === 8 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
+  if (version >= 8 && value !== null && typeof value === "object" && trustedPrimitives.has(value)) {
     return value as PrimitiveEntity;
   }
   const entity = parsePrimitiveEntity(value, version);
@@ -199,7 +201,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
     }
     case "text": {
       if (version < 3) throw new Error("Text requires CAD Studio document version 3.");
-      fields(data, [...common, "position", "text", "height", "rotation", "fontId", ...(version === 8 ? ["handedness"] : [])], "text");
+      fields(data, [...common, "position", "text", "height", "rotation", "fontId", ...(version >= 8 ? ["handedness"] : [])], "text");
       if (data.fontId !== CAD_TEXT_FONT) throw new Error("Unsupported text font ID.");
       const height = number(data.height, "text height");
       const rotation = number(data.rotation, "text rotation");
@@ -272,13 +274,17 @@ function entity(value: unknown, version: DocumentVersion): Entity {
   const data = record(value, "entity");
   if (data.kind !== "insert") return primitiveEntity(data, version);
   if (version < 5) throw new Error("Block instances require CAD Studio document version 5.");
-  fields(data, ["kind", "id", "layerId", "blockId", "position", "rotation", "scale", ...(version === 8 ? ["handedness"] : [])], "insert");
+  fields(data, ["kind", "id", "layerId", "blockId", "position", "rotation", "scale", ...(version >= 8 ? ["handedness"] : [])], "insert");
   const scale = number(data.scale, "uniform block scale");
   if (scale <= 0) throw new Error("Block scale must be positive and uniform.");
   const rotation = number(data.rotation, "block rotation");
   if (rotation < 0 || rotation >= 360) throw new Error("Block rotation must be in [0°, 360°).");
   return Object.freeze({ kind: "insert", id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID"),
     blockId: nonempty(data.blockId, "block reference ID"), position: point(data.position), rotation, scale, handedness: handedness(data.handedness, version) });
+}
+
+export function validateExchangeEntity(value: unknown): Entity {
+  return entity(value, 9);
 }
 
 function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version: DocumentVersion): BlockDefinition {
@@ -300,10 +306,10 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
-  fields(data, version >= 5 ? [...common, "blocks", ...(version === 8 ? ["mirrorText"] : [])] : common, "document");
-  const mirrorText = version === 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
+  fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version === 9 ? ["dwgImport"] : [])] : common, "document");
+  const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
   const units = data.units as Unit;
@@ -324,11 +330,12 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   const document: CadDocument = Object.freeze({
-    format: "cad-studio", version: 8, mirrorText, name, units, activeLayerId,
+    format: "cad-studio", version: 9, mirrorText, name, units, activeLayerId,
+    ...(data.dwgImport === undefined ? {} : { dwgImport: validateDwgReport(data.dwgImport) }),
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
   validateBlockGraph(document);
-  validateBlockProjection(document, member => primitiveEntity(member, 8));
+  validateBlockProjection(document, member => primitiveEntity(member, 9));
   return document;
 }
 

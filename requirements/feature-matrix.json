@@ -1245,8 +1245,8 @@
     {
       "id": "files.dwg",
       "milestone": "M21b",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Versioned DWG read/edit/write fidelity, proxy preservation and audited limitations using independent reference tools.",
       "referenceCommands": [
         {
@@ -1260,13 +1260,24 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "acceptance/dwg-report.test.ts",
+        "acceptance/dwg-fixture.ts",
+        "acceptance/dwg-boundary.ts",
+        "acceptance/dwg-browser.mjs",
+        "acceptance/dwg-cancel.mjs",
+        "acceptance/dwg-desktop.mjs",
+        "progress/m21b-review.json"
+      ],
       "plannedScope": "First DWG editable import through rebuilt OSS decoder, with raw-first inventory, explicit partial/status reporting, supported planar geometry and blocks, atomic worker lifecycle and durable native import-time provenance. DWG writing, untouched proxy/payload roundtrip and full fidelity remain separate unfinished requirements.",
       "researchEvidence": [
         "verification/research/m21-fixtures.json",
         "verification/research/libredwg-rebuild.json",
         "requirements/component-candidates.json"
-      ]
+      ],
+      "implementedScope": "Reviewed planar editable import for AC1015\u2013AC1032 signatures through pinned patched LibreDWG WASM; full decoder-visible raw index disposition, supported geometry/layers/named uniform blocks, explicit support/property omissions, partial status4 review, atomic disposable worker cancellation and immutable nativev9 import-time report. Original DWG is unchanged.",
+      "remainingScope": "DWG writing, proxy/payload roundtrip, full entity/style/layout/3D fidelity and broad version coverage remain unfinished. Final integrated Linux/WebKit execution is pending because the shared runtime failed with I/O errors and an isolated replacement exceeded available disk.",
+      "verificationScope": "298 combined host source tests; independent real clean/status4 fixture controls, Chrome/Firefox and actual macOS ASAR worker import/review/realIPC save/reopen. OS save dialog stubbed. Source-version migration remains strict. No current Linux application DWG execution claim; earlier isolated Linux WebKit decoder tests remain separate."
     },
     {
       "id": "files.other-formats",
@@ -2890,5 +2901,5 @@
       "verificationScope": "Public 2027 reference review only. Implementation and reference-runtime equivalence remain unverified; proposed boundary/error semantics require separate acceptance contracts."
     }
   ],
-  "reviewedAt": "2026-11-28T22:27:19.557905+00:00"
+  "reviewedAt": "2026-11-28T22:29:38.920610+00:00"
 }

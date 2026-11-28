@@ -1,0 +1,6 @@
+{
+  "removed": "/Users/jamesai/.cad-studio-dwg-rebuild-review-7cf7d8dbaeb5/sdk.tar.xz",
+  "bytes": 338208344,
+  "sha256": "d8ed075930b397d3aed8a1c7558db1918ade786349b07d5c042dfa7f65f78563",
+  "reason": "Verified duplicate downloaded SDK archive; pinned download manifest permits recovery; retained fresh build source, outputs and logs."
+}

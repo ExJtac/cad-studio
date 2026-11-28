@@ -1,3 +1,4 @@
+import { drawingUnitCodes as units, indexedLayerColors as palette, usesDxfTextCodes } from "./exchange-facts.ts";
 import { signedBasis } from "./orientation.ts";
 import { propagateBlockOmissions } from "./block-graph.ts";
 import { fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
@@ -9,11 +10,6 @@ import { normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, UnsupportedTextError } from "./typography.ts";
 
 type Pair = readonly [code: number, text: string];
-const units: Readonly<Record<number, Unit>> = { 1: "in", 2: "ft", 4: "mm", 5: "cm", 6: "m" };
-const palette: Readonly<Record<number, string>> = {
-  1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff",
-  5: "#0000ff", 6: "#ff00ff", 7: "#ffffff", 8: "#808080", 9: "#c0c0c0",
-};
 export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, ELLIPSE, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
@@ -129,10 +125,6 @@ function readEllipse(groups: Pair[]): Ellipse {
   return { kind: "ellipse", center: coordinate(groups, 10, 20), majorAxis: coordinate(groups, 11, 21),
     ratio: value(text(groups, 40), 40), startParameter: delta === fullTurn ? 0 : normalizeEllipseParameter(start),
     sweepParameter: delta === fullTurn ? fullTurn : normalizeEllipseParameter(delta) };
-}
-
-function usesDxfTextCodes(content: string): boolean {
-  return /%%|\\U\+|\^/i.test(content);
 }
 
 export function readDxf(source: string, name = "Imported DXF"): { document: CadDocument; warnings: string[] } {

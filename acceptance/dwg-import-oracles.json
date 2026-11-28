@@ -1,0 +1,78 @@
+{
+  "fixtureManifest": "verification/research/m21-fixtures.json",
+  "fixtureDirectoryEnvironment": "CAD_DWG_FIXTURE_DIR",
+  "provenance": "Pinned same-name LibreDWG DWG/DXF association; producer equivalence and fixture-specific redistribution rights unverified. Fetch via verification/research/m21-download.py outside Git.",
+  "clean": {
+    "filename": "sample_2000.dwg",
+    "sha256": "4b8d9b1396a6d0decaa328dfc7cf17a09f2afa716ff8f40e9ca62ad1f1504ffa",
+    "rawStatus": 0,
+    "pairedDxfModel": {
+      "owner": "1F",
+      "CIRCLE": [
+        "8D"
+      ],
+      "TEXT": [
+        "8E"
+      ],
+      "LWPOLYLINE": [
+        "8F"
+      ],
+      "LINE": [
+        "90",
+        "91",
+        "92"
+      ]
+    },
+    "specificFacts": {
+      "8D": {
+        "center": [
+          199.6812627452187,
+          24.69575912391304
+        ],
+        "radius": 20
+      },
+      "8E": {
+        "horizontalAlignment": 4,
+        "text": "Jen teksto simpla, cxu ne?"
+      },
+      "90": {
+        "linetype": "ByBlock",
+        "color": 3,
+        "lineTypeScale": 1.2008
+      }
+    },
+    "scope": "Clean parser status does not establish complete text alignment or appearance preservation."
+  },
+  "partial": {
+    "filename": "example_2007.dwg",
+    "sha256": "fe2d27229f67ae801b64cc01b50d4f7cdf53770de3e23640be9c24a14de5bc12",
+    "rawStatus": 4,
+    "rawModelHandleIntersection": 68,
+    "rawOwner": "1F",
+    "modelInsertCount": 10,
+    "converterAbsentFromRawAndPairedDxf": {
+      "REGION": 2,
+      "ARC_DIMENSION": 1,
+      "LIGHT": 1,
+      "POLYLINE": 1
+    },
+    "converterReportedUnknownCount": 0,
+    "scope": "Status4 UNHANDLEDCLASS is partial; raw-handle ownership and explicit omissions drive reporting, never converter unknown count.",
+    "converterAbsentHandles": {
+      "176": "REGION",
+      "37D": "REGION",
+      "399": "ARC_DIMENSION",
+      "4E4": "POLYLINE",
+      "75E": "LIGHT"
+    }
+  },
+  "lifecycle": [
+    "unmocked local file read",
+    "cancel while real worker job pending",
+    "newer Open supersedes older",
+    "late progress or error ignored",
+    "worker failure preserves drawing/history",
+    "fresh retry succeeds",
+    "native save/reopen retains immutable report and downloadable coverage"
+  ]
+}

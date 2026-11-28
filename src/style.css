@@ -121,3 +121,7 @@ dialog p{color:var(--muted);font-size:12px}
 .selection-region.crossing{stroke:#8be6bc;fill:#69be8327;stroke-dasharray:5 3}
 
 .block-actions{display:flex;gap:6px;margin:6px 0 10px}
+
+#dwg-report-dialog{width:min(42rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem)}
+#dwg-report-dialog details{margin-block:12px}
+#dwg-report-dialog li{overflow-wrap:anywhere;margin-block:4px}

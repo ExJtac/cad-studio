@@ -1,0 +1,28 @@
+{
+  "component": "@mlightcad/libredwg-web",
+  "version": "0.9.5",
+  "wrapperTarball": "https://registry.npmjs.org/@mlightcad/libredwg-web/-/libredwg-web-0.9.5.tgz",
+  "wrapperSha256": "53c0cccad3e7697a659efdfec7e9340297d215ef9c52deec604d7fedb92f128b",
+  "wrapperLibraryTreeSha256": "3579d0515ad6dc0296c1ab37e3d9c6e9b1a0ec4ec00d579f9fa5893c45852d63",
+  "sourceCommit": "43488eeb89d1d367d7e89a8e81aeb0a898aa7c2c",
+  "bindingPatch": "libredwg-bindings-bt.patch",
+  "bindingPatchSha256": "99208bf4a8f456e03ef7bd2050f8c60a1d1851f8ac3111fdf32b8d39fd0b4222",
+  "memory": {"initialMiB": 128, "maximumMiB": 256},
+  "patchedOutputs": {
+    "libredwg-web.js": "66c8a71170279bf033b6f6b1b1f2e29766fbc335984c7c7f33bb15b8d2c4c303",
+    "libredwg-web.wasm": "2befa8357e209125a75a69191275eaa3eadb0b2a0b063b68edcd2207926b03fa",
+    "libredwg-web.d.ts": "16bbf3ac0b50d96d56a646fc9f158a8eced6a798fc01cef18d7473fda8d4833e"
+  },
+  "linkInputs": ["embind-rtti","GL-getprocaddr","al","html5","stubs","noexit","c","mimalloc","compiler_rt","c++-noexcept","c++abi-noexcept","sockets"],
+  "runtimeSourceSha256": "c3870a138190729588747a0494e011e7038ae8fb06897de99e549d3b6b5d8461",
+  "runtimeLicenses": {
+    "COMPILER-RT-LICENSE": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+    "EMSCRIPTEN-LICENSE": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    "LIBCXX-LICENSE": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+    "LIBCXXABI-LICENSE": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+    "LLVM-LIBC-LICENSE": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47",
+    "LLVM-LIBUNWIND-LICENSE": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+    "MIMALLOC-LICENSE": "19c99805e7a44a34b297a75d1edea9985e300066dfc024d5c99d4236d4573b5d",
+    "MUSL-COPYRIGHT": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+  }
+}
