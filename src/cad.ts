@@ -1,15 +1,17 @@
+import { blockNameKey, projectedEntities, validateBlockProjection } from "./blocks.ts";
+import { transformEntity, transformPrimitive } from "./transform.ts";
 import { breakGeometry } from "./break.ts";
 import { joinGeometry, joinMultipleGeometry } from "./join.ts";
-import { alongAxis, checkRadialExtent } from "./analytic.ts";
-import { arcEndAngle, arcEndpoints, arcPointAt, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
-import { angleComponents, normalizeAngle, readableAngle } from "./angles.ts";
+import { checkRadialExtent } from "./analytic.ts";
+import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
+import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
 import { offsetGeometry } from "./offset.ts";
 import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
-import { reflectionFrame, reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
+import { reflectionFrame } from "./reflection.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
@@ -23,14 +25,21 @@ export type Shape =
   | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>
   | (Readonly<{ kind: "text" }> & TextStyle)
   | (Readonly<{ kind: "dimension" }> & DimensionStyle);
-export type Entity = Shape & Readonly<{ id: string; layerId: string }>;
+export type EntityIdentity = Readonly<{ id: string; layerId: string }>;
+export type PrimitiveEntity = Shape & EntityIdentity;
+export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: Point; rotation: number; scale: number }>;
+export type BlockInstance = InsertShape & EntityIdentity;
+export type Entity = PrimitiveEntity | BlockInstance;
+export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly PrimitiveEntity[] }>;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 4;
+  version: 5;
   name: string;
   units: Unit;
   activeLayerId: string;
   layers: readonly Layer[];
+  blocks: readonly BlockDefinition[];
   entities: readonly Entity[];
 }>;
 
@@ -49,7 +58,9 @@ export type CadCommand =
   | { type: "mirror"; copies: readonly { id: string; newId?: string }[]; axisStart: Point; axisEnd: Point; erase?: boolean }
   | { type: "rotate"; ids: readonly string[]; base: Point; angle: number }
   | { type: "scale"; ids: readonly string[]; base: Point; factor: number }
-  | { type: "edit-geometry"; id: string; geometry: Shape }
+  | { type: "edit-geometry"; id: string; geometry: Shape | InsertShape }
+  | { type: "define-block"; blockId: string; name: string; basePoint: Point; sourceIds: readonly string[]; instanceId?: string }
+  | { type: "redefine-block"; blockId: string; basePoint: Point; sourceIds: readonly string[] }
   | { type: "trim"; targetId: string; boundaryIds: readonly string[]; pick: Point; splitId?: string }
   | { type: "extend"; targetId: string; boundaryIds: readonly string[]; endpoint: ExtendEndpoint }
   | { type: "offset"; targetId: string; newId: string; distance: number; side: Point }
@@ -62,9 +73,9 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 4, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 5, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
-    entities: [],
+    blocks: [], entities: [],
   });
 }
 
@@ -118,7 +129,7 @@ function radialGeometry(data: Record<string, unknown>) {
   return { center, radius };
 }
 
-function entity(value: unknown, version: 1 | 2 | 3 | 4): Entity {
+function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEntity {
   const data = record(value, "entity");
   const identity = { id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID") };
   const common = ["id", "layerId", "kind"];
@@ -208,7 +219,7 @@ function entity(value: unknown, version: 1 | 2 | 3 | 4): Entity {
           return Object.freeze({ point: point(vertex.point), bulge: number(vertex.bulge, "polyline bulge") });
         });
       }
-      const curvedClosure = version === 4 && vertices.length === 2 && vertices.some(vertex => vertex.bulge !== 0);
+      const curvedClosure = version >= 4 && vertices.length === 2 && vertices.some(vertex => vertex.bulge !== 0);
       if (vertices.length < (closed && !curvedClosure ? 3 : 2)) {
         throw new Error(closed ? "A closed straight polyline needs three vertices. A curved one needs at least two." : "A polyline needs at least two vertices.");
       }
@@ -225,11 +236,39 @@ function entity(value: unknown, version: 1 | 2 | 3 | 4): Entity {
   }
 }
 
+function entity(value: unknown, version: DocumentVersion): Entity {
+  const data = record(value, "entity");
+  if (data.kind !== "insert") return primitiveEntity(data, version);
+  if (version !== 5) throw new Error("Block instances require CAD Studio document version 5.");
+  fields(data, ["kind", "id", "layerId", "blockId", "position", "rotation", "scale"], "insert");
+  const scale = number(data.scale, "uniform block scale");
+  if (scale <= 0) throw new Error("Block scale must be positive and uniform.");
+  const rotation = number(data.rotation, "block rotation");
+  if (rotation < 0 || rotation >= 360) throw new Error("Block rotation must be in [0°, 360°).");
+  return Object.freeze({ kind: "insert", id: nonempty(data.id, "entity ID"), layerId: nonempty(data.layerId, "entity layer ID"),
+    blockId: nonempty(data.blockId, "block reference ID"), position: point(data.position), rotation, scale });
+}
+
+function blockDefinition(value: unknown, layerIds: ReadonlySet<string>): BlockDefinition {
+  const data = record(value, "block definition");
+  fields(data, ["id", "name", "basePoint", "entities"], "block definition");
+  if (!Array.isArray(data.entities) || !data.entities.length) throw new Error("A block definition needs at least one primitive member.");
+  const entities = data.entities.map(member => {
+    if (record(member, "block member").kind === "insert") throw new Error("Nested block instances are unsupported. Use primitive members.");
+    return primitiveEntity(member, 5);
+  });
+  if (new Set(entities.map(member => member.id)).size !== entities.length) throw new Error("Duplicate block member ID.");
+  if (entities.some(member => !layerIds.has(member.layerId))) throw new Error("Block member refers to a missing layer.");
+  return Object.freeze({ id: nonempty(data.id, "block definition ID"), name: nonempty(data.name, "block name"),
+    basePoint: point(data.basePoint), entities: Object.freeze(entities) });
+}
+
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4)) throw new Error("Unsupported CAD Studio document format or version.");
-  fields(data, ["format", "version", "name", "units", "activeLayerId", "layers", "entities"], "document");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5)) throw new Error("Unsupported CAD Studio document format or version.");
+  const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
+  fields(data, version === 5 ? [...common, "blocks"] : common, "document");
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
   const units = data.units as Unit;
@@ -241,13 +280,22 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(layers.map(item => item.name.toLowerCase())).size !== layers.length) throw new Error("Duplicate layer name.");
   const activeLayerId = nonempty(data.activeLayerId, "active layer ID");
   if (!layerIds.has(activeLayerId)) throw new Error("Active layer does not exist.");
+  const definitions = version === 5 ? data.blocks : [];
+  if (!Array.isArray(definitions)) throw new Error("Invalid block definition list.");
+  const blocks = definitions.map(value => blockDefinition(value, layerIds));
+  if (new Set(blocks.map(block => block.id)).size !== blocks.length) throw new Error("Duplicate block definition ID.");
+  if (new Set(blocks.map(block => blockNameKey(block.name))).size !== blocks.length) throw new Error("Duplicate block name.");
   const entities = data.entities.map(item => entity(item, version));
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
-  return Object.freeze({
-    format: "cad-studio", version: 4, name, units, activeLayerId,
-    layers: Object.freeze(layers), entities: Object.freeze(entities),
+  const document: CadDocument = Object.freeze({
+    format: "cad-studio", version: 5, name, units, activeLayerId,
+    layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
+  if (entities.some(item => item.kind === "insert")) {
+    validateBlockProjection(document, member => primitiveEntity(member, 5));
+  }
+  return document;
 }
 
 export function parseDocument(source: string): CadDocument {
@@ -263,80 +311,6 @@ export function serializeDocument(document: CadDocument): string {
 
 function offsetBy(delta: Point): (position: Point) => Point {
   return position => ({ x: position.x + delta.x, y: position.y + delta.y });
-}
-
-function transform(
-  item: Entity, project: (position: Point) => Point, factor = 1, angle = 0, reflection?: ReflectionFrame,
-): Entity {
-  const mapAngle = reflection?.angle ?? ((direction: number) => normalizeAngle(direction + angle));
-  switch (item.kind) {
-    case "line": {
-      const start = project(item.start);
-      const end = project(item.end);
-      reflection?.verifySegment(item.start, item.end, start, end);
-      return { ...item, start, end };
-    }
-    case "polyline": {
-      const vertices = item.vertices.map(vertex => ({
-        point: project(vertex.point), bulge: reflection ? -vertex.bulge || 0 : vertex.bulge,
-      }));
-      if (reflection) {
-        const count = item.closed ? vertices.length : vertices.length - 1;
-        for (let i = 0; i < count; i++) {
-          const next = (i + 1) % vertices.length;
-          reflection.verifySegment(item.vertices[i].point, item.vertices[next].point, vertices[i].point, vertices[next].point);
-        }
-      }
-      return { ...item, vertices };
-    }
-    case "circle": return { ...item, center: project(item.center), radius: item.radius * factor };
-    case "text": {
-      let position = project(item.position);
-      let rotation = mapAngle(item.rotation);
-      if (reflection) {
-        const { advance } = layoutText(item);
-        const oldEnd = alongAxis(item.position, angleComponents(item.rotation), advance);
-        const reflectedEnd = reflection.sample(oldEnd);
-        const readable = readableAngle(rotation);
-        const opposite = readable !== rotation;
-        const expectedEnd = opposite ? position : reflectedEnd;
-        if (opposite) position = reflectedEnd;
-        rotation = readable;
-        const actualEnd = alongAxis(position, angleComponents(rotation), advance);
-        const length = Math.hypot(actualEnd.x - position.x, actualEnd.y - position.y);
-        if (Math.abs(length / advance - 1) > reflectionPrecision ||
-            Math.hypot(actualEnd.x - expectedEnd.x, actualEnd.y - expectedEnd.y) > advance * reflectionPrecision) {
-          throw new Error(reflectionPrecisionError);
-        }
-      }
-      return { ...item, position, rotation, height: item.height * factor };
-    }
-    case "dimension": {
-      const changed = { start: project(item.start), end: project(item.end), placement: project(item.placement), textHeight: item.textHeight * factor };
-      const result = item.mode === "linear" ? { ...item, ...changed, angle: mapAngle(item.angle) % 180 } : { ...item, ...changed };
-      if (reflection && Math.abs(dimensionLayout(result).measurement / dimensionLayout(item).measurement - 1) > reflectionPrecision) {
-        throw new Error(reflectionPrecisionError);
-      }
-      return result;
-    }
-    case "arc": {
-      const arc = {
-        ...item, center: project(item.center), radius: item.radius * factor,
-        startAngle: mapAngle(reflection ? arcEndAngle(item) : item.startAngle),
-      };
-      if (reflection) {
-        const span = item.radius * (item.sweepAngle < 180 ? Math.sin(item.sweepAngle * Math.PI / 360) : 1);
-        for (const parameter of [0, 0.5, 1]) {
-          const expected = reflection.sample(arcPointAt(item, parameter));
-          const actual = arcPointAt(arc, 1 - parameter);
-          if (Math.hypot(actual.x - expected.x, actual.y - expected.y) > span * reflectionPrecision) {
-            throw new Error(reflectionPrecisionError);
-          }
-        }
-      }
-      return arc;
-    }
-  }
 }
 
 function requireEditableLayer(document: CadDocument, id: string): void {
@@ -371,9 +345,41 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     case "edit-geometry": {
       const item = editableEntities(new Set([command.id])).get(command.id)!;
       if (command.geometry.kind !== item.kind) throw new Error("Properties editing preserves the entity type.");
+      if (item.kind === "insert" && command.geometry.kind === "insert" && command.geometry.blockId !== item.blockId) {
+        throw new Error("Properties preserves the block definition reference.");
+      }
       const updated = entity({ ...command.geometry, id: item.id, layerId: item.layerId }, document.version);
       if (JSON.stringify(item) === JSON.stringify(updated)) return document;
       return { ...document, entities: document.entities.map(candidate => candidate === item ? updated : candidate) };
+    }
+    case "define-block":
+    case "redefine-block": {
+      const selected = editableEntities(new Set(command.sourceIds));
+      const members: PrimitiveEntity[] = [];
+      for (const item of selected.values()) {
+        if (item.kind === "insert") throw new Error("Blocks require primitive members. Explode selected block instances first.");
+        members.push(item);
+      }
+      if (!members.length) throw new Error("Select primitive entities for the block.");
+      const basePoint = point(command.basePoint);
+      if (command.type === "redefine-block") {
+        const old = document.blocks.find(block => block.id === command.blockId);
+        if (!old) throw new Error("The block definition does not exist.");
+        for (const instance of document.entities) {
+          if (instance.kind === "insert" && instance.blockId === old.id) requireEditable(instance.layerId);
+        }
+        const definition = { ...old, basePoint, entities: members };
+        if (JSON.stringify(definition) === JSON.stringify(old)) return document;
+        return { ...document, blocks: document.blocks.map(block => block === old ? definition : block) };
+      }
+      const blocks = [...document.blocks, { id: command.blockId, name: command.name, basePoint, entities: members }];
+      if (command.instanceId === undefined) return { ...document, blocks };
+      requireEditable(document.activeLayerId);
+      if (document.entities.some(item => item.id === command.instanceId)) throw new Error("Duplicate entity ID.");
+      const instance: BlockInstance = { kind: "insert", id: command.instanceId, layerId: document.activeLayerId,
+        blockId: command.blockId, position: basePoint, rotation: 0, scale: 1 };
+      const entities = document.entities.filter(item => !selected.has(item.id));
+      return { ...document, blocks, entities: [...entities, instance] };
     }
     case "fillet":
     case "chamfer": {
@@ -392,6 +398,7 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const second = operands.get(command.secondId)!;
       const operation = command.type === "fillet" ? { kind: "fillet" as const, radius: command.radius } :
         { kind: "chamfer" as const, firstDistance: command.firstDistance, secondDistance: command.secondDistance };
+      if (first.kind === "insert" || second.kind === "insert") throw new Error("Explode block instances before editing their corners.");
       const result = cornerGeometry(first, second, command.firstPick, command.secondPick, operation, trim);
       const changed = (item: Entity, replacement: typeof result.first) => item.kind === "line" &&
         (!samePoint(item.start, replacement.start) || !samePoint(item.end, replacement.end));
@@ -413,6 +420,7 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     }
     case "offset": {
       const target = editableEntities(new Set([command.targetId])).get(command.targetId)!;
+      if (target.kind === "insert") throw new Error("Explode the block instance before Offset.");
       const shape = offsetGeometry(target, command.distance, command.side);
       const copy = { ...shape, id: command.newId, layerId: target.layerId };
       return { ...document, entities: document.entities.flatMap(item => item === target ? [target, copy] : [item]) };
@@ -428,8 +436,10 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
         const boundary = entities.get(id);
         if (!boundary) throw new Error(`Boundary "${id}" does not exist.`);
         if (!visibleLayerIds.has(boundary.layerId)) throw new Error(`Boundary "${id}" is on a hidden layer.`);
+        if (boundary.kind === "insert") throw new Error("Explode the block instance before using it as a Trim or Extend boundary.");
         return boundary;
       });
+      if (target.kind === "insert") throw new Error("Explode the block instance before Trim or Extend.");
       const pieces = command.type === "trim"
         ? trimGeometry(target, boundaries, command.pick)
         : [extendGeometry(target, boundaries, command.endpoint)];
@@ -444,7 +454,7 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       if (!command.copies.length) return document;
       const project = offsetBy(point(command.delta));
       const sources = editableEntities(new Set(command.copies.map(copy => copy.id)));
-      const copies = command.copies.map(({ id, newId }) => ({ ...transform(sources.get(id)!, project), id: newId }));
+      const copies = command.copies.map(({ id, newId }) => ({ ...transformEntity(sources.get(id)!, project), id: newId }));
       return { ...document, entities: [...document.entities, ...copies] };
     }
     case "mirror": {
@@ -454,17 +464,18 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const ids = new Set(command.copies.map(copy => copy.id));
       if (ids.size !== command.copies.length) throw new Error("Mirror requires each source entity only once.");
       const sources = editableEntities(ids);
+      if ([...sources.values()].some(item => item.kind === "insert")) throw new Error("Mirror of a block instance is unsupported. Explode the instance to mirror its members.");
       if (erase) {
         const entities = document.entities.map(item => {
-          if (!ids.has(item.id)) return item;
-          const result = transform(item, reflection.project, 1, 0, reflection);
+          if (!ids.has(item.id) || item.kind === "insert") return item;
+          const result = transformPrimitive(item, reflection.project, 1, 0, reflection);
           return JSON.stringify(result) === JSON.stringify(item) ? item : result;
         });
         return entities.every((item, index) => item === document.entities[index]) ? document : { ...document, entities };
       }
       const copies = command.copies.map(({ id, newId }) => {
         if (!newId) throw new Error("Keeping a Mirror source requires a new entity ID.");
-        return { ...transform(sources.get(id)!, reflection.project, 1, 0, reflection), id: newId };
+        return { ...transformPrimitive(sources.get(id)! as PrimitiveEntity, reflection.project, 1, 0, reflection), id: newId };
       });
       return { ...document, entities: [...document.entities, ...copies] };
     }
@@ -504,7 +515,7 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
           return { x: base.x + x * cos - y * sin, y: base.y + x * sin + y * cos };
         };
       }
-      return { ...document, entities: document.entities.map(item => ids.has(item.id) ? transform(item, project, factor, angle) : item) };
+      return { ...document, entities: document.entities.map(item => ids.has(item.id) ? transformEntity(item, project, factor, angle) : item) };
     }
     case "activate-layer":
       return command.id === document.activeLayerId ? document : { ...document, activeLayerId: command.id };
@@ -560,6 +571,7 @@ export class History {
     const source = start.document.entities.find(item => item.id === id);
     if (!source) throw new Error(`Entity "${id}" does not exist.`);
     requireEditableLayer(start.document, source.layerId);
+    if (source.kind === "insert") throw new Error("Explode the block instance before Break.");
     const result = breakGeometry(source, first, second);
     if (!result.changed) return { changed: false, pieceIds: [id], projectedPoints: result.projectedPoints };
     const pieces = result.pieces.map((shape, index): Entity => ({
@@ -576,6 +588,7 @@ export class History {
     const source = document.entities.find(item => item.id === sourceId);
     if (!source) throw new Error(`Entity "${sourceId}" does not exist.`);
     requireEditableLayer(document, source.layerId);
+    if (source.kind === "insert") throw new Error("Explode the block instance before using it as a Join source.");
     const candidates = new Set(candidateIds);
     candidates.delete(sourceId);
     const inputs = document.entities.filter(item => candidates.delete(item.id));
@@ -611,7 +624,7 @@ export class History {
     return this.#commit(validateDocument({ ...document, entities }));
   }
 
-  explodePolylines(ids: readonly string[], createId: () => string) {
+  explodeEntities(ids: readonly string[], createId: () => string) {
     const start = this.#current;
     const requested = new Set(ids);
     const sources = start.document.entities.filter(item => requested.delete(item.id));
@@ -619,7 +632,15 @@ export class History {
     const explodedIds: string[] = [];
     const entities: Entity[] = [];
     const skipped: { id: string; kind: Entity["kind"] }[] = [];
+    const world = sources.some(source => source.kind === "insert")
+      ? new Map(projectedEntities(start.document).map(group => [group.owner.id, group.members]))
+      : undefined;
     for (const source of sources) {
+      if (source.kind === "insert" && world) {
+        explodedIds.push(source.id);
+        for (const member of world.get(source.id)!) entities.push({ ...member, id: createId() });
+        continue;
+      }
       if (source.kind !== "polyline") {
         skipped.push({ id: source.id, kind: source.kind });
         continue;
@@ -649,6 +670,7 @@ export class History {
   ) {
     const start = this.#current;
     const item = start.document.entities.find(candidate => candidate.id === id);
+    if (item?.kind === "insert") throw new Error("Explode the block instance before editing its corners.");
     if (!item || item.kind !== "polyline") throw new Error("Choose an existing polyline.");
     if (!start.document.layers.find(layer => layer.id === item.layerId)?.visible) {
       throw new Error(`Entity "${id}" is on a hidden layer.`);
@@ -690,7 +712,7 @@ export class History {
   }
 }
 
-export function snapCandidates(item: Entity): readonly SnapCandidate[] {
+export function snapCandidates(item: PrimitiveEntity): readonly SnapCandidate[] {
   return shapeSnapCandidates(item);
 }
 
@@ -699,7 +721,7 @@ export function visibleEntities(document: CadDocument): readonly Entity[] {
   return document.entities.filter(item => visible.has(item.layerId));
 }
 
-export function bounds(entities: readonly Entity[]) {
+export function bounds(entities: readonly Shape[]) {
   if (!entities.length) return null;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const item of entities) {

@@ -672,5 +672,53 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m17": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "shared native block definitions and projection",
+        "evidence": "verification/block-core.log, verification/m17-regression.log, verification/m17-linux-source.log",
+        "details": "14 focused, 169 independent source tests: v4→v5 migration, nonzero base and two analytic transforms, group selection, layer0 inheritance/named layers/visibility, shared redefine, locked affected instances/output, one-level explode/undo, scoped member IDs, invalid/nested references and precision rejection."
+      },
+      {
+        "area": "independent DXF and physical plot",
+        "evidence": "verification/external-block.log, verification/block-plot.log",
+        "details": "ezdxf-generated nonzero-base BLOCK/INSERT imported and exported as shared structure; unsupported whole definition and dependent INSERTs omitted, nested/nonuniform cases reported, padded-name dependent counts verified. Poppler 254dpi measures projected 4 mm line."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/block-browser.log, verification/block-firefox.log, verification/m17-linux-webkit.log, verification/m17-browser-regression.log",
+        "details": "Chrome, Firefox, Linux WebKit actual Define/Insert/group Explode/undo/redefine and quoted padded-name lookup; earlier Chrome workflow regressions pass."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m17-desktop.log",
+        "details": "Actual Define/Insert and shared v5 references with real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m17-linux-desktop.log, verification/m17-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual Define/Insert and real IPC save/reopen, 169 independent source tests; root test uses --no-sandbox, OS dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "block projection fidelity",
+        "evidence": "verification/block-spacing-initial.log and verification/block-core.log",
+        "details": "Large translated inserts could distort member lengths or inter-member spacing; owner now rejects unrepresentable placement, with both source orders and representable controls."
+      },
+      {
+        "area": "block name DXF identity",
+        "evidence": "verification/block-name.log and verification/block-core.log",
+        "details": "Exact native spelling retained, portable internal-space names roundtrip, padded names and all dependent INSERTs omitted with explicit counts."
+      }
+    ],
+    "unverified": [
+      "Nested/XREF/attribute blocks, nonuniform or negative INSERT scale, instance Mirror and edge edits are outside initial scope",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

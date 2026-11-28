@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:45:39.220294+00:00",
+  "updatedAt": "2026-11-28T20:50:32.481789+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M17 execution slice: reusable primitive block definitions and instances",
+  "currentMilestone": "M17 verified: reusable primitive blocks; M18 ellipse contract preparation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -129,7 +129,12 @@
     "223 combined tests passed on macOS/Linux arm64;155 independent tests and independent ezdxf reflected line/arc/bulges checks",
     "Chrome/Firefox/Linux WebKit actual two-pointer axis/preview/retry/cancel and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match",
     "Real M16 v4 producer fixture captured before block schema migration, including six primitive types, units/layers and signed major/dormant curves",
-    "Isolated DWG candidate module workers pass four pinned fixture JSON-fact parity and truncated-header error cleanup in Chrome/Firefox; integration/complete DWG coverage remain pending"
+    "Isolated DWG candidate module workers pass four pinned fixture JSON-fact parity and truncated-header error cleanup in Chrome/Firefox; integration/complete DWG coverage remain pending",
+    "M17 native v5 shared block definitions/instances, atomic redefine-all and one-level Explode with effective-layer rules",
+    "Review fixed transformed-member and nearby-placement distortion, projection cache ownership and block name identity/counting",
+    "245 combined tests passed on macOS/Linux arm64;169 independent tests, real ezdxf shared BLOCK/INSERT exchange and Poppler4mm plot control",
+    "Chrome/Firefox/Linux WebKit block create/insert/redefine/explode and fresh macOS/Linux IPC save/reopen pass;12 package files match workspace",
+    "Real M17 v5 producer fixture captured with six primitives and two transformed references before later schema additions"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -150,11 +155,13 @@
     "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
     "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
     "Break supports current planar line/arc/circle/polylines; unrepresentable shallow child curves may refuse, and closed-polyline traversal is explicit CAD Studio policy without AutoCAD runtime equivalence",
-    "Mirror text uses declared readable-baseline policy; full glyph reversal/MIRRTEXT1, block instance mirror and 3D mirror remain pending"
+    "Mirror text uses declared readable-baseline policy; full glyph reversal/MIRRTEXT1, block instance mirror and 3D mirror remain pending",
+    "Blocks initially contain primitive members only; nested/dynamic/attribute/XREF, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits pending",
+    "DXF omits entire blocks containing unsupported dimension/text members or nonportable names, plus dependent inserts with counted warnings; native/SVG/PDF retain supported native data"
   ],
   "next": [
-    "Implement M17 reusable primitive block definitions/instances with atomic redefinition, native v5, shared projection and DXF BLOCK/INSERT exchange",
-    "Continue DWG fidelity, richer drafting/annotations/layouts, exact3D and platform gaps"
+    "Implement M18 exact planar ellipses and elliptical arcs across native/DXF/scene/selection/snaps/plot/transforms/block membership",
+    "Continue nested blocks, DWG fidelity, richer annotations/layouts, exact3D and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -166,7 +173,7 @@
   "lastCheckpoint": "0fde4b1",
   "activeSlice": {
     "id": "M17",
-    "sourceStatus": "implementation_in_progress_not_yet_verified",
+    "sourceStatus": "targeted_verification_passed",
     "contract": [
       "Native v5 definitions preserve original primitive geometry and explicit basePoint; positive uniform planar insert references carry definition identity and transform",
       "Shared projection owner supplies world geometry/effective layers/member provenance to render, hits, bounds, snaps, region selection and plot; source owner remains instance",
@@ -179,23 +186,6 @@
       "One-level instance Explode creates fresh primitive members/effective layers, includes every member and refuses unwritable outputs atomically",
       "Primitive-only definitions initially; nested/dynamic/attribute/XREF blocks, independent block units, nonuniform/negative scale, instance Mirror and edge editing remain explicit gaps"
     ],
-    "pendingReview": [
-      "Definition/reference identity, shared transform/projection ownership and no per-consumer flattening",
-      "Atomic redefine/all-instance validation and layer inheritance/editability",
-      "Strict migration and unsupported DXF definition/reference coverage accounting",
-      "Independent analytic/ezdxf oracles and actual browser/package/native/SVG/PDF flows"
-    ],
-    "initialValidation": {
-      "status": "in_progress_not_final_checkpoint",
-      "independentPriorSourceTestsPassed": 155,
-      "domainAndExchange": "Independent targeted block source/DXF cases pass; browser native create/insert/redefine/explode and PDF scale pass; final counts/packages pending",
-      "reviewFixes": [
-        "Unrepresentable per-member transform distortion now refuses",
-        "Nearby member placement checked independently of distant authored base and source order",
-        "Projection cache validation ownership fixed and groups frozen",
-        "Exact native/raw DXF name identity with explicit counted whole-definition export omissions"
-      ],
-      "coordinatorProjectionEvidence": "verification/coordinator/m17-projection-reviewed.log"
-    }
+    "pendingReview": []
   }
 }

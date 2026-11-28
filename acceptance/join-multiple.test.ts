@@ -15,7 +15,7 @@ test('same-circle full coverage becomes circle and separated arcs use minimum en
  const h2=new History();h2.execute([{type:'add',entity:arc('a',350,20)},{type:'add',entity:arc('b',30,30)}]);h2.joinMultiple(['a','b']);const result=h2.document.entities[0];assert.equal(result.kind,'arc');if(result.kind==='arc'){assert.equal(result.startAngle,350);assert.equal(result.sweepAngle,70);}
 });
 test('actual Explode mixed line/clockwise arc rejoins into source-directed polyline',()=>{
- const h=new History();h.execute({type:'add',entity:{id:'original',layerId:'0',kind:'polyline',closed:false,vertices:[v(0,0),v(10,0,-1),v(20,0,.75)]}});let n=0;const e=h.explodePolylines(['original'],()=>`part-${++n}`);const result=h.joinMultiple(e.pieceIds);
+ const h=new History();h.execute({type:'add',entity:{id:'original',layerId:'0',kind:'polyline',closed:false,vertices:[v(0,0),v(10,0,-1),v(20,0,.75)]}});let n=0;const e=h.explodeEntities(['original'],()=>`part-${++n}`);const result=h.joinMultiple(e.pieceIds);
  assert.equal(result.groups.length,1);assert.equal(result.groups[0].outputId,'part-1');const joined=h.document.entities[0];assert.ok(joined.kind==='polyline');assert.deepEqual(joined.vertices,[v(0,0),v(10,0,-1),v(20,0)]);assert.deepEqual(parseDocument(serializeDocument(h.document)),h.document);writeFileSync('verification/join-multiple-control.dxf',writeDxf(h.document).source);
 });
 test('branch is retained/reported while independent valid group commits in one undo',()=>{

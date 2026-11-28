@@ -1,6 +1,7 @@
 import { Bezier } from "bezier-js";
 import type { Path } from "fontkit";
-import { bounds, visibleEntities, type CadDocument, type Point } from "./cad.ts";
+import { visibleProjectedEntities } from "./blocks.ts";
+import { bounds, type CadDocument, type Point } from "./cad.ts";
 import { direction, includesArcAngle, samePoint, shapeOutline, type OutlinePrimitive } from "./geometry.ts";
 import { polylineArcPoint, polylineArcQuadrants, type CurvedPolylineSegment } from "./polyline.ts";
 
@@ -236,10 +237,11 @@ export function selectInRegion(document: CadDocument, first: Point, second: Poin
     maxX: Math.max(first.x, second.x), maxY: Math.max(first.y, second.y),
   };
   const selected: string[] = [];
-  for (const item of visibleEntities(document)) {
-    const extent = bounds([item])!;
-    if (containsBox(box, extent) || (mode === "crossing" && overlaps(box, extent) && shapeOutline(item).some(primitive => outlineCrosses(box, primitive)))) {
-      selected.push(item.id);
+  for (const group of visibleProjectedEntities(document)) {
+    const extent = bounds(group.members)!;
+    if (containsBox(box, extent) || (mode === "crossing" && overlaps(box, extent) &&
+        group.members.some(member => shapeOutline(member).some(primitive => outlineCrosses(box, primitive))))) {
+      selected.push(group.owner.id);
     }
   }
   return selected;

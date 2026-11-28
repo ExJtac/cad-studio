@@ -15,7 +15,7 @@ try {
  await app.evaluate(({dialog},target)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:target});},target);
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();
  const d=JSON.parse(await readFile(target,'utf8'));
- assert.equal(d.version,4);assert.equal(d.entities.length,3);
+ assert.equal(d.version,5);assert.equal(d.entities.length,3);
  assert.equal(d.entities[2].kind,'arc');assert.equal(d.entities[2].startAngle,350);assert.equal(d.entities[2].sweepAngle,40);
  const c=d.entities[1];assert.ok(Math.abs(c.start.x+40)<1e-9&&Math.abs(c.end.y-200)<1e-9);
  await p.locator('#new-native').click();await p.locator('#file-input').setInputFiles(target);

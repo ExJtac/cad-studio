@@ -26,7 +26,7 @@ test('authored near-gap remains disconnected, branch and locked consumption fail
  const locked=new History();locked.execute({type:'put-layer',layer:{id:'locked',name:'Locked',color:'#ffffff',visible:true,locked:false}});locked.execute([{type:'add',entity:source},{type:'add',entity:line('candidate',10,0,20,0,'locked')}]);locked.execute({type:'put-layer',layer:{id:'locked',name:'Locked',color:'#ffffff',visible:true,locked:true}});const old=locked.document;assert.throws(()=>locked.joinEntities('source',['candidate']));assert.equal(locked.document,old);
 });
 test('M12-derived clockwise arc reconnects at translated coordinates without changing represented shape',()=>{
- const B=1e9,h=new History();h.execute({type:'add',entity:{id:'curved',layerId:'0',kind:'polyline',closed:false,vertices:[v(B,B),v(B+10,B,-1),v(B+20,B)]}});let n=0;const e=h.explodePolylines(['curved'],()=>`part-${++n}`);
+ const B=1e9,h=new History();h.execute({type:'add',entity:{id:'curved',layerId:'0',kind:'polyline',closed:false,vertices:[v(B,B),v(B+10,B,-1),v(B+20,B)]}});let n=0;const e=h.explodeEntities(['curved'],()=>`part-${++n}`);
  h.execute({type:'add',entity:{id:'seed',layerId:'0',kind:'polyline',closed:false,vertices:[v(B-10,B),v(B,B)]}});const report=h.joinEntities('seed',e.pieceIds);assert.deepEqual(new Set(report.consumedIds),new Set(e.pieceIds));
  const out=h.document.entities.find(e=>e.id==='seed');assert.ok(out?.kind==='polyline');assert.deepEqual(out.vertices,[v(B-10,B),v(B,B),v(B+10,B,-1),v(B+20,B)]);
 });

@@ -20,7 +20,7 @@ test("explode uses canonical CCW arcs and retains straight endpoints, layer, and
     { type: "add", entity: { kind: "circle", id: "circle", layerId: "0", center: point(30, 20), radius: 1 } },
   ]);
   const before = history.document;
-  const result = history.explodePolylines(["circle", "path"], generateIds());
+  const result = history.explodeEntities(["circle", "path"], generateIds());
   assert.deepEqual(result, { changed: true, explodedIds: ["path"], pieceIds: ["piece-1", "piece-2", "piece-3"],
     skipped: [{ id: "circle", kind: "circle" }] });
   const [circle, clockwise, line, closure] = history.document.entities;
@@ -55,18 +55,18 @@ test("explode is atomic for shallow arc precision, occupied IDs, and locked elig
     { type: "put-layer", layer: { ...layer, locked: true } },
   ]);
   const before = history.document;
-  assert.throws(() => history.explodePolylines(["plain", "shallow"], generateIds()), /shallow.*segment 1.*precise standalone arc/i);
-  assert.throws(() => history.explodePolylines(["plain"], () => "plain"), /Duplicate entity ID/);
-  assert.throws(() => history.explodePolylines(["plain", "locked"], generateIds()), /Protected.*visible and unlocked/);
+  assert.throws(() => history.explodeEntities(["plain", "shallow"], generateIds()), /shallow.*segment 1.*precise standalone arc/i);
+  assert.throws(() => history.explodeEntities(["plain"], () => "plain"), /Duplicate entity ID/);
+  assert.throws(() => history.explodeEntities(["plain", "locked"], generateIds()), /Protected.*visible and unlocked/);
   assert.equal(history.document, before);
-  assert.deepEqual(history.explodePolylines(["plain"], generateIds()).pieceIds, ["piece-1"]);
+  assert.deepEqual(history.explodeEntities(["plain"], generateIds()).pieceIds, ["piece-1"]);
 });
 
 test("a translated major arc is admitted when its canonical geometry retains the bulge", () => {
   const history = new History();
   history.execute({ type: "add", entity: { kind: "polyline", id: "major", layerId: "0", closed: false,
     vertices: [vertex(100_000, 40_000, -2), vertex(100_010, 40_000)] } });
-  assert.deepEqual(history.explodePolylines(["major"], generateIds()).pieceIds, ["piece-1"]);
+  assert.deepEqual(history.explodeEntities(["major"], generateIds()).pieceIds, ["piece-1"]);
   const [arc] = history.document.entities;
   assert.equal(arc.kind, "arc");
   assert.ok(arc.sweepAngle > 180);

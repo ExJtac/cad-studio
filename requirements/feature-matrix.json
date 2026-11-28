@@ -981,8 +981,8 @@
     {
       "id": "blocks.basic",
       "milestone": "M17",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Reusable named definitions and instances, transforms and insertion units.",
       "referenceCommands": [
         {
@@ -1001,7 +1001,12 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m17-checkpoint.json",
+        "verification/status.json",
+        "verification/external-block.log",
+        "verification/block-plot.log"
+      ],
       "scopeDecision": "Reusable primitive-only definitions and positive uniform planar instances in native v5, atomic create/insert/redefine, shared projection, one-level Explode and bounded DXF BLOCK/INSERT exchange. Nested/dynamic/attribute/XREF blocks, independent block units, nonuniform/negative scale and instance Mirror remain pending.",
       "behaviorReferences": [
         {
@@ -1024,7 +1029,8 @@
           "title": "INSERT DXF",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm"
         }
-      ]
+      ],
+      "implementedScope": "Native v5 primitive-only named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
     },
     {
       "id": "blocks.attributes",
@@ -2474,8 +2480,8 @@
     {
       "id": "blocks.redefine",
       "milestone": "M17",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Explicitly replace shared definition content while preserving definition and instance identity; all references update atomically, with validated transformed geometry and scoped layer editability.",
       "referenceCommands": [
         {
@@ -2484,9 +2490,15 @@
           "lookupStatus": "behavior_reviewed_via_2027_view_topic"
         }
       ],
-      "acceptanceEvidence": [],
-      "scopeDecision": "Redefine from selected primitive geometry; source selection retained. Existing instance layers must be visible/unlocked per CAD Studio editability convention. Block Editor/in-place editing and exact AutoCAD lock behavior equivalence pending."
+      "acceptanceEvidence": [
+        "progress/m17-checkpoint.json",
+        "verification/status.json",
+        "verification/external-block.log",
+        "verification/block-plot.log"
+      ],
+      "scopeDecision": "Redefine from selected primitive geometry; source selection retained. Existing instance layers must be visible/unlocked per CAD Studio editability convention. Block Editor/in-place editing and exact AutoCAD lock behavior equivalence pending.",
+      "implementedScope": "Native v5 primitive-only named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T20:32:26.794674+00:00"
+  "reviewedAt": "2026-11-28T20:50:32.481789+00:00"
 }

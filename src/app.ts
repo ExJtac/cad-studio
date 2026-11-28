@@ -1,8 +1,9 @@
 import { projectBreakPoint } from "./break.ts";
 import "./style.css";
+import { blockNameKey, projectedSnapCandidates, visibleProjectedEntities } from "./blocks.ts";
 import {
   History, bounds, createDocument, parseDocument, serializeDocument,
-  snapCandidates, unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
+  unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
 import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
@@ -42,6 +43,10 @@ const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const blockDefinitions = html<HTMLSelectElement>("block-definition");
+const blockPoint = html<HTMLInputElement>("block-point");
+const blockRotation = html<HTMLInputElement>("block-rotation");
+const blockScale = html<HTMLInputElement>("block-scale");
 const mirrorErase = html<HTMLInputElement>("mirror-erase");
 const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
@@ -111,8 +116,8 @@ let gridSpacing = 10;
 let nextId = 1;
 const toolButtons = new Map<Tool, HTMLButtonElement>();
 
-function id(kind: "entity" | "layer") {
-  const occupied = kind === "entity" ? history.document.entities : history.document.layers;
+function id(kind: "entity" | "layer" | "block") {
+  const occupied = kind === "entity" ? history.document.entities : kind === "layer" ? history.document.layers : history.document.blocks;
   let value: string;
   do { value = `${kind}-${nextId++}`; } while (occupied.some(item => item.id === value));
   return value;
@@ -299,25 +304,33 @@ function geometry(item: Shape): SVGElement | undefined {
 
 function renderViewport() {
   const layers = new Map(history.document.layers.map(item => [item.id, item]));
-  const visible = visibleEntities(history.document);
+  const visible = visibleProjectedEntities(history.document);
+  const visibleDefinitions = new Map(history.document.blocks.map(block => [block.id, block.name]));
   const fragment = document.createDocumentFragment();
-  for (const item of visible) {
-    const shape = geometry(item);
-    if (!shape) continue;
-    const layer = layers.get(item.layerId)!;
-    const hit = shape.cloneNode(true) as SVGElement;
+  for (const { owner: item, members } of visible) {
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
-    shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak ? " pending-corner" : ""}`);
     if (pendingCorner) group.dataset.cornerOperand = "first";
     if (pendingBreak) group.dataset.breakTarget = "true";
-    shape.setAttribute("stroke", layer.color);
-    shape.style.color = layer.color;
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
     if (item.kind === "dimension") group.setAttribute("aria-label", `Dimension ${dimensionLayout(item).label.text}`);
-    hit.setAttribute("class", "hit-target");
-    group.append(shape, hit);
+    if (item.kind === "insert") group.setAttribute("aria-label", `Block ${visibleDefinitions.get(item.blockId)}`);
+    for (const member of members) {
+      const shape = geometry(member);
+      if (!shape) continue;
+      const layer = layers.get(member.layerId)!;
+      const hit = shape.cloneNode(true) as SVGElement;
+      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak ? " pending-corner" : ""}`);
+      shape.setAttribute("stroke", layer.color);
+      shape.style.color = layer.color;
+      hit.setAttribute("class", "hit-target");
+      if (item.kind === "insert") {
+        const leaf = svg("g", { "data-block-member-id": member.id, "data-effective-layer-id": member.layerId });
+        leaf.append(shape, hit);
+        group.append(leaf);
+      } else group.append(shape, hit);
+    }
     if (item.kind === "polyline" && tool === "fillet" && cornerScope.value === "vertex") {
       const segments = polylineSegments(item);
       for (const [index, segment] of segments.entries()) {
@@ -457,6 +470,8 @@ function renderProperties() {
     pairs.set("Label", dimension.label.text);
   } else if (item.kind === "polyline") {
     pairs.set("Vertex count", String(item.vertices.length));
+  } else if (item.kind === "insert") {
+    pairs.set("Definition", history.document.blocks.find(block => block.id === item.blockId)!.name);
   }
   const list = document.createElement("dl");
   for (const [label, value] of pairs) {
@@ -484,12 +499,30 @@ function renderProperties() {
 
 }
 
+function updateBlockControls() {
+  const choice = blockDefinitions.value;
+  const options = history.document.blocks.map(block => {
+    const option = document.createElement("option");
+    option.value = block.id;
+    option.textContent = block.name;
+    return option;
+  });
+  blockDefinitions.replaceChildren(...options);
+  if (options.some(option => option.value === choice)) blockDefinitions.value = choice;
+  const hasDefinitions = options.length > 0;
+  blockDefinitions.disabled = !hasDefinitions;
+  html<HTMLButtonElement>("block-insert").disabled = !hasDefinitions;
+  html<HTMLButtonElement>("block-define").disabled = selected.size === 0;
+  html<HTMLButtonElement>("block-redefine").disabled = !hasDefinitions || selected.size === 0;
+}
+
 function updateSelection() {
-  const visible = new Set(visibleEntities(history.document).map(item => item.id));
+  const visible = new Set(visibleProjectedEntities(history.document).map(item => item.owner.id));
   selected = new Set([...selected].filter(item => visible.has(item)));
   html<HTMLButtonElement>("delete").disabled = selected.size === 0;
   html<HTMLButtonElement>("explode").disabled = selected.size === 0;
   html<HTMLButtonElement>("join-multiple").disabled = selected.size < 2;
+  updateBlockControls();
   renderProperties();
   renderViewport();
 }
@@ -520,7 +553,7 @@ function fit() {
 }
 
 function fittedView(drawing: CadDocument) {
-  const box = bounds(visibleEntities(drawing));
+  const box = bounds(visibleProjectedEntities(drawing).flatMap(group => group.members));
   if (!box) return { scale: 4, center: { x: 15, y: 12 } };
   const dx = box.maxX - box.minX;
   const dy = box.maxY - box.minY;
@@ -546,8 +579,8 @@ function snapped(raw: Point): Point {
   snapMarker = undefined;
   if (html<HTMLInputElement>("object-snap").checked) {
     let tolerance = 9;
-    for (const item of visibleEntities(history.document)) {
-      for (const candidate of snapCandidates(item)) {
+    for (const group of visibleProjectedEntities(history.document)) {
+      for (const candidate of projectedSnapCandidates(group)) {
         if (!enabledSnapModes.has(candidate.mode)) continue;
         const gap = distance(candidate.point, raw) * scale;
         if (gap <= tolerance) {
@@ -794,6 +827,44 @@ function editSelection(edit: SelectionEdit) {
   message(`Selection ${status[edit.type]}.`);
 }
 
+function defineBlock(name: string, basePoint: Point, keep: boolean) {
+  const blockId = id("block");
+  const instanceId = keep ? undefined : id("entity");
+  execute({ type: "define-block", blockId, name, basePoint, sourceIds: [...selected], instanceId });
+  if (instanceId) {
+    selected = new Set([instanceId]);
+    updateSelection();
+  }
+  blockDefinitions.value = blockId;
+  message(keep ? `Defined block ${name}.` : `Defined block ${name} and inserted its first instance.`);
+}
+
+function namedBlock(name: string) {
+  const block = history.document.blocks.find(item => blockNameKey(item.name) === blockNameKey(name));
+  if (!block) throw new Error(`Block "${name}" does not exist. Define it first.`);
+  return block;
+}
+
+function chosenBlock() {
+  const block = history.document.blocks.find(item => item.id === blockDefinitions.value);
+  if (!block) throw new Error("Choose a block definition.");
+  return block;
+}
+
+function redefineBlock(block: ReturnType<typeof chosenBlock>, basePoint: Point) {
+  const changed = execute({ type: "redefine-block", blockId: block.id, basePoint, sourceIds: [...selected] });
+  message(changed ? `Redefined block ${block.name}. All its instances were updated.` : `Block ${block.name} is unchanged.`);
+}
+
+function insertBlock(block: ReturnType<typeof chosenBlock>, position: Point, rotation: number, scale: number) {
+  const entity: Entity = { kind: "insert", id: id("entity"), layerId: history.document.activeLayerId,
+    blockId: block.id, position, rotation: normalizeAngle(rotation), scale };
+  execute({ type: "add", entity });
+  selected = new Set([entity.id]);
+  updateSelection();
+  message(`Inserted block ${block.name}.`);
+}
+
 function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
   if (!selected.size) throw new Error("Select geometry to mirror.");
   const copies = [...selected].map(source => erase ? { id: source } : { id: source, newId: id("entity") });
@@ -830,6 +901,7 @@ function pickBreak(event: PointerEvent, position: Point) {
   if (!breakDraft) {
     const targetId = entityAt(event);
     const target = history.document.entities.find(item => item.id === targetId);
+    if (target?.kind === "insert") throw new Error("Explode the block instance before Break.");
     if (!target || !["line", "arc", "circle", "polyline"].includes(target.kind)) {
       throw new Error("Pick a line, arc, circle or polyline.");
     }
@@ -839,7 +911,8 @@ function pickBreak(event: PointerEvent, position: Point) {
     const first = tool === "break" ? { pick: position, projected: projectBreakPoint(target, position) } : undefined;
     breakDraft = { id: target.id, revision: history.revision, first };
   } else if (breakDraft.replaceFirst) {
-    const target = history.document.entities.find(item => item.id === breakDraft!.id)!;
+    const target = history.document.entities.find(item => item.id === breakDraft!.id);
+    if (!target || target.kind === "insert") throw new Error("Choose a primitive Break target.");
     const projected = projectBreakPoint(target, position);
     breakDraft = { ...breakDraft, first: { pick: position, projected }, replaceFirst: false };
   } else {
@@ -888,15 +961,19 @@ function joinMultipleSelection() {
 
 function explodeSelection() {
   if (!selected.size) throw new Error("Select one or more polylines to explode.");
-  const result = history.explodePolylines([...selected], () => id("entity"));
+  const sourceKinds = new Map(history.document.entities.map(item => [item.id, item.kind]));
+  const result = history.explodeEntities([...selected], () => id("entity"));
   if (result.changed) {
     cornerFirst = undefined;
     selected = new Set([...result.pieceIds, ...result.skipped.map(item => item.id)]);
     render();
   }
+  const onlyPolylines = result.explodedIds.every(id => sourceKinds.get(id) === "polyline");
+  const onlyBlocks = result.explodedIds.every(id => sourceKinds.get(id) === "insert");
+  const noun = onlyPolylines ? "polyline" : onlyBlocks ? "block instance" : "object";
   const summary = result.changed
-    ? `Exploded ${result.explodedIds.length} ${result.explodedIds.length === 1 ? "polyline" : "polylines"} into ${result.pieceIds.length} pieces.`
-    : "No polylines to explode.";
+    ? `Exploded ${result.explodedIds.length} ${noun}${result.explodedIds.length === 1 ? "" : "s"} into ${result.pieceIds.length} pieces.`
+    : "No polylines to explode. Block instances can also be exploded.";
   const skippedCounts = new Map<Entity["kind"], number>();
   for (const { kind } of result.skipped) skippedCounts.set(kind, (skippedCounts.get(kind) ?? 0) + 1);
   const skipped = [...skippedCounts].map(([kind, count]) => `${count} ${kind}${count === 1 ? "" : "s"}`);
@@ -909,7 +986,7 @@ function createText(position: Point, height: number, rotation: number, content: 
   message("Text created.");
 }
 
-function applyGeometry(item: Entity, geometry: Shape, label = "Geometry") {
+function applyGeometry(item: Entity, geometry: Shape | InsertShape, label = "Geometry") {
   if (!selected.has(item.id) || !history.document.entities.includes(item)) throw new Error("The selection changed. Edit the current Properties fields.");
   const changed = execute({ type: "edit-geometry", id: item.id, geometry });
   message(changed ? `${label} updated.` : `${label} is unchanged.`);
@@ -940,6 +1017,7 @@ function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, 
   } else {
     const target = history.document.entities.find(item => item.id === targetId);
     if (!target) throw new Error("The target no longer exists.");
+    if (target.kind === "insert") throw new Error("Explode the block instance before Extend.");
     extendTarget(targetId, boundaryIds, chooseExtendEndpoint(target, position));
   }
 }
@@ -1009,6 +1087,7 @@ function pickPolylineCorner(operation: CornerOperation, event: PointerEvent, pos
 }
 
 function pickCorner(kind: "fillet" | "chamfer", event: PointerEvent, position: Point) {
+  if ((event.target as Element).closest('[data-kind="insert"]')) throw new Error("Explode the block instance before editing its corners.");
   const parameters = (): CornerOperation => kind === "fillet" ? { kind, radius: scalar(filletRadius.value.trim()) } :
     { kind, firstDistance: scalar(chamferFirstDistance.value.trim()), secondDistance: scalar(chamferSecondDistance.value.trim()) };
   if (cornerScope.value !== "lines") {
@@ -1094,6 +1173,21 @@ function command(source: string) {
     const operation: CornerOperation = keyword === "fillet" ? { kind: keyword, radius: scalar(tokens[4].value) } :
       { kind: keyword, firstDistance: scalar(tokens[4].value), secondDistance: scalar(tokens[5].value) };
     applyCorner(operation, first, second, trim);
+    return;
+  }
+  if (keyword === "block" || keyword === "redefine" || keyword === "insert") {
+    const max = keyword === "block" ? 3 : keyword === "insert" ? 4 : 2;
+    if (tokens.length < 2 || tokens.length > max || tokens.slice(1).some(token => token.quoted)) {
+      throw new Error('Use block "name" P [keep|convert], redefine "name" P, or insert "name" P [degrees [scale]].');
+    }
+    const name = tokens[0].value;
+    const position = resolvePoint(tokens[1].value);
+    if (keyword === "block") {
+      const mode = tokens[2]?.value.toLowerCase() ?? "convert";
+      if (mode !== "keep" && mode !== "convert") throw new Error("Choose keep or convert for the block sources.");
+      defineBlock(name, position, mode === "keep");
+    } else if (keyword === "redefine") redefineBlock(namedBlock(name), position);
+    else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
     return;
   }
   if (keyword === "mirror" && tokens.length) {
@@ -1274,6 +1368,14 @@ canvas.addEventListener("wheel", event => {
   const rect = canvas.getBoundingClientRect();
   zoom(Math.exp(-Math.max(-160, Math.min(160, event.deltaY)) / 350), event.clientX - rect.x, event.clientY - rect.y);
 }, { passive: false });
+
+html("block-define").addEventListener("click", () => run(() => defineBlock(
+  html<HTMLInputElement>("block-name").value, resolvePoint(blockPoint.value), html<HTMLInputElement>("block-keep").checked,
+)));
+html("block-redefine").addEventListener("click", () => run(() => redefineBlock(chosenBlock(), resolvePoint(blockPoint.value))));
+html("block-insert").addEventListener("click", () => run(() => insertBlock(
+  chosenBlock(), resolvePoint(blockPoint.value), scalar(blockRotation.value), scalar(blockScale.value),
+)));
 
 html("break-first").addEventListener("click", () => {
   if (!breakDraft?.first) return;

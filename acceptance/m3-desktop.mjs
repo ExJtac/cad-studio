@@ -10,7 +10,7 @@ try {
  await p.mouse.click(box.x+x1+(x2-x1)*0.2,box.y+y1+(y2-y1)*0.2);assert.match(await p.locator('#properties').innerText(),/5 mm/);
  const target=resolve('verification/m3-desktop-save.cadstudio');await app.evaluate(({dialog},target)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:target});},target);
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();
- const d=JSON.parse(await readFile(target,'utf8'));assert.equal(d.version,4);assert.equal(d.entities[0].text,'  Café Ω Я  ');assert.deepEqual(d.entities[0].position,{x:1.25,y:-2.5});assert.equal(d.entities[1].kind,'dimension');assert.equal(d.entities[1].mode,'aligned');
+ const d=JSON.parse(await readFile(target,'utf8'));assert.equal(d.version,5);assert.equal(d.entities[0].text,'  Café Ω Я  ');assert.deepEqual(d.entities[0].position,{x:1.25,y:-2.5});assert.equal(d.entities[1].kind,'dimension');assert.equal(d.entities[1].mode,'aligned');
  await p.locator('#new-native').click();await p.locator('#file-input').setInputFiles(target);await p.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();assert.deepEqual(JSON.parse(await readFile(target,'utf8')),d);
  console.log('PASS packaged macOS M3 Unicode text, actual mouse dimension select, real IPC save and reopen; OS save dialog stubbed');

@@ -119,3 +119,5 @@ dialog p{color:var(--muted);font-size:12px}
 .selection-region{stroke-width:1;pointer-events:none}
 .selection-region.window{stroke:#82b6f7;fill:#568ad22b}
 .selection-region.crossing{stroke:#8be6bc;fill:#69be8327;stroke-dasharray:5 3}
+
+.block-actions{display:flex;gap:6px;margin:6px 0 10px}

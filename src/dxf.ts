@@ -1,4 +1,5 @@
-import { createDocument, validateDocument, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit } from "./cad.ts";
+import { blockNameKey } from "./blocks.ts";
+import { createDocument, validateDocument, type BlockDefinition, type BlockInstance, type CadDocument, type Entity, type Layer, type Point, type PrimitiveEntity, type Shape, type Unit } from "./cad.ts";
 
 import { arcEndAngle, arcFromAngles } from "./geometry.ts";
 import { normalizeAngle } from "./angles.ts";
@@ -10,7 +11,7 @@ const palette: Readonly<Record<number, string>> = {
   1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff",
   5: "#0000ff", 6: "#ff00ff", 7: "#ffffff", 8: "#808080", 9: "#c0c0c0",
 };
-export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, straight or bulged LWPOLYLINE and basic TEXT in model space, with supported units and basic layer settings."
+export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 function scan(source: string): Pair[] {
@@ -142,6 +143,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   let table: string | undefined;
   let standardStyleIsBasic = true;
   const tables = new Set<string>();
+  const blockRecords = new Map<string, number>();
   for (const { type, groups } of records(sets.get("TABLES") ?? [])) {
     if (type === "TABLE") {
       if (table !== undefined) throw new Error(`Unclosed DXF table "${table}".`);
@@ -161,6 +163,11 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       standardStyleIsBasic = (integer(text(groups, 70), 70, 0) & 5) === 0 &&
         integer(text(groups, 71), 71, 0) === 0 && value(text(groups, 41), 41, 1) === 1 &&
         value(text(groups, 50), 50, 0) === 0 && !text(groups, 4);
+    }
+    if (table === "BLOCK_RECORD") {
+      const name = rawText(groups, 2);
+      if (!name?.trim() || blockRecords.has(blockNameKey(name))) throw new Error("Invalid or duplicate DXF block record name.");
+      blockRecords.set(blockNameKey(name), integer(text(groups, 70), 70, 0));
     }
     if (table !== "LAYER") continue;
     const name = text(groups, 2);
@@ -186,20 +193,41 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   if (table !== undefined) throw new Error(`Unclosed DXF table "${table}".`);
   if ([...tables].some(name => !["LAYER", "LTYPE", "BLOCK_RECORD"].includes(name))) warnings.add("Additional DXF symbol tables were omitted.");
   if (!layers.has("0")) layers.set("0", base.layers[0]);
-  const entities: Entity[] = [];
+  const blockNames = new Map<string, BlockDefinition>();
+  const omittedBlocks = new Map<string, { name: string; reasons: string[]; inserts: number }>();
   const usedHandles = new Set<string>();
-  for (const { type, groups } of records(body)) {
-    if (!["LINE", "CIRCLE", "ARC", "LWPOLYLINE", "TEXT"].includes(type)) { skip(type || "unnamed entity"); continue; }
-    if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { skip("paper-space entities"); continue; }
+  function readEntity(type: string, groups: Pair[], recordOmission: (reason: string) => void, inBlock = false): Entity | undefined {
+    const omit = (reason: string): undefined => { recordOmission(reason); return undefined; };
+    if (!["LINE", "CIRCLE", "ARC", "LWPOLYLINE", "TEXT", "INSERT"].includes(type)) return omit(type || "unnamed entity");
+    if (inBlock && type === "INSERT") return omit("nested INSERT");
+    if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { return omit("paper-space entities"); }
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
-      skip(`non-planar ${type} geometry`);
-      continue;
+      return omit(`non-planar ${type} geometry`);
     }
     if (type === "LWPOLYLINE" && groups.some(([code, raw]) => [40, 41, 43].includes(code) && value(raw, code) !== 0)) {
-      skip("LWPOLYLINE with widths");
-      continue;
+      return omit("LWPOLYLINE with widths");
     }
     if (type === "LWPOLYLINE" && (integer(text(groups, 70), 70, 0) & ~1)) warnings.add("Polyline linetype flags were omitted.");
+
+    let insertion: Omit<BlockInstance, "id" | "layerId"> | undefined;
+    if (type === "INSERT") {
+      const name = rawText(groups, 2);
+      if (!name?.trim()) throw new Error("DXF INSERT has no block name.");
+      if (integer(text(groups, 66), 66, 0) !== 0) return omit(`INSERT "${name}" with attached attributes`);
+      if (integer(text(groups, 70), 70, 1) !== 1 || integer(text(groups, 71), 71, 1) !== 1) {
+        return omit(`INSERT "${name}" with array rows or columns`);
+      }
+      const scale = value(text(groups, 41), 41, 1);
+      const sy = value(text(groups, 42), 42, 1);
+      const sz = value(text(groups, 43), 43, 1);
+      if (scale <= 0 || scale !== sy || (sz !== 1 && sz !== scale)) {
+        return omit(`INSERT "${name}" with a negative or nonuniform scale`);
+      }
+      const block = blockNames.get(blockNameKey(name));
+      if (!block) return omit(`INSERT "${name}" with an unresolved or unsupported block definition`);
+      insertion = { kind: "insert", blockId: block.id, position: coordinate(groups, 10, 20),
+        rotation: normalizeAngle(value(text(groups, 50), 50, 0)), scale };
+    }
 
     let importedText: Extract<Shape, { kind: "text" }> | undefined;
     if (type === "TEXT") {
@@ -207,11 +235,11 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
         !standardStyleIsBasic || (text(groups, 7) ?? "STANDARD").toUpperCase() !== "STANDARD" ||
         [71, 72, 73].some(code => integer(text(groups, code), code, 0) !== 0) ||
         value(text(groups, 41), 41, 1) !== 1 || value(text(groups, 51), 51, 0) !== 0
-      ) { skip("TEXT with unsupported style, alignment, width, or mirroring"); continue; }
+      ) { return omit("TEXT with unsupported style, alignment, width, or mirroring"); }
       const content = rawText(groups, 1);
       if (content === undefined) throw new Error("DXF TEXT has no content (group 1).");
-      if (!supportsUtf8 && /[^\x00-\x7F]/.test(content)) { skip("non-ASCII TEXT without a UTF-8 DXF version"); continue; }
-      if (usesDxfTextCodes(content)) { skip("TEXT with unsupported DXF control sequences"); continue; }
+      if (!supportsUtf8 && /[^\x00-\x7F]/.test(content)) { return omit("non-ASCII TEXT without a UTF-8 DXF version"); }
+      if (usesDxfTextCodes(content)) { return omit("TEXT with unsupported DXF control sequences"); }
       importedText = {
         kind: "text", position: coordinate(groups, 10, 20), text: content, height: value(text(groups, 40), 40),
         rotation: normalizeAngle(value(text(groups, 50), 50, 0)), fontId: CAD_TEXT_FONT,
@@ -220,11 +248,10 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
       try { layoutText(importedText); }
       catch (error) {
         if (!(error instanceof UnsupportedTextError)) throw error;
-        skip("TEXT with unsupported glyphs or content");
-        continue;
+        return omit("TEXT with unsupported glyphs or content");
       }
     }
-    if (integer(text(groups, 60), 60, 0) !== 0) { skip("invisible entities"); continue; }
+    if (integer(text(groups, 60), 60, 0) !== 0) { return omit("invisible entities"); }
     if (
       groups.some(([code]) => [420, 430, 440, 347, 390, 48, 284].includes(code) || code >= 1000) ||
       (text(groups, 6) ?? "BYLAYER").toUpperCase() !== "BYLAYER" ||
@@ -243,19 +270,80 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     const id = handle ? `dxf-h-${handle.toUpperCase()}` : `dxf-entity-${nextEntity++}`;
     if (usedHandles.has(id)) throw new Error("Duplicate DXF entity handle.");
     usedHandles.add(id);
-    const shape: Shape = importedText ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
+    const shape = insertion ?? importedText ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
       type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } :
       type === "ARC" ? arcFromAngles(coordinate(groups, 10, 20), value(text(groups, 40), 40), value(text(groups, 50), 50), value(text(groups, 51), 51)) :
       polyline(groups));
     if (importedText) warnings.add("DXF text was rendered with the bundled Noto Sans font. Source font metrics may differ.");
-    entities.push({ ...shape, id, layerId: layer.id });
+    return { ...shape, id, layerId: layer.id };
   }
 
-  const blocks = sets.get("BLOCKS") ?? [];
-  if (blocks.length) {
-    let content = false;
-    for (const { type } of records(blocks)) if (type !== "BLOCK" && type !== "ENDBLK") content = true;
-    if (content) warnings.add("Block definitions were omitted.");
+  type DefinitionDraft = {
+    name: string;
+    basePoint: Point;
+    layout: boolean;
+    members: PrimitiveEntity[];
+    omitted: Set<string>;
+  };
+  let current: DefinitionDraft | undefined;
+  const seenBlocks = new Set<string>();
+  for (const { type, groups } of records(sets.get("BLOCKS") ?? [])) {
+    if (type === "BLOCK") {
+      if (current) throw new Error(`Unclosed DXF block "${current.name}".`);
+      const name = rawText(groups, 2);
+      if (!name?.trim()) throw new Error("DXF block has no name.");
+      const key = blockNameKey(name);
+      if (seenBlocks.has(key)) throw new Error(`Duplicate DXF block "${name}".`);
+      seenBlocks.add(key);
+      const layout = /^\*(model_space|paper_space\d*)$/i.test(name);
+      const flags = integer(text(groups, 70), 70, 0);
+      const basePoint = {
+        x: value(text(groups, 10), 10, 0),
+        y: value(text(groups, 20), 20, 0),
+      };
+      const omitted = new Set<string>();
+      if (name.trim() !== name) omitted.add("leading or trailing whitespace in the name");
+      if (flags !== 0 || (!layout && name.startsWith("*")) || text(groups, 1)) omitted.add("special block flags, anonymous names or external references");
+      if (value(text(groups, 30), 30, 0) !== 0) omitted.add("a non-planar base point");
+      current = { name, layout, basePoint, members: [], omitted };
+      continue;
+    }
+    if (!current) throw new Error(`DXF ${type} appears outside a block definition.`);
+    if (type === "ENDBLK") {
+      const { name, layout, basePoint, members, omitted } = current;
+      if (!layout) {
+        if (!members.length && !omitted.size) omitted.add("no primitive members");
+        if (omitted.size) omittedBlocks.set(blockNameKey(name), { name, reasons: [...omitted], inserts: 0 });
+        else {
+          const key = blockNameKey(name);
+          if ((blockRecords.get(key) ?? 0) !== 0) warnings.add(`Separate insertion units for block "${name}" were omitted. Drawing units were used without conversion.`);
+          if (blockRecords.size && !blockRecords.has(key)) warnings.add(`Block "${name}" had no DXF block record. Its definition was retained.`);
+          blockNames.set(key, { id: `dxf-block-${blockNames.size + 1}`, name, basePoint, entities: members });
+        }
+      }
+      current = undefined;
+      continue;
+    }
+    if (current.layout) {
+      warnings.add("Entities stored inside DXF model-space or paper-space block definitions were omitted.");
+      continue;
+    }
+    if (current.omitted.size) continue;
+    const member = readEntity(type, groups, reason => { current!.omitted.add(reason); }, true);
+    if (member && member.kind !== "insert") current.members.push(member);
+  }
+  if (current) throw new Error(`Unclosed DXF block "${current.name}".`);
+
+  const entities: Entity[] = [];
+  for (const { type, groups } of records(body)) {
+    const reference = type === "INSERT" ? rawText(groups, 2) : undefined;
+    const omittedBlock = reference === undefined ? undefined : omittedBlocks.get(blockNameKey(reference));
+    if (omittedBlock) omittedBlock.inserts++;
+    const item = readEntity(type, groups, skip);
+    if (item) entities.push(item);
+  }
+  for (const { name, reasons, inserts } of omittedBlocks.values()) {
+    warnings.add(`Block "${name}" and ${inserts} dependent insert${inserts === 1 ? "" : "s"} were omitted because the definition contains ${reasons.join(", ")}.`);
   }
   if ((sets.get("OBJECTS")?.length ?? 0) > 0 || (sets.get("CLASSES")?.length ?? 0) > 0) warnings.add("DXF object and class metadata was omitted.");
   for (const section of sets.keys()) {
@@ -265,7 +353,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const active = headerValue(header, "$CLAYER", 8);
   const activeLayerId = active === undefined ? base.activeLayerId : layers.get(active.toLowerCase())?.id;
   if (!activeLayerId) warnings.add("The DXF current layer is missing. Layer 0 was selected.");
-  return { document: validateDocument({ ...base, activeLayerId: activeLayerId ?? base.activeLayerId, layers: [...layers.values()], entities }), warnings: [...warnings] };
+  return { document: validateDocument({ ...base, activeLayerId: activeLayerId ?? base.activeLayerId, layers: [...layers.values()], blocks: [...blockNames.values()], entities }), warnings: [...warnings] };
 }
 
 export function writeDxf(document: CadDocument): { source: string; warnings: string[] } {
@@ -278,22 +366,46 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   const layerNames = new Map<string, string>();
   const warnings = new Set<string>();
   const encoder = new TextEncoder();
+  type ExchangePrimitive = Exclude<PrimitiveEntity, { kind: "dimension" }>;
+  type ExchangeEntity = ExchangePrimitive | BlockInstance;
+  const primitiveOmission = (item: PrimitiveEntity): string | undefined => {
+    if (item.kind === "dimension") return "dimension annotations";
+    if (item.kind === "text" && (usesDxfTextCodes(item.text) || encoder.encode(item.text).length > 255)) {
+      return "text exceeding 255 UTF-8 bytes or containing DXF text control syntax";
+    }
+  };
+  const referenceCounts = new Map<string, number>();
+  for (const item of document.entities) {
+    if (item.kind === "insert") referenceCounts.set(item.blockId, (referenceCounts.get(item.blockId) ?? 0) + 1);
+  }
+  const blocks = document.blocks.flatMap(block => {
+    const count = referenceCounts.get(block.id) ?? 0;
+    const report = `Block "${block.name}" and ${count} dependent insert${count === 1 ? "" : "s"} were omitted`;
+    if (block.name.trim() !== block.name || /[<>/\\":;?*|=,`\x00-\x1f]/.test(block.name) || encoder.encode(block.name).length > 255) {
+      warnings.add(`${report} because its name is not supported in DXF. Use native Save to retain them.`);
+      return [];
+    }
+    const reasons = new Set(block.entities.flatMap(member => primitiveOmission(member) ?? []));
+    if (reasons.size) {
+      warnings.add(`${report} because DXF export does not support its ${[...reasons].join(" and ")}.`);
+      return [];
+    }
+    return [{ ...block, entities: block.entities as readonly ExchangePrimitive[] }];
+  });
+  if (blocks.length > 32765) throw new Error("DXF supports at most 32765 named blocks in this export.");
+  const blockNames = new Map(blocks.map(block => [block.id, block.name]));
   let omittedDimensions = 0;
-  const entities = document.entities.filter((item): item is Exclude<Entity, { kind: "dimension" }> => {
-    if (item.kind === "dimension") {
-      omittedDimensions++;
-      return false;
-    }
-    if (item.kind !== "text") return true;
-    if (usesDxfTextCodes(item.text) || encoder.encode(item.text).length > 255) {
-      warnings.add("Some text was omitted because it exceeded 255 UTF-8 bytes or contained DXF text control syntax.");
-      return false;
-    }
-    warnings.add("DXF text uses the receiver’s Standard font. Appearance can differ from Noto Sans.");
-    return true;
+  const entities = document.entities.filter((item): item is ExchangeEntity => {
+    if (item.kind === "insert") return blockNames.has(item.blockId);
+    const reason = primitiveOmission(item);
+    if (!reason) return true;
+    if (item.kind === "dimension") omittedDimensions++;
+    else warnings.add("Some text was omitted because it exceeded 255 UTF-8 bytes or contained DXF text control syntax.");
+    return false;
   });
   if (omittedDimensions) warnings.add(`DXF export omitted ${omittedDimensions} dimension ${omittedDimensions === 1 ? "annotation" : "annotations"}. Native, SVG and PDF retain them.`);
-  const hasText = entities.some(item => item.kind === "text");
+  const hasText = entities.some(item => item.kind === "text") || blocks.some(block => block.entities.some(item => item.kind === "text"));
+  if (hasText) warnings.add("DXF text uses the receiver’s Standard font. Appearance can differ from Noto Sans.");
   const unit = Object.entries(units).find(([, unit]) => unit === document.units)?.[0];
   const active = document.layers.find(layer => layer.id === document.activeLayerId)!;
   if (document.layers.length > 32767) throw new Error("DXF supports at most 32767 layers in this export.");
@@ -314,6 +426,11 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   const styleTableHandle = hasText ? handle() : "";
   const modelRecordHandle = handle();
   const paperRecordHandle = handle();
+  const exchangeBlocks = [
+    { name: "*Model_Space", reference: modelRecordHandle, basePoint: { x: 0, y: 0 }, entities: [] },
+    { name: "*Paper_Space", reference: paperRecordHandle, basePoint: { x: 0, y: 0 }, entities: [] },
+    ...blocks.map(block => ({ ...block, reference: handle() })),
+  ];
   start("HEADER");
   add(9, "$ACADVER", 1, "AC1021", 9, "$INSUNITS", 70, unit!, 9, "$CLAYER", 8, active.name);
   end();
@@ -333,23 +450,16 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     add(0, "LAYER", 5, handle(), 330, layerHandle, 100, "AcDbSymbolTableRecord", 100, "AcDbLayerTableRecord",
       2, layer.name, 70, layer.locked ? 4 : 0, 62, layer.visible ? 7 : -7, 6, "CONTINUOUS", 420, Number.parseInt(layer.color.slice(1), 16));
   }
-  add(0, "ENDTAB", 0, "TABLE", 2, "BLOCK_RECORD", 5, blockTableHandle, 100, "AcDbSymbolTable", 70, 2);
-  for (const [name, reference] of [["*Model_Space", modelRecordHandle], ["*Paper_Space", paperRecordHandle]]) {
-    add(0, "BLOCK_RECORD", 5, reference, 330, blockTableHandle, 100, "AcDbSymbolTableRecord", 100, "AcDbBlockTableRecord", 2, name);
+  add(0, "ENDTAB", 0, "TABLE", 2, "BLOCK_RECORD", 5, blockTableHandle, 100, "AcDbSymbolTable", 70, exchangeBlocks.length);
+  for (const { name, reference } of exchangeBlocks) {
+    add(0, "BLOCK_RECORD", 5, reference, 330, blockTableHandle, 100, "AcDbSymbolTableRecord", 100, "AcDbBlockTableRecord", 2, name, 70, 0, 280, 1, 281, 0);
   }
   add(0, "ENDTAB");
   end();
-  start("BLOCKS");
-  for (const [name, reference] of [["*Model_Space", modelRecordHandle], ["*Paper_Space", paperRecordHandle]]) {
-    add(0, "BLOCK", 5, handle(), 330, reference, 100, "AcDbEntity", 8, "0", 100, "AcDbBlockBegin",
-      2, name, 70, 0, 10, 0, 20, 0, 30, 0, 3, name, 1, "",
-      0, "ENDBLK", 5, handle(), 330, reference, 100, "AcDbEntity", 8, "0", 100, "AcDbBlockEnd");
-  }
-  end();
-  start("ENTITIES");
-  for (const item of entities) {
+
+  function writeEntity(item: ExchangeEntity, owner: string) {
     const type = item.kind === "polyline" ? "LWPOLYLINE" : item.kind.toUpperCase();
-    add(0, type, 5, handle(), 330, modelRecordHandle, 100, "AcDbEntity", 8, layerNames.get(item.layerId)!);
+    add(0, type, 5, handle(), 330, owner, 100, "AcDbEntity", 8, layerNames.get(item.layerId)!);
     if (item.kind === "line") {
       add(100, "AcDbLine"); coords(item.start); add(30, 0); coords(item.end, 1); add(31, 0);
     } else if (item.kind === "circle" || item.kind === "arc") {
@@ -358,6 +468,10 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     } else if (item.kind === "text") {
       add(100, "AcDbText"); coords(item.position);
       add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 100, "AcDbText", 73, 0);
+    } else if (item.kind === "insert") {
+      add(100, "AcDbBlockReference", 2, blockNames.get(item.blockId)!);
+      coords(item.position);
+      add(30, 0, 41, item.scale, 42, item.scale, 43, item.scale, 50, item.rotation);
     } else {
       add(100, "AcDbPolyline", 90, item.vertices.length, 70, item.closed ? 1 : 0);
       for (const vertex of item.vertices) {
@@ -366,6 +480,18 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
       }
     }
   }
+
+  start("BLOCKS");
+  for (const { name, reference, basePoint, entities: members } of exchangeBlocks) {
+    add(0, "BLOCK", 5, handle(), 330, reference, 100, "AcDbEntity", 8, "0", 100, "AcDbBlockBegin", 2, name, 70, 0);
+    coords(basePoint);
+    add(30, 0, 3, name, 1, "");
+    for (const member of members) writeEntity(member, reference);
+    add(0, "ENDBLK", 5, handle(), 330, reference, 100, "AcDbEntity", 8, "0", 100, "AcDbBlockEnd");
+  }
+  end();
+  start("ENTITIES");
+  for (const item of entities) writeEntity(item, modelRecordHandle);
   end();
   add(0, "EOF");
   warnings.add("Native document name and entity IDs are not retained in DXF.");

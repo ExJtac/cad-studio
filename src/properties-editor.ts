@@ -1,12 +1,12 @@
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
 import { direction } from "./geometry.ts";
-import type { Entity, Point, Shape } from "./cad.ts";
+import type { Entity, InsertShape, Point, Shape } from "./cad.ts";
 import { TEXT_LIMIT } from "./typography.ts";
 
 const displayPoint = (point: Point) => `${point.x}, ${point.y}`;
 
-export function createGeometryEditor(item: Entity, locked: boolean, submit: (readGeometry: () => Shape) => void): HTMLFormElement {
+export function createGeometryEditor(item: Entity, locked: boolean, submit: (readGeometry: () => Shape | InsertShape) => void): HTMLFormElement {
   const form = document.createElement("form");
   form.className = "geometry-editor";
   form.dataset.testid = "geometry-editor";
@@ -44,8 +44,15 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
     return () => scalar(control.value.trim());
   };
 
-  let readGeometry: () => Shape;
+  let readGeometry: () => Shape | InsertShape;
   switch (item.kind) {
+    case "insert": {
+      const position = point("position", "Insertion point", item.position);
+      const rotation = number("rotation", "Rotation", item.rotation);
+      const scale = number("scale", "Uniform scale", item.scale);
+      readGeometry = () => ({ kind: "insert", blockId: item.blockId, position: position(), rotation: normalizeAngle(rotation()), scale: scale() });
+      break;
+    }
     case "line": {
       const start = point("start", "Start", item.start);
       const end = point("end", "End", item.end);

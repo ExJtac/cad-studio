@@ -59,7 +59,17 @@
       <div id="layers" data-testid="layers"></div>
       <form id="layer-form" hidden><label for="layer-name">Layer name</label><div><input id="layer-name" required autocomplete="off"><button type="submit">Add</button><button type="button" id="cancel-layer" aria-label="Cancel layer">×</button></div></form>
     </section>
-    <section class="panel"><header><h2>Properties</h2><div><button id="explode" data-testid="explode" title="Explode selected polylines" disabled>Explode</button> <button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></div></header><div id="properties"></div></section>
+    <section class="panel"><header><h2>Properties</h2><div><button id="explode" data-testid="explode" title="Explode selected polylines and block instances" disabled>Explode</button> <button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></div></header><div id="properties"></div></section>
+    <section class="panel settings" id="blocks-panel"><header><h2>Blocks</h2></header>
+      <div class="setting"><label for="block-definition">Definition</label><select id="block-definition" data-testid="block-definition"></select></div>
+      <div class="setting"><label for="block-name">New name</label><input id="block-name" data-testid="block-name" autocomplete="off"></div>
+      <div class="setting"><label for="block-point">Base or insertion point</label><input id="block-point" data-testid="block-point" value="0,0"></div>
+      <div class="setting"><label for="block-keep">Keep source geometry</label><input id="block-keep" data-testid="block-keep" type="checkbox"></div>
+      <div class="block-actions"><button id="block-define" data-testid="block-define" type="button">Define</button><button id="block-redefine" data-testid="block-redefine" type="button">Redefine</button></div>
+      <div class="setting"><label for="block-rotation">Insert rotation</label><input id="block-rotation" data-testid="block-rotation" value="0" inputmode="decimal"></div>
+      <div class="setting"><label for="block-scale">Insert scale</label><input id="block-scale" data-testid="block-scale" value="1" inputmode="decimal"></div>
+      <button id="block-insert" data-testid="block-insert" type="button">Insert</button>
+    </section>
     <section class="panel settings"><header><h2>Drafting</h2></header>
       <div class="setting"><label for="units" title="Changes physical interpretation while keeping coordinate values">Drawing units</label><select id="units" data-testid="units"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
       <p class="drafting-note">Changing units keeps coordinate values.</p><div class="setting"><label for="grid-spacing">Grid spacing</label><input id="grid-spacing" aria-label="Grid spacing" type="number" value="10" min="0.000001" step="any"></div>

@@ -57,18 +57,19 @@ test("compound path preserves vertex junctions and standard SVG arc direction/ma
   assert.match(plotSvg(added(input).document, 1), /A 6.25 6.25 0 1 0 .* A 2.5 2.5 0 0 1 /);
 });
 
-test("v4 preserves editable dormant source bulge, activates it on closure, and migrates older straight points", () => {
+test("native format preserves editable dormant source bulge, activates it on closure, and migrates older straight points", () => {
   const open = shape(0, -1);
   const history = added(open);
   assert.equal(polylineSegments(open)[0].kind, "line");
-  assert.equal(parseDocument(serializeDocument(history.document)).version, 4);
+  assert.equal(parseDocument(serializeDocument(history.document)).version, 5);
   assert.deepEqual(parseDocument(serializeDocument(history.document)).entities[0], history.document.entities[0]);
   history.execute({ type: "edit-geometry", id: "curve", geometry: { ...open, closed: true } });
   assert.equal(polylineSegments({ ...open, closed: true })[1].kind, "arc");
   assert.equal(bounds(history.document.entities)!.minY, -5);
   assert.equal(history.undo(), true);
   assert.equal(history.document.entities[0].kind === "polyline" && history.document.entities[0].closed, false);
-  const legacy = { ...createDocument(), version: 3, entities: [
+  const { blocks: _blocks, ...legacyDocument } = createDocument();
+  const legacy = { ...legacyDocument, version: 3, entities: [
     { id: "old", layerId: "0", kind: "polyline", points: [p(1.125, -3), p(2.25, 4)], closed: false },
   ] };
   assert.deepEqual(parseDocument(JSON.stringify(legacy)).entities[0], {

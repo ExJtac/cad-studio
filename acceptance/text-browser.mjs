@@ -7,7 +7,7 @@ try {
  async function command(s){await p.locator('#command-input').fill(s);await p.locator('#command-input').press('Enter');}
  await command('text 0,0 10 90 "  Café  "');
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();
- let d=JSON.parse(await p.evaluate(()=>window.testSaved));assert.equal(d.version,4);assert.equal(d.entities[0].text,'  Café  ');assert.equal(d.entities[0].height,10);assert.equal(d.entities[0].rotation,90);
+ let d=JSON.parse(await p.evaluate(()=>window.testSaved));assert.equal(d.version,5);assert.equal(d.entities[0].text,'  Café  ');assert.equal(d.entities[0].height,10);assert.equal(d.entities[0].rotation,90);
  await p.locator('[data-kind="text"] .hit-target').click({force:true});
  await command('textedit "  Résumé  "');
  await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();

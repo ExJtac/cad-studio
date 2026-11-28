@@ -5,7 +5,7 @@ import { parseDocument, serializeDocument } from '../src/cad.ts';
 const source=readFileSync('acceptance/fixtures/m1-v1.cadstudio','utf8');
 test('actual M1 v1 file migrates rectangle preserving geometry, IDs, layers and units',()=>{
  const d=parseDocument(source);
- assert.equal(d.version,4); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
+ assert.equal(d.version,5); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
  assert.deepEqual(d.layers[1],{id:'survey',name:'Survey',color:'#12ab34',visible:true,locked:false});
  assert.deepEqual(d.entities,[
   {id:'rect-1',layerId:'survey',kind:'polyline',closed:true,vertices:[{x:-2.5,y:1.25},{x:4.75,y:1.25},{x:4.75,y:3.5},{x:-2.5,y:3.5}].map(point=>({point,bulge:0}))},
