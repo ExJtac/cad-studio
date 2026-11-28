@@ -2509,6 +2509,60 @@
       ],
       "scopeDecision": "Redefine from selected primitive geometry; source selection retained. Existing instance layers must be visible/unlocked per CAD Studio editability convention. Block Editor/in-place editing and exact AutoCAD lock behavior equivalence pending.",
       "implementedScope": "Native v5 primitive-only named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
+    },
+    {
+      "id": "draw.ellipse-construction",
+      "milestone": "future",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Create ellipses from first-axis endpoints or center with either first axis major or minor, and support the Rotation construction option.",
+      "referenceCommands": [
+        {
+          "name": "ELLIPSE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-45F9C588-2BA9-414D-8AFD-FB6B448BF273.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.ellipse-geometric-angles",
+      "milestone": "future",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Construct partial ellipses using geometric start/end or included angles, explicitly distinct from parametric angle mode.",
+      "referenceCommands": [
+        {
+          "name": "ELLIPSE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-45F9C588-2BA9-414D-8AFD-FB6B448BF273.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "draw.ellipse-isocircle",
+      "milestone": "future",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Create isometric circle representations under the selected drafting isoplane with radius and diameter inputs.",
+      "referenceCommands": [
+        {
+          "name": "ELLIPSE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-45F9C588-2BA9-414D-8AFD-FB6B448BF273.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.ellipse-curves",
+      "milestone": "future",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Trim, extend, break, join, offset and otherwise edit elliptical paths where the reference command supports them, preserving analytic semantics or explicitly reporting representation changes.",
+      "referenceCommands": [],
+      "acceptanceEvidence": []
     }
   ],
   "reviewedAt": "2026-11-28T20:55:33.402983+00:00"
