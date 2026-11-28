@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T20:21:12.964533+00:00",
+  "updatedAt": "2026-11-28T20:24:39.149921+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -123,7 +123,8 @@
     "M15 finite-path Break and Break at Point preserve signed curved slices, atomic identities and projected-point feedback",
     "Review fixed shallow-slice tangential/normal precision budgets and revision-sensitive Break draft invalidation",
     "209 combined tests passed on macOS/Linux arm64;145 independent acceptance tests and independent ezdxf complement-arc check",
-    "Chrome/Firefox/Linux WebKit actual override/retry/point split and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match workspace"
+    "Chrome/Firefox/Linux WebKit actual override/retry/point split and fresh macOS/Linux package IPC save/reopen pass;12 packaged files match workspace",
+    "Isolated @mlightcad/libredwg-web0.9.5 raw decode and independent ezdxf comparison pass selected geometry in four pinned R2007 fixture pairs; raw default/flag semantics and incomplete omission count documented before integration"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",

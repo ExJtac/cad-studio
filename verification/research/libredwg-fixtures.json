@@ -1,0 +1,62 @@
+{
+  "commit": "a8f182c481137408f413fed77194ef3e1d40c193",
+  "fixtures": [
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Line.dwg",
+      "upstreamPath": "test/test-data/2007/Line.dwg",
+      "sha256": "75ed6e8ad65af25133def49823a33bb8754b6626881d5fa3d9ed5436c4645bde",
+      "bytes": 74880,
+      "filename": "Line.dwg"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Line.dxf",
+      "upstreamPath": "test/test-data/2007/Line.dxf",
+      "sha256": "5e5e75b41b4de51cd31a9f11e3174eb59d9363b4963b4b0431d3432d4ec38e73",
+      "bytes": 272462,
+      "filename": "Line.dxf"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Arc.dwg",
+      "upstreamPath": "test/test-data/2007/Arc.dwg",
+      "sha256": "5e479da6db8e628d64f47d5ca92af0ce975bcda9d5f0b96da5eb1cb440186fd3",
+      "bytes": 75392,
+      "filename": "Arc.dwg"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Arc.dxf",
+      "upstreamPath": "test/test-data/2007/Arc.dxf",
+      "sha256": "51f54b2e0e0cf67b9fb423b34c2c59c45ba12ebecc515504e218905ec06236c5",
+      "bytes": 271809,
+      "filename": "Arc.dxf"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/circle.dwg",
+      "upstreamPath": "test/test-data/2007/circle.dwg",
+      "sha256": "2dbaacba3ec90eb1c81c4e8b31f98df649aa0e019524076131eedc5b375ad661",
+      "bytes": 77472,
+      "filename": "circle.dwg"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/circle.dxf",
+      "upstreamPath": "test/test-data/2007/circle.dxf",
+      "sha256": "965996b659a8287302cc72c2ddb70ed8b986a6e2d7dff4166da23c8d96e34a39",
+      "bytes": 275439,
+      "filename": "circle.dxf"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Polyline.dwg",
+      "upstreamPath": "test/test-data/2007/Polyline.dwg",
+      "sha256": "0cee4f28f408329dbe5961d7ce0ba77a1dadb002896db2d9fb9f1e001d6279c3",
+      "bytes": 75936,
+      "filename": "Polyline.dwg"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Polyline.dxf",
+      "upstreamPath": "test/test-data/2007/Polyline.dxf",
+      "sha256": "1583874360c485caeee32269cb0019c07329c6d21bcc4d0a4a201a6f68ca134a",
+      "bytes": 279848,
+      "filename": "Polyline.dxf"
+    }
+  ],
+  "scope": "Four paired upstream R2007 model-space fixtures; independent producer provenance beyond upstream association unverified"
+}

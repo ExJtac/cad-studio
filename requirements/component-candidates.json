@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T20:04:40.349498+00:00",
+  "reviewedAt": "2026-11-28T20:24:39.149921+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -83,7 +83,7 @@
       "source": "https://www.gnu.org/software/libredwg/",
       "documentedLicense": "GPL-3.0-or-later",
       "remainingChecks": [
-        "Pin current source release and actual supported writer versions",
+        "Build pinned native release and verify actual supported writer versions; WASM fork probe is separate",
         "Test independent real DWG fixtures by entity and version",
         "Treat proprietary solid payloads and proxy objects as distinct coverage gaps",
         "Verify identity/property preservation through read-edit-write",
@@ -93,7 +93,11 @@
       ],
       "coverageSource": "https://github.com/LibreDWG/libredwg/blob/master/README",
       "coverageObservation": "Current upstream README claims readers/writers across DWG versions but separately notes advanced objects and converter omissions; these are upstream claims, not verified CAD Studio support.",
-      "integrationStatus": "research_only_not_integrated"
+      "integrationStatus": "research_only_not_integrated",
+      "candidateVersion": "0.15",
+      "versionSource": "https://github.com/LibreDWG/libredwg/releases/tag/0.15",
+      "sourceCommit": "a8f182c481137408f413fed77194ef3e1d40c193",
+      "releasePublishedAt": "2026-11-28T13:01:58Z"
     },
     {
       "component": "libdxfrw",
@@ -417,6 +421,116 @@
         "Resolve exact distributable artifact and source pin",
         "Verify result/error/handle contracts under actual runtime",
         "Compare operation coverage and independent STEP controls"
+      ]
+    },
+    {
+      "component": "@mlightcad/libredwg-web",
+      "purpose": "Candidate WebAssembly DWG/DXF reader and DWG-to-DXF conversion",
+      "source": "https://github.com/mlightcad/libredwg-web",
+      "candidateVersion": "0.9.5",
+      "publishedAt": "2026-11-28T11:44:28.785Z",
+      "registrySource": "https://registry.npmjs.org/@mlightcad/libredwg-web/0.9.5",
+      "artifact": {
+        "tarball": "https://registry.npmjs.org/@mlightcad/libredwg-web/-/libredwg-web-0.9.5.tgz",
+        "integrityVerified": "sha512-ifoLy4/jbnLADNanl6c2I5JLW1pacngJIbe8VyRL1ejRwHXkTSl/YFIgZ8p2jv/+fma1m/+8Df+mgCPXHtTY8Q==",
+        "sha256": "53c0cccad3e7697a659efdfec7e9340297d215ef9c52deec604d7fedb92f128b",
+        "downloadBytes": 2360044
+      },
+      "sourceCommit": "43488eeb89d1d367d7e89a8e81aeb0a898aa7c2c",
+      "provenance": {
+        "source": "npm SLSA provenance payload claims refs/tags/v0.9.5 at this commit; DSSE signature/transparency verification not independently performed",
+        "committedArtifactMatches": {
+          "bindings/javascript/wasm/libredwg-web.wasm": "8cb88798deb8670844cbb2d259f7950835a59449",
+          "bindings/javascript/wasm/libredwg-web.js": "155250f24dee4178cc4982c3c878f7634ce851f0",
+          "bindings/javascript/wasm/libredwg-web.d.ts": "ce33961ce1c7076f245440188538155593f1a458"
+        },
+        "method": "Git blob SHA1 computed from each npm artifact exactly matches source-tree blob ID",
+        "limit": "Exact committed binaries match; WASM source rebuild, bundled upstream baseline and compiler provenance not independently verified. Publish workflow runs TypeScript/Vite build, not explicit C/WASM rebuild."
+      },
+      "documentedLicense": "Registry GPL-3.0; fork C source headers GPL-3.0-or-later, exact source COPYING downloaded. Complete wrapper/build dependency distribution review pending.",
+      "artifactLicenseObservation": "Npm artifact includes no complete COPYING/license text; require full corresponding notices and source/rebuild material before integration.",
+      "integrationStatus": "isolated_node_probe_partial_findings_not_integrated",
+      "probe": {
+        "runner": "verification/research/probe-libredwg.mjs",
+        "independentComparison": "verification/research/compare-libredwg.py",
+        "fixtures": "verification/research/libredwg-fixtures.json",
+        "environment": "macOS arm64 Node22.22.2; ezdxf1.4.3; isolated extracted package and fixtures in /tmp, no application dependency changes",
+        "verified": [
+          "Four pinned R2007 DWGs decode with raw error0 and one expected model-space entity each: LINE,ARC,CIRCLE,LWPOLYLINE",
+          "Selected coordinates/radius/angles/straight polyline vertices/layer agree with paired upstream DXF through independent ezdxf within1e-12 decimal comparison budget",
+          "DWG-to-DXF selected geometry agrees with paired references through ezdxf",
+          "Allocated raw read pointers freed in finally; temporary virtual files removed"
+        ],
+        "findings": [
+          "Polyline fixture returns raw extrusion(0,0,0) with raw flag0 while paired/output DXF default is(0,0,1). Pinned dwg.spec gates extrusion storage on flag&1; adapter must interpret absent-default semantics, not treat raw zero vector as explicit valid normal. No normalization applied in probe.",
+          "LWPOLYLINE raw flag bits are LibreDWG storage semantics (512 closed,256 plinegen,1 extrusion-present), not DXF bits(1 closed,128 plinegen). A format-aware adapter is required.",
+          "Convenience dwg_read_data only warns for most nonzero read errors; raw result must preserve diagnostics/partial coverage.",
+          "Source inspection: unknownEntityCount increments for DWG_TYPE_UNKNOWN_ENT only; unsupported known types can return undefined without increment. A zero count is not a completeness certificate."
+        ],
+        "unverified": [
+          "DWG write/edit roundtrip (DWG-to-DXF is not DWG write)",
+          "Other DWG versions, complex geometry, blocks/layouts, widths, signed bulges, fonts/codepages, metadata, custom/proxy objects and ACIS payloads",
+          "Independent DWG producer/reference application; paired upstream DXF association is not full original-producer provenance",
+          "Malformed input, worker cancellation/trap recovery, sustained memory ownership, browser/desktop integration",
+          "Complete loss accounting and untouched-source retention"
+        ]
+      },
+      "remainingChecks": [
+        "Review exact fork source/rebuild and complete licenses",
+        "Build raw object inventory/error/omission contract before importing to application",
+        "Compare additional independent fixtures and versions including raw-flag/default semantics",
+        "Isolated worker bounds and disposal/retry under failed conversion",
+        "Verify source-preserving editable import/export architecture separately from candidate decoder"
+      ],
+      "researchEvidence": [
+        {
+          "path": "verification/research/libredwg-release.log",
+          "sha256": "0291fa2078862a4ffb26c7aca5349f571c9392ca59c9bdcd0579c01e6dcfa9c9"
+        },
+        {
+          "path": "verification/research/libredwg-web-registry.log",
+          "sha256": "a17e225f77247011e02c58e31dc7f0cbc238de0a1ac9cb9eddd26c46a69367b6"
+        },
+        {
+          "path": "verification/research/libredwg-web-artifact.log",
+          "sha256": "f7d07472fc1ea584632d8d62e2aa38765a2c4bab82e5c7c5b14c1c587511b4ba"
+        },
+        {
+          "path": "verification/research/libredwg-web-attestation.log",
+          "sha256": "7fa82866e05142fe1b33ff4a643e0802995384f2281a9ada710220f72378f2e9"
+        },
+        {
+          "path": "verification/research/libredwg-web-source-tree.log",
+          "sha256": "9a94999129d95f3f20c1968bf71ded08f73d112b4c620dba5fba415806a82907"
+        },
+        {
+          "path": "verification/research/libredwg-web-COPYING.log",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "path": "verification/research/libredwg-web-source-package.log",
+          "sha256": "f2f647e16d632182649788a9c72d42b0717b249f332f31b3bd78ce2ae04bebc0"
+        },
+        {
+          "path": "verification/research/libredwg-web-source-build-wasm.log",
+          "sha256": "c06163531a57f4b687b226b1b1ddc00119de0d471455660a9bfbd3413a788a7e"
+        },
+        {
+          "path": "verification/research/libredwg-web-source-entity-converter.log",
+          "sha256": "fca344d115a15a24f0f5d82395881ebe984cd44198328df26428a267d2f7c739"
+        },
+        {
+          "path": "verification/research/libredwg-web-source-dwg-spec.log",
+          "sha256": "2eecd16305fa67d5ffd49808fcae9f898b3b80ae15e2b3fa465806eb495d3d41"
+        },
+        {
+          "path": "verification/research/libredwg-node-probe.log",
+          "sha256": "87abfa5e947f1a86be2942a29c3b6cf4fde1f9817dd236720ad463ea41f22d92"
+        },
+        {
+          "path": "verification/research/libredwg-independent-dxf.log",
+          "sha256": "634eea4913bfe414e5434d6097107de4a078d309f82216f1d3c5d8457b8b34e1"
+        }
       ]
     }
   ]
