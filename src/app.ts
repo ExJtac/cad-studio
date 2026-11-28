@@ -1,8 +1,9 @@
 import "./style.css";
 import {
-  History, bounds, createDocument, parseDocument, rectangleVertices, serializeDocument,
+  History, bounds, createDocument, parseDocument, serializeDocument,
   snapPoints, visibleEntities, type CadCommand, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
+import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, svgArcPath } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -27,8 +28,12 @@ const toolDefinitions = {
   line: ["Line", "L", "M5 18L18 5M4 18h2m11-13h2"],
   polyline: ["Polyline", "P", "M3 16l5-9 7 10 6-10"],
   circle: ["Circle", "C", "M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM12 12h.1"],
+  arc: ["Arc", "A", "M20 16a8 8 0 1 0-13 2"],
   rectangle: ["Rectangle", "R", "M4 6h16v12H4z"],
   move: ["Move", "M", "M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"],
+  copy: ["Copy", "O", "M8 8h12v12H8zM16 8V4H4v12h4"],
+  rotate: ["Rotate", "T", "M19 9a8 8 0 1 0 .5 7M19 4v5h-5"],
+  scale: ["Scale", "S", "M5 5h14v14H5zM5 13h6v6M13 11l5-5m-5 0h5v5"],
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
@@ -75,10 +80,14 @@ function instructions() {
   return {
     select: "Select geometry. Shift-click to add to the selection. Scroll to zoom. Middle-drag to pan.",
     line: count ? "Line · Specify endpoint." : "Line · Specify start point.",
+    arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
     circle: count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.",
     polyline: count ? `Polyline · ${count} vertices. Add a vertex, or enter “finish” or “close”.` : "Polyline · Specify first vertex.",
-    move: !selected.size ? "Move · Select geometry first." : count ? "Move · Specify destination." : "Move · Specify base point or enter a displacement.",
+    move: !selected.size ? "Move · Select geometry first." : count ? "Move · Specify destination." : "Move · Specify base point, or type “move dX,dY” in Command.",
+    copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
+    rotate: !selected.size ? "Rotate · Select geometry first." : count ? "Rotate · Enter degrees counterclockwise, or pick a direction from +X." : "Rotate · Specify base point.",
+    scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     pan: "Pan · Drag to move the view.",
   }[tool];
 }
@@ -91,18 +100,25 @@ function setTool(next: Tool, announce = true) {
   canvas.dataset.tool = tool;
   coordinateForm.hidden = tool === "select" || tool === "pan";
   coordinateInput.value = "";
-  coordinateInput.placeholder = tool === "circle" && points.length ? "radius or x,y" : "x,y";
+  updateCoordinatePlaceholder();
   for (const [key, button] of toolButtons) button.setAttribute("aria-pressed", String(key === tool));
   if (announce) message(instructions());
   renderViewport();
+}
+
+function updateCoordinatePlaceholder() {
+  const toolInput: Partial<Record<Tool, string>> = { circle: "radius or x,y", rotate: "degrees or x,y", scale: "factor" };
+  coordinateInput.placeholder = points.length ? toolInput[tool] ?? "x,y" : "x,y";
 }
 
 function appendShape(shape: Shape) {
   execute({ type: "add", entity: { ...shape, id: id("entity"), layerId: history.document.activeLayerId } });
 }
 
-function execute(command: CadCommand | readonly CadCommand[]) {
-  if (history.execute(command)) render();
+function execute(command: CadCommand | readonly CadCommand[]): boolean {
+  const changed = history.execute(command);
+  if (changed) render();
+  return changed;
 }
 
 function undoOrRedo(which: "undo" | "redo") {
@@ -120,18 +136,23 @@ const toModel = (x: number, y: number): Point => ({ x: center.x + (x - width / 2
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function geometry(item: Shape): SVGElement | undefined {
-  if (item.kind === "circle") {
-    const p = toScreen(item.center);
-    const r = item.radius * scale;
+  const shape = shapeOutline(item);
+  if (shape.kind === "circle") {
+    const p = toScreen(shape.center);
+    const r = shape.radius * scale;
     if (![p.x, p.y, r].every(Number.isFinite)) return;
     return svg("circle", { cx: p.x, cy: p.y, r });
   }
-  const modelPoints = item.kind === "line" ? [item.start, item.end] :
-    item.kind === "rectangle" ? rectangleVertices(item.start, item.end) : item.points;
-  const positions = modelPoints.map(toScreen);
+  if (shape.kind === "arc") {
+    const start = toScreen(shape.start);
+    const end = toScreen(shape.end);
+    const radius = shape.radius * scale;
+    if (![start.x, start.y, end.x, end.y, radius].every(Number.isFinite) || radius <= 0) return;
+    return svg("path", { d: svgArcPath(start, end, radius, shape.sweepAngle) });
+  }
+  const positions = shape.points.map(toScreen);
   if (!positions.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return;
-  const closed = item.kind === "rectangle" || (item.kind === "polyline" && item.closed);
-  return svg(closed ? "polygon" : "polyline", { points: positions.map(p => `${p.x},${p.y}`).join(" ") });
+  return svg(shape.closed ? "polygon" : "polyline", { points: positions.map(p => `${p.x},${p.y}`).join(" ") });
 }
 
 function renderViewport() {
@@ -182,7 +203,13 @@ function renderPreview() {
   const first = points[0];
   let draft: Shape | undefined;
   if (first && cursor) {
-    if (tool === "line" || tool === "rectangle" || tool === "move") draft = { kind: tool === "rectangle" ? "rectangle" : "line", start: first, end: cursor };
+    if (tool === "line" || tool === "move" || tool === "copy" || tool === "rotate") draft = { kind: "line", start: first, end: cursor };
+    if (tool === "rectangle" && first.x !== cursor.x && first.y !== cursor.y) draft = rectangleShape(first, cursor);
+    if (tool === "arc" && !samePoint(first, cursor)) {
+      const start = points[1];
+      draft = start ? arcFromAngles(first, distance(first, start), direction(first, start), direction(first, cursor))
+        : { kind: "line", start: first, end: cursor };
+    }
     if (tool === "circle") draft = { kind: "circle", center: first, radius: distance(first, cursor) };
     if (tool === "polyline") draft = { kind: "polyline", points: [...points, cursor], closed: false };
   }
@@ -249,15 +276,19 @@ function renderProperties() {
   const item = items[0];
   const layer = history.document.layers.find(entry => entry.id === item.layerId)!;
   const pairs = new Map<string, string>([["Type", item.kind], ["Layer", layer.name]]);
-  if (item.kind === "circle") {
+  if (item.kind === "circle" || item.kind === "arc") {
     pairs.set("Center", formatPoint(item.center));
     pairs.set("Radius", String(item.radius));
+    if (item.kind === "arc") {
+      pairs.set("Start angle", `${item.startAngle}°`);
+      pairs.set("Sweep", `${item.sweepAngle}°`);
+    }
   } else if (item.kind === "polyline") {
     pairs.set("Vertices", String(item.points.length));
     pairs.set("Closed", item.closed ? "Yes" : "No");
   } else {
-    pairs.set(item.kind === "line" ? "Start" : "Corner", formatPoint(item.start));
-    pairs.set(item.kind === "line" ? "End" : "Opposite", formatPoint(item.end));
+    pairs.set("Start", formatPoint(item.start));
+    pairs.set("End", formatPoint(item.end));
   }
   const list = document.createElement("dl");
   for (const [label, value] of pairs) {
@@ -368,35 +399,65 @@ function pointInput(position: Point) {
     const last = points.at(-1);
     if (last && last.x === position.x && last.y === position.y) throw new Error("Polyline has a duplicate vertex.");
     points.push(position);
-  } else if (tool === "move") {
-    if (!selected.size) throw new Error("Select geometry to move.");
+  } else if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "scale") {
+    if (!selected.size) throw new Error(`Select geometry to ${tool}.`);
     if (first) {
-      move({ x: position.x - first.x, y: position.y - first.y });
+      if (tool === "scale") throw new Error("Enter a positive scale factor in Coordinates.");
+      if (tool === "rotate") editSelection({ type: tool, base: first, angle: direction(first, position) });
+      else editSelection({ type: tool, delta: { x: position.x - first.x, y: position.y - first.y } });
       return;
     }
     points = [position];
+  } else if (tool === "arc") {
+    const firstArcPoint = points[1];
+    if (first && firstArcPoint) {
+      appendShape(arcFromAngles(first, distance(first, firstArcPoint), direction(first, firstArcPoint), direction(first, position)));
+      points = [];
+      renderViewport();
+      message("Arc created.");
+      return;
+    }
+    if (first && samePoint(first, position)) throw new Error("Arc start must differ from its center.");
+    points.push(position);
   } else if (tool === "line" || tool === "rectangle" || tool === "circle") {
     if (!first) points = [position];
     else {
-      appendShape(tool === "circle"
-        ? { kind: "circle", center: first, radius: distance(first, position) }
-        : { kind: tool, start: first, end: position });
+      const shape = tool === "circle" ? { kind: "circle" as const, center: first, radius: distance(first, position) }
+        : tool === "rectangle" ? rectangleShape(first, position) : { kind: "line" as const, start: first, end: position };
+      appendShape(shape);
       points = [];
       renderViewport();
       message(`${toolDefinitions[tool][0]} created.`);
       return;
     }
   }
-  coordinateInput.placeholder = tool === "circle" && points.length ? "radius or x,y" : "x,y";
+  updateCoordinatePlaceholder();
   renderPreview();
   message(instructions());
 }
 
-function move(delta: Point) {
-  if (!selected.size) throw new Error("Select geometry to move.");
-  execute({ type: "move", ids: [...selected], delta });
+type SelectionEdit =
+  | { type: "copy"; delta: Point }
+  | { type: "move"; delta: Point }
+  | { type: "rotate"; base: Point; angle: number }
+  | { type: "scale"; base: Point; factor: number };
+
+function editSelection(edit: SelectionEdit) {
+  if (!selected.size) throw new Error(`Select geometry to ${edit.type}.`);
+  const ids = [...selected];
+  if (edit.type === "copy") {
+    const copies = ids.map(source => ({ id: source, newId: id("entity") }));
+    execute({ ...edit, copies });
+    selected = new Set(copies.map(copy => copy.newId));
+    updateSelection();
+  } else if (!execute({ ...edit, ids })) {
+    setTool("select", false);
+    message("Selection already at the requested transform.");
+    return;
+  }
   setTool("select", false);
-  message("Selection moved.");
+  const status = { copy: "copied", move: "moved", rotate: "rotated", scale: "scaled" };
+  message(`Selection ${status[edit.type]}.`);
 }
 
 function deleteSelection() {
@@ -426,6 +487,10 @@ function coordinate(source: string) {
     coordinateInput.placeholder = "x,y";
     renderViewport();
     message("Circle created.");
+  } else if (tool === "rotate" && points.length && !source.includes(",")) {
+    editSelection({ type: "rotate", base: points[0], angle: scalar(source) });
+  } else if (tool === "scale" && points.length) {
+    editSelection({ type: "scale", base: points[0], factor: scalar(source) });
   } else {
     pointInput(parsePoint(source));
   }
@@ -440,13 +505,26 @@ function command(source: string) {
   if (keyword === "fit") { fit(); return; }
   if (keyword === "finish" || keyword === "close") { coordinate(keyword); return; }
   if (keyword === "help") {
-    message("line X,Y X,Y · polyline X,Y X,Y … [close] · circle X,Y radius · rectangle X,Y X,Y · move dX,dY · delete · fit · undo · redo");
+    message("line X,Y X,Y · polyline X,Y X,Y … [close] · circle X,Y radius · arc X,Y radius startDeg endDeg · rectangle X,Y X,Y · move dX,dY · copy dX,dY · rotate X,Y degrees · scale X,Y factor · delete · fit · undo · redo");
     return;
   }
   if (Object.hasOwn(toolDefinitions, keyword) && !args.length) { setTool(keyword as Tool); return; }
-  if (keyword === "move" && args.length === 1) { move(parsePoint(args[0])); return; }
+  if (keyword === "move" && args.length === 1) { editSelection({ type: "move", delta: parsePoint(args[0]) }); return; }
+  if (keyword === "copy" && args.length === 1) { editSelection({ type: "copy", delta: parsePoint(args[0]) }); return; }
+  if (keyword === "rotate" && args.length === 2) {
+    editSelection({ type: "rotate", base: parsePoint(args[0]), angle: scalar(args[1]) });
+    return;
+  }
+  if (keyword === "scale" && args.length === 2) {
+    editSelection({ type: "scale", base: parsePoint(args[0]), factor: scalar(args[1]) });
+    return;
+  }
   if ((keyword === "line" || keyword === "rectangle") && args.length === 2) {
-    appendShape({ kind: keyword, start: parsePoint(args[0]), end: parsePoint(args[1]) });
+    const start = parsePoint(args[0]);
+    const end = parsePoint(args[1]);
+    appendShape(keyword === "rectangle" ? rectangleShape(start, end) : { kind: "line", start, end });
+  } else if (keyword === "arc" && args.length === 4) {
+    appendShape(arcFromAngles(parsePoint(args[0]), scalar(args[1]), scalar(args[2]), scalar(args[3])));
   } else if (keyword === "circle" && args.length === 2) {
     appendShape({ kind: "circle", center: parsePoint(args[0]), radius: scalar(args[1]) });
   } else if (keyword === "polyline" && args.length >= 2) {
@@ -499,8 +577,8 @@ function addSample() {
   const example = new History(createDocument("Mounting plate", "mm"));
   const layer: Layer = { id: "detail", name: "Machining", color: "#87d9ad", visible: true, locked: false };
   const shapes: (Shape & { layerId: string })[] = [
-    { kind: "rectangle", start: { x: 0, y: 0 }, end: { x: 160, y: 100 }, layerId: "0" },
-    { kind: "rectangle", start: { x: 7, y: 7 }, end: { x: 153, y: 93 }, layerId: "0" },
+    { ...rectangleShape({ x: 0, y: 0 }, { x: 160, y: 100 }), layerId: "0" },
+    { ...rectangleShape({ x: 7, y: 7 }, { x: 153, y: 93 }), layerId: "0" },
     { kind: "polyline", points: [{ x: 45, y: 29 }, { x: 115, y: 29 }, { x: 126, y: 40 }, { x: 126, y: 60 }, { x: 115, y: 71 }, { x: 45, y: 71 }, { x: 34, y: 60 }, { x: 34, y: 40 }], closed: true, layerId: layer.id },
     ...[[22, 22], [22, 78], [138, 22], [138, 78]].map(([x, y]): Shape & { layerId: string } => ({ kind: "circle", center: { x, y }, radius: 6.5, layerId: layer.id })),
   ];

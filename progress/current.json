@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T17:30:36.721952+00:00",
+  "updatedAt": "2026-11-28T17:39:26.745197+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M1 targeted drafting checkpoint; next M2 arcs and transforms",
+  "currentMilestone": "M3 execution slice: single-line Unicode text and derived dimensions (capability backlog M2)",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -38,7 +38,12 @@
     "Independent browser and packaged desktop targeted workflows passed",
     "Independent ezdxf read control passed",
     "Independent Poppler physical-scale measurement passed",
-    "Coordinator-reviewed save completion and DXF structural/current-layer fixes"
+    "Coordinator-reviewed save completion and DXF structural/current-layer fixes",
+    "M2 exact arc and shared geometry projection implemented",
+    "Native v1 fixture migrated to strict v2 with IDs/layers/units preserved",
+    "Copy/rotate/positive uniform scale verified atomically",
+    "28 combined source tests passed",
+    "Independent M2 browser, packaged macOS, ezdxf and rendered arc checks passed"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -47,11 +52,11 @@
     "Usage resets cannot be applied by the agents"
   ],
   "next": [
-    "Checkpoint M1 and reproducible independent test runners",
-    "Implement canonical arcs and shared geometry projection",
-    "Add geometric copy/rotate/scale transforms",
-    "Extend independent geometry, viewport, plot and DXF tests",
-    "Then implement Unicode text and derived dimensions"
+    "Implement single-line text using pinned font metrics and glyph outlines",
+    "Preserve DXF text whitespace at scanner boundary and verify TEXT exchange",
+    "Implement derived aligned/horizontal/vertical dimensions with explicit association scope",
+    "Extend independent annotation, physical output and native migration controls",
+    "Continue unmet 2D, platform and advanced requirements from feature inventory"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -59,5 +64,6 @@
     "Maintain Sol 6.2 programming and Terra 6.1 testing roles",
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
-  ]
+  ],
+  "lastCheckpoint": "924d718"
 }

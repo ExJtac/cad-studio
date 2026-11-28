@@ -54,5 +54,35 @@
     "Complete DXF entities, metadata and fidelity",
     "Physical printer output",
     "Full accessibility and production readiness"
-  ]
+  ],
+  "m2": {
+    "status": "targeted-checkpoint-passed",
+    "passed": [
+      {
+        "area": "v1 migration and v2 validation",
+        "evidence": "verification/m2-regression.log",
+        "details": "M1 serializer fixture migrates geometry, IDs, layers, and units; strict unsupported v1 and v2 fields reject."
+      },
+      {
+        "area": "arc",
+        "evidence": "verification/m2-regression.log, verification/external-arc.log, verification/arc-render-test.log",
+        "details": "Short/major bounds, cardinal snap filtering, DXF ARC parsed by ezdxf, and SVG/PDF raster orientation checked."
+      },
+      {
+        "area": "copy, rotate, scale",
+        "evidence": "verification/transforms-test.log and verification/m2-browser.log",
+        "details": "Analytic geometry, transactional history, invalid and locked-layer behavior, and numeric browser workflows checked."
+      },
+      {
+        "area": "packaged macOS M2",
+        "evidence": "verification/m2-desktop.log",
+        "details": "Packaged arm64 app created and transformed geometry and ARC, saved through real Electron IPC and filesystem, reopened and saved identical v2 document. OS save dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Actual OS save and open dialogs and cancellation",
+      "Pointer-driven M2 tools and broader arc DXF corpus",
+      "Windows, Linux and non-Chrome browsers"
+    ]
+  }
 }

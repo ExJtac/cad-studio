@@ -1,4 +1,6 @@
-import { createDocument, rectangleVertices, validateDocument, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit } from "./cad.ts";
+import { createDocument, validateDocument, type CadDocument, type Entity, type Layer, type Point, type Shape, type Unit } from "./cad.ts";
+
+import { arcEndAngle, arcFromAngles } from "./geometry.ts";
 
 type Pair = readonly [code: number, text: string];
 const units: Readonly<Record<number, Unit>> = { 1: "in", 2: "ft", 4: "mm", 5: "cm", 6: "m" };
@@ -6,7 +8,7 @@ const palette: Readonly<Record<number, string>> = {
   1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff",
   5: "#0000ff", 6: "#ff00ff", 7: "#ffffff", 8: "#808080", 9: "#c0c0c0",
 };
-export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE and straight LWPOLYLINE in model space, with supported units and basic layer settings."
+export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC and straight LWPOLYLINE in model space, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 function scan(source: string): Pair[] {
@@ -161,7 +163,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const entities: Entity[] = [];
   const usedHandles = new Set<string>();
   for (const { type, groups } of records(body)) {
-    if (!["LINE", "CIRCLE", "LWPOLYLINE"].includes(type)) { skip(type || "unnamed entity"); continue; }
+    if (!["LINE", "CIRCLE", "ARC", "LWPOLYLINE"].includes(type)) { skip(type || "unnamed entity"); continue; }
     if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { skip("paper-space entities"); continue; }
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
       skip(`non-planar ${type} geometry`);
@@ -192,7 +194,9 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     if (usedHandles.has(id)) throw new Error("Duplicate DXF entity handle.");
     usedHandles.add(id);
     const shape: Shape = type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
-      type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } : polyline(groups);
+      type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } :
+      type === "ARC" ? arcFromAngles(coordinate(groups, 10, 20), value(text(groups, 40), 40), value(text(groups, 50), 50), value(text(groups, 51), 51)) :
+      polyline(groups);
     entities.push({ ...shape, id, layerId: layer.id });
   }
 
@@ -269,17 +273,16 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   end();
   start("ENTITIES");
   for (const item of document.entities) {
-    const type = item.kind === "line" ? "LINE" : item.kind === "circle" ? "CIRCLE" : "LWPOLYLINE";
+    const type = item.kind === "polyline" ? "LWPOLYLINE" : item.kind.toUpperCase();
     add(0, type, 5, handle(), 330, modelRecordHandle, 100, "AcDbEntity", 8, layerNames.get(item.layerId)!);
     if (item.kind === "line") {
       add(100, "AcDbLine"); coords(item.start); add(30, 0); coords(item.end, 1); add(31, 0);
-    } else if (item.kind === "circle") {
+    } else if (item.kind === "circle" || item.kind === "arc") {
       add(100, "AcDbCircle"); coords(item.center); add(30, 0, 40, item.radius);
+      if (item.kind === "arc") add(100, "AcDbArc", 50, item.startAngle, 51, arcEndAngle(item));
     } else {
-      if (item.kind === "rectangle") warnings.add("Rectangles were written as closed 2D polylines.");
-      const points = item.kind === "rectangle" ? rectangleVertices(item.start, item.end) : item.points;
-      add(100, "AcDbPolyline", 90, points.length, 70, item.kind === "rectangle" || item.closed ? 1 : 0);
-      for (const point of points) coords(point);
+      add(100, "AcDbPolyline", 90, item.points.length, 70, item.closed ? 1 : 0);
+      for (const point of item.points) coords(point);
     }
   }
   end();

@@ -1,5 +1,7 @@
 import { PDFDocument, rgb } from "pdf-lib";
-import { bounds, rectangleVertices, unitMillimetres, visibleEntities, type CadDocument, type Entity, type Point } from "./cad.ts";
+import { bounds, unitMillimetres, visibleEntities, type CadDocument, type Point } from "./cad.ts";
+
+import { shapeOutline, svgArcPath } from "./geometry.ts";
 
 function plot(document: CadDocument, denominator: number) {
   if (!Number.isFinite(denominator) || denominator <= 0) throw new Error("Scale denominator must be positive.");
@@ -17,21 +19,18 @@ function plot(document: CadDocument, denominator: number) {
   };
 }
 
-function vertices(item: Exclude<Entity, { kind: "circle" }>): readonly Point[] {
-  if (item.kind === "rectangle") return rectangleVertices(item.start, item.end);
-  return item.kind === "line" ? [item.start, item.end] : item.points;
-}
-
-function closed(item: Entity) {
-  return item.kind === "rectangle" || (item.kind === "polyline" && item.closed);
-}
-
 export function plotSvg(document: CadDocument, denominator: number): string {
   const { entities, width, height, scale, x, y } = plot(document, denominator);
+  const position = (p: Point) => ({ x: x(p.x), y: height - y(p.y) });
   const shapes = entities.map(item => {
-    if (item.kind === "circle") return `<circle cx="${x(item.center.x)}" cy="${height - y(item.center.y)}" r="${item.radius * scale}"/>`;
-    const points = vertices(item).map(p => `${x(p.x)},${height - y(p.y)}`).join(" ");
-    return closed(item) ? `<polygon points="${points}"/>` : `<polyline points="${points}"/>`;
+    const outline = shapeOutline(item);
+    if (outline.kind === "circle") {
+      const center = position(outline.center);
+      return `<circle cx="${center.x}" cy="${center.y}" r="${outline.radius * scale}"/>`;
+    }
+    if (outline.kind === "arc") return `<path d="${svgArcPath(position(outline.start), position(outline.end), outline.radius * scale, outline.sweepAngle)}"/>`;
+    const points = outline.points.map(position).map(p => `${p.x},${p.y}`).join(" ");
+    return outline.closed ? `<polygon points="${points}"/>` : `<polyline points="${points}"/>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">
 <g fill="none" stroke="#000" stroke-width="0.25" stroke-linejoin="round" stroke-linecap="round">
@@ -53,11 +52,16 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
   const color = rgb(0, 0, 0);
   const thickness = 0.25 * pointsPerMm;
   for (const item of entities) {
-    if (item.kind === "circle") {
-      page.drawCircle({ ...position(item.center), size: item.radius * scale * pointsPerMm, borderWidth: thickness, borderColor: color });
+    const outline = shapeOutline(item);
+    if (outline.kind === "circle") {
+      page.drawCircle({ ...position(outline.center), size: outline.radius * scale * pointsPerMm, borderWidth: thickness, borderColor: color });
+    } else if (outline.kind === "arc") {
+      const svgPosition = (p: Point) => ({ x: x(p.x) * pointsPerMm, y: -y(p.y) * pointsPerMm });
+      const path = svgArcPath(svgPosition(outline.start), svgPosition(outline.end), outline.radius * scale * pointsPerMm, outline.sweepAngle);
+      page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
     } else {
-      const points = vertices(item);
-      const segments = closed(item) ? points.length : points.length - 1;
+      const { points } = outline;
+      const segments = outline.closed ? points.length : points.length - 1;
       for (let i = 0; i < segments; i++) {
         page.drawLine({ start: position(points[i]), end: position(points[(i + 1) % points.length]), thickness, color });
       }

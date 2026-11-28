@@ -47,3 +47,29 @@ test("layer locks protect entity geometry and unit assignments preserve coordina
   assert.deepEqual(history.document.entities, [line]);
   assert.equal(history.document.units, "in");
 });
+
+test("copy, rotate and scale preserve identity rules and transform geometry about the model base", () => {
+  const history = new History();
+  const arc: Entity = { id: "arc", layerId: "0", kind: "arc", center: { x: 2, y: 3 }, radius: 0.5, startAngle: 350, sweepAngle: 80 };
+  history.execute([
+    { type: "add", entity: arc },
+    { type: "copy", copies: [{ id: "arc", newId: "clone" }], delta: { x: 1, y: -1 } },
+  ]);
+  assert.deepEqual(history.document.entities[0], arc);
+  history.execute([
+    { type: "rotate", ids: ["clone"], base: { x: 1, y: 1 }, angle: 90 },
+    { type: "scale", ids: ["clone"], base: { x: 1, y: 1 }, factor: 2 },
+  ]);
+  assert.deepEqual(history.document.entities[1], {
+    ...arc, id: "clone", center: { x: -1, y: 5 }, radius: 1, startAngle: 80,
+  });
+  assert.equal(history.undo(), true);
+  assert.deepEqual(history.document.entities[1], { ...arc, id: "clone", center: { x: 3, y: 2 } });
+  assert.equal(history.redo(), true);
+  const previous = history.document;
+  assert.throws(() => history.execute({ type: "scale", ids: ["clone", "arc"], base: { x: 1, y: 1 }, factor: 0 }), /positive/);
+  assert.throws(() => history.execute({ type: "copy", copies: [{ id: "arc", newId: "clone" }], delta: { x: 0, y: 0 } }), /Duplicate entity/);
+  assert.throws(() => history.execute({ type: "scale", ids: ["clone", "arc"], base: { x: 1, y: 1 }, factor: Number.MAX_VALUE }), /finite/);
+  assert.equal(history.document, previous);
+  assert.equal(history.execute({ type: "rotate", ids: ["clone"], base: { x: 1, y: 1 }, angle: 360 }), false);
+});

@@ -144,8 +144,8 @@
     {
       "id": "draw.arc",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Create precise oriented arcs with construction options and correct bounds, snaps, plot and exchange.",
       "referenceCommands": [
         {
@@ -154,7 +154,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m2-checkpoint.json"
+      ],
+      "implementedScope": "Center/radius/start/end CCW arcs; zero crossing and major sweep, precise bounds and snaps, SVG/PDF and DXF ARC. Three-point, clockwise and tangent construction remain pending."
     },
     {
       "id": "draw.ellipse",
@@ -440,8 +444,8 @@
     {
       "id": "edit.copy",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "verified",
+      "verification": "targeted_subcases_passed",
       "requirement": "Duplicate geometry with fresh identities and unchanged originals.",
       "referenceCommands": [
         {
@@ -450,13 +454,17 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m2-checkpoint.json"
+      ],
+      "implementedScope": "Fresh-ID displacement copies with unchanged originals and atomic undo; broader COPY options remain pending."
     },
     {
       "id": "edit.rotate",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "verified",
+      "verification": "targeted_subcases_passed",
       "requirement": "Rotate selected geometry about an explicit pivot with correct circle/arc/rectangle semantics.",
       "referenceCommands": [
         {
@@ -465,13 +473,17 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m2-checkpoint.json"
+      ],
+      "implementedScope": "Numeric pivot and CCW angle for all current shapes, including normalized rectangles. Reference-angle and copy option remain pending."
     },
     {
       "id": "edit.scale",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Uniform scale about pivot including dimensions, negative/zero handling and reference scaling.",
       "referenceCommands": [
         {
@@ -480,7 +492,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m2-checkpoint.json"
+      ],
+      "implementedScope": "Positive uniform scale for current geometry; zero/negative rejected atomically. Reference scaling and annotative object behavior remain pending."
     },
     {
       "id": "edit.mirror",

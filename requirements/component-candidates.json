@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-28T17:34:29.380662+00:00",
+  "status": "research_only_not_integrated",
+  "candidates": [
+    {
+      "component": "Open CASCADE Technology",
+      "purpose": "Exact 3D surface and solid modeling",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT",
+      "candidateVersion": "V8_0_2",
+      "versionSource": "https://github.com/Open-Cascade-SAS/OCCT/releases/tag/V8_0_2",
+      "documentedLicense": "LGPL-2.1-only with Open CASCADE exception",
+      "licenseSource": "https://occt3d.com/dev/doc/overview/html/occt_public_license.html",
+      "remainingChecks": [
+        "Pin exact source digest and build flags",
+        "Native macOS and WebAssembly toolchain builds",
+        "Solid validity and analytic volume/area oracles",
+        "STEP export/import independent control",
+        "Browser worker ownership, cancellation and memory recovery",
+        "Packaging notices and rebuild/relink instructions",
+        "Windows/Linux build evidence"
+      ]
+    },
+    {
+      "component": "OpenCascade.js",
+      "purpose": "Candidate WebAssembly bindings for OCCT",
+      "source": "https://github.com/donalffons/opencascade.js",
+      "candidateVersion": null,
+      "remainingChecks": [
+        "Resolve maintained release and bundled OCCT version",
+        "Compare binding coverage and maintenance with custom narrow bindings",
+        "Identify upstream modifications and license files",
+        "Measure startup size, complete task latency and retained WASM memory",
+        "Do not assume compatibility with OCCT 8.0.2"
+      ]
+    },
+    {
+      "component": "LibreDWG",
+      "purpose": "Candidate open DWG reader/writer",
+      "source": "https://www.gnu.org/software/libredwg/",
+      "documentedLicense": "GPL-3.0-or-later",
+      "remainingChecks": [
+        "Pin current source release and actual supported writer versions",
+        "Test independent real DWG fixtures by entity and version",
+        "Treat proprietary solid payloads and proxy objects as distinct coverage gaps",
+        "Verify identity/property preservation through read-edit-write",
+        "Publish omissions before claiming interoperability"
+      ]
+    },
+    {
+      "component": "libdxfrw",
+      "purpose": "Candidate broader DXF/DWG interoperability",
+      "source": "https://github.com/LibreCAD/libdxfrw",
+      "candidateVersion": null,
+      "remainingChecks": [
+        "Inspect current maintained implementation rather than old project summaries",
+        "Verify exact source license and version",
+        "Compare input preservation and loss reporting to bounded current parser",
+        "Use independent reader controls and malformed fixtures"
+      ]
+    },
+    {
+      "component": "IfcOpenShell",
+      "purpose": "Candidate later IFC building-data interoperability",
+      "source": "https://github.com/IfcOpenShell/IfcOpenShell",
+      "remainingChecks": [
+        "Version/license audit",
+        "Does not substitute for Architecture/MEP authoring workflows",
+        "Independent IFC semantics and geometry controls"
+      ]
+    },
+    {
+      "component": "GDAL",
+      "purpose": "Candidate later geospatial format interoperability",
+      "source": "https://gdal.org/en/stable/",
+      "remainingChecks": [
+        "Version/license audit",
+        "Coordinate reference and datum-transform correctness",
+        "Raster/vector capability mapping",
+        "Browser build and resource bounds if applicable"
+      ]
+    }
+  ]
+}

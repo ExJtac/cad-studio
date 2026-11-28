@@ -79,7 +79,25 @@ try {
     };
   })()`);
   assert.deepEqual(result, { count: '1 entity', drawn: true, undone: true, redone: true, secureSave: 'function', exposedRequire: 'undefined' });
-  console.log('PASS packaged macOS window loaded, exact command drew line, undo and redo worked, save bridge exposed without renderer Node access.');
+  const transforms = await evaluate(`(() => {
+    const command = document.querySelector('#command-input');
+    const submit = text => {
+      command.value = text;
+      command.form.requestSubmit();
+    };
+    submit('arc 0,0 10 350 30');
+    const arc = document.querySelector('[data-kind=arc]');
+    arc.querySelector('.hit-target').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+    const properties = document.querySelector('#properties');
+    const angle = () => [...properties.querySelectorAll('dt')].find(term => term.textContent === 'Start angle').nextElementSibling.textContent;
+    const before = angle();
+    submit('rotate 0,0 90');
+    const rotated = angle();
+    document.querySelector('#undo').click();
+    return { sweptPath: arc.querySelector('path').getAttribute('d').includes(' A '), before, rotated, undone: angle() };
+  })()`);
+  assert.deepEqual(transforms, { sweptPath: true, before: '350°', rotated: '80°', undone: '350°' });
+  console.log('PASS packaged macOS window loaded, exact line and arc commands worked, rotation and undo/redo worked, save bridge exposed without renderer Node access.');
 } finally {
   socket?.close();
   child.kill('SIGTERM');

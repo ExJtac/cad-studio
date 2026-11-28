@@ -1,0 +1,61 @@
+{
+  "format": "cad-studio",
+  "version": 1,
+  "name": "Legacy fixture",
+  "units": "in",
+  "activeLayerId": "survey",
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "color": "#b5d9e8",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "survey",
+      "name": "Survey",
+      "color": "#12ab34",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "entities": [
+    {
+      "id": "rect-1",
+      "layerId": "survey",
+      "kind": "rectangle",
+      "start": {
+        "x": -2.5,
+        "y": 1.25
+      },
+      "end": {
+        "x": 4.75,
+        "y": 3.5
+      }
+    },
+    {
+      "id": "line-1",
+      "layerId": "survey",
+      "kind": "line",
+      "start": {
+        "x": -8,
+        "y": 0
+      },
+      "end": {
+        "x": 9.5,
+        "y": 12
+      }
+    },
+    {
+      "id": "circle-1",
+      "layerId": "survey",
+      "kind": "circle",
+      "center": {
+        "x": 3,
+        "y": -6
+      },
+      "radius": 1.5
+    }
+  ]
+}

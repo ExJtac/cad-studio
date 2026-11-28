@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M2 execution slice",
+  "testedAt": "2026-11-28T17:39:26.745197+00:00",
+  "scope": "Analytic arcs, native v1 migration, copy/rotate/positive uniform scale; remaining M2 backlog stays open",
+  "validation": {
+    "combinedSourceTests": {
+      "passed": 28,
+      "failed": 0,
+      "log": "verification/m2-combined-tests.log"
+    },
+    "independentReport": "verification/status.json",
+    "packagedBuild": "verification/programmer/m2-desktop-build.log",
+    "packagedSmoke": "verification/programmer/m2-desktop-smoke.log"
+  },
+  "sourceFiles": [
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "72a7598527887fdf58b865ca294fcf0623b3cc88e15a5e437a4da61c1c51aaff"
+    },
+    {
+      "path": "acceptance/.gitignore",
+      "sha256": "5569f0392030ebdb540ffbca7ec05b8f60d0e2403a613edf165b0f876c60481d"
+    },
+    {
+      "path": "acceptance/README.md",
+      "sha256": "bbcfba0466b37d4d5e266e11ef75b1827eb9f788a4016086d73c74b24e5a99af"
+    },
+    {
+      "path": "acceptance/arc.test.ts",
+      "sha256": "5c07099aa41578d6b242a900de74d702c60d65bdccbb8fb264b7351a80d97c2f"
+    },
+    {
+      "path": "acceptance/browser.mjs",
+      "sha256": "c7556109a11151c75135ad7b4ec167027baeabc56a90e8224d2546b0567ecf9a"
+    },
+    {
+      "path": "acceptance/core.test.ts",
+      "sha256": "1d4d4214420320c3eb104cfe706d93ae3880ad0e21227d88420581c388692f21"
+    },
+    {
+      "path": "acceptance/desktop.mjs",
+      "sha256": "d9d7eb7297eef9ea0ec0ae6b89f5d906f2d2b43f87edef040f85398833fb9ca5"
+    },
+    {
+      "path": "acceptance/dxf.test.ts",
+      "sha256": "a0d17e6b460ff8629321f9eb66ac00d60bb86d6d76e536e773bcd16026174c1a"
+    },
+    {
+      "path": "acceptance/external_arc.py",
+      "sha256": "92ce8c57f20ee4e57a5cc912c5e1daa18ccf227fd5baff9a16f75de16da4a47d"
+    },
+    {
+      "path": "acceptance/external_dxf.py",
+      "sha256": "8634fac2be8062e89e2673376d4b2835d19ca2209229c738d8b9b7c4f4712f2f"
+    },
+    {
+      "path": "acceptance/fixtures/ezdxf-arc.dxf",
+      "sha256": "f3771e7f65e8f56fb4757d78779179dcd6361eda7231a8899ef37ed15b02d249"
+    },
+    {
+      "path": "acceptance/fixtures/known-geometry.dxf",
+      "sha256": "c7debbfd38a6bccb4a209ed5c3bb009efc00b5a5ed633497b00842e82cc55648"
+    },
+    {
+      "path": "acceptance/fixtures/known-geometry.expected.json",
+      "sha256": "3197356bb5b1ba68682e38b9d8d0d19c4bf07d7156f7f5002ca90c4875ca56d3"
+    },
+    {
+      "path": "acceptance/fixtures/m1-v1.cadstudio",
+      "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+    },
+    {
+      "path": "acceptance/fixtures/m2-v2.cadstudio",
+      "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+    },
+    {
+      "path": "acceptance/generate_external_arc.py",
+      "sha256": "a9b9f9bb0ace5f775caa3b00fab281fac6b05bcbb41db73faa2d61f27334d9b5"
+    },
+    {
+      "path": "acceptance/m2-browser.mjs",
+      "sha256": "cace65d2c2c193fb1d050eb629c7f279a77d69abbb9f7bd43dcf881811e627e2"
+    },
+    {
+      "path": "acceptance/m2-desktop.mjs",
+      "sha256": "d0c66f7ab556f8aba2009a5a3def6cbfb5d8234992fccc2e6b78cb36872db1ea"
+    },
+    {
+      "path": "acceptance/measure_arc.py",
+      "sha256": "77b8420c3ad04c2e8c76053fc11cc6eaeaffdb12cc19d085be5c01d0637b2521"
+    },
+    {
+      "path": "acceptance/measure_pdf.py",
+      "sha256": "561fba5cb01d152bf86201b3586e4b5dcd1eec80537347426f93dd0560db2516"
+    },
+    {
+      "path": "acceptance/migration.test.ts",
+      "sha256": "0f9ffb345dcc7c226eaff9ff066ada3166ba7498ce429e8f2d467747b62d0302"
+    },
+    {
+      "path": "acceptance/package-lock.json",
+      "sha256": "6f1848445f60c1aff3790d83db85561f7f7ed293ceb9e1afcf18128d6ec4df0e"
+    },
+    {
+      "path": "acceptance/package.json",
+      "sha256": "2d4da73fc5ea5df2d2b1b20fc445e541edfa32fc334dbb54d04b1d6f7f370c34"
+    },
+    {
+      "path": "acceptance/plan.json",
+      "sha256": "eb27d36ad053f055e15b764e700f27350bdbfdb60781871ac8fd01dba5bdbec6"
+    },
+    {
+      "path": "acceptance/plot.test.ts",
+      "sha256": "c7412b49905c1112c3c0d37750356bf2bc91f1c63e4d3559b35795cb69f7758a"
+    },
+    {
+      "path": "acceptance/render-arc.ts",
+      "sha256": "3257f4ed674088647e3ca40e36fbdf6ca8323e62765f52ffe8df00bc05210d25"
+    },
+    {
+      "path": "acceptance/render-pdf.ts",
+      "sha256": "8d18e540788aa0f8c980d6047f3a585b8ac9df450abe9be74bb38ca514d0132d"
+    },
+    {
+      "path": "acceptance/render-svg.mjs",
+      "sha256": "d6ad371672aa1d97412335304180120a455f1a08cbf2ede25581e3a0ed9b0d19"
+    },
+    {
+      "path": "acceptance/requirements.txt",
+      "sha256": "e5c3c47f23d93e761687789fbe6e5b13528a0157df997455568dd90ec73d9676"
+    },
+    {
+      "path": "acceptance/transforms.test.ts",
+      "sha256": "715191ab15b57b460e17f03d33f65387f9511b2363449ae33586e65a6d527c2a"
+    },
+    {
+      "path": "desktop/main.cjs",
+      "sha256": "75dbd5e9c801648ca165d1d6398acb44ddb1973c21b199c65b5ad0d3d07c23f1"
+    },
+    {
+      "path": "desktop/preload.cjs",
+      "sha256": "484800919d005241a5976fd1aac4413881b96d04c36dd709e11a2d7942b81050"
+    },
+    {
+      "path": "index.html",
+      "sha256": "899585f6ccf0a81309061a4e249d5feda06f2e06c871d07ce7d7114d3d7a6820"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "430c0b09332b6f74e52f6dccde427c96540e80350ea7ace506524efb22250b04"
+    },
+    {
+      "path": "package.json",
+      "sha256": "c094c26c069799380ba81eab78b707ce1425d005dacb8b39e6b67383ccd41a73"
+    },
+    {
+      "path": "scripts/smoke-desktop.mjs",
+      "sha256": "1385e61f756c9eaddd25e82c7219e44219c7d5225c79004be46c2e4905a645e6"
+    },
+    {
+      "path": "src/app.ts",
+      "sha256": "155ecec9ea8ce3cc4546017ba219c4d001c60bc2eb3279d4b5266e5f6f4bed0a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "f733225fea0adecb2d3ba539e82493f321d7999fae17897da8abfe9d228e19a4"
+    },
+    {
+      "path": "src/dxf.ts",
+      "sha256": "e7c49621b230dceae23cb7761b299d88222a966221684fbcc54e057cbf242dd6"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "7b27599fd2f76c5b13280258d2362d0e15642b4cafaaad4e2169b68eac5c8c1c"
+    },
+    {
+      "path": "src/plot.ts",
+      "sha256": "715467f564d57562b2fb165ab9a1f0ad6abaa241a1dc3620020533ded143d19c"
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "09c6d2939b6bd77b2a19c07e0f6fa226b4f84451a4fe7634edab589a77caa32d"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "tests/cad.test.ts",
+      "sha256": "be0b621d76d46b96fd7fa9e750040a37c3b96c5154c2a3fc5d86be37272c10dd"
+    },
+    {
+      "path": "tests/exchange.test.ts",
+      "sha256": "f195e1dc4eb7c0a62978c4a7e32a6ca04d9db262eae1b10275d4c6c59a90dbb1"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "e4175e49818a3a436dbf83fbe90a6991785e44dad0a7667ac4f22179331ccfdc"
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "10f66b465e10eb0143c4070c999ce476f35ca2ee72e93907d0e7df1a1a278c7a"
+    }
+  ],
+  "limitations": [
+    "Targeted alpha workflows only; no AutoCAD parity claim",
+    "OS dialogs and browser file handles simulated; desktop IPC and filesystem real",
+    "Windows/Linux and other browsers unverified",
+    "Broader arc construction and transform options pending",
+    "DWG and advanced features absent"
+  ]
+}

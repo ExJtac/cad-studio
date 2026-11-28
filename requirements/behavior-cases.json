@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "referenceRelease": "2027",
+  "reviewedAt": "2026-11-28T17:32:59.998654+00:00",
+  "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
+  "cases": [
+    {
+      "id": "arc.ccw-minor-zero-crossing",
+      "feature": "draw.arc",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+      "inputs": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10,
+        "startDegrees": 350,
+        "endDegrees": 30
+      },
+      "oracle": {
+        "sweepDegrees": 40,
+        "bounds": {
+          "minX": 8.660254037844386,
+          "maxX": 10,
+          "minY": -1.736481776669304,
+          "maxY": 5
+        },
+        "centerIsSnapButNotBoundary": true
+      },
+      "checks": [
+        "Exact native arc rather than stored tessellation",
+        "Only zero-degree quadrant is within the swept arc",
+        "SVG downward Y and PDF upward Y produce equivalent geometric sweep",
+        "DXF ARC is independently readable with the same circle and endpoint angles"
+      ]
+    },
+    {
+      "id": "arc.ccw-major",
+      "feature": "draw.arc",
+      "inputs": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10,
+        "startDegrees": 30,
+        "endDegrees": 350
+      },
+      "oracle": {
+        "sweepDegrees": 320,
+        "bounds": {
+          "minX": -10,
+          "maxX": 9.84807753012208,
+          "minY": -10,
+          "maxY": 10
+        }
+      },
+      "checks": [
+        "90,180,270 degree quadrants lie on sweep; zero degree does not",
+        "Use major-arc rendering, not complementary minor arc"
+      ]
+    },
+    {
+      "id": "arc.degeneracy",
+      "feature": "draw.arc",
+      "checks": [
+        "Equal normalized start/end rejects with circle recovery guidance",
+        "Zero/negative/nonfinite radius rejects",
+        "Invalid command preserves document and undo/redo",
+        "Explicit initial subset excludes clockwise/three-point/tangent construction until tested"
+      ]
+    },
+    {
+      "id": "rotate.pivot",
+      "feature": "edit.rotate",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1C265537-FBAC-48D5-B448-B72E777071E5.htm",
+      "inputs": {
+        "point": [
+          5,
+          4
+        ],
+        "pivot": [
+          2,
+          1
+        ],
+        "degrees": 90
+      },
+      "oracle": {
+        "point": [
+          -1,
+          4
+        ]
+      },
+      "checks": [
+        "Retain entity IDs",
+        "Circle radius unchanged",
+        "Arc angles and center transform together",
+        "Rectangle is a closed polyline before rotation",
+        "Undo restores original facts; locked mixed selection refuses atomically"
+      ]
+    },
+    {
+      "id": "scale.pivot",
+      "feature": "edit.scale",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D4E17E51-5000-4AB6-8D6A-6D2AB4863C75.htm",
+      "inputs": {
+        "point": [
+          5,
+          4
+        ],
+        "pivot": [
+          2,
+          1
+        ],
+        "factor": 0.5
+      },
+      "oracle": {
+        "point": [
+          3.5,
+          2.5
+        ]
+      },
+      "checks": [
+        "Pivot remains fixed",
+        "Circle/arc radius scales; angular sweep unchanged",
+        "Reject zero and unsupported negative factors before mutation",
+        "Reference and annotative-object scale behavior remain outside this initial subcase"
+      ]
+    },
+    {
+      "id": "copy.identity",
+      "feature": "edit.copy",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-1CF9287F-06E8-4D03-8377-2E130862FE02.htm",
+      "checks": [
+        "Original entities remain unchanged",
+        "Each copy receives a fresh unique ID",
+        "Coordinates shift by entered displacement",
+        "All copied entities are one undoable action",
+        "Repeated/multiple/array/clipboard workflows remain pending"
+      ]
+    },
+    {
+      "id": "native.v1-to-v2",
+      "feature": "files.native",
+      "checks": [
+        "Use committed M1 fixture as producer control",
+        "Retain names, units, layer IDs/settings, entity IDs and exact model coordinates",
+        "Normalize only legacy rectangle representation to four closed polyline vertices",
+        "Strict v1 must reject unknown v2 entity kinds",
+        "Strict v2 must reject obsolete rectangle representation and unknown fields",
+        "Do not convert source units or infer missing data"
+      ]
+    }
+  ]
+}
