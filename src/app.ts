@@ -154,7 +154,7 @@ function instructions() {
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
     join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
-      ? "Join · Pick the source to keep. The selection supplies the objects to join."
+      ? "Join · Pick the source to keep, or choose Join selected groups."
       : "Join · Select the objects to join, then choose Join and pick the source to keep.",
     offset: selected.size === 1 ? "Offset · Enter a distance and click the side for the new geometry." : "Offset · Select one source entity before choosing Offset.",
     fillet: cornerInstructions("fillet"),
@@ -460,6 +460,7 @@ function updateSelection() {
   selected = new Set([...selected].filter(item => visible.has(item)));
   html<HTMLButtonElement>("delete").disabled = selected.size === 0;
   html<HTMLButtonElement>("explode").disabled = selected.size === 0;
+  html<HTMLButtonElement>("join-multiple").disabled = selected.size < 2;
   renderProperties();
   renderViewport();
 }
@@ -760,22 +761,39 @@ function deleteSelection() {
   message("Selection deleted.");
 }
 
+type JoinReport = Pick<ReturnType<History["joinEntities"]>, "skipped" | "lostDormantBulges">;
+
+function reportJoin(summary: string, result: JoinReport) {
+  const skips = result.skipped.map(({ id, reason }) => `Skipped ${id}. ${reason}`);
+  const dormant = result.lostDormantBulges.map(({ id, bulge }) => `Dormant terminal bulge ${bulge} on ${id} had no terminal role in the joined path.`);
+  message([summary, ...skips, ...dormant].join(" "));
+}
+
+function updateAfterJoin(consumed: ReadonlySet<string>, outputs: readonly string[]) {
+  selected = new Set([...selected].filter(id => !consumed.has(id)));
+  for (const output of outputs) selected.add(output);
+  setTool("select", false);
+  render();
+}
+
 function applyJoin(source: string, candidates: readonly string[], close = false) {
   const result = history.joinEntities(source, candidates, close);
-  if (result.changed) {
-    const consumed = new Set(result.consumedIds);
-    selected = new Set([...selected].filter(id => !consumed.has(id)));
-    selected.add(source);
-    setTool("select", false);
-    render();
-  }
+  if (result.changed) updateAfterJoin(new Set(result.consumedIds), [source]);
   const count = result.consumedIds.length;
   const summary = close ? "Source arc closed into a circle." : count
     ? `Joined ${count} ${count === 1 ? "object" : "objects"} to ${source}.`
     : "No compatible objects joined.";
-  const skips = result.skipped.map(({ id, reason }) => `Skipped ${id}. ${reason}`);
-  const dormant = result.lostDormantBulges.map(({ id, bulge }) => `Dormant terminal bulge ${bulge} on ${id} had no terminal role in the joined path.`);
-  message([summary, ...skips, ...dormant].join(" "));
+  reportJoin(summary, result);
+}
+
+function joinMultipleSelection() {
+  if (selected.size < 2) throw new Error("Select at least two objects to join.");
+  const result = history.joinMultiple([...selected]);
+  if (result.changed) {
+    updateAfterJoin(new Set(result.groups.flatMap(group => group.consumedIds)), result.groups.map(group => group.outputId));
+  }
+  const count = result.groups.length;
+  reportJoin(count ? `Joined ${count} selected ${count === 1 ? "group" : "groups"}.` : "No selected groups joined.", result);
 }
 
 function explodeSelection() {
@@ -990,7 +1008,11 @@ function command(source: string) {
   }
   if (keyword === "join" && tokens.length) {
     const [source, ...candidates] = tokens;
-    if (!candidates.length) throw new Error("Use join sourceId candidateId … or join sourceId close.");
+    if (!source.quoted && !candidates.length && source.value.toLowerCase() === "multiple") {
+      joinMultipleSelection();
+      return;
+    }
+    if (!candidates.length) throw new Error("Use join sourceId candidateId …, join sourceId close, or join multiple.");
     const close = candidates.length === 1 && !candidates[0].quoted && candidates[0].value.toLowerCase() === "close";
     applyJoin(source.value, close ? [] : candidates.map(candidate => candidate.value), close);
     return;
@@ -1144,6 +1166,8 @@ canvas.addEventListener("wheel", event => {
   const rect = canvas.getBoundingClientRect();
   zoom(Math.exp(-Math.max(-160, Math.min(160, event.deltaY)) / 350), event.clientX - rect.x, event.clientY - rect.y);
 }, { passive: false });
+
+html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
 
 joinClose.addEventListener("change", () => message(instructions()));
 

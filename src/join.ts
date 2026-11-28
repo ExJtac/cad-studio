@@ -1,4 +1,4 @@
-import { orientation, roundoff } from "./analytic.ts";
+import { lattice, orientation, roundoff } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
 import { arcEndAngle, arcEndpoints, arcPointAt, samePoint, type Arc } from "./geometry.ts";
 import { polylineSegments, type Polyline, type PolylineVertex } from "./polyline.ts";
@@ -89,7 +89,19 @@ function componentEnds(component: OpenComponent): Component {
   };
 }
 
-function endpointLinks(components: ReadonlyMap<string, Component>): Map<End, End[]> {
+function endpointGraph(components: ReadonlyMap<string, Component>) {
+  const parents = new Map([...components.keys()].map(id => [id, id]));
+  const root = (id: string): string => {
+    let top = id;
+    while (parents.get(top) !== top) top = parents.get(top)!;
+    let current = id;
+    while (current !== top) {
+      const after = parents.get(current)!;
+      parents.set(current, top);
+      current = after;
+    }
+    return top;
+  };
   const endpoints = [...components.values()].flatMap(({ start, end }) => [start, end]);
   const limits = endpoints.map(endpoint => ({
     endpoint, minX: endpoint.point.x - endpoint.errorX, maxX: endpoint.point.x + endpoint.errorX,
@@ -111,11 +123,12 @@ function endpointLinks(components: ReadonlyMap<string, Component>): Map<End, End
           Math.abs(a.point.y - b.point.y) <= a.errorY + b.errorY) {
         add(a, b);
         add(b, a);
+        parents.set(root(b.component.id), root(a.component.id));
       }
     }
     active.push(current);
   }
-  return links;
+  return { links, root };
 }
 
 function joinPolyline(source: Entity & Polyline, candidates: readonly Entity[]): JoinPlan {
@@ -127,20 +140,28 @@ function joinPolyline(source: Entity & Polyline, candidates: readonly Entity[]):
       components.set(item.id, componentEnds(item));
     } else skipped.push({ id: item.id, reason: "A polyline source joins lines, arcs and open polylines." });
   }
-  const links = endpointLinks(components);
+  return assemblePath(source, components, endpointGraph(components).links, skipped);
+}
+
+class AmbiguousJoinPathError extends Error {}
+
+function assemblePath(
+  source: OpenComponent, components: ReadonlyMap<string, Component>, links: ReadonlyMap<End, End[]>, skipped: Skip[] = [],
+): JoinPlan {
+  const starts = components.get(source.id)!;
   const visited = new Set([source.id]);
   function walk(from: End, opposite: End) {
     const traversals: Traversal[] = [];
     let current = from;
     while (true) {
       const peers = links.get(current) ?? [];
-      if (peers.length > 1) throw new Error("The source path has a branch or ambiguous endpoint. Select one continuous path.");
+      if (peers.length > 1) throw new AmbiguousJoinPathError("The source path has a branch or ambiguous endpoint. Select one continuous path.");
       const [entry] = peers;
       if (!entry) return { traversals, closed: false };
-      if ((links.get(entry)?.length ?? 0) > 1) throw new Error("The source path has a branch or ambiguous endpoint. Select one continuous path.");
+      if ((links.get(entry)?.length ?? 0) > 1) throw new AmbiguousJoinPathError("The source path has a branch or ambiguous endpoint. Select one continuous path.");
       if (entry === opposite) return { traversals, closed: true };
       const id = entry.component.id;
-      if (visited.has(id)) throw new Error("The source path visits the same entity twice. Select one continuous path.");
+      if (visited.has(id)) throw new AmbiguousJoinPathError("The source path visits the same entity twice. Select one continuous path.");
       visited.add(id);
       const component = components.get(id)!;
       const exit = entry.side === 0 ? component.end : component.start;
@@ -205,4 +226,122 @@ function arcVertex(arc: Arc & { id: string }, start: Point, end: Point, reversed
     throw new Error(`Join cannot retain the radius and curvature of arc "${arc.id}" at these coordinates. Keep the arc separate or try moving it nearer the origin.`);
   }
   return vertex;
+}
+
+
+function supportKey(item: OpenComponent): string | undefined {
+  if (item.kind === "arc") return `arc ${item.center.x} ${item.center.y} ${item.radius}`;
+  if (item.kind !== "line") return;
+  const x = lattice(item.start.x);
+  const y = lattice(item.start.y);
+  let a = lattice(item.end.y) - y;
+  let b = x - lattice(item.end.x);
+  let divisor = a < 0n ? -a : a;
+  let remainder = b < 0n ? -b : b;
+  while (remainder) [divisor, remainder] = [remainder, divisor % remainder];
+  if (a < 0n || (a === 0n && b < 0n)) divisor = -divisor;
+  a /= divisor;
+  b /= divisor;
+  return `line ${a} ${b} ${a * x + b * y}`;
+}
+
+const turnUnits = lattice(360);
+
+function angleDegrees(units: bigint): number {
+  // Scale before conversion only when the integer exceeds Number's exponent range.
+  return units < (1n << 1023n) ? Number(units) * Number.MIN_VALUE : Number(units >> 64n) * 2 ** -1010;
+}
+
+function encloseArcs(arcs: readonly Arc[]): Extract<Shape, { kind: "arc" | "circle" }> {
+  const [{ center, radius }] = arcs;
+  const intervals = arcs.flatMap(arc => {
+    const start = lattice(arc.startAngle);
+    const end = start + lattice(arc.sweepAngle);
+    return end > turnUnits ? [{ start, end: turnUnits }, { start: 0n, end: end - turnUnits }] : [{ start, end }];
+  }).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+  const merged: typeof intervals = [];
+  for (const interval of intervals) {
+    const previous = merged.at(-1);
+    if (!previous || interval.start > previous.end) merged.push(interval);
+    else if (interval.end > previous.end) previous.end = interval.end;
+  }
+
+  let largestGap = 0n;
+  let outputStart = 0n;
+  for (const [index, interval] of merged.entries()) {
+    const next = merged[(index + 1) % merged.length];
+    const gap = next.start - interval.end + (index + 1 === merged.length ? turnUnits : 0n);
+    if (gap > largestGap || (gap === largestGap && next.start < outputStart)) {
+      largestGap = gap;
+      outputStart = next.start;
+    }
+  }
+  if (largestGap === 0n) return { kind: "circle", center, radius };
+
+  const startAngle = angleDegrees(outputStart);
+  const sweepAngle = angleDegrees(turnUnits - largestGap);
+  if (!(sweepAngle > 0 && sweepAngle < 360) || arcEndAngle({ startAngle, sweepAngle, center, radius, kind: "arc" }) === startAngle) {
+    throw new Error("Join cannot represent the remaining angular gap as an open arc. Keep the arcs separate.");
+  }
+  return { kind: "arc", center, radius, startAngle, sweepAngle };
+}
+
+export function joinMultipleGeometry(inputs: readonly Entity[]) {
+  const components = new Map<string, Component>();
+  const order = new Map<string, number>();
+  const skipped: Skip[] = [];
+  for (const [index, item] of inputs.entries()) {
+    order.set(item.id, index);
+    if (item.kind === "line" || item.kind === "arc" || (item.kind === "polyline" && !item.closed)) {
+      components.set(item.id, componentEnds(item));
+    } else skipped.push({ id: item.id, reason: "Multiple Join requires lines, arcs or open polylines." });
+  }
+  const graph = endpointGraph(components);
+  const connected = new Map<string, OpenComponent[]>();
+  for (const [id, item] of components) {
+    const representative = graph.root(id);
+    const group = connected.get(representative);
+    if (group) group.push(item.start.component);
+    else connected.set(representative, [item.start.component]);
+  }
+
+  const supports = new Map<string, OpenComponent[]>();
+  const plans: (JoinPlan & { outputId: string })[] = [];
+  for (const group of connected.values()) {
+    const [first] = group;
+    const support = supportKey(first);
+    if (support && group.every(item => supportKey(item) === support)) {
+      const eligible = supports.get(support);
+      if (eligible) for (const item of group) eligible.push(item);
+      else supports.set(support, group);
+      continue;
+    }
+    if (group.length === 1) {
+      skipped.push({ id: first.id, reason: "No selected object connects to this path." });
+      continue;
+    }
+    const pathComponents = new Map(group.map(item => [item.id, components.get(item.id)!]));
+    try {
+      const plan = assemblePath(first, pathComponents, graph.links);
+      plans.push({ outputId: first.id, ...plan });
+    } catch (error) {
+      if (!(error instanceof AmbiguousJoinPathError)) throw error;
+      for (const item of group) skipped.push({ id: item.id, reason: "This connected group has a branch or ambiguous endpoint." });
+    }
+  }
+  for (const group of supports.values()) {
+    group.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+    const [first, ...others] = group;
+    if (!others.length) {
+      skipped.push({ id: first.id, reason: "No other selected object shares this support." });
+      continue;
+    }
+    const consumedIds: string[] = [];
+    const shape = first.kind === "line" ? joinLines(first, others, consumedIds, skipped) : encloseArcs(group as Arc[]);
+    if (first.kind === "arc") for (const item of others) consumedIds.push(item.id);
+    plans.push({ outputId: first.id, shape, consumedIds, skipped: [], lostDormantBulges: [] });
+  }
+  plans.sort((a, b) => order.get(a.outputId)! - order.get(b.outputId)!);
+  skipped.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+  return { plans, skipped, lostDormantBulges: plans.flatMap(plan => plan.lostDormantBulges) };
 }

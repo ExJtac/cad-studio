@@ -1,4 +1,4 @@
-import { joinGeometry } from "./join.ts";
+import { joinGeometry, joinMultipleGeometry } from "./join.ts";
 import { checkRadialExtent } from "./analytic.ts";
 import { arcEndpoints, extentPoints, rectangleShape, samePoint, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
@@ -491,12 +491,32 @@ export class History {
     const { shape, consumedIds, skipped, lostDormantBulges } = joinGeometry(source, inputs, close);
     if (!close && !consumedIds.length) return { changed: false, sourceId, consumedIds, skipped, lostDormantBulges };
 
-    const consumed = new Set(consumedIds);
-    for (const item of inputs) if (consumed.has(item.id)) requireEditableLayer(document, item.layerId);
-    const entities = document.entities.filter(item => !consumed.has(item.id)).map(item =>
-      item === source ? { ...shape, id: source.id, layerId: source.layerId } : item);
-    const changed = this.#commit(validateDocument({ ...document, entities }));
+    const changed = this.#commitJoinPlans([{ outputId: sourceId, shape, consumedIds }]);
     return { changed, sourceId, consumedIds, skipped, lostDormantBulges };
+  }
+
+  joinMultiple(ids: readonly string[]) {
+    const requested = new Set(ids);
+    const inputs = this.document.entities.filter(item => requested.delete(item.id));
+    if (requested.size) throw new Error(`Entity "${requested.values().next().value}" does not exist.`);
+    const { plans, skipped, lostDormantBulges } = joinMultipleGeometry(inputs);
+    const changed = this.#commitJoinPlans(plans);
+    const groups = plans.map(({ outputId, shape, consumedIds }) => ({ outputId, kind: shape.kind, consumedIds }));
+    return { changed, groups, skipped, lostDormantBulges };
+  }
+
+  #commitJoinPlans(plans: readonly { outputId: string; shape: Shape; consumedIds: readonly string[] }[]) {
+    if (!plans.length) return false;
+    const document = this.document;
+    const consumed = new Set(plans.flatMap(plan => plan.consumedIds));
+    const outputs = new Map(plans.map(plan => [plan.outputId, plan.shape]));
+    const entities: Entity[] = [];
+    for (const item of document.entities) {
+      const shape = outputs.get(item.id);
+      if (shape || consumed.has(item.id)) requireEditableLayer(document, item.layerId);
+      if (!consumed.has(item.id)) entities.push(shape ? { ...shape, id: item.id, layerId: item.layerId } : item);
+    }
+    return this.#commit(validateDocument({ ...document, entities }));
   }
 
   explodePolylines(ids: readonly string[], createId: () => string) {

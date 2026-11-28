@@ -1,0 +1,10 @@
+import {_electron as electron} from 'playwright';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {resolve} from 'node:path';
+const app=await electron.launch({executablePath:resolve(process.env.CAD_DESKTOP_PATH||'release/CAD Studio-darwin-arm64/CAD Studio.app/Contents/MacOS/CAD Studio'),args:process.env.CAD_TEST_NO_SANDBOX==='1'?['--no-sandbox']:[],timeout:20000});
+try{
+ const p=await app.firstWindow();p.setDefaultTimeout(5000);async function cmd(s){await p.locator('#command-input').fill(s);await p.locator('#command-input').press('Enter');}
+ for(const s of ['line 0,0 10,0','line 10,0 10,10','line 10,10 0,10','line 0,10 0,0','line 20,0 30,0','line 30,0 30,10','line 30,10 20,10','line 20,10 20,0'])await cmd(s);
+ await p.locator('#fit').click();const b=await p.locator('#drawing').boundingBox();await p.mouse.move(b.x+4,b.y+4);await p.mouse.down();await p.mouse.move(b.x+b.width-4,b.y+b.height-4,{steps:5});await p.mouse.up();await p.getByTestId('tool-join').click();await p.getByTestId('join-multiple').click();
+ const target=resolve('verification/m14-desktop-save.cadstudio');await app.evaluate(({dialog},target)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:target});},target);await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();const d=JSON.parse(await readFile(target,'utf8'));assert.equal(d.entities.length,2);assert.ok(d.entities.every(e=>e.kind==='polyline'&&e.closed));assert.deepEqual(d.entities.map(e=>e.id),['entity-1','entity-5']);
+ await p.locator('#new-native').click();await p.locator('#file-input').setInputFiles(target);await p.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();await p.locator('#save-native').click();await p.getByText('Drawing saved.',{exact:true}).waitFor();assert.deepEqual(JSON.parse(await readFile(target,'utf8')),d);
+ console.log('PASS packaged desktop source-less join keeps separate loops and real IPC save/reopen; OS dialog stubbed');
+}finally{await app.close();}

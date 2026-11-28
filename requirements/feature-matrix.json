@@ -612,8 +612,8 @@
     {
       "id": "edit.break-join",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Break with projected first/second points and endpoint removal; circles remove the counterclockwise interval. Join behavior depends on source type and selection mode; review the separate line, arc and polyline requirements.",
       "referenceCommands": [
         {
@@ -632,7 +632,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m13-regression.log",
+        "verification/m14-regression.log"
+      ],
+      "implementedScope": "Source-selected and source-less JOIN for current line/arc/open-polyline kinds verified in M13/M14; BREAK and BREAKATPOINT remain pending."
     },
     {
       "id": "edit.array",
@@ -2312,7 +2316,7 @@
         "verification/m13-desktop.log",
         "verification/m13-linux-desktop.log"
       ],
-      "implementedScope": "Explicit-source collinear lines join over gaps and overlaps using original extreme endpoints; source direction/ID/layer retained. Incompatible candidates reported; participating locked/hidden layers refuse atomically. Source-less mode pending."
+      "implementedScope": "Explicit-source collinear lines join over gaps and overlaps using original extreme endpoints; source direction/ID/layer retained. Incompatible candidates reported; participating locked/hidden layers refuse atomically. Source-less mode also available; see edit.join-multiple."
     },
     {
       "id": "edit.join-arcs",
@@ -2340,7 +2344,7 @@
         "verification/m13-desktop.log",
         "verification/m13-linux-desktop.log"
       ],
-      "implementedScope": "Explicit-source same-center/radius arcs extend counterclockwise from original start while result stays sub360. Explicit Close yields same-ID circle. Candidates requiring fullturn retained/reported with recovery; anchored overlap priority is declared CAD Studio policy, not reference-runtime verified. Source-less completion pending."
+      "implementedScope": "Explicit-source same-center/radius arcs extend counterclockwise from original start while result stays sub360. Explicit Close yields same-ID circle. Candidates requiring fullturn retained/reported with recovery; anchored overlap priority is declared CAD Studio policy, not reference-runtime verified. Source-less automatic coverage completion available; see edit.join-multiple."
     },
     {
       "id": "edit.join-polylines",
@@ -2363,13 +2367,13 @@
         "verification/m13-desktop.log",
         "verification/m13-linux-desktop.log"
       ],
-      "implementedScope": "Open source joins unique connected line/arc/open-polyline paths and cycles, preserving source traversal/ID/layer, signed bulges and retained terminal facts. Lost dormant facts reported. Authored endpoints exact; projected ARC endpoints use bounded rounding admission and reconstructed radius/center/midpoint checks. Branches/ambiguity abort. Source-less grouping pending."
+      "implementedScope": "Open source joins unique connected line/arc/open-polyline paths and cycles, preserving source traversal/ID/layer, signed bulges and retained terminal facts. Lost dormant facts reported. Authored endpoints exact; projected ARC endpoints use bounded rounding admission and reconstructed radius/center/midpoint checks. Branches/ambiguity abort. Source-less grouping available; see edit.join-multiple."
     },
     {
       "id": "edit.join-multiple",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Without a selected source, JOIN groups compatible selected objects into lines, arcs/circles or polylines; support multiple disconnected result groups with explicit residual reporting. Result-type precedence and source inheritance require separate tests.",
       "referenceCommands": [
         {
@@ -2383,8 +2387,16 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m14-regression.log",
+        "verification/external-join-multiple.log",
+        "verification/join-multiple-browser.log",
+        "verification/m14-linux-webkit.log",
+        "verification/m14-desktop.log",
+        "verification/m14-linux-desktop.log"
+      ],
+      "implementedScope": "Source-less selection joins current LINE/ARC/open-polyline components into multiple independent outputs. Connected mixed paths/cycles remain separate before homogeneous support gap merging. First drawing-order member owns ID/layer; exact full same-circle coverage yields circle, otherwise largest uncovered gap stays open with smallest start-angle tie rule. Ambiguous groups retained/reported; participating locks abort all. Broader spline/ellipse/3D types and exact reference-runtime priority remain pending."
     }
   ],
-  "reviewedAt": "2026-11-28T19:58:26.949232+00:00"
+  "reviewedAt": "2026-11-28T20:06:50.708966+00:00"
 }

@@ -552,5 +552,41 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m14": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source-less JOIN geometry and atomicity",
+        "evidence": "verification/join-multiple-core.log, verification/m14-regression.log",
+        "details": "9 focused and 135 independent source tests: separate rectangle cycles, gapped collinear envelope and first-source layer/direction, full circle and minimum arc gaps/ties, actual Explode→reversed arc chain, polyline retention, real residual gap not false circle, branch reporting with independent success and locked rollback/redo."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-join-multiple.log",
+        "details": "ezdxf validates source-less joined line/clockwise semicircle traversal and signed bulge."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/join-multiple-browser.log, verification/join-multiple-firefox.log, verification/m14-linux-webkit.log",
+        "details": "Chrome, Firefox and Linux WebKit actual Window selection and source-less Join yield two distinct closed loops and atomic undo; WebKit also reruns explicit-source controls."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m14-desktop.log",
+        "details": "Actual source-less Join of separated loops and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m14-linux-desktop.log, verification/m14-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual source-less join and real IPC save/reopen, 135 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Arc minimum-envelope tie and mixed-component priority are CAD Studio policies, not claims of undocumented AutoCAD priority",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }
