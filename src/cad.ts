@@ -4,6 +4,7 @@ import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
 import { offsetGeometry } from "./offset.ts";
+import { cornerGeometry, type CornerPick } from "./line-corner.ts";
 import { polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
@@ -28,6 +29,12 @@ export type CadDocument = Readonly<{
   entities: readonly Entity[];
 }>;
 
+type CornerCommandFacts = Readonly<{
+  firstId: string; secondId: string;
+  firstPick: CornerPick; secondPick: CornerPick;
+  trim?: boolean; joinId?: string;
+}>;
+
 export type CadCommand =
   | { type: "add"; entity: Entity }
   | { type: "delete"; ids: readonly string[] }
@@ -39,6 +46,8 @@ export type CadCommand =
   | { type: "trim"; targetId: string; boundaryIds: readonly string[]; pick: Point; splitId?: string }
   | { type: "extend"; targetId: string; boundaryIds: readonly string[]; endpoint: ExtendEndpoint }
   | { type: "offset"; targetId: string; newId: string; distance: number; side: Point }
+  | ({ type: "fillet"; radius: number } & CornerCommandFacts)
+  | ({ type: "chamfer"; firstDistance: number; secondDistance: number } & CornerCommandFacts)
   | { type: "put-layer"; layer: Layer }
   | { type: "activate-layer"; id: string }
   | { type: "set-units"; units: Unit }
@@ -307,6 +316,42 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const updated = entity({ ...command.geometry, id: item.id, layerId: item.layerId }, document.version);
       if (JSON.stringify(item) === JSON.stringify(updated)) return document;
       return { ...document, entities: document.entities.map(candidate => candidate === item ? updated : candidate) };
+    }
+    case "fillet":
+    case "chamfer": {
+      if (command.firstId === command.secondId) throw new Error("Pick two distinct line entities.");
+      const trim = command.trim === undefined ? true : boolean(command.trim, "corner trim mode");
+      const ids = new Set([command.firstId, command.secondId]);
+      const operands = trim ? editableEntities(ids) : new Map([...ids].map(id => {
+        const item = document.entities.find(candidate => candidate.id === id);
+        if (!item) throw new Error(`Entity "${id}" does not exist.`);
+        if (!document.layers.find(layer => layer.id === item.layerId)?.visible) {
+          throw new Error(`Entity "${id}" is on a hidden layer.`);
+        }
+        return [id, item];
+      }));
+      const first = operands.get(command.firstId)!;
+      const second = operands.get(command.secondId)!;
+      const operation = command.type === "fillet" ? { kind: "fillet" as const, radius: command.radius } :
+        { kind: "chamfer" as const, firstDistance: command.firstDistance, secondDistance: command.secondDistance };
+      const result = cornerGeometry(first, second, command.firstPick, command.secondPick, operation, trim);
+      const changed = (item: Entity, replacement: typeof result.first) => item.kind === "line" &&
+        (!samePoint(item.start, replacement.start) || !samePoint(item.end, replacement.end));
+      const firstChanged = trim && changed(first, result.first);
+      const secondChanged = trim && changed(second, result.second);
+      if (!firstChanged && !secondChanged && !result.join) return document;
+      const entities = document.entities.map(item => {
+        if (firstChanged && item === first) return { ...item, ...result.first };
+        if (secondChanged && item === second) return { ...item, ...result.second };
+        return item;
+      });
+      if (result.join) {
+        const layerId = first.layerId === second.layerId ? first.layerId : document.activeLayerId;
+        requireEditable(layerId);
+        if (!command.joinId) throw new Error("Creating the corner join requires a new entity ID.");
+        entities.push({ ...result.join, id: command.joinId, layerId });
+      }
+      return { ...document, entities };
     }
     case "offset": {
       const target = editableEntities(new Set([command.targetId])).get(command.targetId)!;

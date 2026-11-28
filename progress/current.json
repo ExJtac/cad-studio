@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T19:09:01.785403+00:00",
+  "updatedAt": "2026-11-28T19:19:07.315990+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M8 verified checkpoint; M9 line-pair Fillet/Chamfer next",
+  "currentMilestone": "M9 verified checkpoint; Linux WebKit investigation and polyline corner expansion next",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -84,7 +84,13 @@
     "Fixed shallow cardinal drift and orientation-dependent admission; canonical Trim/Extend precision is checked at boundary conversion",
     "Independent ezdxf signed/major/closing/dormant bulge exchange and SVG/PDF 5 mm signed sagitta controls passed",
     "115 combined source tests passed on macOS/Linux arm64; 79 independent acceptance tests",
-    "Chrome/Firefox curved Properties and macOS/Linux packaged IPC save/reopen passed;11 packaged files match host/Linux/workspace"
+    "Chrome/Firefox curved Properties and macOS/Linux packaged IPC save/reopen passed;11 packaged files match host/Linux/workspace",
+    "M9 line-pair Fillet/Chamfer with explicit retained endpoint/pick, ordered distances, Trim/No Trim and zero-size corners",
+    "Atomic source IDs/layers and join-layer policy verified, including read-only locked operands with writable mixed-layer No Trim destination",
+    "Pending first operand has visible feedback; failed second pick retains it, successful document changes or corner no-ops clear it",
+    "Independent acute/obtuse/translated/small-scale tangency, ezdxf ARC and browser recovery checks passed",
+    "131 combined source tests passed on macOS/Linux arm64;90 independent acceptance tests",
+    "Chrome/Firefox and final macOS/Linux package corner workflows passed;11 packaged application/renderer/license files match"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -97,12 +103,13 @@
     "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending",
     "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
     "Curved polyline creation currently uses numeric Properties or DXF; interactive tangent/angle/radius modes and widths pending",
-    "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient"
+    "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
+    "Fillet/Chamfer currently support nonparallel line pairs; polyline corners, general curves, parallel-line fillets and angle-method chamfers pending"
   ],
   "next": [
-    "Implement line-pair Fillet/Chamfer with explicit retained rays, ordered parameters, Trim/No Trim and atomic geometry/layer/history",
-    "Independently verify tangency, zero-size corners, source retention, locks, output and packaged interactions",
-    "Continue polyline corner editing, remaining 2D workflows, DWG fidelity, exact3D and platform gaps"
+    "Investigate WebKit on isolated Linux with pinned Playwright, separate from unresolved macOS launch failure",
+    "Expand Fillet/Chamfer to polyline corner workflows with explicit short-edge and topology behavior",
+    "Continue remaining 2D workflows, DWG fidelity, exact3D and platform gaps"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -111,5 +118,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "2160eba"
+  "lastCheckpoint": "df1f0a2"
 }

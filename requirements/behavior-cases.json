@@ -1469,6 +1469,76 @@
         "Adjacent corner radius choices must not reverse the remaining source edge",
         "Separately test closed return corner, retained dormant endpoint facts and short-edge handling"
       ]
+    },
+    {
+      "id": "fillet.oblique-tangency",
+      "feature": "edit.fillet-chamfer",
+      "basis": "Analytic half-angle construction, independent of implementation",
+      "inputs": {
+        "intersection": [
+          0,
+          0
+        ],
+        "firstRetainedRay": [
+          1,
+          0
+        ],
+        "radius": 2
+      },
+      "oracle": {
+        "angle60": {
+          "secondRetainedRay": [
+            0.5,
+            0.8660254037844386
+          ],
+          "tangentDistance": 3.4641016151377544,
+          "center": [
+            3.4641016151377544,
+            2
+          ],
+          "firstTangent": [
+            3.4641016151377544,
+            0
+          ],
+          "secondTangent": [
+            1.7320508075688772,
+            3
+          ],
+          "canonicalArc": {
+            "startAngle": 150,
+            "sweepAngle": 120
+          }
+        },
+        "angle120": {
+          "secondRetainedRay": [
+            -0.5,
+            0.8660254037844386
+          ],
+          "tangentDistance": 1.1547005383792517,
+          "center": [
+            1.1547005383792517,
+            2
+          ],
+          "firstTangent": [
+            1.1547005383792517,
+            0
+          ],
+          "secondTangent": [
+            -0.5773502691896258,
+            1
+          ],
+          "canonicalArc": {
+            "startAngle": 210,
+            "sweepAngle": 60
+          }
+        }
+      },
+      "checks": [
+        "Changing source storage direction while mapping retained endpoint preserves geometry",
+        "Central arc sweep is supplementary to the angle between retained rays, not equal to it",
+        "Verify both radius vectors are perpendicular to their source support lines",
+        "Scaled equivalent source geometry preserves normalized results; actual finite-coordinate collapse fails atomically"
+      ]
     }
   ]
 }

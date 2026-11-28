@@ -85,3 +85,21 @@ export function midpoint(a: Point, b: Point): Point {
   };
   return { x: half(a.x, b.x), y: half(a.y, b.y) };
 }
+
+export type SupportingLineIntersection =
+  | Readonly<{ kind: "parallel"; coincident: boolean }>
+  | Readonly<{ kind: "crossing"; first: number; second: number }>;
+
+export function supportingLineIntersection(first: LineFrame, second: LineFrame): SupportingLineIntersection {
+  const arm = difference(second.origin, first.origin);
+  const determinant = cross(first.axis, second.axis);
+  if (determinant === 0) {
+    return { kind: "parallel", coincident: orientation(first.origin, first.end, second.origin) === 0 };
+  }
+  if (Math.abs(determinant) <= roundoff) throw new Error("The near-parallel supporting lines have no reliable intersection at this coordinate precision.");
+  return {
+    kind: "crossing",
+    first: finite(cross(arm, second.axis) / determinant),
+    second: finite(cross(arm, first.axis) / determinant),
+  };
+}

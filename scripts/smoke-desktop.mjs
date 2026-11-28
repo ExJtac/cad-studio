@@ -257,7 +257,43 @@ try {
   })()`);
   assert.match(bulgeResult.arc, / A 20 20 0 0 0 /);
   assert.deepEqual(bulgeResult.vertices.split(String.fromCharCode(10)), ['80, 27 | 1', '90, 27 | -0.25']);
-  console.log('PASS packaged drafting, curved polyline Properties, window selection, pointer Trim and Offset, numeric Extend, undo/redo and sandboxed save bridge.');
+  const corner = await evaluate(`(() => {
+    const input = document.querySelector('#command-input');
+    const submit = text => { input.value = text; input.form.requestSubmit(); };
+    submit('line 50,40 70,40');
+    submit('line 70,40 70,60');
+    const items = [...document.querySelectorAll('[data-kind=line]')].slice(-2);
+    const positions = items.map(item => {
+      const path = item.querySelector('.geometry');
+      const local = path.getPointAtLength(path.getTotalLength() / 2);
+      const screen = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM());
+      return { x: screen.x, y: screen.y };
+    });
+    document.querySelector('[data-testid=tool-fillet]').click();
+    document.querySelector('#fillet-radius').value = '60';
+    return { positions, ids: items.map(item => item.dataset.entityId), arcs: document.querySelectorAll('[data-kind=arc]').length };
+  })()`);
+  await click(corner.positions[0]);
+  assert.equal(await evaluate('document.querySelector("[data-corner-operand=first]").dataset.entityId'), corner.ids[0]);
+  await click(corner.positions[1]);
+  assert.match(await evaluate('document.querySelector("#status").textContent'), /no positive retained line length/);
+  assert.equal(await evaluate('document.querySelector("[data-corner-operand=first]").dataset.entityId'), corner.ids[0]);
+  await evaluate('document.querySelector("#fillet-radius").value = "2"');
+  await click(corner.positions[1]);
+  const fillet = await evaluate(`({
+    message: document.querySelector('#status').textContent,
+    count: document.querySelectorAll('[data-kind=arc]').length,
+    pending: !!document.querySelector('[data-corner-operand=first]'),
+  })`);
+  assert.deepEqual(fillet, { message: 'Fillet applied.', count: corner.arcs + 1, pending: false });
+  const chamfer = await evaluate(`(() => {
+    const input = document.querySelector('#command-input');
+    input.value = 'chamfer ${corner.ids[0]} start ${corner.ids[1]} end 1 1 no-trim';
+    input.form.requestSubmit();
+    return document.querySelector('#status').textContent;
+  })()`);
+  assert.equal(chamfer, 'Chamfer applied.');
+  console.log('PASS packaged drafting, curved polylines, pointer Fillet recovery, numeric Chamfer, Properties, undo/redo and sandboxed save bridge.');
 } finally {
   socket?.close();
   if (child.pid && child.exitCode === null && child.signalCode === null) {

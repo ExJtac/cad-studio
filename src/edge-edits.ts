@@ -1,7 +1,7 @@
 import { normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, includesArcAngle, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
-import { alongAxis, cross, difference, dot, exactDelta, finite, lattice, latticeLength, lineFrame, roundoff, type LineFrame } from "./analytic.ts";
+import { alongAxis, cross, difference, dot, exactDelta, finite, lattice, latticeLength, lineFrame, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
 import { intersectionArc, polylineSegments } from "./polyline.ts";
 
 type Line = Extract<Shape, { kind: "line" }>;
@@ -36,19 +36,14 @@ function overlapCut(first: Interval, second: Interval, label: string): readonly 
 }
 
 function lineLineDistances(target: LineFrame, boundary: LineFrame, span: Interval): readonly number[] {
-  const arm = difference(boundary.origin, target.origin);
-  const det = cross(target.axis, boundary.axis);
-  const perpendicular = finite(cross(arm, target.axis));
-  if (det === 0) {
-    if (perpendicular !== 0) return [];
-    const start = finite(dot(arm, target.axis));
+  const intersection = supportingLineIntersection(target, boundary);
+  if (intersection.kind === "parallel") {
+    if (!intersection.coincident) return [];
+    const start = finite(dot(difference(boundary.origin, target.origin), target.axis));
     const end = finite(start + dot(boundary.axis, target.axis) * boundary.length);
     return overlapCut(span, [Math.min(start, end), Math.max(start, end)], "line segments");
   }
-  if (Math.abs(det) <= roundoff) throw new Error("A near-parallel boundary has no reliable intersection at this coordinate precision.");
-  const distanceOnBoundary = finite(perpendicular / det);
-  if (!onLineDistance(boundary, distanceOnBoundary)) return [];
-  return [finite(cross(arm, boundary.axis) / det)];
+  return onLineDistance(boundary, intersection.second) ? [intersection.first] : [];
 }
 
 function exactLineHalfChord(frame: LineFrame, circle: Circular): number | null {

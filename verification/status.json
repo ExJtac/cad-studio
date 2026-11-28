@@ -339,5 +339,41 @@
       "WebKit launch SIGBUS on macOS 14.2, cause unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m9": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "line-pair geometry and transactions",
+        "evidence": "verification/corner-core.log, verification/m9-regression.log",
+        "details": "11 focused, 90 total independent tests: right-angle and 60°/120° fillets, ordered chamfer distances, scaled cases, measured radii/perpendicularity, no-trim/zero, layer locks, atomic IDs, history and native roundtrip."
+      },
+      {
+        "area": "independent DXF",
+        "evidence": "verification/external-corner.log",
+        "details": "ezdxf reads analytic fillet ARC center, radius and angles."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/corner-browser.log, verification/corner-firefox.log, verification/m9-browser-regression.log",
+        "details": "Chrome/Firefox actual pointer fillet and ordered chamfer; failed second pick retains marker, unrelated deletion clears it. Earlier Chrome M1–M8 workflows pass."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m9-desktop.log",
+        "details": "Actual pointer fillet and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m9-linux-desktop.log, verification/m9-linux-source.log",
+        "details": "Debian 12 arm64 Xvfb: actual packaged pointer fillet and real IPC save/reopen; 90 independent source tests. Root test uses --no-sandbox, OS dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "General curve and polyline-corner fillets, parallel lines and 3D are outside this slice",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "WebKit launch SIGBUS on macOS 14.2, cause unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ]
   }
 }

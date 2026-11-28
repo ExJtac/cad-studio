@@ -13,6 +13,7 @@ import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
 import { straightPolyline } from "./polyline.ts";
+import type { CornerEnd, CornerOperation, CornerPick } from "./line-corner.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number> = {}) => {
@@ -39,6 +40,10 @@ const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const cornerTrim = html<HTMLInputElement>("corner-trim");
+const filletRadius = html<HTMLInputElement>("fillet-radius");
+const chamferFirstDistance = html<HTMLInputElement>("chamfer-first-distance");
+const chamferSecondDistance = html<HTMLInputElement>("chamfer-second-distance");
 const allSnapModes = Object.keys(snapModeLabels) as SnapMode[];
 const enabledSnapModes = new Set(allSnapModes);
 const snapModeInputs = new Map<SnapMode, HTMLInputElement>();
@@ -59,10 +64,14 @@ const toolDefinitions = {
   trim: ["Trim", "I", "M4 18l11-11m-8 2 2 2m3 3 2 2m3-3V6h-6m-5 9 2 2"],
   extend: ["Extend", "E", "M4 12h15m-5-4 4 4-4 4M20 5v14"],
   offset: ["Offset", "F", "M4 16l10-10M9 20l10-10m-2-4h4v4"],
+  fillet: ["Fillet", "G", "M5 19h5a9 9 0 0 0 9-9V5M4 19h1m14-15v1"],
+  chamfer: ["Chamfer", "B", "M5 19h7l7-7V5"],
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
 const isEdgeTool = (value: string): value is "trim" | "extend" => value === "trim" || value === "extend";
+const isCornerTool = (value: string): value is "fillet" | "chamfer" => value === "fillet" || value === "chamfer";
+type CornerOperand = Readonly<{ id: string; pick: CornerPick }>;
 
 const history = new History();
 let savedDocument = history.document;
@@ -71,6 +80,7 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
+let cornerFirst: CornerOperand | undefined;
 let lineRevisions: number[] = [];
 let textAnchor: Point | undefined;
 let cursor: Point | undefined;
@@ -129,6 +139,8 @@ function instructions() {
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
     offset: selected.size === 1 ? "Offset · Enter a distance and click the side for the new geometry." : "Offset · Select one source entity before choosing Offset.",
+    fillet: cornerFirst ? "Fillet · Pick the part of the second line to retain." : "Fillet · Enter a radius and pick the part of the first line to retain.",
+    chamfer: cornerFirst ? "Chamfer · Pick the part of the second line to retain." : "Chamfer · Enter the two distances and pick the part of the first line to retain.",
     pan: "Pan · Drag to move the view.",
   }[tool];
 }
@@ -141,6 +153,7 @@ function clearPointerPreview() {
 
 function resetDraft() {
   points = [];
+  cornerFirst = undefined;
   lineRevisions = [];
   clearPointerPreview();
 }
@@ -150,7 +163,10 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
-  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || tool === "offset";
+  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || tool === "offset";
+  html("corner-settings").hidden = !isCornerTool(tool);
+  html("fillet-settings").hidden = tool !== "fillet";
+  html("chamfer-settings").hidden = tool !== "chamfer";
   html("offset-settings").hidden = tool !== "offset";
   html("dimension-settings").hidden = tool !== "dimension";
   if (tool === "dimension") dimensionHeight.value = defaultCapHeight();
@@ -176,7 +192,12 @@ function appendShape(shape: Shape) {
 
 function execute(command: CadCommand | readonly CadCommand[]): boolean {
   const changed = history.execute(command);
-  if (changed) render();
+  if (changed) {
+    const resetCorner = cornerFirst !== undefined;
+    cornerFirst = undefined;
+    render();
+    if (resetCorner) message(instructions());
+  }
   return changed;
 }
 
@@ -249,7 +270,9 @@ function renderViewport() {
     const layer = layers.get(item.layerId)!;
     const hit = shape.cloneNode(true) as SVGElement;
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
-    shape.setAttribute("class", selected.has(item.id) ? "geometry selected" : "geometry");
+    const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
+    shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner ? " pending-corner" : ""}`);
+    if (pendingCorner) group.dataset.cornerOperand = "first";
     shape.setAttribute("stroke", layer.color);
     shape.style.color = layer.color;
     if (item.kind === "text") group.setAttribute("aria-label", item.text);
@@ -752,6 +775,39 @@ function offsetTarget(targetId: string, distance: number, side: Point) {
   message("Offset created.");
 }
 
+function applyCorner(operation: CornerOperation, first: CornerOperand, second: CornerOperand, trim: boolean) {
+  const facts = { firstId: first.id, secondId: second.id, firstPick: first.pick, secondPick: second.pick, trim, joinId: id("entity") };
+  const changed = history.execute(operation.kind === "fillet"
+    ? { ...facts, type: "fillet", radius: operation.radius }
+    : { ...facts, type: "chamfer", firstDistance: operation.firstDistance, secondDistance: operation.secondDistance });
+  cornerFirst = undefined;
+  if (changed) render();
+  else renderViewport();
+  message(changed ? `${operation.kind === "fillet" ? "Fillet" : "Chamfer"} applied.` : "The corner geometry is unchanged.");
+}
+
+function pickCornerLine(kind: "fillet" | "chamfer", event: PointerEvent, position: Point) {
+  const targetId = entityAt(event);
+  const target = history.document.entities.find(item => item.id === targetId);
+  if (!target || target.kind !== "line") throw new Error("Pick a visible straight line.");
+  const operand: CornerOperand = { id: target.id, pick: { point: position } };
+  if (!cornerFirst) {
+    cornerFirst = operand;
+    renderViewport();
+    message(instructions());
+    return;
+  }
+  const operation: CornerOperation = kind === "fillet" ? { kind, radius: scalar(filletRadius.value.trim()) } :
+    { kind, firstDistance: scalar(chamferFirstDistance.value.trim()), secondDistance: scalar(chamferSecondDistance.value.trim()) };
+  applyCorner(operation, cornerFirst, operand, cornerTrim.checked);
+}
+
+function retainedEndpoint(source: string): CornerEnd {
+  const endpoint = source.toLowerCase();
+  if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the retained start or end endpoint.");
+  return endpoint;
+}
+
 function coordinate(source: string) {
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
@@ -781,6 +837,21 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (isCornerTool(keyword) && tokens.length) {
+    const size = keyword === "fillet" ? 5 : 6;
+    if (tokens.length < size || tokens.length > size + 1 || tokens.some((token, i) => token.quoted && i !== 0 && i !== 2)) {
+      throw new Error(keyword === "fillet" ? "Use fillet id1 start|end id2 start|end radius [trim|no-trim]." :
+        "Use chamfer id1 start|end id2 start|end d1 d2 [trim|no-trim].");
+    }
+    const mode = tokens[size]?.value.toLowerCase() ?? "trim";
+    if (mode !== "trim" && mode !== "no-trim") throw new Error("Choose trim or no-trim.");
+    const first = { id: tokens[0].value, pick: { endpoint: retainedEndpoint(tokens[1].value) } };
+    const second = { id: tokens[2].value, pick: { endpoint: retainedEndpoint(tokens[3].value) } };
+    const operation: CornerOperation = keyword === "fillet" ? { kind: keyword, radius: scalar(tokens[4].value) } :
+      { kind: keyword, firstDistance: scalar(tokens[4].value), secondDistance: scalar(tokens[5].value) };
+    applyCorner(operation, first, second, mode === "trim");
+    return;
+  }
   if (keyword === "offset" && tokens.length) {
     if (tokens.length !== 3 || tokens[1].quoted || tokens[2].quoted) throw new Error("Use offset targetId distance P.");
     offsetTarget(tokens[0].value, scalar(tokens[1].value), resolvePoint(tokens[2].value));
@@ -952,6 +1023,11 @@ canvas.addEventListener("pointerdown", event => {
     run(() => editEdgeFromPointer(operation, event, position));
     return;
   }
+  if (isCornerTool(tool)) {
+    const operation = tool;
+    run(() => pickCornerLine(operation, event, position));
+    return;
+  }
   if (tool === "offset") {
     run(() => {
       if (selected.size !== 1) throw new Error("Select one entity to offset.");
@@ -974,7 +1050,7 @@ canvas.addEventListener("pointermove", event => {
   const rect = canvas.getBoundingClientRect();
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
   moveSelectionDrag(event, raw);
-  if (!panStart && tool !== "select" && tool !== "pan" && tool !== "offset" && !isEdgeTool(tool)) {
+  if (!panStart && tool !== "select" && tool !== "pan" && tool !== "offset" && !isEdgeTool(tool) && !isCornerTool(tool)) {
     cursor = snapped(raw);
     cursorReadout(cursor);
     renderPreview();

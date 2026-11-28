@@ -587,8 +587,8 @@
     {
       "id": "edit.fillet-chamfer",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Construct picked-side 2D tangent fillets/chamfers with explicit Trim/No Trim, zero-size corners and atomic identity/history. Same-layer inputs place new geometry there; otherwise use current layer. General curved input combinations remain distinct coverage.",
       "referenceCommands": [
         {
@@ -602,7 +602,12 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "verification/m9-regression.log",
+        "verification/external-corner.log"
+      ],
+      "implementedScope": "Two nonparallel line entities with explicit retained endpoint or real pointer side; radius fillets and ordered-distance chamfers. Trim/No Trim, zero-size corner/no-op, same-layer/current-layer join policy and atomic identity/history verified. General curved operands, parallel-line fillets, polyline-corner modes and angle-method chamfers remain pending."
     },
     {
       "id": "edit.break-join",
@@ -2173,8 +2178,8 @@
     {
       "id": "edit.chamfer-methods",
       "milestone": "M3",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Chamfers support ordered distance pairs and distance/angle construction; object selection order determines parameter assignment. Zero-distance corner and Trim/No Trim behavior are explicit.",
       "referenceCommands": [
         {
@@ -2183,7 +2188,10 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/m9-regression.log"
+      ],
+      "implementedScope": "Ordered two-distance line-pair chamfers, zero/zero corner and Trim/No Trim. Distance/angle method and polyline/3D modes pending."
     },
     {
       "id": "model.edge-fillets",
@@ -2213,6 +2221,22 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.fillet-parallel",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Round coplanar parallel lines/rays with a tangent semicircle whose radius follows their separation rather than the stored radius. Endpoint/pick placement and XLINE operand restrictions require explicit behavior tests.",
+      "referenceCommands": [
+        {
+          "name": "FILLET",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-64F8B700-23B3-4BD6-8C03-66121AA13E8F.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "supportingReference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-MAC-Core/files/GUID-357499AE-7EF5-4228-8DE9-7FA6A8F11C27.htm",
       "acceptanceEvidence": []
     }
   ],

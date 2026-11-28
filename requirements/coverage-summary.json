@@ -73,7 +73,7 @@
       "sha256": "a2f61c55ccd97c20ef41e526770f7fb1608f5c76ad12bd693c3ebd664688fd9e"
     }
   ],
-  "inventorySha256": "171395d3bcfc252408a6dde74b126406b35a4be31bd7b37518cfec9fc759ae01",
+  "inventorySha256": "b8682eea779be1c14587bbce378d18c2be0fe296f9949afc14d7dd9f2c6972d5",
   "limitations": [
     "Entries overlap across topics, platforms and toolsets",
     "Requirements may cover only part of a command",
