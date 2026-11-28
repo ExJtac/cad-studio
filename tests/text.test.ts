@@ -33,11 +33,11 @@ test("text cap height, baseline, rotation, selection edits and rollback share mo
   const rotated = bounds(history.document.entities)!;
   assert.equal(rotated.minX, -5);
   assert.equal(rotated.maxX, 5);
-  history.execute({ type: "edit-text", id: "label", text: "    H  " });
+  history.execute({ type: "edit-geometry", id: "label", geometry: { ...label, rotation: 90, text: "    H  " } });
   assert.ok(bounds(history.document.entities)!.minY > rotated.minY);
   const beforeFailure = history.document;
   for (const text of ["line\nbreak", "日本語", "مرحبا", "🙂", " "]) {
-    assert.throws(() => history.execute({ type: "edit-text", id: "label", text }), /Text|text/);
+    assert.throws(() => history.execute({ type: "edit-geometry", id: "label", geometry: { ...label, rotation: 90, text } }), /Text|text/);
     assert.equal(history.document, beforeFailure);
   }
   assert.equal(history.undo(), true);
@@ -61,7 +61,7 @@ test("native and DXF retain direct text content while DXF reports unsafe text co
   const withControl = readDxf(source.replace(content, "GAP %%p0.5"));
   assert.equal(withControl.document.entities.length, 0);
   assert.match(withControl.warnings.join(" "), /control sequences/);
-  history.execute({ type: "edit-text", id: "label", text: "GAP %%p0.5" });
+  history.execute({ type: "edit-geometry", id: "label", geometry: { ...label, rotation: 67.5, text: "GAP %%p0.5" } });
   const omitted = writeDxf(history.document);
   assert.doesNotMatch(omitted.source, /GAP/);
   assert.match(omitted.warnings.join(" "), /text was omitted/);

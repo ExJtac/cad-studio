@@ -170,5 +170,37 @@
       "Complete snapping modes and geometry combinations",
       "Physical printer output and general CAD feature parity"
     ]
+  },
+  "m5": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "region semantics and Properties core",
+        "evidence": "verification/m5-regression.log",
+        "details": "49 independent source tests include line/circle/arc tangent and bounding controls, text ink/hole/rotation/scale, dimension fill/gap, closed polyline interior, hidden/locked behavior; six entity property edits, validation, identity, rollback, undo/redo and native roundtrip."
+      },
+      {
+        "area": "browser selection and Properties",
+        "evidence": "verification/region-browser.log, verification/region-firefox.log, verification/properties-browser.log, verification/properties-firefox.log",
+        "details": "Chrome and Firefox: actual drag crossing and Window, Shift toggling, Escape and wheel cancellation, two zooms; six entity UI invalid and valid Apply, precision, undo/redo and save."
+      },
+      {
+        "area": "prior browser regressions",
+        "evidence": "verification/m5-browser-regression.log",
+        "details": "Earlier Chrome M1-M4 workflows rerun on M5 source."
+      },
+      {
+        "area": "packaged macOS",
+        "evidence": "verification/m5-desktop.log",
+        "details": "Actual Window drag and precision Properties Apply, real Electron IPC filesystem save/reopen; OS dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Actual blur and physical pointercancel during marquee; headless tab-switch did not dispatch blur",
+      "Actual OS file dialogs and cancellation",
+      "WebKit launch SIGBUS on macOS 14.2 arm64; cause unresolved",
+      "Windows and Linux runtime",
+      "General CAD parity and production readiness"
+    ]
   }
 }

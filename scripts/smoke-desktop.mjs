@@ -42,7 +42,7 @@ try {
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await once(socket, 'open');
   let sequence = 0;
-  const evaluate = (expression) => new Promise((resolve, reject) => {
+  const call = (method, params) => new Promise((resolve, reject) => {
     const id = ++sequence;
     const timeout = setTimeout(() => {
       socket.removeEventListener('message', receive);
@@ -53,11 +53,19 @@ try {
       if (packet.id !== id) return;
       clearTimeout(timeout);
       socket.removeEventListener('message', receive);
-      if (packet.error || packet.result.exceptionDetails) reject(new Error(JSON.stringify(packet.error ?? packet.result.exceptionDetails)));
-      else resolve(packet.result.result.value);
+      if (packet.error) reject(new Error(JSON.stringify(packet.error)));
+      else resolve(packet.result);
     }
     socket.addEventListener('message', receive);
-    socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true } }));
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  const evaluate = async expression => {
+    const result = await call('Runtime.evaluate', { expression, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+    return result.result.value;
+  };
+  const mouse = (type, position, buttons) => call('Input.dispatchMouseEvent', {
+    type, ...position, buttons, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }),
   });
   for (let attempt = 0; attempt < 80; attempt++) {
     const ready = await evaluate('!!document.querySelector("[data-testid=tool-line]")');
@@ -79,17 +87,27 @@ try {
     };
   })()`);
   assert.deepEqual(result, { count: '1 entity', drawn: true, undone: true, redone: true, secureSave: 'function', exposedRequire: 'undefined' });
+  const arcPosition = await evaluate(`(() => {
+    const input = document.querySelector('#command-input');
+    input.value = 'arc 0,0 10 350 30';
+    input.form.requestSubmit();
+    const path = document.querySelector('[data-kind=arc] .geometry');
+    const local = path.getPointAtLength(path.getTotalLength() / 2);
+    const point = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM());
+    return { x: point.x, y: point.y };
+  })()`);
+  await mouse('mouseMoved', arcPosition, 0);
+  await mouse('mousePressed', arcPosition, 1);
+  await mouse('mouseReleased', arcPosition, 0);
+
   const transforms = await evaluate(`(() => {
     const command = document.querySelector('#command-input');
     const submit = text => {
       command.value = text;
       command.form.requestSubmit();
     };
-    submit('arc 0,0 10 350 30');
     const arc = document.querySelector('[data-kind=arc]');
-    arc.querySelector('.hit-target').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
-    const properties = document.querySelector('#properties');
-    const angle = () => [...properties.querySelectorAll('dt')].find(term => term.textContent === 'Start angle').nextElementSibling.textContent;
+    const angle = () => document.querySelector('#edit-start-angle').value;
     const before = angle();
     submit('rotate 0,0 90');
     const rotated = angle();
@@ -109,7 +127,7 @@ try {
     };
   })()`);
   assert.deepEqual(transforms, {
-    sweptPath: true, before: '350°', rotated: '80°', undone: '350°',
+    sweptPath: true, before: '350', rotated: '80', undone: '350',
     textOutline: true, textContent: 'Panel Ω Я', dimensionLabel: 'Dimension 5', dimensionHitParts: 6,
   });
   const drafting = await evaluate(`(() => {
@@ -135,7 +153,28 @@ try {
     return { before, undone, sequenceActive, finished: lineTool.getAttribute('aria-pressed'), mode: document.querySelector('#snap-mode-summary').textContent };
   })()`);
   assert.deepEqual(drafting, { before: 3, undone: 2, sequenceActive: 'true', finished: 'false', mode: 'Snap modes · 2 enabled' });
-  console.log('PASS packaged macOS window loaded, exact line/arc/text/dimension commands worked, drafting and undo/redo worked, save bridge exposed without renderer Node access.');
+  const selection = await evaluate(`(() => {
+    const input = document.querySelector('#command-input');
+    input.value = 'line 80,35 85,38';
+    input.form.requestSubmit();
+    const geometry = [...document.querySelectorAll('[data-kind=line] .geometry')].at(-1);
+    const box = geometry.getBoundingClientRect();
+    return { from: { x: box.left - 6, y: box.top - 6 }, to: { x: box.right + 6, y: box.bottom + 6 } };
+  })()`);
+  await mouse('mouseMoved', selection.from, 0);
+  await mouse('mousePressed', selection.from, 1);
+  await mouse('mouseMoved', selection.to, 1);
+  assert.equal(await evaluate('document.querySelector("[data-testid=selection-region]").dataset.selectionMode'), 'window');
+  await mouse('mouseReleased', selection.to, 0);
+  const edited = await evaluate(`(() => {
+    const start = document.querySelector('#edit-start');
+    const before = start.value;
+    start.value = '@0,5';
+    start.form.requestSubmit();
+    return { before, after: document.querySelector('#edit-start').value };
+  })()`);
+  assert.deepEqual(edited, { before: '80, 35', after: '80, 40' });
+  console.log('PASS packaged macOS drafting, window selection, numeric Properties, undo/redo and sandboxed save bridge.');
 } finally {
   socket?.close();
   child.kill('SIGTERM');

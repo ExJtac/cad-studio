@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T18:09:07.314926+00:00",
+  "updatedAt": "2026-11-28T18:24:48.341400+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M5 execution slice: model-space window/crossing selection and numeric geometry editing",
+  "currentMilestone": "M6 execution slice: planar Trim/Extend with explicit finite boundaries",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -57,19 +57,26 @@
     "49 combined source tests passed; independent source suite32/32",
     "Chrome158 and Playwright Firefox146 targeted M4 workflows passed",
     "Exact macOS package build/smoke and independent IPC save/reopen passed",
-    "Verified exhausted history message after101 segments/100 undos"
+    "Verified exhausted history message after101 segments/100 undos",
+    "M5 model-space Window/Crossing selection across all current entities",
+    "Numeric Properties for six entity kinds with precise values, atomic validation and no-op history preservation",
+    "69 combined source tests passed; independent source suite49/49",
+    "Chrome158 and Firefox146 M5 selection/Properties workflows passed; prior Chrome workflows passed",
+    "M5 packaged macOS actual drag/edit and real IPC save/reopen passed",
+    "Bezier.js pinned; complete attribution verified identical in browser and packaged renderer",
+    "105 curated capabilities linked to versioned reference inventory"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
     "Reference entries are not reviewed behavior specifications",
     "No AutoCAD reference execution yet",
     "Usage resets cannot be applied by the agents",
-    "WebKit26.0 build2248 failed before app load with SIGBUS on macOS14.2; root cause unresolved"
+    "WebKit26.0 build2248 failed before app load with SIGBUS on macOS14.2; root cause unresolved",
+    "M5 actual window-blur and physical pointercancel gesture behavior unverified; headless tab switching did not produce blur"
   ],
   "next": [
-    "Implement model-space window/crossing selection for existing geometry and annotation primitives",
-    "Add numeric Properties editing for current entity kinds with one validated same-kind transaction",
-    "Verify real drag selection, cancellation, locked/hidden layers and undo/redo",
+    "Implement bounded Standard-style Trim/Extend for lines/arcs and circle trimming using explicit finite boundaries",
+    "Independently test picked intervals, split identities, nearest forward extension, tangency and failure atomicity",
     "Continue remaining 2D workflows, exchange and platform gaps"
   ],
   "resumeInstructions": [
@@ -79,5 +86,5 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "3e94b36"
+  "lastCheckpoint": "ff63188"
 }

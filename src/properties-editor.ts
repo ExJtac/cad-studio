@@ -1,0 +1,134 @@
+import { normalizeAngle } from "./angles.ts";
+import { resolvePoint, resolvePoints, scalar } from "./command-input.ts";
+import { direction } from "./geometry.ts";
+import type { Entity, Point, Shape } from "./cad.ts";
+import { TEXT_LIMIT } from "./typography.ts";
+
+const displayPoint = (point: Point) => `${point.x}, ${point.y}`;
+
+export function createGeometryEditor(item: Entity, locked: boolean, submit: (readGeometry: () => Shape) => void): HTMLFormElement {
+  const form = document.createElement("form");
+  form.className = "geometry-editor";
+  form.dataset.testid = "geometry-editor";
+  const fields = document.createElement("fieldset");
+  fields.disabled = locked;
+  form.append(fields);
+
+  const addField = <T extends HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+    id: string, name: string, control: T, value: string,
+  ) => {
+    const row = document.createElement("div");
+    const label = document.createElement("label");
+    label.textContent = name;
+    control.id = label.htmlFor = `edit-${id}`;
+    control.dataset.testid = control.id;
+    control.value = value;
+    row.append(label, control);
+    fields.append(row);
+    return control;
+  };
+
+  const input = (id: string, label: string, value: string) => {
+    const control = document.createElement("input");
+    control.spellcheck = false;
+    return addField(id, label, control, value);
+  };
+  const point = (id: string, label: string, value: Point) => {
+    const control = input(id, label, displayPoint(value));
+    control.title = "Enter X,Y or distance<angle. Prefix @ to offset this point.";
+    return () => resolvePoint(control.value, value);
+  };
+  const number = (id: string, label: string, value: number) => {
+    const control = input(id, label, String(value));
+    control.inputMode = "decimal";
+    return () => scalar(control.value.trim());
+  };
+
+  let readGeometry: () => Shape;
+  switch (item.kind) {
+    case "line": {
+      const start = point("start", "Start", item.start);
+      const end = point("end", "End", item.end);
+      readGeometry = () => ({ kind: "line", start: start(), end: end() });
+      break;
+    }
+    case "polyline": {
+      const textarea = document.createElement("textarea");
+      textarea.rows = 4;
+      textarea.spellcheck = false;
+      textarea.title = "Enter one vertex per line.";
+      const vertices = addField("vertices", "Vertices, one per line", textarea, item.points.map(displayPoint).join("\n"));
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      const closed = addField("closed", "Closed", checkbox, "");
+      closed.checked = item.closed;
+      readGeometry = () => {
+        const tokens = vertices.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+        return { kind: "polyline", points: resolvePoints(tokens, item.points[0]), closed: closed.checked };
+      };
+      break;
+    }
+    case "circle": {
+      const center = point("center", "Center", item.center);
+      const radius = number("radius", "Radius", item.radius);
+      readGeometry = () => ({ kind: "circle", center: center(), radius: radius() });
+      break;
+    }
+    case "arc": {
+      const center = point("center", "Center", item.center);
+      const radius = number("radius", "Radius", item.radius);
+      const startAngle = number("start-angle", "Start angle (°)", item.startAngle);
+      const sweepAngle = number("sweep-angle", "Sweep (° CCW)", item.sweepAngle);
+      readGeometry = () => ({ kind: "arc", center: center(), radius: radius(), startAngle: normalizeAngle(startAngle()), sweepAngle: sweepAngle() });
+      break;
+    }
+    case "text": {
+      const position = point("position", "Baseline", item.position);
+      const height = number("height", "Cap height", item.height);
+      const rotation = number("rotation", "Rotation (°)", item.rotation);
+      const text = input("text-content", "Text content", item.text);
+      text.maxLength = TEXT_LIMIT;
+      readGeometry = () => ({
+        kind: "text", position: position(), height: height(), rotation: normalizeAngle(rotation()),
+        text: text.value, fontId: item.fontId,
+      });
+      break;
+    }
+    case "dimension": {
+      const select = document.createElement("select");
+      select.append(new Option("Aligned", "aligned"), new Option("Linear", "linear"));
+      const mode = addField("mode", "Mode", select, item.mode);
+      const start = point("start", "First origin", item.start);
+      const end = point("end", "Second origin", item.end);
+      const placement = point("placement", "Placement", item.placement);
+      const textHeight = number("text-height", "Label cap height", item.textHeight);
+      const angleInput = input("angle", "Linear axis (°)", String(item.mode === "linear" ? item.angle : direction(item.start, item.end) % 180));
+      const syncAngle = () => {
+        const aligned = mode.value === "aligned";
+        angleInput.disabled = aligned;
+        angleInput.parentElement!.hidden = aligned;
+      };
+      mode.addEventListener("change", syncAngle);
+      syncAngle();
+      readGeometry = () => {
+        const facts = {
+          kind: "dimension" as const, start: start(), end: end(), placement: placement(),
+          textHeight: textHeight(), fontId: item.fontId,
+        };
+        return mode.value === "aligned" ? { ...facts, mode: "aligned" }
+          : { ...facts, mode: "linear", angle: normalizeAngle(scalar(angleInput.value.trim())) % 180 };
+      };
+      break;
+    }
+  }
+  const button = document.createElement("button");
+  button.type = "submit";
+  button.textContent = "Apply";
+  button.dataset.testid = "apply-geometry-edit";
+  fields.append(button);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!locked) submit(readGeometry);
+  });
+  return form;
+}

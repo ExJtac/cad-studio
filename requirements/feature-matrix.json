@@ -406,8 +406,8 @@
     {
       "id": "edit.selection-regions",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Window/crossing, fence/lasso and selection filters obey geometric inclusion semantics.",
       "referenceCommands": [
         {
@@ -416,7 +416,11 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m5-checkpoint.json"
+      ],
+      "implementedScope": "Window tight containment and Crossing analytic stroke/outline intersection for all six current entity kinds, with Shift toggle, threshold and cancellation. Glyph selection follows ink/hole policy; exact AutoCAD annotation-envelope equivalence unverified. Fence, lasso, polygon and configurable selection policies pending."
     },
     {
       "id": "edit.delete",
@@ -816,9 +820,10 @@
       ],
       "acceptanceEvidence": [
         "verification/status.json",
-        "progress/m3-checkpoint.json"
+        "progress/m3-checkpoint.json",
+        "progress/m5-checkpoint.json"
       ],
-      "implementedScope": "Independent origin points produce aligned/horizontal/vertical dimensions and up-to-10 significant digit labels. Whole-entity transforms retain measurement axis. Native/SVG/PDF carry annotations; DXF omission is explicit. Association, direct origin editing and configurable styles remain pending."
+      "implementedScope": "Aligned/linear independent dimensions with measured labels, whole-entity transforms and editable origins/placement/label height/mode/axis. Nonassociative; other dimension types and styles pending."
     },
     {
       "id": "annotation.dimension-types",
@@ -1776,8 +1781,8 @@
     {
       "id": "properties.geometry",
       "milestone": "M2",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Edit type-specific geometry numerically while retaining identity and enforcing transaction/history rules; mixed selection exposes only meaningful common values.",
       "referenceCommands": [
         {
@@ -1786,7 +1791,11 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "verification/status.json",
+        "progress/m5-checkpoint.json"
+      ],
+      "implementedScope": "Single-entity numeric editing of line/polyline/circle/arc/text/dimension, complete point precision, same-kind/ID/layer preservation and atomic Apply. No-op preserves redo. Mixed selection and common appearance properties pending."
     },
     {
       "id": "properties.match",
@@ -1817,6 +1826,142 @@
         }
       ],
       "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.selection-filters",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Filter selection by entity type and properties; distinguish raw ByLayer values from effective appearance and preserve explicit selection scope.",
+      "referenceCommands": [
+        {
+          "name": "QSELECT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-40893D34-ADBE-406A-8993-9035F2771F1D.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "FILTER",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-61BA6C74-7C01-49D4-AD9F-180E039AA984.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "SELECTSIMILAR",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C160A9C9-1287-4111-8D27-05AFBAA7C29F.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "SELECTSIMILARMODE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B5E03A31-ADA0-4374-B75E-0F3D26F4EB49.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.selection-cycling",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Disambiguate overlapping selectable entities with stable identities, preview and keyboard cycling; platform-specific dialog parity tracked separately.",
+      "referenceCommands": [
+        {
+          "name": "SELECTIONCYCLING",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-08FA6975-49A7-4029-A3F3-ABDA3B2A7122.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.groups",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Persist named/unnamed entity groups, membership and selectable state without converting members into block instances; manipulation preserves group semantics.",
+      "referenceCommands": [
+        {
+          "name": "GROUP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-23E1D601-0814-46A4-BC1D-02162957BF7B.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "UNGROUP",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-8FD85180-69F4-4F4C-8DC1-F072111AF664.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "PICKSTYLE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0F1D2321-E474-48AA-9179-98F17CCCA239.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.selection-policy",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Configurable additive/replacement selection, Previous/Last/All sets, Shift overrides and click/drag input modes with explicit empty-selection behavior.",
+      "referenceCommands": [
+        {
+          "name": "SELECT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "PICKADD",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-47C2A568-30EE-4F07-916F-884CDE25CBCA.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "PICKAUTO",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-7BAAA374-8409-4296-B520-C5355941C836.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "PICKDRAG",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-46CBF4EF-E210-447D-AE6E-793249551640.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "edit.grips",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Direct geometric manipulation with type-specific grip modes, preview, cancellation, numeric entry and one atomic history transaction.",
+      "referenceCommands": [
+        {
+          "name": "GRIPS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-97AD30F3-A1A3-4027-91B7-49008841A447.htm",
+          "lookupStatus": "indexed"
+        },
+        {
+          "name": "GRIPMULTIFUNCTIONAL",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-A88576CB-7CDD-4DC4-819C-EA0F892E72CB.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
+    },
+    {
+      "id": "properties.quick",
+      "milestone": "M3",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Contextual property display and editing with configurable field visibility, while sharing the same authoritative edit contract as Properties.",
+      "referenceCommands": [
+        {
+          "name": "QUICKPROPERTIES",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-D3D5A070-C448-4D23-86EF-F2069B342F26.htm",
+          "lookupStatus": "indexed"
+        }
+      ],
+      "acceptanceEvidence": []
     }
-  ]
+  ],
+  "reviewedAt": "2026-11-28T18:24:48.341400+00:00"
 }

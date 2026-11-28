@@ -43,8 +43,12 @@ export function arcEndpoints(shape: Arc): readonly [Point, Point] {
   return [pointOnCircle(shape.center, shape.radius, shape.startAngle), pointOnCircle(shape.center, shape.radius, arcEndAngle(shape))];
 }
 
+export function includesArcAngle(arc: Arc, angle: number): boolean {
+  return normalizeAngle(angle - arc.startAngle) <= arc.sweepAngle;
+}
+
 function quadrantPositions(shape: Extract<Shape, { kind: "arc" | "circle" }>): readonly Point[] {
-  return quadrants.filter(angle => shape.kind !== "arc" || normalizeAngle(angle - shape.startAngle) <= shape.sweepAngle)
+  return quadrants.filter(angle => shape.kind !== "arc" || includesArcAngle(shape, angle))
     .map(angle => pointOnCircle(shape.center, shape.radius, angle));
 }
 

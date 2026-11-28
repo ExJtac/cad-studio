@@ -4,6 +4,7 @@ CAD Studio uses the following direct dependencies. The package lock pins their v
 
 | Component | Version | License | Use |
 | --- | --- | --- | --- |
+| [Bezier.js](https://github.com/Pomax/bezierjs) | 6.1.4 | MIT | Bézier evaluation and extrema for outline selection |
 | [FontKit](https://github.com/foliojs/fontkit) | 3.0.0 | MIT | Shapes and outlines text in the model |
 | [Noto Sans Regular](https://github.com/notofonts/latin-greek-cyrillic) packaged by [Fontsource](https://fontsource.org/fonts/noto-sans) | 5.3.0 | OFL-1.1 | Embedded Latin, Greek and Cyrillic font subsets |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | Client-side vector PDF output |
@@ -13,3 +14,25 @@ CAD Studio uses the following direct dependencies. The package lock pins their v
 | [Vite](https://github.com/vitejs/vite) | 8.4.0 | MIT | Browser development and build |
 
 The packaged Electron runtime includes its own license and Chromium third-party notices. The browser build and the desktop renderer include the bundled JavaScript dependencies and their licenses in `BUNDLE_LICENSES.md`.
+
+## Bezier.js MIT license
+
+Copyright (c) Pomax
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

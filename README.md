@@ -43,11 +43,15 @@ The Line tool commits each segment as its own entity. Press Enter or enter `fini
 
 Object Snap can combine Endpoint, Midpoint, Center, Quadrant, Insertion and Node. Use the Snap modes panel to enable the modes you need. Midpoint follows the arc sweep or the selected straight segment, including a closed polyline’s return segment. The marker indicates the selected snap mode.
 
+Click geometry to select it. Drag right to select visible entities contained by the Window, or drag left to select visible entities that intersect the Crossing rectangle. Hold Shift to toggle the matching entities in the current selection. Crossing tests model geometry, including the actual ink and holes of outlined text. Zooming, fitting, resizing, switching tools or losing window focus cancels the drag.
+
 Select geometry before entering `copy 10,0`, `move 10,0`, `rotate 0,0 90` or `scale 0,0 2`. `help` lists the implemented command syntax. Angles are degrees counterclockwise. An arc's end angle determines its counterclockwise sweep; use a circle for a full turn.
 
 Text starts at the left end of its baseline. Height is the uppercase cap height in model units. Select a text entity and edit it in Properties or use `textedit "New label"`. The bundled Noto Sans Regular covers supported Latin, Greek and Cyrillic glyphs. The editor rejects unmapped characters and multiline input. SVG/PDF text is stored as vector outlines.
 
-The Dimension tool creates aligned, horizontal and vertical annotations from two extension origins and a dimension-line placement point. The origins are independent of other drawing geometry. Labels show up to 10 significant digits in drawing units, and Properties also shows the unrounded model measurement. Move, copy, rotate and positive uniform scale apply to dimensions as a whole. Direct origin and style editing remain future work.
+The Dimension tool creates aligned, horizontal and vertical annotations from two extension origins and a dimension-line placement point. The origins are independent of other drawing geometry. Labels show up to 10 significant digits in drawing units, and Properties also shows the unrounded model measurement. Move, copy, rotate and positive uniform scale apply to dimensions as a whole. Properties can edit origins, placement, label height, and the mode and axis of a linear dimension.
+
+Select one entity to edit its numeric geometry in Properties, then click Apply. Polyline vertices use one point per line. Point fields accept Cartesian or polar input and use the field's current point as its relative reference. The first vertex of a polyline uses its current value as the reference, and later vertices follow the preceding entered point. Apply preserves the entity's identity and layer. It commits the change in one undo step. A selection or drawing change refreshes Properties and discards unapplied input. Locked layers display read-only geometry.
 
 Native `.cadstudio` files preserve the application's document model. Versions 1 and 2 migrate to version 3 and retain entity identities, units and coordinates. Browser saving is confirmed only after a file handle write completes; fallback downloads remain marked unsaved because download completion cannot be observed. Desktop saving uses a native dialog and atomic file replacement.
 

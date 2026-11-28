@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T17:58:05.468311+00:00",
+  "reviewedAt": "2026-11-28T18:13:29.353771+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -390,6 +390,271 @@
         "Signed polar distance is a directed coordinate vector, not an invalid negative radius",
         "Absolute -5<90 resolves to 0,-5",
         "Negative angular values and signed distances compose without rounding by snapping"
+      ]
+    },
+    {
+      "id": "selection.curve-intersection",
+      "feature": "edit.selection-regions",
+      "basis": "CAD Studio analytic geometry acceptance contract",
+      "checks": [
+        "A circle of radius 10 at 0,0 does not cross the interior box [-1,-1] to [1,1]",
+        "A box tangent at 10,0 intersects the circle; a box separated by a positive gap does not",
+        "A first-quadrant arc does not intersect a box around the circle center or its complementary sweep",
+        "Closed unfilled polyline selection follows its edges; enclosing a selection box does not imply an intersection",
+        "Window containment includes exact boundary contact and rejects a protruding curve extremum even when endpoints are contained",
+        "Selection facts are invariant under viewport zoom and pan"
+      ]
+    },
+    {
+      "id": "selection.annotation-ink",
+      "feature": "edit.selection-regions",
+      "basis": "CAD Studio explicit ink-selection policy; exact AutoCAD text envelope equivalence not established",
+      "checks": [
+        "Text crossing examines transformed glyph curves and filled contours from the same layout used for rendering",
+        "A box entirely inside the hole of O does not intersect its ink; a box inside a thick stroke does",
+        "Leading/trailing whitespace does not create ink selection regions",
+        "Dimension selection includes its lines, filled arrowheads, and derived label outlines",
+        "Quadratic and cubic tangent contacts and repeated roots are handled without polygonal pixel approximation"
+      ]
+    },
+    {
+      "id": "selection.interaction-lifecycle",
+      "feature": "edit.selection-regions",
+      "basis": "CAD Studio pointer interaction contract",
+      "checks": [
+        "Window and Crossing use different visible feedback while dragging",
+        "Small pointer movement preserves click selection rather than creating accidental region selection",
+        "Escape, pointer cancellation and lost capture clear the rubber band without changing the prior selection or document history",
+        "Selection modifiers apply one consistent documented policy for click and regions",
+        "A nonmatching region follows the documented replacement/additive selection policy",
+        "View changes during drag do not silently reinterpret the anchored model coordinates"
+      ]
+    },
+    {
+      "id": "properties.atomic-same-kind-edit",
+      "feature": "properties.geometry",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-DC3674C5-A4C7-4CF6-9148-9B124DF29B78.htm",
+      "scope": "Single selected entity geometry; mixed-selection common property edits remain pending",
+      "checks": [
+        "All six current kinds expose their supported geometric facts: line, polyline, circle, arc, text and dimension",
+        "Apply preserves entity ID, layer and kind",
+        "Source numeric precision survives opening and applying the editor without changes",
+        "A no-op Apply preserves redo and does not create an undo step",
+        "A valid Apply is one reversible transaction; malformed, degenerate, unsupported or nonfinite input preserves document and history",
+        "Locked and hidden entities cannot be modified through the edit command",
+        "Changing dimension origins or axis recomputes its displayed measurement; there is no detached measurement override",
+        "Switching dimension mode removes inapplicable axis fields before validation",
+        "Text source whitespace and Unicode survive numeric property edits",
+        "Native save/reopen preserves applied geometry and identity",
+        "Stale UI drafts cannot silently overwrite newer entity state"
+      ]
+    },
+    {
+      "id": "selection.similar-default",
+      "feature": "edit.selection-filters",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C160A9C9-1287-4111-8D27-05AFBAA7C29F.htm",
+      "checks": [
+        "Default sample matching considers entity type and layer",
+        "Selecting several samples builds a selection set without duplicating identities",
+        "Changing selected match properties changes the predicate explicitly; do not equate visual similarity with metadata equality"
+      ]
+    },
+    {
+      "id": "selection.quick-nested-scope",
+      "feature": "edit.selection-filters",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-40893D34-ADBE-406A-8993-9035F2771F1D.htm",
+      "checks": [
+        "Quick Select filters by type and property within its declared scope",
+        "Do not count or select nested block contents as top-level entities",
+        "A Previous selection reference retains the resulting set for subsequent operations"
+      ]
+    },
+    {
+      "id": "selection.pickadd-empty-result",
+      "feature": "edit.selection-policy",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-47C2A568-30EE-4F07-916F-884CDE25CBCA.htm",
+      "checks": [
+        "Replacement and additive modes have different set semantics",
+        "PICKADD0 and3 differ for empty Shift selection:0 clears previous,3 retains it",
+        "PICKADD2 keeps SELECT results after the command ends",
+        "Selection configuration persists independently from geometry edits"
+      ]
+    },
+    {
+      "id": "selection.groups-not-blocks",
+      "feature": "edit.groups",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-23E1D601-0814-46A4-BC1D-02162957BF7B.htm",
+      "checks": [
+        "A group records existing entity membership and may have a name and description",
+        "Selecting a member selects the group when group selection is enabled",
+        "Move/copy/rotate of a group retains coherent membership semantics",
+        "Ungrouping removes the relationship while preserving member geometry and identities"
+      ]
+    },
+    {
+      "id": "trim.picked-interval",
+      "feature": "edit.trim-extend",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
+      "scope": "Initial planar Standard-style explicit boundaries; Quick deletion and 3D projection are separate pending policies",
+      "inputs": {
+        "targetLine": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "cuttingLines": [
+          [
+            [
+              3,
+              -2
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          [
+            [
+              7,
+              -2
+            ],
+            [
+              7,
+              2
+            ]
+          ]
+        ],
+        "pick": [
+          5,
+          0
+        ]
+      },
+      "oracle": {
+        "remainingIntervals": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        ]
+      },
+      "checks": [
+        "Trim removes the interval containing the picked point, including two-survivor results",
+        "Endpoint contact alone does not invent a removable positive-length interval",
+        "Distinct cutting intersections are ordered along the actual curve, not its bounding box",
+        "Shared transaction controls split identities, source retention and undo",
+        "Standard no-trim failure preserves the entity; Quick mode erase-on-no-trim must be explicit if added",
+        "Locked targets reject before any mutation; visible locked cutting geometry may still supply a boundary if that is the declared policy"
+      ]
+    },
+    {
+      "id": "extend.nearest-forward-boundary",
+      "feature": "edit.trim-extend",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
+      "inputs": {
+        "targetLine": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "boundaryLine": [
+          [
+            7,
+            -2
+          ],
+          [
+            7,
+            2
+          ]
+        ],
+        "endpoint": "end"
+      },
+      "oracle": {
+        "resultLine": [
+          [
+            0,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      },
+      "checks": [
+        "Keep opposite endpoint fixed and choose the nearest valid forward intersection",
+        "Do not shorten the line when the boundary lies behind the selected endpoint",
+        "Boundary extrapolation is a separate option; finite edges remain finite by default",
+        "Circular arc extension follows the analytic circle and preserves a valid sweep",
+        "No intersection or ambiguous coincident geometry returns an actionable reason without history changes"
+      ]
+    },
+    {
+      "id": "offset.analytic-distance",
+      "feature": "edit.offset",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C0E4246D-C420-42BD-A6FC-8B1852EFD005.htm",
+      "inputs": {
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "distance": 2,
+        "sidePoint": [
+          5,
+          5
+        ]
+      },
+      "oracle": {
+        "offsetLine": [
+          [
+            0,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ]
+      },
+      "checks": [
+        "Line offset preserves direction and perpendicular distance",
+        "Circle/arc offsets preserve center and change radius according to selected side",
+        "Reject radius collapse rather than silently changing topology",
+        "New entity identity and current/source layer policy are explicit",
+        "Source erase option and offset creation are one transaction",
+        "Through-point and repeated-offset workflows are separately tested",
+        "Polyline corners, loops, split results and gap options remain separate coverage"
       ]
     }
   ]

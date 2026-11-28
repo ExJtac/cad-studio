@@ -2,12 +2,12 @@
 *{box-sizing:border-box}
 body{margin:0;display:grid;grid-template-rows:58px minmax(0,1fr) 29px;height:100dvh;min-width:540px;overflow:hidden}
 [hidden]{display:none!important}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button,select{border:1px solid var(--edge);border-radius:6px;background:#1e2a2c;padding:6px 10px;cursor:pointer}
 button:hover:not(:disabled),select:hover{background:#2b3b3d;border-color:#42585a}
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input:not([type=checkbox]){border:1px solid var(--edge);background:#11191a;border-radius:5px;padding:6px 8px;min-width:0}
+input:not([type=checkbox]),textarea{border:1px solid var(--edge);background:#11191a;border-radius:5px;padding:6px 8px;min-width:0}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
 .topbar{display:flex;align-items:center;gap:23px;background:#182224;border-bottom:1px solid var(--edge);padding:0 15px}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);font-size:18px;white-space:nowrap;letter-spacing:-.5px}
@@ -96,8 +96,12 @@ dialog p{color:var(--muted);font-size:12px}
 .hit-target[data-filled],.hit-target [data-filled]{fill:transparent;pointer-events:visiblePainted}
 #dimension-settings{border-top:1px solid var(--edge);margin-top:4px;padding-top:4px}
 #dimension-settings select,#dimension-settings input{width:100px;padding:3px 5px}
-.text-editor{display:grid;gap:5px;margin-top:10px}
-.text-editor button{justify-self:start}
+.geometry-editor{margin-top:10px}
+.geometry-editor fieldset{min-width:0;border:0;margin:0;padding:0;display:grid;gap:7px}
+.geometry-editor fieldset>div{display:grid;gap:3px}
+.geometry-editor textarea{resize:vertical}
+.geometry-editor button{justify-self:start}
+.geometry-editor fieldset:disabled{opacity:.6}
 .dialog-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:center}
 .dialog-fields label{font-size:12px;color:var(--muted)}
 #text-error:not(:empty){font-size:12px;color:#ffc397;margin-bottom:9px}
@@ -109,3 +113,7 @@ dialog p{color:var(--muted);font-size:12px}
 #snap-mode-options input{width:13px;height:13px;margin:2px}
 .snap-mode-actions{display:flex;gap:4px;margin-top:6px}
 .snap-mode-actions button{font-size:11px;padding:2px 6px}
+
+.selection-region{stroke-width:1;pointer-events:none}
+.selection-region.window{stroke:#82b6f7;fill:#568ad22b}
+.selection-region.crossing{stroke:#8be6bc;fill:#69be8327;stroke-dasharray:5 3}

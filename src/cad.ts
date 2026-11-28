@@ -32,7 +32,7 @@ export type CadCommand =
   | { type: "copy"; copies: readonly { id: string; newId: string }[]; delta: Point }
   | { type: "rotate"; ids: readonly string[]; base: Point; angle: number }
   | { type: "scale"; ids: readonly string[]; base: Point; factor: number }
-  | { type: "edit-text"; id: string; text: string }
+  | { type: "edit-geometry"; id: string; geometry: Shape }
   | { type: "put-layer"; layer: Layer }
   | { type: "activate-layer"; id: string }
   | { type: "set-units"; units: Unit }
@@ -276,11 +276,12 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     case "add":
       requireEditable(command.entity.layerId);
       return { ...document, entities: [...document.entities, command.entity] };
-    case "edit-text": {
+    case "edit-geometry": {
       const item = editableEntities(new Set([command.id])).get(command.id)!;
-      if (item.kind !== "text") throw new Error("Select one text entity to edit.");
-      if (item.text === command.text) return document;
-      return { ...document, entities: document.entities.map(candidate => candidate === item ? { ...item, text: command.text } : candidate) };
+      if (command.geometry.kind !== item.kind) throw new Error("Properties editing preserves the entity type.");
+      const updated = entity({ ...command.geometry, id: item.id, layerId: item.layerId }, document.version);
+      if (JSON.stringify(item) === JSON.stringify(updated)) return document;
+      return { ...document, entities: document.entities.map(candidate => candidate === item ? updated : candidate) };
     }
     case "copy": {
       if (!command.copies.length) return document;

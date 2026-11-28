@@ -9,6 +9,8 @@ import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
 import { dimensionFromPoints, dimensionLayout, type DimensionOrientation } from "./dimensions.ts";
+import { createGeometryEditor } from "./properties-editor.ts";
+import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 
 const html = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number> = {}) => {
@@ -71,6 +73,11 @@ let height = 0;
 let scale = 4;
 let center: Point = { x: 15, y: 12 };
 let panStart: { pointer: number; x: number; y: number; center: Point } | undefined;
+let selectionDrag: {
+  pointer: number; startX: number; startY: number; anchor: Point; position: Point;
+  mode: RegionSelectionMode; moved: boolean; toggle: boolean; hitId?: string;
+} | undefined;
+const selectionThreshold = 5;
 let spaceHeld = false;
 let gridSpacing = 10;
 let nextId = 1;
@@ -97,7 +104,7 @@ function run(action: () => void) {
 function instructions() {
   const count = points.length;
   return {
-    select: "Select geometry. Shift-click to add to the selection. Scroll to zoom. Middle-drag to pan.",
+    select: "Click to select. Drag right for Window or left for Crossing. Hold Shift to toggle matches.",
     line: count > 1 ? `Line · ${count - 1} ${count === 2 ? "segment" : "segments"}. Add a point, press Enter to finish, or use “undo”${count > 2 ? " or “close”" : ""}.`
       : count ? "Line · Specify the first endpoint." : "Line · Specify start point.",
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
@@ -129,6 +136,7 @@ function resetDraft() {
 }
 
 function setTool(next: Tool, announce = true) {
+  cancelSelectionDrag();
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
@@ -260,6 +268,7 @@ function renderViewport() {
   html("zoom-readout").textContent = `${zoom >= 1 && zoom < 1e6 ? Math.round(zoom) : zoom.toExponential(1)}%`;
   html("empty").hidden = history.document.entities.length !== 0 || tool !== "select";
   renderPreview();
+  renderSelectionRegion();
 }
 
 function renderPreview() {
@@ -344,32 +353,13 @@ function renderProperties() {
   const item = items[0];
   const layer = history.document.layers.find(entry => entry.id === item.layerId)!;
   const pairs = new Map<string, string>([["Type", item.kind], ["Layer", layer.name]]);
-  if (item.kind === "circle" || item.kind === "arc") {
-    pairs.set("Center", formatPoint(item.center));
-    pairs.set("Radius", String(item.radius));
-    if (item.kind === "arc") {
-      pairs.set("Start angle", `${item.startAngle}°`);
-      pairs.set("Sweep", `${item.sweepAngle}°`);
-    }
-  } else if (item.kind === "text") {
-    pairs.set("Baseline", formatPoint(item.position));
-    pairs.set("Cap height", String(item.height));
-    pairs.set("Rotation", `${item.rotation}°`);
-    pairs.set("Font", "Noto Sans Regular");
-  } else if (item.kind === "dimension") {
+  if (item.kind === "text" || item.kind === "dimension") pairs.set("Font", "Noto Sans Regular");
+  if (item.kind === "dimension") {
     const dimension = dimensionLayout(item);
-    pairs.set("Mode", item.mode === "aligned" ? "Aligned" : item.angle === 0 ? "Horizontal" : item.angle === 90 ? "Vertical" : `Linear ${item.angle}°`);
-    pairs.set("First origin", formatPoint(item.start));
-    pairs.set("Second origin", formatPoint(item.end));
-    pairs.set("Placement", formatPoint(item.placement));
     pairs.set("Measurement", `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
   } else if (item.kind === "polyline") {
-    pairs.set("Vertices", String(item.points.length));
-    pairs.set("Closed", item.closed ? "Yes" : "No");
-  } else {
-    pairs.set("Start", formatPoint(item.start));
-    pairs.set("End", formatPoint(item.end));
+    pairs.set("Vertex count", String(item.points.length));
   }
   const list = document.createElement("dl");
   for (const [label, value] of pairs) {
@@ -386,32 +376,11 @@ function renderProperties() {
     note.textContent = "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
     properties.append(note);
   }
-  if (item.kind === "text") {
-    const form = document.createElement("form");
-    form.className = "text-editor";
-    const label = document.createElement("label");
-    label.htmlFor = "edit-text-content";
-    label.textContent = "Text content";
-    const input = document.createElement("input");
-    input.id = "edit-text-content";
-    input.dataset.testid = "edit-text-content";
-    input.value = item.text;
-    input.maxLength = TEXT_LIMIT;
-    input.disabled = layer.locked;
-    const submit = document.createElement("button");
-    submit.textContent = "Apply text";
-    submit.dataset.testid = "apply-text-edit";
-    submit.disabled = layer.locked;
-    form.append(label, input, submit);
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      run(() => {
-        editText(input.value);
-        html<HTMLInputElement>("edit-text-content").focus();
-      });
-    });
-    properties.append(form);
-  }
+  properties.append(createGeometryEditor(item, layer.locked, read => run(() => {
+    applyGeometry(item, read());
+    properties.querySelector<HTMLButtonElement>("[data-testid=apply-geometry-edit]")?.focus();
+  })));
+
 }
 
 function updateSelection() {
@@ -437,6 +406,7 @@ function render() {
 }
 
 function fit() {
+  cancelSelectionDrag();
   const view = fittedView(history.document);
   center = view.center;
   scale = view.scale;
@@ -456,6 +426,7 @@ function fittedView(drawing: CadDocument) {
 }
 
 function zoom(factor: number, x = width / 2, y = height / 2) {
+  cancelSelectionDrag();
   const anchor = toModel(x, y);
   const next = Math.max(Math.min(scale, 1e-304), Math.min(1e8, scale * factor));
   const target = { x: anchor.x - (x - width / 2) / next, y: anchor.y + (y - height / 2) / next };
@@ -493,15 +464,76 @@ function cursorReadout(position: Point) {
   html("snap-readout").textContent = snapMarker ? ` · ${snapModeLabels[snapMarker.mode]}` : "";
 }
 
-function selectAt(event: PointerEvent) {
-  const target = (event.target as Element).closest<SVGElement>("[data-entity-id]")?.dataset.entityId;
-  if (!event.shiftKey) selected.clear();
-  if (target) {
-    if (selected.has(target)) selected.delete(target);
-    else selected.add(target);
+function applySelection(ids: readonly string[], toggle: boolean) {
+  if (!toggle) selected.clear();
+  for (const id of ids) {
+    if (toggle && selected.has(id)) selected.delete(id);
+    else selected.add(id);
   }
   updateSelection();
-  message(instructions());
+}
+
+function renderSelectionRegion() {
+  const overlay = document.querySelector("#selection-overlay")!;
+  const gesture = selectionDrag;
+  if (!gesture?.moved) {
+    overlay.replaceChildren();
+    return;
+  }
+  const a = toScreen(gesture.anchor);
+  const b = toScreen(gesture.position);
+  const width = Math.abs(a.x - b.x);
+  const height = Math.abs(a.y - b.y);
+  if (![a.x, a.y, width, height].every(Number.isFinite)) {
+    overlay.replaceChildren();
+    return;
+  }
+  overlay.replaceChildren(svg("rect", {
+    x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width, height,
+    class: `selection-region ${gesture.mode}`, "data-testid": "selection-region", "data-selection-mode": gesture.mode,
+  }));
+}
+
+function beginSelectionDrag(event: PointerEvent, position: Point) {
+  selectionDrag = {
+    pointer: event.pointerId, startX: event.clientX, startY: event.clientY, anchor: position, position,
+    mode: "window", moved: false, toggle: event.shiftKey,
+    hitId: (event.target as Element).closest<SVGElement>("[data-entity-id]")?.dataset.entityId,
+  };
+  canvas.setPointerCapture(event.pointerId);
+}
+
+function moveSelectionDrag(event: PointerEvent, position: Point) {
+  if (selectionDrag?.pointer !== event.pointerId) return;
+  const dx = event.clientX - selectionDrag.startX;
+  const dy = event.clientY - selectionDrag.startY;
+  selectionDrag.moved ||= Math.hypot(dx, dy) >= selectionThreshold;
+  selectionDrag.position = position;
+  selectionDrag.mode = dx < 0 ? "crossing" : "window";
+  renderSelectionRegion();
+}
+
+function cancelSelectionDrag() {
+  const gesture = selectionDrag;
+  selectionDrag = undefined;
+  if (gesture && canvas.hasPointerCapture(gesture.pointer)) canvas.releasePointerCapture(gesture.pointer);
+  renderSelectionRegion();
+}
+
+function finishSelectionDrag(event: PointerEvent) {
+  if (selectionDrag?.pointer !== event.pointerId || event.button !== 0) return;
+  const rect = canvas.getBoundingClientRect();
+  moveSelectionDrag(event, toModel(event.clientX - rect.x, event.clientY - rect.y));
+  const gesture = selectionDrag;
+  cancelSelectionDrag();
+  if (gesture.moved) {
+    const ids = selectInRegion(history.document, gesture.anchor, gesture.position, gesture.mode);
+    applySelection(ids, gesture.toggle);
+    message(`${gesture.mode === "window" ? "Window" : "Crossing"} · ${selected.size} selected.`);
+  } else {
+    applySelection(gesture.hitId ? [gesture.hitId] : [], gesture.toggle);
+    message(instructions());
+  }
 }
 
 function finishLine(closed: boolean) {
@@ -657,11 +689,16 @@ function createText(position: Point, height: number, rotation: number, content: 
   message("Text created.");
 }
 
+function applyGeometry(item: Entity, geometry: Shape, label = "Geometry") {
+  if (!selected.has(item.id) || !history.document.entities.includes(item)) throw new Error("The selection changed. Edit the current Properties fields.");
+  const changed = execute({ type: "edit-geometry", id: item.id, geometry });
+  message(changed ? `${label} updated.` : `${label} is unchanged.`);
+}
+
 function editText(content: string) {
-  if (selected.size !== 1) throw new Error("Select one text entity to edit.");
-  const [id] = selected;
-  const changed = execute({ type: "edit-text", id, text: content });
-  message(changed ? "Text updated." : "Text is unchanged.");
+  const item = selected.size === 1 ? history.document.entities.find(candidate => selected.has(candidate.id)) : undefined;
+  if (!item || item.kind !== "text") throw new Error("Select one text entity to edit.");
+  applyGeometry(item, { ...item, text: content }, "Text");
 }
 
 function coordinate(source: string) {
@@ -824,6 +861,7 @@ canvas.addEventListener("wheel", event => {
 }, { passive: false });
 
 canvas.addEventListener("pointerdown", event => {
+  if (selectionDrag || panStart) return;
   if (event.button === 1 || (event.button === 0 && (tool === "pan" || spaceHeld))) {
     event.preventDefault();
     panStart = { pointer: event.pointerId, x: event.clientX, y: event.clientY, center };
@@ -833,9 +871,13 @@ canvas.addEventListener("pointerdown", event => {
   }
   if (event.button !== 0) return;
   canvas.focus({ preventScroll: true });
-  if (tool === "select") { selectAt(event); return; }
   const rect = canvas.getBoundingClientRect();
-  run(() => pointInput(snapped(toModel(event.clientX - rect.x, event.clientY - rect.y))));
+  const position = toModel(event.clientX - rect.x, event.clientY - rect.y);
+  if (tool === "select") {
+    beginSelectionDrag(event, position);
+    return;
+  }
+  run(() => pointInput(snapped(position)));
 });
 
 canvas.addEventListener("pointermove", event => {
@@ -849,6 +891,7 @@ canvas.addEventListener("pointermove", event => {
   }
   const rect = canvas.getBoundingClientRect();
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
+  moveSelectionDrag(event, raw);
   if (!panStart && tool !== "select" && tool !== "pan") {
     cursor = snapped(raw);
     cursorReadout(cursor);
@@ -864,8 +907,13 @@ function stopPan(event: PointerEvent) {
   panStart = undefined;
   canvas.classList.remove("panning");
 }
-canvas.addEventListener("lostpointercapture", stopPan);
-canvas.addEventListener("pointercancel", stopPan);
+canvas.addEventListener("pointerup", event => run(() => finishSelectionDrag(event)));
+function cancelGesture(event: PointerEvent) {
+  stopPan(event);
+  if (selectionDrag?.pointer === event.pointerId) cancelSelectionDrag();
+}
+canvas.addEventListener("lostpointercapture", cancelGesture);
+canvas.addEventListener("pointercancel", cancelGesture);
 function clearSnapPreview() {
   clearPointerPreview();
   renderPreview();
@@ -912,6 +960,8 @@ canvas.addEventListener("contextmenu", event => {
 });
 
 const resize = new ResizeObserver(([entry]) => {
+  if (width === entry.contentRect.width && height === entry.contentRect.height) return;
+  cancelSelectionDrag();
   width = entry.contentRect.width;
   height = entry.contentRect.height;
   renderViewport();
@@ -1154,7 +1204,10 @@ window.addEventListener("keydown", event => {
   }
 });
 window.addEventListener("keyup", event => { if (event.code === "Space") spaceHeld = false; });
-window.addEventListener("blur", () => { spaceHeld = false; });
+window.addEventListener("blur", () => {
+  spaceHeld = false;
+  cancelSelectionDrag();
+});
 window.addEventListener("beforeunload", event => {
   if (history.document === savedDocument) return;
   event.preventDefault();
