@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T22:29:38.920610+00:00",
+  "updatedAt": "2026-11-28T22:31:46.790335+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M21b source checkpoint: browser/macOS verified; Linux runtime gate pending",
+  "currentMilestone": "M22 contract design: circle radius and diameter dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -188,9 +188,9 @@
     "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only."
   ],
   "next": [
-    "Preserve M21b source checkpoint and pending Linux execution gate without full readiness claim",
-    "Continue next bounded CAD feature contract and implementation on working host/browser/macOS",
-    "Retry Linux gates only after healthy isolated runtime/resources are available"
+    "Review Sol M22 native/layout contract and begin implementation with independent Terra acceptance",
+    "Retain M21b Linux/WebKit/package execution gate as unverified until healthy runtime resources exist",
+    "Continue complete feature inventory without claiming AutoCAD parity"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -199,8 +199,27 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "8ed4a95",
+  "lastCheckpoint": "4a58c73",
   "activeSlice": {
+    "id": "M22",
+    "sourceStatus": "contract_design",
+    "proposedScope": [
+      "Independent circle-source radius/diameter dimensions with shared measurement and layout owner",
+      "Pointer source selection and placement, numeric command, Properties, nativev10, transforms/Mirror/nestedblocks, SVG/PDF",
+      "Preserve genuinev1\u2013v9migration and immutableDWGreport; no source-associativityclaim"
+    ],
+    "pendingReview": [
+      "Native variant representation and declared arrow/leader/text placement policy",
+      "Actual font diameter-symbol support and projection/precision rules",
+      "Independent acceptance cases before source freeze"
+    ],
+    "deferred": [
+      "Arc/polyline source dimensions",
+      "Associativity, fullDIMSTYLE, fit/text overrides",
+      "DXF/DWG dimension support"
+    ]
+  },
+  "previousSlice": {
     "id": "M21b",
     "sourceStatus": "reviewed_browser_and_macos_verified_linux_pending",
     "contract": [
