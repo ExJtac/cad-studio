@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M26",
-  "updatedAt": "2026-11-28T23:51:00.427326+00:00",
+  "updatedAt": "2026-11-28T23:52:15.526683+00:00",
   "status": "implementation_and_review_in_progress",
   "baselineCheckpoint": "906fe89",
   "contractCommit": "f656bee",
@@ -20,25 +20,40 @@
     },
     {
       "id": "diagonal-auto-tie",
-      "status": "fix_implemented_verification_pending",
+      "status": "fix_targeted_controls_passed_full_regression_pending",
       "rootCause": "Independent sin/cos rounding at an exact45degree datum makes a mathematical Auto tie unequal.",
       "fix": "Shared angleComponents provides equal signed Math.SQRT1_2 values at exact45/135/225/315 headings; strict off-tie comparison retained. No broadepsilon.",
-      "pending": "Exactties, distinguishable off-ties and all shared angle consumers."
+      "pending": "Complete shared-angle regression and actual UI Auto controls.",
+      "evidence": [
+        "verification/programmer/m26-spacing-diagonal-review.log"
+      ]
     },
     {
       "id": "ordinate-block-correspondence",
-      "status": "fix_implemented_verification_pending",
+      "status": "fix_targeted_controls_passed_full_regression_pending",
       "rootCause": "Only datum origin entered shared block projection correspondence; derived world feature/leader could collapse onto another member despite valid isolated annotation.",
       "reproduction": "Datum0, featurelocal(1,1e10), leaderlocal(1,2e10), capheight1e10 with a line x0 at same Y stations; insertion(1e16,0) previously collapsed source nodes onto line.",
       "fix": "Register both derived source anchors with existing project callback and compare resulting placement.",
-      "pending": "Near-origin and representable4unit controls, nested placement and actual rendered correspondence."
+      "pending": "Final nested/source suite and source hold.",
+      "evidence": [
+        "verification/programmer/m26-spacing-diagonal-review.log",
+        "verification/m26-block-spacing.log"
+      ]
     },
     {
       "id": "ordinate-point-draft-revision",
-      "status": "fix_in_progress",
+      "status": "shared_dimension_point_draft_fix_in_progress",
       "rootCause": "Ordinate four-point workflow reused points[] without a revision owner; existing render invalidates only curve/line angular picks and Break.",
-      "requiredFix": "Invalidate affected point drafts after successful unrelated edits while preserving failed-input retry and established line-sequence Undo.",
+      "requiredFix": "Share revision ownership among ordinate, angular-point and linear/aligned dimension point drafts. Preserve continuous line Undo owner and failed-input retry.",
       "pending": "Actual browser unrelated edit after first datum/source picks, invalidinput retry, mode andOpen cleanup."
+    },
+    {
+      "id": "auto-rounded-displacement",
+      "status": "fix_in_progress",
+      "rootCause": "Floating subtraction rounds an exact authored deltaY1e16+1 down to1e16, creating a false tie with deltaX1e16.",
+      "reproduction": "Datum cardinal, localFeature(0,-1),localLeader(1e16,1e16),capheight1e10 incorrectly selected Y.",
+      "requiredFix": "Compare exact dyadic authored component differences at Auto resolution boundary. Stored explicit axis and display layout stay distinct.",
+      "pending": "Negative/zero/positive1 controls and full source suite."
     }
   ],
   "validationSoFar": {
@@ -49,7 +64,11 @@
       "verification/m26-ordinate-svg.log",
       "verification/m26-ordinate-pdf.log"
     ],
-    "note": "Source remains mutable; these are targeted intermediate results, not a release gate."
+    "note": "Source remains mutable; these are targeted intermediate results, not a release gate.",
+    "visualReview": {
+      "path": "verification/coordinator/m26-ordinate-preview.png",
+      "scope": "Coordinator inspected rendered PDF: three-segment jog with readable vertical5 label, no direct chord or arrowhead."
+    }
   },
   "environment": {
     "disk": "Host fluctuated from2.7GiB to write failure and recovered naturally. No cleanup performed; preserved existing releases, CAD devserver, other apps and shared VM.",
