@@ -1,0 +1,24 @@
+{
+  "commit": "a8f182c481137408f413fed77194ef3e1d40c193",
+  "fixtures": [
+    {
+      "filename": "Ellipse.dwg",
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Ellipse.dwg",
+      "sha256": "ac3d8be420fb4c9d3920bcc8056bebb15257ef6446ce6f973400dc7b3572bd0e",
+      "bytes": 75392
+    },
+    {
+      "filename": "Ellipse.dxf",
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/Ellipse.dxf",
+      "sha256": "79cac0a209db9101111260e9102288147d7c5b61bc0f341622063a4c25ed4f39",
+      "bytes": 271875
+    },
+    {
+      "filename": "block_acad2027.dwg",
+      "source": "https://raw.githubusercontent.com/LibreDWG/libredwg/a8f182c481137408f413fed77194ef3e1d40c193/test/test-data/2007/block_acad2027.dwg",
+      "sha256": "a72279feff102a21550c9cca9179cd743aa3907eeba3cea746a4aba0a9b9bafe",
+      "bytes": 32704
+    }
+  ],
+  "scope": "Additional upstream ellipse pair and block fixture for raw object and conversion coverage inspection; producer provenance beyond upstream association unverified"
+}
