@@ -15,7 +15,7 @@ import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
-import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, dimensionFromPoints, dimensionLayout, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
+import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, dimensionFromPoints, dimensionLayout, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -54,6 +54,7 @@ const textHeight = html<HTMLInputElement>("text-height");
 const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
+const ordinateAxis = html<HTMLSelectElement>("ordinate-axis");
 const dimensionArcExtension = html<HTMLInputElement>("dimension-arc-extension");
 const dimensionArcGap = html<HTMLInputElement>("dimension-arc-gap");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
@@ -117,6 +118,7 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
+let dimensionPointDraftRevision: number | undefined;
 type CurvedDimensionPick = Readonly<{ id: string; source: RadialSource; center: Point }>;
 let curveDimensionDraft: (CurvedDimensionPick & {revision:number}) | undefined;
 type PickedLine = Readonly<{id:string;index?:number;segment:AngularLinePair["first"]}>;
@@ -199,7 +201,10 @@ function instructions() {
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
     text: "Text · Specify the left end of the baseline.",
-    dimension: dimensionMode.value === "angular-points" ? [
+    dimension: dimensionMode.value === "ordinate" ? [
+      "Ordinate · Specify the datum origin.","Ordinate · Specify a point along datum +X.",
+      "Ordinate · Specify the feature point.","Ordinate · Specify the leader endpoint.",
+    ][count] : dimensionMode.value === "angular-points" ? [
       "Angular · Specify the vertex.","Angular · Specify the first ray point.","Angular · Specify the second ray point.",
       "Angular · Specify the arc radius and sector with an interior point.",
     ][count] : dimensionMode.value === "angular-circle"
@@ -246,6 +251,7 @@ function clearPointerPreview() {
 
 function resetDraft() {
   points = [];
+  dimensionPointDraftRevision = undefined;
   curveDimensionDraft = undefined;
   angularPickDraft = undefined;
   cornerFirst = undefined;
@@ -473,7 +479,21 @@ function renderPreview() {
   const anchor = tool === "dimension" ? radial?.center ?? angularPickAnchor() : undefined;
   if (anchor && cursor && !samePoint(anchor,cursor)) draft = {kind:"line",start:anchor,end:cursor};
   html("dimension-arc-settings").hidden = !radialMode() || !radial || radial.source.kind === "circle";
+  html("dimension-ordinate-settings").hidden = tool !== "dimension" || dimensionMode.value !== "ordinate";
   preview.replaceChildren();
+  if (tool === "dimension" && dimensionMode.value === "ordinate" && first) {
+    const [,xAxis,feature] = points;
+    if (xAxis) {
+      const datumHeading = geometry({kind:"line",start:first,end:xAxis});
+      if (datumHeading) {
+        datumHeading.setAttribute("class","preview-geometry");
+        datumHeading.setAttribute("data-testid","ordinate-datum-preview");
+        preview.append(datumHeading);
+      }
+    }
+    const anchor = feature ?? (!xAxis ? first : undefined);
+    if (anchor && cursor && !samePoint(anchor,cursor)) draft = {kind:"line",start:anchor,end:cursor};
+  }
   if (tool === "dimension" && dimensionMode.value === "angular-points" && first) {
     for (const endpoint of points.slice(1)) {
       const ray = geometry({kind:"line",start:first,end:endpoint});
@@ -598,6 +618,11 @@ function renderProperties() {
     const dimension = dimensionLayout(item);
     pairs.set("Measurement", dimension.measurementUnit === "degrees" ? `${dimension.measurement}°` : `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
+    if (item.mode === "ordinate" && dimension.kind === "ordinate") {
+      pairs.set("Signed ordinate",`${dimension.localFeature[item.axis]} ${history.document.units}`);
+      pairs.set("World feature",formatPoint(dimension.leader[0]));
+      pairs.set("World leader endpoint",formatPoint(dimension.leader.at(-1)!));
+    }
     if ("source" in item) {
       const labels = {points:"Three points","polyline-arc":"Curved polyline segment",arc:"Arc",circle:"Circle",
         "circle-angle":"Circle rim and second endpoint","line-pair":"Two straight segments"};
@@ -632,7 +657,7 @@ function renderProperties() {
   if (item.kind === "dimension") {
     const note = document.createElement("p");
     note.className = "drafting-note";
-    note.textContent = item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
+    note.textContent = item.mode === "ordinate" ? "This ordinate measures a feature coordinate in its own datum frame. The label displays its absolute value." : item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
       ? "This dimension stores an independent copy of the source curve."
       : "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
     properties.append(note);
@@ -678,6 +703,12 @@ function render() {
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
+  const staleDimensionPoints = dimensionPointDraftRevision !== undefined && dimensionPointDraftRevision !== history.revision;
+  if (staleDimensionPoints) {
+    points = [];
+    dimensionPointDraftRevision = undefined;
+    updateCoordinatePlaceholder();
+  }
   const staleAngularPick = angularPickDraft !== undefined && angularPickDraft.revision !== history.revision;
   if (staleAngularPick) angularPickDraft = undefined;
   if (staleDimensionCurve) curveDimensionDraft = undefined;
@@ -692,7 +723,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick) && tool === "dimension")) message(instructions());
+  if ((staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -950,6 +981,11 @@ function addAngularDimension(source: AngularSource, placement: Point, height: nu
   message("Angular dimension created.");
 }
 
+function stageDimensionPoint(position: Point) {
+  dimensionPointDraftRevision = history.revision;
+  points.push(position);
+}
+
 function pointInput(position: Point) {
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error("Coordinates exceed the numeric range.");
   const first = points[0];
@@ -973,6 +1009,28 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
+    if (dimensionMode.value === "ordinate") {
+      const [origin,xAxis,feature] = points;
+      if (feature) {
+        const axis = ordinateAxis.value;
+        const shape = ordinateDimensionFromPoints(
+          axis === "x" || axis === "y" ? axis : "auto",
+          {origin,rotation:direction(origin,xAxis),handedness:1},feature,position,scalar(dimensionHeight.value),
+        );
+        appendShape(shape);
+        points = [];
+        updateCoordinatePlaceholder();
+        renderViewport();
+        message("Ordinate dimension created.");
+        return;
+      }
+      if (origin && !xAxis && samePoint(origin,position)) throw new Error("Pick a point different from the datum origin to set +X.");
+      stageDimensionPoint(position);
+      updateCoordinatePlaceholder();
+      renderViewport();
+      message(instructions());
+      return;
+    }
     if (dimensionMode.value === "angular-circle") {
       const draft = angularPickDraft;
       if (draft?.kind !== "circle" || draft.revision !== history.revision) throw new Error("Pick the first ray on a visible circle.");
@@ -1006,7 +1064,7 @@ function pointInput(position: Point) {
         return;
       }
       if (vertex && samePoint(vertex,position)) throw new Error("Angular dimension rays must differ from the vertex.");
-      points.push(position);
+      stageDimensionPoint(position);
     } else {
       const mode = radialMode();
       if (mode) {
@@ -1026,7 +1084,7 @@ function pointInput(position: Point) {
         return;
       }
       if (first && samePoint(first, position)) throw new Error("Dimension extension origins must differ.");
-      points.push(position);
+      stageDimensionPoint(position);
     }
   } else if (tool === "polyline") {
     const last = points.at(-1);
@@ -1442,7 +1500,9 @@ function coordinate(source: string) {
   } else if (tool === "scale" && points.length) {
     editSelection({ type: "scale", base: points[0], factor: scalar(source) });
   } else {
-    pointInput(resolvePoint(source, curveDimensionDraft?.center ?? angularPickAnchor() ?? points.at(-1)));
+    const previous = tool === "dimension" && dimensionMode.value === "ordinate" && points.length === 2
+      ? points[0] : points.at(-1);
+    pointInput(resolvePoint(source,curveDimensionDraft?.center ?? angularPickAnchor() ?? previous));
   }
 }
 
@@ -1502,6 +1562,19 @@ function command(source: string) {
       defineBlock(name, position, mode === "keep");
     } else if (keyword === "redefine") redefineBlock(namedBlock(name), position);
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
+    return;
+  }
+  if (keyword === "dimordinate") {
+    const axis = tokens[0]?.value.toLowerCase();
+    if (tokens.length !== 6 || tokens.some(token => token.quoted) || (axis !== "auto" && axis !== "x" && axis !== "y")) {
+      throw new Error("Use dimordinate auto|x|y ORIGIN ROTATION FEATURE LEADER HEIGHT.");
+    }
+    const origin = resolvePoint(tokens[1].value);
+    const feature = resolvePoint(tokens[3].value,origin);
+    const leader = resolvePoint(tokens[4].value,feature);
+    appendShape(ordinateDimensionFromPoints(axis,{origin,rotation:normalizeAngle(scalar(tokens[2].value)),handedness:1},
+      feature,leader,scalar(tokens[5].value)));
+    message("Ordinate dimension created.");
     return;
   }
   if (keyword === "dimangular") {

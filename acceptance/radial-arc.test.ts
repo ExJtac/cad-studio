@@ -63,7 +63,7 @@ test('extension enabled and gap affect only annotation, never source or measurem
 test('genuine v10 producer migrates while preserving immutable DWG report and entity facts', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m22-produced-v10.cadstudio', 'utf8'));
   const next = parseDocument(JSON.stringify(old));
-  assert.equal(next.version, 13);
+  assert.equal(next.version, 14);
   assert.deepEqual(JSON.parse(JSON.stringify(next.dwgImport)), old.dwgImport);
   assert.deepEqual(next.layers, old.layers);
   assert.equal(next.units, old.units);

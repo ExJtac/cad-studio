@@ -37,9 +37,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 13;
+const currentDocumentVersion = 14;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -266,8 +266,23 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
     case "dimension": {
       if (version < 3) throw new Error("Dimensions require CAD Studio document version 3.");
       const mode = data.mode;
-      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter" && mode !== "angular") throw new Error("Unsupported dimension mode.");
       if (data.fontId !== CAD_TEXT_FONT) throw new Error("Unsupported dimension font ID.");
+      if (mode === "ordinate") {
+        if (version < 14) throw new Error("Ordinate dimensions require CAD Studio document version 14.");
+        fields(data,[...common,"mode","datum","localFeature","localLeader","axis","textHeight","fontId"],"ordinate dimension");
+        const frame = record(data.datum,"ordinate datum");
+        fields(frame,["origin","rotation","handedness"],"ordinate datum");
+        if (data.axis !== "x" && data.axis !== "y") throw new Error("The ordinate axis must be X or Y.");
+        const dimension = Object.freeze({
+          ...identity,kind:"dimension" as const,mode,axis:data.axis,
+          datum:Object.freeze({origin:point(frame.origin),rotation:number(frame.rotation,"datum rotation"),handedness:handedness(frame.handedness,version)}),
+          localFeature:point(data.localFeature),localLeader:point(data.localLeader),
+          textHeight:number(data.textHeight,"dimension text height"),fontId:CAD_TEXT_FONT,
+        });
+        dimensionLayout(dimension);
+        return dimension;
+      }
+      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter" && mode !== "angular") throw new Error("Unsupported dimension mode.");
       const facts = {
         placement:point(data.placement),textHeight:number(data.textHeight,"dimension text height"),fontId:CAD_TEXT_FONT,
       } as const;
@@ -372,7 +387,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;

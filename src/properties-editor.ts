@@ -1,5 +1,5 @@
 import type { RadialSource } from "./radial-source.ts";
-import { type AngularSource } from "./dimensions.ts";
+import { ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
@@ -143,6 +143,25 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
       break;
     }
     case "dimension": {
+      if (item.mode === "ordinate") {
+        const origin = point("datum-origin","Datum origin (world X,Y)",item.datum.origin);
+        const rotation = number("datum-rotation","Datum X heading (°)",item.datum.rotation);
+        const orientation = document.createElement("select");
+        orientation.append(new Option("Normal","1"),new Option("Reflected","-1"));
+        const handedness = addField("datum-handedness","Datum orientation",orientation,String(item.datum.handedness));
+        const axes = document.createElement("select");
+        axes.append(new Option("X","x"),new Option("Y","y"),new Option("Auto","auto"));
+        const axis = addField("axis","Measured axis",axes,item.axis);
+        const feature = point("local-feature","Feature (datum-local X,Y)",item.localFeature);
+        const leader = point("local-leader","Leader endpoint (datum-local X,Y)",item.localLeader);
+        const textHeight = number("text-height","Label cap height",item.textHeight);
+        readGeometry = () => ordinateDimensionFromLocal(
+          axis.value === "x" || axis.value === "y" ? axis.value : "auto",
+          {origin:origin(),rotation:normalizeAngle(rotation()),handedness:handedness.value === "-1" ? -1 : 1},
+          feature(),leader(),textHeight(),
+        );
+        break;
+      }
       if ("source" in item) {
         const {source} = item;
         let readSource: () => RadialSource | AngularSource;

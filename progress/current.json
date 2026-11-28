@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:46:05.972013+00:00",
+  "updatedAt": "2026-11-28T23:56:49.834789+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M26 implementation: stable datum-frame ordinate dimensions",
+  "currentMilestone": "M26 verified; M27 arc-length contract preparation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -170,7 +170,10 @@
     "M24 guarded genuine nativev12 fixture preserves all angular source variants and exact prior DWG report;534 held input hashes verified",
     "M25 circle-picked and finite line-pair angular dimensions preserve authored source and physical sectors in nativev13",
     "M25 combined361/361, Chrome/Firefox pick/relative/Properties/draft flows, real macOS IPC and SVG/PDF arc controls passed",
-    "M25 exact finite-extension/intersection review fixes verified;545 held paths and402 packaged files checked"
+    "M25 exact finite-extension/intersection review fixes verified;545 held paths and402 packaged files checked",
+    "M26 independent datum-local ordinate sources preserve zero/sign through similarities and nativev14; shared trueleader path serves all outputs",
+    "M26 375/375combined, Chrome/Firefox actualpointer/relative/Properties/draft flows, freshMacIPC and SVG/PDFthree-leg controls passed",
+    "M26 final331coordinator controls and558sourcehold paths verified; guardedv14fixture preserves genuinev13DWGreport"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -203,8 +206,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review M26 datum/layout implementation and mode-specific zero handling",
-    "Independently test source, persistence, browser, vector output and macOS workflows",
+    "Define M27 arc-length full/partial source traversal and symbol contracts",
+    "Implement and independently verify source-radius measurement, curved-source picking and output",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -217,7 +220,7 @@
   "lastCheckpoint": "906fe89",
   "activeSlice": {
     "id": "M26",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Independent datum-frame X/Y ordinate dimensions with signed local source coordinates and absolute labels",
       "Native v14, actual pointer/numeric/Properties, shared leader geometry, similarities/nested blocks and vector outputs"
@@ -244,10 +247,7 @@
       "Dimension DWG/DXF exchange"
     ],
     "pendingReview": [
-      "Zero local coordinate, noncardinal cancellation and exactAuto tie behavior",
-      "Physical reflected/nested leader route and signed frame semantics",
-      "Shared leader path consumers, source version gates, pointer/Coordinates parity",
-      "Independent SVG/PDF and fresh macOS IPC/package gates"
+      "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only; shared Linux VM remains untouched. Sequential packaging after disk reserve check."
   },
@@ -308,6 +308,11 @@
       "milestone": "M25",
       "scope": "Linux/WebKit and Linux package circle/line angular dimensions",
       "record": "progress/m25-checkpoint.json"
+    },
+    {
+      "milestone": "M26",
+      "scope": "Linux/WebKit and Linux package ordinate dimensions",
+      "record": "progress/m26-checkpoint.json"
     }
   ]
 }

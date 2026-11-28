@@ -5,7 +5,7 @@ import { ellipsePointAt, isFullEllipse } from "./ellipse.ts";
 import { difference, finite, GeometryDomainError } from "./analytic.ts";
 import { angleComponents } from "./angles.ts";
 import type { BlockDefinition, BlockInstance, CadDocument, Entity, Point, PrimitiveEntity } from "./cad.ts";
-import { dimensionFramePoints, dimensionLayout } from "./dimensions.ts";
+import { dimensionFramePoints, dimensionLayout, dimensionPlacement, retainedDimensionValue } from "./dimensions.ts";
 import { arcPointAt, extentPoints, shapeSnapCandidates, type SnapCandidate } from "./geometry.ts";
 import { polylineSegments } from "./polyline.ts";
 import { transformPrimitive } from "./transform.ts";
@@ -137,12 +137,12 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
   } else if (original.kind === "dimension" && member.kind === "dimension") {
     const [oldOrigin,...oldPoints] = dimensionFramePoints(original);
     const [newOrigin,...newPoints] = dimensionFramePoints(member);
-    vector(oldOrigin,original.placement,newOrigin,member.placement);
+    vector(oldOrigin,dimensionPlacement(original),newOrigin,dimensionPlacement(member));
     for (const [index,point] of oldPoints.entries()) vector(oldOrigin,point,newOrigin,newPoints[index]);
     for (let index=1;index<oldPoints.length;index++) vector(oldPoints[0],oldPoints[index],newPoints[0],newPoints[index]);
     const sourceMeasure = dimensionLayout(original);
-    const expected = sourceMeasure.measurement * (sourceMeasure.measurementUnit === "degrees" ? 1 : scale);
-    if (Math.abs(dimensionLayout(member).measurement / expected - 1) > relativePrecision) {
+    const factor = sourceMeasure.measurementUnit === "degrees" ? 1 : scale;
+    if (!retainedDimensionValue(sourceMeasure.measurement,dimensionLayout(member).measurement,factor,relativePrecision)) {
       throw new BlockPlacementError(precisionError);
     }
   } else if (original.kind === "text" && member.kind === "text") {

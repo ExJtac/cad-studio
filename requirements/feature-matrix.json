@@ -3048,8 +3048,8 @@
     {
       "id": "annotation.ordinate",
       "milestone": "M26",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Datum-based X and Y ordinate dimensions with automatic or explicit axis selection.",
       "referenceCommands": [
         {
@@ -3076,13 +3076,17 @@
           "contentDate": "2026-07-27"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m26-checkpoint.json",
+        "acceptance/ordinate.test.ts",
+        "acceptance/ordinate-browser.mjs",
+        "acceptance/m26-desktop.mjs"
+      ],
       "plannedScope": "Measure a feature coordinate relative to a datum frame. The 2026 managed API guide specifies the absolute coordinate value; current UCS origin and orientation define that datum. Automatic axis selection uses leader displacement: greater absolute Y selects X, otherwise Y. Text follows the leader orientation. Preserve datum/frame meaning through editing and persistence; validate rotated and negative-coordinate cases.",
       "unresolvedSemantics": "Full UCS behavior, leader jog/fit details and exact runtime formatting remain unverified. A stable per-annotation datum is a proposed representation, not a claim about AutoCAD internal storage.",
-      "verificationScope": "Public 2027 command reference reviewed. Implementation and reference-runtime equivalence remain unverified.",
+      "verificationScope": "375combinedhosttests(273independent),331coordinatorcontrols, actualChrome/Firefox andfreshMacIPC, SVG/PDF3leg raster checks. Linux/WebKitM26 unverified. No fullAutoCAD parityclaim.",
       "regressionBasis": "The 2027.1 release notes report a fix for ordinate shifts after UCS changes and save/reopen with UCSVP=0. Cover annotation persistence independently from later active-frame changes.",
-      "implementationStatus": "bounded_datum_frame_slice_in_progress",
-      "proposedFirstSlice": "Stable independent planar datum with handedness, absolute X/Y coordinate measurement, resolved automatic axis, editable source/leader, nativev14 and shared three-segment jog output. Explicit CAD Studio leader policy; global UCS and full style/fit remain deferred.",
+      "implementationStatus": "bounded_datum_frame_slice_verified",
       "referenceImages": [
         {
           "name": "Xdatum",
@@ -3095,7 +3099,9 @@
           "observation": "Horizontal end legs and diagonal offset jog with horizontal text."
         }
       ],
-      "layoutPolicyStatus": "Primary reference images visually reviewed; exact style dimensions not inferred. Declared bounded CAD Studio layout in progress/current.json."
+      "layoutPolicyStatus": "Primary reference images visually reviewed; exact style dimensions not inferred. Declared bounded CAD Studio layout in progress/current.json.",
+      "implementedScope": "Nativev14 independent datumorigin/rotation/handedness and authoritative localfeature/leader coordinates. ExactresolvedAuto/X/Y, signedlocal facts/absolute measurement, editableProperties, fourpoint pointer/worldnumeric construction, similarities/nestedblocks and sharedstraight/three-leg vectorleader.",
+      "remainingScope": "GlobalUCS and3Dframes, fullDIMSTYLE/jog/fit, overrides, associativity and dimensionexchange unfinished."
     },
     {
       "id": "annotation.arc-length",
@@ -3205,5 +3211,5 @@
       "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
     }
   ],
-  "reviewedAt": "2026-11-28T23:54:16.648012+00:00"
+  "reviewedAt": "2026-11-28T23:56:49.834789+00:00"
 }

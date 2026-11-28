@@ -1037,5 +1037,30 @@
       "Line-pair angle uses four strict sub-180 sectors; DIMSTYLE, overrides and full AutoCAD runtime equivalence remain unverified",
       "Native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m26": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "ordinate frame and native migration",
+        "evidence": "verification/m26-regression.log, verification/m26-focused.log, verification/m26-block-spacing.log",
+        "details": "273 independent source tests: signed rotated datum, zero and tiny authoritative local offsets, Auto tie and exact large deltas, mirror/nested zero and nonzero physical routes, finite cross-member spacing, strict v13 gate and preserved DWG report."
+      },
+      {
+        "area": "leader geometry and output",
+        "evidence": "verification/m26-source-selection.log, verification/m26-ordinate-svg.log, verification/m26-ordinate-pdf.log",
+        "details": "Selection and bounds cover each three-segment leader leg; Chrome SVG and Poppler PDF 254dpi independently show all legs and an empty false chord point."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m26-browser-second.log, verification/m26-firefox.log, verification/m26-desktop.log",
+        "details": "Chrome/Firefox actual four-pointer, relative Coordinates/numeric parity, local Properties edit/undo and ordinate/angular draft revision invalidation; packaged Mac real IPC v14 save/reopen from genuine v13 DWG report with OS save dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Linux M26 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier M21a Linux evidence is separate",
+      "Ordinate leader and absolute-label rules are declared CAD Studio policy, not AutoCAD DIMSTYLE/runtime equivalence",
+      "Native OS picker, Windows/other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

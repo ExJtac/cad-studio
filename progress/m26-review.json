@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "milestone": "M26",
-  "updatedAt": "2026-11-28T23:54:16.650527+00:00",
-  "status": "implementation_and_review_in_progress",
+  "updatedAt": "2026-11-28T23:56:49.834789+00:00",
+  "status": "verified_browser_macos_linux_pending",
   "baselineCheckpoint": "906fe89",
   "contractCommit": "f656bee",
   "findings": [
     {
       "id": "ordinate-zero-and-small-component",
-      "status": "source_fix_targeted_controls_passed",
+      "status": "fixed_and_verified",
       "rootCause": "Recomputing local facts from transformed rounded world points loses exact zero; cancellation bands can erase genuinely nonzero authored offsets.",
       "fix": "Native datum-local feature/leader own source facts. Similarities map datum and scale locals. World inputs inverse-project once with exact dyadic dot and forward reconstruction checks; no cancellation band.",
       "evidence": [
@@ -20,21 +20,19 @@
     },
     {
       "id": "diagonal-auto-tie",
-      "status": "fix_targeted_controls_passed_full_regression_pending",
+      "status": "fixed_and_verified",
       "rootCause": "Independent sin/cos rounding at an exact45degree datum makes a mathematical Auto tie unequal.",
       "fix": "Shared angleComponents provides equal signed Math.SQRT1_2 values at exact45/135/225/315 headings; strict off-tie comparison retained. No broadepsilon.",
-      "pending": "Complete shared-angle regression and actual UI Auto controls.",
       "evidence": [
         "verification/programmer/m26-spacing-diagonal-review.log"
       ]
     },
     {
       "id": "ordinate-block-correspondence",
-      "status": "fix_targeted_controls_passed_full_regression_pending",
+      "status": "fixed_and_verified",
       "rootCause": "Only datum origin entered shared block projection correspondence; derived world feature/leader could collapse onto another member despite valid isolated annotation.",
       "reproduction": "Datum0, featurelocal(1,1e10), leaderlocal(1,2e10), capheight1e10 with a line x0 at same Y stations; insertion(1e16,0) previously collapsed source nodes onto line.",
       "fix": "Register both derived source anchors with existing project callback and compare resulting placement.",
-      "pending": "Final nested/source suite and source hold.",
       "evidence": [
         "verification/programmer/m26-spacing-diagonal-review.log",
         "verification/m26-block-spacing.log"
@@ -42,10 +40,9 @@
     },
     {
       "id": "ordinate-point-draft-revision",
-      "status": "fixed_browser_verified",
+      "status": "fixed_and_verified",
       "rootCause": "Ordinate four-point workflow reused points[] without a revision owner; existing render invalidates only curve/line angular picks and Break.",
       "requiredFix": "Share revision ownership among ordinate, angular-point and linear/aligned dimension point drafts. Preserve continuous line Undo owner and failed-input retry.",
-      "pending": "Final held-source comparison.",
       "fix": "One dimensionPointDraftRevision owner stamps valid staged dimension points and clears stale points plus coordinate hint on document revision changes; continuous line Undo remains independent.",
       "evidence": [
         "verification/m26-browser-second.log",
@@ -54,11 +51,10 @@
     },
     {
       "id": "auto-rounded-displacement",
-      "status": "fixed_coordinator_verified",
+      "status": "fixed_and_verified",
       "rootCause": "Floating subtraction rounds an exact authored deltaY1e16+1 down to1e16, creating a false tie with deltaX1e16.",
       "reproduction": "Datum cardinal, localFeature(0,-1),localLeader(1e16,1e16),capheight1e10 incorrectly selected Y.",
       "requiredFix": "Compare exact dyadic authored component differences at Auto resolution boundary. Stored explicit axis and display layout stay distinct.",
-      "pending": "Final combined suite.",
       "fix": "Auto compares magnitudes of exact dyadic local point differences before ordinary layout subtraction.",
       "evidence": [
         "verification/coordinator/m26-auto-final-review.log"
@@ -73,7 +69,7 @@
       "verification/m26-ordinate-svg.log",
       "verification/m26-ordinate-pdf.log"
     ],
-    "note": "Source remains mutable; these are targeted intermediate results, not a release gate.",
+    "note": "Final held source passed375 combined tests and targeted browser/macOS/vector gates; detailed checkpoint records exact scope.",
     "visualReview": {
       "path": "verification/coordinator/m26-ordinate-preview.png",
       "scope": "Coordinator inspected rendered PDF: three-segment jog with readable vertical5 label, no direct chord or arrowhead."
@@ -87,14 +83,10 @@
   },
   "environment": {
     "disk": "Host fluctuated from2.7GiB to write failure and recovered naturally. No cleanup performed; preserved existing releases, CAD devserver, other apps and shared VM.",
-    "package": "M26 not yet verified; sequential reserve check required.",
+    "package": "Fresh macOSarm64 smoke, parity and independentIPC passed; artifact digest in checkpoint.",
     "linux": "Existing Linux/WebKit runtime gap unchanged."
   },
   "pending": [
-    "Final source/consumer review",
-    "Complete combined regression",
-    "Chrome/Firefox actualpointer,command,Coordinates,Properties,draft workflows",
-    "Nativev14 guarded fixture and prior report preservation",
-    "Fresh macOS package smoke/parity and independentIPC save/reopen"
+    "Linux/WebKit and Linux package unavailable; other historical platform gaps retained."
   ]
 }

@@ -1,0 +1,115 @@
+{
+  "scope": "M26 independent ordinate datum frame and snapshot oracles",
+  "rotatedDatum": {
+    "origin": [
+      10,
+      20
+    ],
+    "rotationDegrees": 90,
+    "handedness": 1,
+    "feature": [
+      7,
+      24
+    ],
+    "signedLocal": {
+      "x": 4,
+      "y": 3
+    },
+    "absoluteMeasurements": {
+      "x": 4,
+      "y": 3
+    },
+    "mirroredAcrossWorldYAxis": {
+      "origin": [
+        -10,
+        20
+      ],
+      "feature": [
+        -7,
+        24
+      ],
+      "rotationDegrees": 90,
+      "handedness": -1,
+      "signedLocal": {
+        "x": 4,
+        "y": 3
+      }
+    }
+  },
+  "signedZero": [
+    {
+      "origin": [
+        0,
+        0
+      ],
+      "feature": [
+        -3,
+        4
+      ],
+      "signedLocal": {
+        "x": -3,
+        "y": 4
+      },
+      "absoluteMeasurements": {
+        "x": 3,
+        "y": 4
+      }
+    },
+    {
+      "origin": [
+        0,
+        0
+      ],
+      "feature": [
+        0,
+        4
+      ],
+      "signedLocal": {
+        "x": 0,
+        "y": 4
+      },
+      "absoluteMeasurements": {
+        "x": 0,
+        "y": 4
+      }
+    }
+  ],
+  "explicitXWorkingControl": {
+    "feature": [
+      5,
+      5
+    ],
+    "leader": [
+      10,
+      5
+    ],
+    "mustAccept": true,
+    "basis": "Autodesk managed example (2026); no full runtime layout equivalence claimed"
+  },
+  "controls": [
+    "Auto stores resolved x if |leaderDeltaY| > |leaderDeltaX| else y and does not change after editing",
+    "X/Y signed frame values and absolute displayed measurement include valid zero",
+    "feature @ relative to datum, leader @ relative to feature",
+    "three-segment perpendicular/diagonal/perpendicular leader with admitted explicitX zero perpendicular delta",
+    "source snapshot survives datum/source edit or deletion, undo and redo",
+    "mirror and nested block + explode preserve local signed facts and physical leader",
+    "v13 fixture migrates with immutable DWG report and no source facts lost",
+    "SVG/PDF and selection/bounds include each leader leg, without assumption of a single flat line",
+    "zero-measurement projection/reflection precision checks cannot divide by zero and silently accept NaN"
+  ],
+  "limitations": [
+    "AutoCAD DIMSTYLE and full runtime layout equivalence unverified",
+    "Linux M26 package and WebKit remain unverified unless separately restored"
+  ],
+  "approvedLeaderPolicy": {
+    "axis": "u measured, v perpendicular",
+    "du": "leader.u - feature.u",
+    "dv": "leader.v - feature.v",
+    "ifDuZeroAndDvNonzero": "straight feature to leader",
+    "otherwise": "s=sign(dv), reach=min(height,abs(dv)/3); vertices F, F+s*reach*v, L-s*reach*v, L",
+    "ifDvZeroAndDuNonzero": "s=+1, reach=min(height,abs(du)/2)",
+    "coincident": "reject",
+    "label": "readable along v, beyond leader by half shaped advance plus .35h in final approach direction",
+    "scope": "CAD Studio policy, no AutoCAD fit parity claim"
+  }
+}

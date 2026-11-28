@@ -4,7 +4,7 @@ import { alongAxis } from "./analytic.ts";
 import { angleComponents, readableAngle } from "./angles.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
-import { dimensionFramePoints, dimensionLayout, isRadialDimension } from "./dimensions.ts";
+import { dimensionFramePoints, dimensionLayout, isRadialDimension, retainedDimensionValue } from "./dimensions.ts";
 import { arcEndAngle, arcPointAt, samePoint } from "./geometry.ts";
 import { reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
 import { layoutText, textFramePoints } from "./typography.ts";
@@ -86,6 +86,40 @@ export function transformPrimitive(
       return result;
     }
     case "dimension": {
+      if (item.mode === "ordinate") {
+        const scaleLocal = ({x,y}: Point): Point => ({x:x*factor,y:y*factor});
+        const result = {...item,textHeight:item.textHeight*factor,
+          datum:{origin:project(item.datum.origin),rotation:mapAngle(item.datum.rotation),
+            handedness:combineHandedness(handedness,item.datum.handedness)},
+          localFeature:scaleLocal(item.localFeature),localLeader:scaleLocal(item.localLeader)};
+        const before = dimensionLayout(item);
+        const after = dimensionLayout(result);
+        for (const axis of ["x","y"] as const) {
+          if (!retainedDimensionValue(before.localFeature[axis],after.localFeature[axis],factor,reflectionPrecision) ||
+              !retainedDimensionValue(before.localLeader[axis],after.localLeader[axis],factor,reflectionPrecision)) {
+            throw new Error("The transform cannot preserve the ordinate coordinates at available precision.");
+          }
+        }
+        // Register both projected source points with block correspondence.
+        // Otherwise a nearby unrelated member can collapse onto an ordinate
+        // anchor even when the annotation remains valid on its own.
+        for (const index of [0,before.leader.length-1]) {
+          const source = before.leader[index];
+          const expected = project(source);
+          const target = index === 0 ? after.leader[0] : after.leader.at(-1)!;
+          const span = Math.hypot(source.x-item.datum.origin.x,source.y-item.datum.origin.y)*factor;
+          const error = Math.hypot(target.x-expected.x,target.y-expected.y);
+          if (!Number.isFinite(span) || !(error <= span*reflectionPrecision)) {
+            throw new Error("The transform cannot preserve the ordinate placement at available precision.");
+          }
+        }
+        if (reflection) {
+          for (const [index,point] of before.leader.slice(1).entries()) {
+            reflection.verifySegment(before.leader[index],point,after.leader[index],after.leader[index+1]);
+          }
+        }
+        return result;
+      }
       const changed = {placement:project(item.placement),textHeight:item.textHeight*factor};
       let result: typeof item;
       if (item.mode === "angular") {
@@ -133,7 +167,7 @@ export function transformPrimitive(
         const before = dimensionLayout(item);
         const after = dimensionLayout(result);
         const precisionError = reflection ? reflectionPrecisionError : "The transform cannot preserve the angular dimension at this coordinate precision.";
-        if (Math.abs(after.measurement/before.measurement-1) > reflectionPrecision) throw new Error(precisionError);
+        if (!retainedDimensionValue(before.measurement,after.measurement,1,reflectionPrecision)) throw new Error(precisionError);
         if (before.dimensionLine.kind === "arc" && after.dimensionLine.kind === "arc") {
           const expected = angleComponents(mapAngle(before.dimensionLine.startAngle+before.dimensionLine.sweepAngle/2));
           const actual = angleComponents(after.dimensionLine.startAngle+after.dimensionLine.sweepAngle/2);

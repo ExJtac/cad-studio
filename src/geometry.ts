@@ -80,7 +80,12 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
       return [{ ...shape, start, end }];
     }
     case "dimension": {
-      const { dimensionLine, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
+      const layout = dimensionLayout(shape);
+      if (layout.kind === "ordinate") return [
+        {kind:"path",points:layout.leader,closed:false},
+        {kind:"glyphs",paths:layout.label.paths},
+      ];
+      const { dimensionLine, extensions, arcExtensions, arrows, label } = layout;
       return [
         dimensionLine.kind === "arc" ? dimensionLine : {kind:"path",points:[dimensionLine.start,dimensionLine.end],closed:false},
         ...extensions.map((points): OutlinePrimitive => ({kind:"path",points,closed:false})),
@@ -105,7 +110,9 @@ export function extentPoints(shape: Shape): readonly Point[] {
       return [min, max];
     }
     case "dimension": {
-      const { dimensionLine, extensions, arcExtensions, arrows, label } = dimensionLayout(shape);
+      const layout = dimensionLayout(shape);
+      if (layout.kind === "ordinate") return [...layout.leader,layout.label.min,layout.label.max];
+      const { dimensionLine, extensions, arcExtensions, arrows, label } = layout;
       const lineExtents = dimensionLine.kind === "arc" ? quadrantPositions(dimensionLine) : [];
       return [dimensionLine.start,dimensionLine.end,...lineExtents,...extensions.flat(),
         ...arcExtensions.flatMap(arc=>[arc.start,arc.end,...quadrantPositions(arc)]),...arrows.flat(),label.min,label.max];
@@ -160,6 +167,10 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
       return [{ mode: "insertion", point: shape.position }];
     case "dimension": {
       const layout = dimensionLayout(shape);
+      if (layout.kind === "ordinate") {
+        return [...candidates("node",layout.sourceNodes),...candidates("endpoint",layout.leader),
+          ...candidates("midpoint",layout.leader.slice(1).map((point,index) => midpoint(layout.leader[index],point)))];
+      }
       const {dimensionLine} = layout;
       const ends = candidates("endpoint",[dimensionLine.start,dimensionLine.end]);
       if (dimensionLine.kind === "arc") {

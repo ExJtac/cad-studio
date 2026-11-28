@@ -1,9 +1,11 @@
+import { affinePoint, affineTransformOffset, roundedPoint } from "./block-placement.ts";
 import { defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import { checkRadialExtent, exactDelta, lattice, latticeLength, lineFrame, orientation, radialSide, roundLatticeRatio, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
 import { diameterSign, diameterSymbolCost, layoutDiameterLabel } from "./diameter-label.ts";
 import { LayoutCache } from "./layout-cache.ts";
 import { angleComponents, cardinalAngles, includesArcAngle, normalizeAngle, readableAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
+import type { Handedness } from "./orientation.ts";
 import type { ArcOutline } from "./geometry.ts";
 import { CAD_TEXT_FONT, glyphPathCost, layoutText, type TextStyle } from "./typography.ts";
 
@@ -23,7 +25,14 @@ export type AngularSource =
   | AngularCircleSource | AngularLinePair
   | Exclude<RadialSource, { kind: "circle" }>;
 export type AngularDimensionStyle = LabelFacts & Readonly<{ mode: "angular"; source: AngularSource }>;
-export type DimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle;
+export type OrdinateAxis = "x" | "y";
+export type OrdinateDatum = Readonly<{origin:Point;rotation:number;handedness:Handedness}>;
+export type OrdinateDimensionStyle = Readonly<{
+  mode:"ordinate"; datum:OrdinateDatum; localFeature:Point; localLeader:Point;
+  axis:OrdinateAxis; textHeight:number; fontId:typeof CAD_TEXT_FONT;
+}>;
+type SpanDimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle;
+export type DimensionStyle = SpanDimensionStyle | OrdinateDimensionStyle;
 export function isRadialDimension(style: DimensionStyle): style is RadialDimensionStyle {
   return style.mode === "radius" || style.mode === "diameter";
 }
@@ -32,8 +41,12 @@ export type DimensionOrientation = "aligned" | "horizontal" | "vertical";
 type Segment = readonly [Point, Point];
 const segmentLine = ([start,end]: Segment) => ({kind:"segment",start,end} as const);
 type Triangle = readonly [Point, Point, Point];
-type DimensionLayout = Readonly<{
+type LayoutFacts = Readonly<{
   measurement: number;
+  label: TextStyle & ReturnType<typeof layoutText>;
+}>;
+type SpanDimensionLayout = LayoutFacts & Readonly<{
+  kind: "span";
   measurementUnit: "drawing" | "degrees";
   center?: Point;
   sourceNodes?: readonly Point[];
@@ -41,8 +54,16 @@ type DimensionLayout = Readonly<{
   extensions: readonly Segment[];
   arcExtensions: readonly ArcOutline[];
   arrows: readonly Triangle[];
-  label: TextStyle & ReturnType<typeof layoutText>;
 }>;
+type OrdinateLayout = LayoutFacts & Readonly<{
+  kind:"ordinate";
+  measurementUnit:"drawing";
+  localFeature:Point;
+  localLeader:Point;
+  leader:readonly Point[];
+  sourceNodes:readonly Point[];
+}>;
+type DimensionLayout = SpanDimensionLayout | OrdinateLayout;
 
 const cache = new LayoutCache<DimensionStyle, DimensionLayout>(2 * 1024 * 1024);
 const dimensionDigits = 10;
@@ -105,6 +126,10 @@ function placedLabel(style: TextStyle, diameterNumeric?: string): DimensionLayou
   const localStyle = {...style,position:{x:0,y:0}};
   const local = diameterNumeric === undefined ? layoutText(localStyle,"center") :
     layoutDiameterLabel(localStyle,diameterNumeric,checkedOffset);
+  return translatedLabel(style,local);
+}
+
+function translatedLabel(style: TextStyle, local: ReturnType<typeof layoutText>): LayoutFacts["label"] {
   const tolerance = style.height*Math.sqrt(Number.EPSILON);
   const translate = (x: number, y: number): Point => {
     const point = {x:style.position.x+x,y:style.position.y+y};
@@ -128,7 +153,7 @@ function placedLabel(style: TextStyle, diameterNumeric?: string): DimensionLayou
   return {...style,paths,min:translate(local.min.x,local.min.y),max:translate(local.max.x,local.max.y),advance:local.advance};
 }
 
-function radialLayout(style: RadialDimensionStyle): DimensionLayout {
+function radialLayout(style: RadialDimensionStyle): SpanDimensionLayout {
   const {placement,textHeight,fontId} = style;
   const frame = radialSourceFrame(style.source);
   const {center,radius} = frame;
@@ -168,10 +193,11 @@ function radialLayout(style: RadialDimensionStyle): DimensionLayout {
   const position = checkedOffset(placement,{x:-writing.y,y:writing.x},textHeight*0.35);
   const numeric = numberLabel(measurement);
   const labelStyle = {position,text:diameter ? diameterSign+numeric : "R"+numeric,height:textHeight,rotation,handedness:1 as const,fontId};
-  return {measurement,measurementUnit:"drawing",center,dimensionLine:segmentLine(line),extensions:[],arcExtensions,arrows,label:placedLabel(labelStyle,diameter ? numeric : undefined)};
+  return {kind:"span",measurement,measurementUnit:"drawing",center,dimensionLine:segmentLine(line),extensions:[],arcExtensions,arrows,label:placedLabel(labelStyle,diameter ? numeric : undefined)};
 }
 
 export function dimensionFramePoints(style: DimensionStyle): readonly Point[] {
+  if (style.mode === "ordinate") return dimensionLayout(style).sourceNodes;
   if (!("source" in style)) return [style.start,style.end];
   const source = style.source;
   if (source.kind === "points") return [source.vertex,source.first,source.second];
@@ -391,7 +417,7 @@ function unresolvedCurveBoundary(vertex: Point, endpoint: Point, pick: Point): b
   return dot(a,b) > 0 && Math.abs(a.x*b.y-a.y*b.x) <= uncertainty;
 }
 
-function angularLayout(style: AngularDimensionStyle): DimensionLayout {
+function angularLayout(style: AngularDimensionStyle): SpanDimensionLayout {
   const {placement,textHeight,fontId} = style;
   const {vertex,first,second,sourceNodes,signedSweep} = angularFrame(style.source,placement);
   if (![...sourceNodes,placement].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
@@ -458,19 +484,147 @@ function angularLayout(style: AngularDimensionStyle): DimensionLayout {
     position:checkedOffset(middle,middleAxis,textHeight*0.35),
     text:numberLabel(sweepAngle)+"°",height:textHeight,rotation:readableAngle(middleAngle+90),handedness:1,fontId,
   });
-  return {measurement:sweepAngle,measurementUnit:"degrees",sourceNodes,dimensionLine,extensions,arcExtensions:[],
+  return {kind:"span",measurement:sweepAngle,measurementUnit:"degrees",sourceNodes,dimensionLine,extensions,arcExtensions:[],
     arrows:[arrow(start,startAxis,1),arrow(end,endAxis,-1)],label};
 }
 
+function ordinateBasis(datum: OrdinateDatum): Readonly<{x:Point;y:Point}> {
+  if (!(datum.rotation >= 0 && datum.rotation < 360) || (datum.handedness !== 1 && datum.handedness !== -1)) {
+    throw new Error("Ordinate datum needs a heading in [0°, 360°) and a valid orientation.");
+  }
+  const x = angleComponents(datum.rotation);
+  return {x,y:{x:-datum.handedness*x.y,y:datum.handedness*x.x}};
+}
+
+function ordinateProjection(point: Point, origin: Point, axis: Point): number {
+  const delta = exactDelta(point,origin);
+  const numerator = delta.x*lattice(axis.x)+delta.y*lattice(axis.y);
+  const projection = roundLatticeRatio(numerator,lattice(1));
+  if (projection === 0 && numerator !== 0n) throw new Error(precisionMessage);
+  return projection;
+}
+
+function ordinateLocal(point: Point, origin: Point, basis: ReturnType<typeof ordinateBasis>): Point {
+  if (![point,origin].every(item => Number.isFinite(item.x) && Number.isFinite(item.y))) throw new Error(precisionMessage);
+  return {x:ordinateProjection(point,origin,basis.x),y:ordinateProjection(point,origin,basis.y)};
+}
+
+function verifyOrdinateVector(actual: Point, expected: Point): void {
+  const length = Math.hypot(expected.x,expected.y);
+  if (length === 0) {
+    if (actual.x !== 0 || actual.y !== 0) throw new Error(precisionMessage);
+    return;
+  }
+  if (!Number.isFinite(length) ||
+      !(Math.hypot(actual.x/length-expected.x/length,actual.y/length-expected.y/length) <= Math.sqrt(Number.EPSILON))) {
+    throw new Error(precisionMessage);
+  }
+}
+
+export function ordinateDimensionFromLocal(
+  mode: OrdinateAxis | "auto", datum: OrdinateDatum, localFeature: Point, localLeader: Point, textHeight: number,
+): OrdinateDimensionStyle & {kind:"dimension"} {
+  if (![localFeature,localLeader].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
+    throw new Error(precisionMessage);
+  }
+  const delta = exactDelta(localLeader,localFeature);
+  // Compare the authored deltas before binary64 subtraction can round a
+  // distinguishable larger coordinate onto an apparent tie.
+  const magnitude = (value: bigint) => value < 0n ? -value : value;
+  const axis = mode === "auto" ? (magnitude(delta.y) > magnitude(delta.x) ? "x" : "y") : mode;
+  if (axis !== "x" && axis !== "y") throw new Error("Choose Auto, X or Y for the ordinate axis.");
+  const dimension = {kind:"dimension",mode:"ordinate",datum:{...datum,origin:{...datum.origin}},
+    localFeature:{...localFeature},localLeader:{...localLeader},axis,textHeight,fontId:CAD_TEXT_FONT} as const;
+  dimensionLayout(dimension);
+  return dimension;
+}
+
+export function ordinateDimensionFromPoints(
+  mode: OrdinateAxis | "auto", datum: OrdinateDatum, feature: Point, placement: Point, textHeight: number,
+): OrdinateDimensionStyle & {kind:"dimension"} {
+  const basis = ordinateBasis(datum);
+  const localFeature = ordinateLocal(feature,datum.origin,basis);
+  const localLeader = ordinateLocal(placement,datum.origin,basis);
+  const dimension = ordinateDimensionFromLocal(mode,datum,localFeature,localLeader,textHeight);
+  const {leader} = dimensionLayout(dimension);
+  verifyOrdinateVector(subtract(leader[0],datum.origin),subtract(feature,datum.origin));
+  verifyOrdinateVector(subtract(leader.at(-1)!,datum.origin),subtract(placement,datum.origin));
+  verifyOrdinateVector(subtract(leader.at(-1)!,leader[0]),subtract(placement,feature));
+  return dimension;
+}
+
+function ordinateLayout(style: OrdinateDimensionStyle): OrdinateLayout {
+  const {datum,localFeature,localLeader,axis,textHeight,fontId} = style;
+  if (equal(localFeature,localLeader)) throw new Error("Choose a leader endpoint different from the feature.");
+  if (![datum.origin,localFeature,localLeader].every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
+    throw new Error(precisionMessage);
+  }
+  const basis = ordinateBasis(datum);
+  const project = (point: Point) => roundedPoint(affineTransformOffset(
+    point,zeroPoint,affinePoint(datum.origin),1,basis.x.x,basis.x.y,datum.handedness,
+  ));
+  const direction = (point: Point): Point => ({
+    x:point.x*basis.x.x+point.y*basis.y.x,y:point.x*basis.x.y+point.y*basis.y.y,
+  });
+  const feature = project(localFeature);
+  const placement = project(localLeader);
+  const delta = subtract(localLeader,localFeature);
+  verifyOrdinateVector(subtract(feature,datum.origin),direction(localFeature));
+  verifyOrdinateVector(subtract(placement,datum.origin),direction(localLeader));
+  verifyOrdinateVector(subtract(placement,feature),direction(delta));
+
+  const perpendicular = axis === "x" ? "y" : "x";
+  const lateral = delta[axis];
+  const primary = delta[perpendicular];
+  const side = primary < 0 ? -1 : 1;
+  const primaryAxis = basis[perpendicular];
+  const approach = {x:primaryAxis.x*side,y:primaryAxis.y*side};
+
+  let leader: readonly Point[] = [feature,placement];
+  if (lateral !== 0) {
+    const reach = Math.min(textHeight,primary === 0 ? Math.abs(lateral)/2 : Math.abs(primary)/3);
+    if (!(reach > 0)) throw new Error(precisionMessage);
+    const first = checkedOffset(feature,approach,reach);
+    const last = checkedOffset(placement,approach,-reach);
+    const middle = {...delta,[perpendicular]:primary-side*2*reach};
+    verifyOrdinateVector(subtract(last,first),direction(middle));
+    leader = [feature,first,last,placement];
+  }
+
+  const measurement = Math.abs(localFeature[axis]);
+  const text = numberLabel(measurement);
+  const rotation = readableAngle(rayAngle(primaryAxis));
+  const styleAtOrigin = {position:zeroPoint,text,height:textHeight,rotation,handedness:1 as const,fontId};
+  const localLabel = layoutText(styleAtOrigin,"center");
+  const position = checkedOffset(placement,approach,localLabel.advance/2+textHeight*0.35);
+  const label = translatedLabel({...styleAtOrigin,position},localLabel);
+  return {kind:"ordinate",measurementUnit:"drawing",measurement,localFeature,localLeader,leader,label,
+    sourceNodes:[datum.origin,feature]};
+}
+
+export function dimensionPlacement(style: DimensionStyle): Point {
+  return style.mode === "ordinate" ? dimensionLayout(style).leader.at(-1)! : style.placement;
+}
+
+export function retainedDimensionValue(before: number, after: number, factor: number, tolerance: number): boolean {
+  const expected = before*factor;
+  if (before === 0) return after === 0;
+  return Number.isFinite(expected) && expected !== 0 && Math.abs(after/expected-1) <= tolerance;
+}
+
+export function dimensionLayout(style: SpanDimensionStyle): SpanDimensionLayout;
+export function dimensionLayout(style: OrdinateDimensionStyle): OrdinateLayout;
+export function dimensionLayout(style: DimensionStyle): DimensionLayout;
 export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   const cached = cache.get(style);
   if (cached) return cached;
   if (!Number.isFinite(style.textHeight) || style.textHeight <= 0) throw new Error("Dimension text height must be positive.");
-  const result = style.mode === "angular" ? angularLayout(style) :
+  const result = style.mode === "ordinate" ? ordinateLayout(style) : style.mode === "angular" ? angularLayout(style) :
     isRadialDimension(style) ? radialLayout(style) : linearLayout(style);
   const anchors: readonly object[] = [
-    style.placement,
-    ...("source" in style ? [style.source,...Object.values(style.source).filter(value => typeof value === "object")] : [style.start,style.end]),
+    ...(style.mode === "ordinate" ? [style.datum,style.datum.origin,style.localFeature,style.localLeader] :
+      "source" in style ? [style.placement,style.source,...Object.values(style.source).filter(value => typeof value === "object")]
+        : [style.placement,style.start,style.end]),
     ...(isRadialDimension(style) ? [style.extension] : []),
     ...(style.mode === "angular" && style.source.kind === "line-pair" ?
       [style.source.first.start,style.source.first.end,style.source.second.start,style.source.second.end] : []),
@@ -510,7 +664,7 @@ function alignedNormalDistance(start: Point, end: Point, placement: Point, norma
   return determinant < 0n ? -magnitude : magnitude;
 }
 
-function linearLayout(style: LinearDimensionStyle): DimensionLayout {
+function linearLayout(style: LinearDimensionStyle): SpanDimensionLayout {
   const { start, end, placement, textHeight } = style;
   const delta = subtract(end, start);
   const length = Math.hypot(delta.x, delta.y);
@@ -556,5 +710,5 @@ function linearLayout(style: LinearDimensionStyle): DimensionLayout {
     text: numberLabel(measurement), height: textHeight, rotation, handedness: 1 as const, fontId: style.fontId,
   };
   const label = placedLabel(labelStyle);
-  return {measurement,measurementUnit:"drawing",dimensionLine:segmentLine(line),extensions,arcExtensions:[],arrows,label};
+  return {kind:"span",measurement,measurementUnit:"drawing",dimensionLine:segmentLine(line),extensions,arcExtensions:[],arrows,label};
 }
