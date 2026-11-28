@@ -1,3 +1,4 @@
+import { ellipseExtentPoints, ellipseMidpoint, ellipsePointAt, ellipseQuadrants, ellipseRelativePointAt, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import type { Point, Shape } from "./cad.ts";
 import { midpoint } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
@@ -58,6 +59,7 @@ function curveExtrema(shape: Extract<Shape, { kind: "arc" | "circle" }>): readon
 }
 
 export type OutlinePrimitive =
+  | Ellipse
   | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean; filled?: true }>
   | Extract<Shape, { kind: "circle" }>
   | (Arc & Readonly<{ start: Point; end: Point }>)
@@ -73,7 +75,8 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
         ? [{ kind: "curve-path", segments, closed: shape.closed }]
         : [{ kind: "path", points: shape.vertices.map(vertex => vertex.point), closed: shape.closed }];
     }
-    case "circle": return [shape];
+    case "circle":
+    case "ellipse": return [shape];
     case "text": return [{ kind: "glyphs", paths: layoutText(shape).paths }];
     case "arc": {
       const [start, end] = arcEndpoints(shape);
@@ -93,6 +96,7 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
 export function extentPoints(shape: Shape): readonly Point[] {
   switch (shape.kind) {
     case "line": return [shape.start, shape.end];
+    case "ellipse": return ellipseExtentPoints(shape);
     case "polyline": return [
       ...shape.vertices.map(vertex => vertex.point),
       ...polylineSegments(shape).flatMap(segment => segment.kind === "arc" ? polylineArcQuadrants(segment).map(item => item.point) : []),
@@ -133,6 +137,14 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
         }
       }
       return target;
+    }
+    case "ellipse": {
+      const snap = [...candidates("center", [shape.center]), ...candidates("quadrant", ellipseQuadrants(shape))];
+      if (!isFullEllipse(shape)) snap.push(
+        ...candidates("endpoint", [ellipsePointAt(shape, 0), ellipsePointAt(shape, 1)]),
+        { mode: "midpoint", point: ellipseMidpoint(shape) },
+      );
+      return snap;
     }
     case "circle":
       return [{ mode: "center", point: shape.center }, ...candidates("quadrant", quadrantPositions(shape))];
@@ -177,4 +189,24 @@ export function svgCurvePath(
   }
   if (outline.closed) commands.push("Z");
   return commands.join(" ");
+}
+
+
+export function svgEllipsePath(ellipse: Ellipse, project: (point: Point) => Point, scale: number): string | undefined {
+  const major = Math.hypot(ellipse.majorAxis.x, ellipse.majorAxis.y) * scale;
+  const minor = major * ellipse.ratio;
+  const rotation = -Math.atan2(ellipse.majorAxis.y, ellipse.majorAxis.x) * (180 / Math.PI);
+  const center = project(ellipse.center);
+  const screenAt = (fraction: number): Point => {
+    const local = ellipseRelativePointAt(ellipse, fraction);
+    return { x: center.x + local.x * scale, y: center.y - local.y * scale };
+  };
+  const start = screenAt(0);
+  const end = screenAt(isFullEllipse(ellipse) ? 0.5 : 1);
+  if (![start.x, start.y, end.x, end.y, major, minor].every(Number.isFinite) || minor <= 0) return;
+  const prefix = `M ${start.x} ${start.y} A ${major} ${minor} ${rotation}`;
+  if (isFullEllipse(ellipse)) {
+    return `${prefix} 0 0 ${end.x} ${end.y} A ${major} ${minor} ${rotation} 0 0 ${start.x} ${start.y} Z`;
+  }
+  return `${prefix} ${ellipse.sweepParameter > Math.PI ? 1 : 0} 0 ${end.x} ${end.y}`;
 }

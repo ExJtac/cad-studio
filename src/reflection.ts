@@ -41,15 +41,15 @@ export function reflectionFrame(first: Point, second: Point) {
     return Number.isFinite(d) ? d / 2 : a / 2 - b / 2;
   };
 
+  const subtractTwice = (coordinate: number, offset: number) => {
+    const displacement = 2 * offset;
+    return finite(Number.isFinite(displacement) ? coordinate - displacement : coordinate - offset - offset);
+  };
   function reflect(point: Point, verify: boolean): Point {
     const distance = signedDistance(point);
     if (distance === 0) return point;
     const x = normal.x * distance;
     const y = normal.y * distance;
-    const subtractTwice = (coordinate: number, offset: number) => {
-      const displacement = 2 * offset;
-      return finite(Number.isFinite(displacement) ? coordinate - displacement : coordinate - offset - offset);
-    };
     const reflected = { x: subtractTwice(point.x, x), y: subtractTwice(point.y, y) };
     if (verify) {
       const achieved = { x: halfDifference(point.x, reflected.x) / distance, y: halfDifference(point.y, reflected.y) / distance };
@@ -62,6 +62,10 @@ export function reflectionFrame(first: Point, second: Point) {
 
   return {
     project: (point: Point) => reflect(point, true),
+    vector: (vector: Point): Point => {
+      const distance = finite(dot(vector, normal));
+      return { x: subtractTwice(vector.x, normal.x * distance), y: subtractTwice(vector.y, normal.y * distance) };
+    },
     sample: (point: Point) => reflect(point, false),
     angle: (angle: number) => normalizeAngle(2 * heading - angle),
     verifySegment(from: Point, to: Point, newFrom: Point, newTo: Point): void {

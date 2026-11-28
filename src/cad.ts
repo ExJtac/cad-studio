@@ -1,3 +1,4 @@
+import { validateEllipse, type Ellipse } from "./ellipse.ts";
 import { blockNameKey, projectedEntities, validateBlockProjection } from "./blocks.ts";
 import { transformEntity, transformPrimitive } from "./transform.ts";
 import { breakGeometry } from "./break.ts";
@@ -21,6 +22,7 @@ export type Layer = Readonly<{ id: string; name: string; color: string; visible:
 export type Shape =
   | Readonly<{ kind: "line"; start: Point; end: Point }>
   | Polyline
+  | Ellipse
   | Readonly<{ kind: "circle"; center: Point; radius: number }>
   | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>
   | (Readonly<{ kind: "text" }> & TextStyle)
@@ -31,10 +33,10 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly PrimitiveEntity[] }>;
-type DocumentVersion = 1 | 2 | 3 | 4 | 5;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6;
 export type CadDocument = Readonly<{
   format: "cad-studio";
-  version: 5;
+  version: 6;
   name: string;
   units: Unit;
   activeLayerId: string;
@@ -73,7 +75,7 @@ export type CadCommand =
 
 export function createDocument(name = "Untitled drawing", units: Unit = "mm"): CadDocument {
   return validateDocument({
-    format: "cad-studio", version: 5, name, units, activeLayerId: "0",
+    format: "cad-studio", version: 6, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
     blocks: [], entities: [],
   });
@@ -165,6 +167,15 @@ function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEnt
       if (samePoint(start, end)) throw new Error("Arc ends coincide at the available coordinate precision.");
       return Object.freeze(arc);
     }
+    case "ellipse": {
+      if (version < 6) throw new Error("Ellipses require CAD Studio document version 6.");
+      fields(data, [...common, "center", "majorAxis", "ratio", "startParameter", "sweepParameter"], "ellipse");
+      const ellipse = { ...identity, kind: "ellipse" as const, center: point(data.center), majorAxis: point(data.majorAxis),
+        ratio: number(data.ratio, "ellipse ratio"), startParameter: number(data.startParameter, "ellipse start parameter"),
+        sweepParameter: number(data.sweepParameter, "ellipse sweep parameter") };
+      validateEllipse(ellipse);
+      return Object.freeze(ellipse);
+    }
     case "text": {
       if (version < 3) throw new Error("Text requires CAD Studio document version 3.");
       fields(data, [...common, "position", "text", "height", "rotation", "fontId"], "text");
@@ -239,7 +250,7 @@ function primitiveEntity(value: unknown, version: DocumentVersion): PrimitiveEnt
 function entity(value: unknown, version: DocumentVersion): Entity {
   const data = record(value, "entity");
   if (data.kind !== "insert") return primitiveEntity(data, version);
-  if (version !== 5) throw new Error("Block instances require CAD Studio document version 5.");
+  if (version < 5) throw new Error("Block instances require CAD Studio document version 5.");
   fields(data, ["kind", "id", "layerId", "blockId", "position", "rotation", "scale"], "insert");
   const scale = number(data.scale, "uniform block scale");
   if (scale <= 0) throw new Error("Block scale must be positive and uniform.");
@@ -249,13 +260,13 @@ function entity(value: unknown, version: DocumentVersion): Entity {
     blockId: nonempty(data.blockId, "block reference ID"), position: point(data.position), rotation, scale });
 }
 
-function blockDefinition(value: unknown, layerIds: ReadonlySet<string>): BlockDefinition {
+function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version: DocumentVersion): BlockDefinition {
   const data = record(value, "block definition");
   fields(data, ["id", "name", "basePoint", "entities"], "block definition");
   if (!Array.isArray(data.entities) || !data.entities.length) throw new Error("A block definition needs at least one primitive member.");
   const entities = data.entities.map(member => {
     if (record(member, "block member").kind === "insert") throw new Error("Nested block instances are unsupported. Use primitive members.");
-    return primitiveEntity(member, 5);
+    return primitiveEntity(member, version);
   });
   if (new Set(entities.map(member => member.id)).size !== entities.length) throw new Error("Duplicate block member ID.");
   if (entities.some(member => !layerIds.has(member.layerId))) throw new Error("Block member refers to a missing layer.");
@@ -266,9 +277,9 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>): BlockDe
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
-  fields(data, version === 5 ? [...common, "blocks"] : common, "document");
+  fields(data, version >= 5 ? [...common, "blocks"] : common, "document");
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
   const units = data.units as Unit;
@@ -280,20 +291,20 @@ export function validateDocument(value: unknown): CadDocument {
   if (new Set(layers.map(item => item.name.toLowerCase())).size !== layers.length) throw new Error("Duplicate layer name.");
   const activeLayerId = nonempty(data.activeLayerId, "active layer ID");
   if (!layerIds.has(activeLayerId)) throw new Error("Active layer does not exist.");
-  const definitions = version === 5 ? data.blocks : [];
+  const definitions = version >= 5 ? data.blocks : [];
   if (!Array.isArray(definitions)) throw new Error("Invalid block definition list.");
-  const blocks = definitions.map(value => blockDefinition(value, layerIds));
+  const blocks = definitions.map(value => blockDefinition(value, layerIds, version));
   if (new Set(blocks.map(block => block.id)).size !== blocks.length) throw new Error("Duplicate block definition ID.");
   if (new Set(blocks.map(block => blockNameKey(block.name))).size !== blocks.length) throw new Error("Duplicate block name.");
   const entities = data.entities.map(item => entity(item, version));
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
   const document: CadDocument = Object.freeze({
-    format: "cad-studio", version: 5, name, units, activeLayerId,
+    format: "cad-studio", version: 6, name, units, activeLayerId,
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
   });
   if (entities.some(item => item.kind === "insert")) {
-    validateBlockProjection(document, member => primitiveEntity(member, 5));
+    validateBlockProjection(document, member => primitiveEntity(member, 6));
   }
   return document;
 }
@@ -421,6 +432,7 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
     case "offset": {
       const target = editableEntities(new Set([command.targetId])).get(command.targetId)!;
       if (target.kind === "insert") throw new Error("Explode the block instance before Offset.");
+      if (target.kind === "ellipse") throw new Error("Offset is not available for ellipses. Use an ellipse with the required axis lengths.");
       const shape = offsetGeometry(target, command.distance, command.side);
       const copy = { ...shape, id: command.newId, layerId: target.layerId };
       return { ...document, entities: document.entities.flatMap(item => item === target ? [target, copy] : [item]) };
@@ -437,9 +449,11 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
         if (!boundary) throw new Error(`Boundary "${id}" does not exist.`);
         if (!visibleLayerIds.has(boundary.layerId)) throw new Error(`Boundary "${id}" is on a hidden layer.`);
         if (boundary.kind === "insert") throw new Error("Explode the block instance before using it as a Trim or Extend boundary.");
+        if (boundary.kind === "ellipse") throw new Error("Use a line, circle, arc or polyline as a Trim or Extend boundary.");
         return boundary;
       });
       if (target.kind === "insert") throw new Error("Explode the block instance before Trim or Extend.");
+      if (target.kind === "ellipse") throw new Error("Trim and Extend do not edit ellipses. Edit an elliptical arc’s parameters in Properties.");
       const pieces = command.type === "trim"
         ? trimGeometry(target, boundaries, command.pick)
         : [extendGeometry(target, boundaries, command.endpoint)];
@@ -572,6 +586,7 @@ export class History {
     if (!source) throw new Error(`Entity "${id}" does not exist.`);
     requireEditableLayer(start.document, source.layerId);
     if (source.kind === "insert") throw new Error("Explode the block instance before Break.");
+    if (source.kind === "ellipse") throw new Error("Break does not edit ellipses. Edit an elliptical arc’s parameters in Properties.");
     const result = breakGeometry(source, first, second);
     if (!result.changed) return { changed: false, pieceIds: [id], projectedPoints: result.projectedPoints };
     const pieces = result.pieces.map((shape, index): Entity => ({

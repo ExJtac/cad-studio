@@ -1,3 +1,4 @@
+import { ellipsePointAt, isFullEllipse, normalizeEllipseParameter } from "./ellipse.ts";
 import { alongAxis } from "./analytic.ts";
 import { angleComponents, normalizeAngle, readableAngle } from "./angles.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
@@ -29,6 +30,27 @@ export function transformPrimitive(
         }
       }
       return { ...item, vertices };
+    }
+    case "ellipse": {
+      const { x, y } = item.majorAxis;
+      const { x: cos, y: sin } = angleComponents(angle);
+      const majorAxis = reflection ? reflection.vector(item.majorAxis) : {
+        x: factor * (x * cos - y * sin), y: factor * (x * sin + y * cos),
+      };
+      const ellipse = {
+        ...item, center: project(item.center), majorAxis,
+        startParameter: reflection && !isFullEllipse(item)
+          ? normalizeEllipseParameter(-item.startParameter - item.sweepParameter) : item.startParameter,
+      };
+      if (reflection) {
+        const tolerance = item.ratio * Math.hypot(x, y) * reflectionPrecision;
+        for (const fraction of [0, 0.25, 0.5, 1]) {
+          const expected = reflection.sample(ellipsePointAt(item, fraction));
+          const actual = ellipsePointAt(ellipse, 1 - fraction);
+          if (Math.hypot(actual.x - expected.x, actual.y - expected.y) > tolerance) throw new Error(reflectionPrecisionError);
+        }
+      }
+      return ellipse;
     }
     case "circle": return { ...item, center: project(item.center), radius: item.radius * factor };
     case "text": {

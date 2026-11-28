@@ -173,8 +173,8 @@
     {
       "id": "draw.ellipse",
       "milestone": "M18",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Create and edit full and partial ellipses without polygonal geometry substitution.",
       "referenceCommands": [
         {
@@ -193,8 +193,15 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
-      "plannedScope": "Analytic planar full ellipses and positive CCW elliptical arcs; center/major-endpoint/minor-radius creation, parameter-angle arcs, Properties, native v6 migration, DXF ELLIPSE, shared bounds/selection/snaps/SVG/PDF and primitive similarity/Mirror/block projection. Curve edge editing and other ELLIPSE creation modes remain separate future work."
+      "acceptanceEvidence": [
+        "acceptance/ellipse.test.ts",
+        "acceptance/ellipse-browser.mjs",
+        "acceptance/m18-desktop.mjs",
+        "acceptance/external_ellipse.py",
+        "verification/status.json",
+        "progress/m18-checkpoint.json"
+      ],
+      "implementedScope": "M18 analytic planar full ellipses and CCW elliptical arcs; center/major endpoint/minor radius creation, explicitly labeled parameter-angle input, numeric Properties, native v6, true half-arclength midpoint and axis-quadrant snaps, analytic selection/bounds, similarities/Mirror and primitive block membership. Genuine DXF ELLIPSE exchange; exact SVG elliptical paths and bounded cubic PDF approximation. Other construction modes and ellipse edge commands remain planned."
     },
     {
       "id": "draw.spline",
@@ -557,7 +564,7 @@
         "verification/external-mirror.log"
       ],
       "scopeDecision": "M16 covers current six entity types and readable baseline text; glyph reversal/MIRRTEXT=1, blocks and 3D mirror remain pending. Readable rotation and baseline anchoring are declared CAD Studio policy; exact AutoCAD rotated-text alignment is not reference-runtime verified.",
-      "implementedScope": "Two-point planar Mirror for all six current entity types. Keep adds fresh IDs on source layers; erase keeps IDs/order. Signed active/dormant bulges reverse, canonical arcs preserve radius/sweep, dimensions preserve measurements. Readable text reflects baseline span with explicit CAD Studio policy. Atomic failed/no-op edits preserve history. Actual pointer preview, retry/cancel and native/DXF output verified. Glyph reversal, blocks and 3D mirror remain pending."
+      "implementedScope": "Two-point planar Mirror for all seven current primitive types, including analytic ellipses/elliptical arcs. Keep adds fresh IDs on source layers; erase keeps IDs/order. Signed active/dormant bulges reverse, canonical arcs preserve radius/sweep, dimensions preserve measurements. Readable text reflects baseline span with explicit CAD Studio policy. Atomic failed/no-op edits preserve history. Actual pointer preview, retry/cancel and native/DXF output verified. Glyph reversal, blocks and 3D mirror remain pending."
     },
     {
       "id": "edit.trim-extend",
@@ -1041,7 +1048,7 @@
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm"
         }
       ],
-      "implementedScope": "Native v5 primitive-only named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
+      "implementedScope": "Native v6 primitive-only (including ellipses/elliptical arcs) named definitions and shared planar positive-uniform instances; create/keep/convert, instance Properties and transforms, atomic redefine-all, layer0 inheritance and one-level Explode. Shared validated projection feeds viewport/selection/snaps/bounds/SVG/PDF. DXF BLOCK_RECORD/BLOCK/INSERT retained for supported definitions; unsupported/padded-name definitions and dependent inserts omitted with counts. Nested/XREF/dynamic/attribute blocks, independent insertion units, nonuniform/negative scale and instance Mirror/edge edits remain pending."
     },
     {
       "id": "blocks.attributes",
@@ -1156,8 +1163,8 @@
         "acceptance/browser.mjs",
         "acceptance/desktop.mjs"
       ],
-      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity.",
-      "implementedScope": "Strict native v4 document with ordered point/bulge vertices. Real v1/v2/v3 producer fixtures migrate preserving identities, units, source geometry and text/dimension facts. Unsupported versions/fields reject before replacement."
+      "verificationScope": "Bounded native model, real producer migration fixtures and targeted browser/packaged macOS/Linux arm64 save/reopen through M18. File APIs/dialogs and sandbox limitations are recorded in verification/status.json; no general CAD compatibility claim.",
+      "implementedScope": "Strict native v6 document with seven primitive kinds, signed polyline bulges and shared primitive block definitions/references. Real v1-v5 producer fixtures migrate preserving identities, units, source geometry, annotation facts and blocks. Unsupported versions/fields and invalid geometry/references reject before replacement."
     },
     {
       "id": "files.recovery",
@@ -1200,7 +1207,7 @@
       "acceptanceEvidence": [
         "verification/status.json"
       ],
-      "implementedScope": "Planar LINE, CIRCLE, ARC, straight/bulged LWPOLYLINE and supported baseline-left TEXT with units/basic layers. Per-vertex signed bulges retain major, closing and dormant terminal facts. Nonzero widths, nonplanar records, unsupported text controls and dimensions are reported omissions; broad DXF fidelity remains pending."
+      "implementedScope": "Planar LINE, CIRCLE, ARC, ELLIPSE, straight/bulged LWPOLYLINE and supported baseline-left TEXT with units/basic layers, plus genuine primitive BLOCK/INSERT shared definitions. Signed/major/closing/dormant bulges and relative ellipse axis/radian parameters retained. Unsupported widths, normals, text controls and dimensions reported; unsupported whole blocks and dependent references counted. Broad DXF fidelity remains pending."
     },
     {
       "id": "files.dxf-full",
@@ -1298,7 +1305,8 @@
         "acceptance/plot.test.ts",
         "acceptance/measure_pdf.py"
       ],
-      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity."
+      "verificationScope": "Only the stated bounded M1 behavior on macOS arm64 and tested Chrome; see verification/status.json for mock boundaries and omissions. No full reference-command parity.",
+      "implementedScope": "Scaled model-space vector PDF for supported primitives and projected blocks. Ellipse cubics use ≤pi/8 parameter spans with ideal geometric deviation <6.64e-8 major radius before rounding. Local-frame output preserves admitted large translations; physical scale and exact translation raster controls independently verified."
     },
     {
       "id": "plot.layouts",
@@ -1880,7 +1888,7 @@
         "verification/status.json",
         "progress/m5-checkpoint.json"
       ],
-      "implementedScope": "Single-entity numeric editing of line/polyline/circle/arc/text/dimension, complete point precision, same-kind/ID/layer preservation and atomic Apply. No-op preserves redo. Mixed selection and common appearance properties pending."
+      "implementedScope": "Single-entity numeric editing of line/polyline/circle/arc/ellipse/text/dimension and block-instance placement, complete point precision, same-kind/ID/layer preservation and atomic Apply. No-op preserves redo. Mixed selection and common appearance properties pending."
     },
     {
       "id": "properties.match",
@@ -2565,5 +2573,5 @@
       "acceptanceEvidence": []
     }
   ],
-  "reviewedAt": "2026-11-28T20:55:33.402983+00:00"
+  "reviewedAt": "2026-11-28T21:09:12.943555+00:00"
 }

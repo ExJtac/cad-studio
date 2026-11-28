@@ -19,8 +19,8 @@ test('hand-authored DXF imports known geometry and closure', () => {
 
 test('unsupported geometry is reported, malformed structure rejects', () => {
   const source = readFileSync('acceptance/fixtures/known-geometry.dxf','utf8');
-  const unsupported = source.replace('0\nENDSEC\n0\nEOF', '0\nELLIPSE\n8\nSurvey\n10\n0\n20\n0\n11\n3\n21\n0\n40\n0.5\n41\n0\n42\n6.283185307179586\n0\nENDSEC\n0\nEOF');
-  assert.match(readDxf(unsupported).warnings.join(' '), /ELLIPSE/);
+  const unsupported = source.replace('0\nENDSEC\n0\nEOF', '0\nSPLINE\n8\nSurvey\n70\n0\n71\n3\n0\nENDSEC\n0\nEOF');
+  assert.match(readDxf(unsupported).warnings.join(' '), /SPLINE/);
   assert.throws(() => readDxf(source.replace('0\nENDTAB','0\nBROKEN')));
 });
 

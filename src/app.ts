@@ -1,3 +1,4 @@
+import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
 import { projectBreakPoint } from "./break.ts";
 import "./style.css";
 import { blockNameKey, projectedSnapCandidates, visibleProjectedEntities } from "./blocks.ts";
@@ -5,7 +6,7 @@ import {
   History, bounds, createDocument, parseDocument, serializeDocument,
   unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
-import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
+import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, svgEllipsePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
@@ -43,6 +44,8 @@ const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const ellipseStart = html<HTMLInputElement>("ellipse-start");
+const ellipseEnd = html<HTMLInputElement>("ellipse-end");
 const blockDefinitions = html<HTMLSelectElement>("block-definition");
 const blockPoint = html<HTMLInputElement>("block-point");
 const blockRotation = html<HTMLInputElement>("block-rotation");
@@ -63,6 +66,8 @@ const toolDefinitions = {
   line: ["Line", "L", "M5 18L18 5M4 18h2m11-13h2"],
   polyline: ["Polyline", "P", "M3 16l5-9 7 10 6-10"],
   circle: ["Circle", "C", "M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM12 12h.1"],
+  ellipse: ["Ellipse", "Y", "M22 12c0 4-4 6-10 6S2 16 2 12s4-6 10-6 10 2 10 6z"],
+  ellipticalarc: ["Elliptical Arc", "N", "M2 13c0-4 4-7 10-7s10 3 10 7"],
   arc: ["Arc", "A", "M20 16a8 8 0 1 0-13 2"],
   rectangle: ["Rectangle", "R", "M4 6h16v12H4z"],
   text: ["Text", "X", "M5 7h14M12 7v13m-4 0h8"],
@@ -83,6 +88,7 @@ const toolDefinitions = {
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
+const isEllipseTool = (value: string): value is "ellipse" | "ellipticalarc" => value === "ellipse" || value === "ellipticalarc";
 const isBreakTool = (value: string): value is "break" | "breakatpoint" => value === "break" || value === "breakatpoint";
 const isEdgeTool = (value: string): value is "trim" | "extend" => value === "trim" || value === "extend";
 const isCornerTool = (value: string): value is "fillet" | "chamfer" => value === "fillet" || value === "chamfer";
@@ -145,12 +151,20 @@ function cornerInstructions(kind: "fillet" | "chamfer") {
   return `${label} · Enter ${size} and pick the part of the first line to retain.`;
 }
 
+function ellipseInstructions(label: string, count: number) {
+  if (!count) return `${label} · Specify center.`;
+  if (count === 1) return `${label} · Specify the major-axis endpoint.`;
+  return `${label} · Specify the minor radius.`;
+}
+
 function instructions() {
   const count = points.length;
   return {
     select: "Click to select. Drag right for Window or left for Crossing. Hold Shift to toggle matches.",
     line: count > 1 ? `Line · ${count - 1} ${count === 2 ? "segment" : "segments"}. Add a point, press Enter to finish, or use “undo”${count > 2 ? " or “close”" : ""}.`
       : count ? "Line · Specify the first endpoint." : "Line · Specify start point.",
+    ellipse: ellipseInstructions("Ellipse", count),
+    ellipticalarc: ellipseInstructions("Elliptical Arc", count),
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
     rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
     text: "Text · Specify the left end of the baseline.",
@@ -205,6 +219,7 @@ function setTool(next: Tool, announce = true) {
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
+  html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
   html("mirror-settings").hidden = tool !== "mirror";
   if (tool === "mirror") mirrorErase.checked = false;
   html("break-settings").hidden = tool !== "break";
@@ -221,7 +236,8 @@ function setTool(next: Tool, announce = true) {
 
 function updateCoordinatePlaceholder() {
   const toolInput: Partial<Record<Tool, string>> = { circle: "radius or point", rotate: "degrees or point", scale: "factor" };
-  coordinateInput.placeholder = points.length ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
+  coordinateInput.placeholder = isEllipseTool(tool) && points.length === 2 ? "minor radius or point" :
+    points.length ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
 }
 
 function addShapeCommand(shape: Shape): CadCommand {
@@ -261,6 +277,10 @@ const toModel = (x: number, y: number): Point => ({ x: center.x + (x - width / 2
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function projectPrimitive(shape: OutlinePrimitive): SVGElement | undefined {
+  if (shape.kind === "ellipse") {
+    const path = svgEllipsePath(shape, toScreen, scale);
+    return path ? svg("path", { d: path }) : undefined;
+  }
   if (shape.kind === "circle") {
     const p = toScreen(shape.center);
     const r = shape.radius * scale;
@@ -386,6 +406,14 @@ function renderPreview() {
         : { kind: "line", start: first, end: cursor };
     }
     if (tool === "circle") draft = { kind: "circle", center: first, radius: distance(first, cursor) };
+    if (isEllipseTool(tool)) {
+      const major = points[1];
+      if (!major) draft = { kind: "line", start: first, end: cursor };
+      else {
+        try { draft = ellipseFromAxis(first, major, distance(first, cursor), activeEllipseParameters()); }
+        catch { /* An unfinished cursor preview can be outside the allowed axis or parameter range. */ }
+      }
+    }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
   preview.replaceChildren();
@@ -775,6 +803,13 @@ function pointInput(position: Point) {
       return;
     }
     points = [position];
+  } else if (isEllipseTool(tool)) {
+    if (first && points[1]) {
+      finishEllipse(distance(first, position));
+      return;
+    }
+    if (first && samePoint(first, position)) throw new Error("Ellipse major axis endpoint must differ from the center.");
+    points.push(position);
   } else if (tool === "arc") {
     const firstArcPoint = points[1];
     if (first && firstArcPoint) {
@@ -902,6 +937,7 @@ function pickBreak(event: PointerEvent, position: Point) {
     const targetId = entityAt(event);
     const target = history.document.entities.find(item => item.id === targetId);
     if (target?.kind === "insert") throw new Error("Explode the block instance before Break.");
+    if (target?.kind === "ellipse") throw new Error("Edit elliptical arc parameters in Properties.");
     if (!target || !["line", "arc", "circle", "polyline"].includes(target.kind)) {
       throw new Error("Pick a line, arc, circle or polyline.");
     }
@@ -1018,6 +1054,7 @@ function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, 
     const target = history.document.entities.find(item => item.id === targetId);
     if (!target) throw new Error("The target no longer exists.");
     if (target.kind === "insert") throw new Error("Explode the block instance before Extend.");
+    if (target.kind === "ellipse") throw new Error("Edit elliptical arc parameters in Properties.");
     extendTarget(targetId, boundaryIds, chooseExtendEndpoint(target, position));
   }
 }
@@ -1119,6 +1156,19 @@ function retainedEndpoint(source: string): CornerEnd {
   return endpoint;
 }
 
+function activeEllipseParameters() {
+  return tool === "ellipticalarc" ? { startDegrees: scalar(ellipseStart.value), endDegrees: scalar(ellipseEnd.value) } : undefined;
+}
+
+function finishEllipse(minorRadius: number) {
+  const ellipse = ellipseFromAxis(points[0], points[1], minorRadius, activeEllipseParameters());
+  appendShape(ellipse);
+  points = [];
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message(isFullEllipse(ellipse) ? "Ellipse created." : "Elliptical arc created.");
+}
+
 function coordinate(source: string) {
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
@@ -1133,6 +1183,8 @@ function coordinate(source: string) {
     updateCoordinatePlaceholder();
     renderViewport();
     message("Circle created.");
+  } else if (isEllipseTool(tool) && points.length === 2 && !isPointToken(source)) {
+    finishEllipse(scalar(source));
   } else if (tool === "rotate" && points.length && !isPointToken(source)) {
     editSelection({ type: "rotate", base: points[0], angle: scalar(source) });
   } else if (tool === "scale" && points.length) {
@@ -1148,6 +1200,16 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (isEllipseTool(keyword) && tokens.length) {
+    if (tokens.length !== (keyword === "ellipse" ? 3 : 5) || tokens.some(token => token.quoted)) {
+      throw new Error("Use ellipse C majorEndpoint minorRadius or ellipticalarc C majorEndpoint minorRadius startParamDeg endParamDeg.");
+    }
+    const [center, major] = resolvePoints(tokens.slice(0, 2).map(token => token.value));
+    const parameters = keyword === "ellipticalarc"
+      ? { startDegrees: scalar(tokens[3].value), endDegrees: scalar(tokens[4].value) } : undefined;
+    appendShape(ellipseFromAxis(center, major, scalar(tokens[2].value), parameters));
+    return;
+  }
   if (keyword === "pfillet" || keyword === "pchamfer") {
     const size = keyword === "pfillet" ? 3 : 4;
     if (tokens.length < size || tokens.length > size + 1 || tokens.slice(1).some(token => token.quoted)) {

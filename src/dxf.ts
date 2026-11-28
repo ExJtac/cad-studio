@@ -1,3 +1,4 @@
+import { fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
 import { blockNameKey } from "./blocks.ts";
 import { createDocument, validateDocument, type BlockDefinition, type BlockInstance, type CadDocument, type Entity, type Layer, type Point, type PrimitiveEntity, type Shape, type Unit } from "./cad.ts";
 
@@ -11,7 +12,7 @@ const palette: Readonly<Record<number, string>> = {
   1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff",
   5: "#0000ff", 6: "#ff00ff", 7: "#ffffff", 8: "#808080", 9: "#c0c0c0",
 };
-export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
+export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, ELLIPSE, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 function scan(source: string): Pair[] {
@@ -116,6 +117,18 @@ function polyline(groups: Pair[]): Shape {
   };
 }
 
+function readEllipse(groups: Pair[]): Ellipse {
+  const start = value(text(groups, 41), 41, 0);
+  const end = value(text(groups, 42), 42, fullTurn);
+  const delta = end - start;
+  if (delta === 0 || delta > fullTurn || delta <= -fullTurn || !Number.isFinite(delta)) {
+    throw new Error("Invalid DXF ellipse parameter interval.");
+  }
+  return { kind: "ellipse", center: coordinate(groups, 10, 20), majorAxis: coordinate(groups, 11, 21),
+    ratio: value(text(groups, 40), 40), startParameter: delta === fullTurn ? 0 : normalizeEllipseParameter(start),
+    sweepParameter: delta === fullTurn ? fullTurn : normalizeEllipseParameter(delta) };
+}
+
 function usesDxfTextCodes(content: string): boolean {
   return /%%|\\U\+|\^/i.test(content);
 }
@@ -198,7 +211,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const usedHandles = new Set<string>();
   function readEntity(type: string, groups: Pair[], recordOmission: (reason: string) => void, inBlock = false): Entity | undefined {
     const omit = (reason: string): undefined => { recordOmission(reason); return undefined; };
-    if (!["LINE", "CIRCLE", "ARC", "LWPOLYLINE", "TEXT", "INSERT"].includes(type)) return omit(type || "unnamed entity");
+    if (!["LINE", "CIRCLE", "ARC", "ELLIPSE", "LWPOLYLINE", "TEXT", "INSERT"].includes(type)) return omit(type || "unnamed entity");
     if (inBlock && type === "INSERT") return omit("nested INSERT");
     if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { return omit("paper-space entities"); }
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
@@ -273,7 +286,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     const shape = insertion ?? importedText ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
       type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } :
       type === "ARC" ? arcFromAngles(coordinate(groups, 10, 20), value(text(groups, 40), 40), value(text(groups, 50), 50), value(text(groups, 51), 51)) :
-      polyline(groups));
+      type === "ELLIPSE" ? readEllipse(groups) : polyline(groups));
     if (importedText) warnings.add("DXF text was rendered with the bundled Noto Sans font. Source font metrics may differ.");
     return { ...shape, id, layerId: layer.id };
   }
@@ -465,6 +478,10 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     } else if (item.kind === "circle" || item.kind === "arc") {
       add(100, "AcDbCircle"); coords(item.center); add(30, 0, 40, item.radius);
       if (item.kind === "arc") add(100, "AcDbArc", 50, item.startAngle, 51, arcEndAngle(item));
+    } else if (item.kind === "ellipse") {
+      add(100, "AcDbEllipse"); coords(item.center); add(30, 0); coords(item.majorAxis, 1);
+      add(31, 0, 40, item.ratio, 41, item.startParameter, 42,
+        isFullEllipse(item) ? fullTurn : normalizeEllipseParameter(item.startParameter + item.sweepParameter));
     } else if (item.kind === "text") {
       add(100, "AcDbText"); coords(item.position);
       add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 100, "AcDbText", 73, 0);

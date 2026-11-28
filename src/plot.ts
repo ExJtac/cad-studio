@@ -1,7 +1,8 @@
+import { ellipseLocalCubics, isFullEllipse } from "./ellipse.ts";
 import { PDFDocument, rgb } from "pdf-lib";
 import { bounds, unitMillimetres, type CadDocument, type Point } from "./cad.ts";
 import { visibleProjectedEntities } from "./blocks.ts";
-import { shapeOutline, svgArcPath, svgCurvePath } from "./geometry.ts";
+import { shapeOutline, svgArcPath, svgCurvePath, svgEllipsePath } from "./geometry.ts";
 import { projectTextPaths } from "./typography.ts";
 
 function plot(document: CadDocument, denominator: number) {
@@ -24,6 +25,11 @@ export function plotSvg(document: CadDocument, denominator: number): string {
   const { entities, width, height, scale, x, y } = plot(document, denominator);
   const position = (p: Point) => ({ x: x(p.x), y: height - y(p.y) });
   const shapes = entities.flatMap(shapeOutline).map(outline => {
+    if (outline.kind === "ellipse") {
+      const path = svgEllipsePath(outline, position, scale);
+      if (!path) throw new Error("Ellipse projection exceeds the numeric range.");
+      return `<path d="${path}"/>`;
+    }
     if (outline.kind === "circle") {
       const center = position(outline.center);
       return `<circle cx="${center.x}" cy="${center.y}" r="${outline.radius * scale}"/>`;
@@ -64,7 +70,22 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
   const color = rgb(0, 0, 0);
   const thickness = 0.25 * pointsPerMm;
   for (const outline of entities.flatMap(shapeOutline)) {
-    if (outline.kind === "circle") {
+    if (outline.kind === "ellipse") {
+      // PDF has no ellipse path operator. Use tangent cubics from the exact
+      // parameterization, avoiding SVG's endpoint-to-center reconstruction.
+      const segments = ellipseLocalCubics(outline);
+      const center = svgPosition(outline.center);
+      const outputScale = scale * pointsPerMm;
+      const mapPoint = (point: Point) => {
+        const p = { x: center.x + point.x * outputScale, y: center.y - point.y * outputScale };
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) throw new Error("Ellipse projection exceeds the numeric range.");
+        return `${p.x} ${p.y}`;
+      };
+      const path = [`M ${mapPoint(segments[0].start)}`, ...segments.map(segment =>
+        `C ${mapPoint(segment.first)} ${mapPoint(segment.second)} ${mapPoint(segment.end)}`)];
+      if (isFullEllipse(outline)) path.push("Z");
+      page.drawSvgPath(path.join(" "), { x: 0, y: 0, borderWidth: thickness, borderColor: color });
+    } else if (outline.kind === "circle") {
       page.drawCircle({ ...position(outline.center), size: outline.radius * scale * pointsPerMm, borderWidth: thickness, borderColor: color });
     } else if (outline.kind === "arc") {
       const path = svgArcPath(svgPosition(outline.start), svgPosition(outline.end), outline.radius * scale * pointsPerMm, outline.sweepAngle);

@@ -1,0 +1,2 @@
+import {writeFileSync} from 'node:fs';import {History} from '../src/cad.ts';import {plotPdf} from '../src/plot.ts';
+for(const [name,x] of [['origin',0],['translated',1e16]] as const){const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',kind:'ellipse',center:{x,y:0},majorAxis:{x:4,y:0},ratio:.5,startParameter:0,sweepParameter:2*Math.PI}});writeFileSync(`verification/ellipse-${name}.pdf`,await plotPdf(h.document,1));}

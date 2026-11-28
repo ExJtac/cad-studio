@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T20:55:33.402983+00:00",
+  "reviewedAt": "2026-11-28T21:05:51.500782+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3005,6 +3005,71 @@
         "Measured PDF axis/sweep/scale on actual rendered output; declare approximation tolerance and segment policy",
         "Chrome/Firefox/Linux WebKit actual creation, parameter input, Properties, selection and save/reopen; fresh macOS/Linux packages real IPC persistence",
         "UI distinguishes parameter-angle degrees from geometric polar angles; endpoint/rotation/isocircle creation modes and ellipse edge commands remain explicit pending capabilities"
+      ]
+    },
+    {
+      "id": "ellipse.local-fidelity-and-output-frame",
+      "feature": "draw.ellipse",
+      "basis": "Coordinator observed axis/chord distortion and PDF world-control-point rounding; independent raster regression",
+      "inputs": {
+        "axisDistortion": {
+          "center": [
+            1e+16,
+            0
+          ],
+          "majorAxis": [
+            4,
+            3
+          ],
+          "ratio": 0.5,
+          "actualMinorVector": [
+            -2,
+            2
+          ],
+          "expectedMinorVector": [
+            -1.5,
+            2
+          ]
+        },
+        "shortChord": {
+          "center": [
+            1000000000.0,
+            1000000000.0
+          ],
+          "majorAxis": [
+            10,
+            0
+          ],
+          "ratio": 0.5,
+          "startParameter": 1,
+          "sweepParameter": 1e-06,
+          "observedRelativeChordErrorBeforeFix": 0.009145775644971014
+        },
+        "acceptedLargeFullEllipse": {
+          "center": [
+            1e+16,
+            0
+          ],
+          "majorAxis": [
+            4,
+            0
+          ],
+          "ratio": 0.5,
+          "sweepParameter": "2*pi"
+        }
+      },
+      "oracle": {
+        "axisDistortion": "reject with recovery; center[100,0] control remains valid",
+        "shortChord": "reject with recovery using stable analytic whole/half chord displacement; same curve centered at origin remains valid",
+        "acceptedLargeFullEllipse": "retain analytic native geometry; SVG and PDF use center-relative curve projections; plotted PDF raster equals origin-centered control"
+      },
+      "checks": [
+        "Single ellipse validation owns achieved axis and whole/half chord vector fidelity with sqrt(machine epsilon) relative budget",
+        "Curve output keeps local analytic frame until output coordinates, avoiding irreversible addition/subtraction of a large native center",
+        "Frozen cached midpoint cannot be mutated by snap consumers",
+        "PDF cubics use at most pi/8 parameter sweep; ideal affine geometric deviation below6.64e-8 times major radius, before floating point/serialization rounding",
+        "Independent Poppler at254dpi verifies translated and origin PDFs identical after fit; initial failure retained",
+        "No arbitrary coordinate cap replaces geometric fidelity checks"
       ]
     }
   ]

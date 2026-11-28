@@ -1,3 +1,4 @@
+import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
 import { direction } from "./geometry.ts";
@@ -82,6 +83,25 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
           return { point, bulge };
         });
         return { kind: "polyline", vertices: edited, closed: closed.checked };
+      };
+      break;
+    }
+    case "ellipse": {
+      const center = point("center", "Center", item.center);
+      const majorAxis = point("major-axis", "Relative major axis", item.majorAxis);
+      const ratio = number("ratio", "Minor / major ratio", item.ratio);
+      const currentStart = item.startParameter * (180 / Math.PI);
+      const currentSweep = item.sweepParameter * (180 / Math.PI);
+      const start = number("start-parameter", "Start parameter (°)", currentStart);
+      const sweep = number("sweep-parameter", "Parameter sweep (° CCW)", currentSweep);
+      readGeometry = () => {
+        const startDegrees = start();
+        const sweepDegrees = sweep();
+        const sweepParameter = sweepDegrees === currentSweep ? item.sweepParameter :
+          sweepDegrees === 360 ? fullTurn : sweepDegrees * (Math.PI / 180);
+        const startParameter = sweepParameter === fullTurn ? 0 : startDegrees === currentStart ? item.startParameter :
+          normalizeEllipseParameter(startDegrees * (Math.PI / 180));
+        return { kind: "ellipse", center: center(), majorAxis: majorAxis(), ratio: ratio(), startParameter, sweepParameter };
       };
       break;
     }

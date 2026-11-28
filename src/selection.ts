@@ -1,3 +1,4 @@
+import { ellipseAxisIntersections, ellipsePointAt, type Ellipse } from "./ellipse.ts";
 import { Bezier } from "bezier-js";
 import type { Path } from "fontkit";
 import { visibleProjectedEntities } from "./blocks.ts";
@@ -76,6 +77,12 @@ function circleCrosses(box: Box, center: Point, radius: number): boolean {
   const farX = Math.max(Math.abs(box.minX - center.x), Math.abs(box.maxX - center.x));
   const farY = Math.max(Math.abs(box.minY - center.y), Math.abs(box.maxY - center.y));
   return Math.hypot(nearX, nearY) <= radius && radius <= Math.hypot(farX, farY);
+}
+
+function ellipseCrosses(box: Box, ellipse: Ellipse): boolean {
+  if (containsPoint(box, ellipsePointAt(ellipse, 0)) || containsPoint(box, ellipsePointAt(ellipse, 1))) return true;
+  return axes.some(axis => axisBounds(box, axis).some(boundary =>
+    ellipseAxisIntersections(ellipse, axis, boundary).some(point => containsPoint(box, point))));
 }
 
 function arcCrosses(box: Box, arc: Extract<OutlinePrimitive, { kind: "arc" }>): boolean {
@@ -222,6 +229,7 @@ export function inkCrosses(box: Box, paths: readonly Pick<Path, "commands" | "bb
 function outlineCrosses(box: Box, item: OutlinePrimitive): boolean {
   switch (item.kind) {
     case "path": return pathCrosses(box, item.points, item.closed, item.filled);
+    case "ellipse": return ellipseCrosses(box, item);
     case "circle": return circleCrosses(box, item.center, item.radius);
     case "arc": return arcCrosses(box, item);
     case "curve-path": return item.segments.some(segment => segment.kind === "line"

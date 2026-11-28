@@ -720,5 +720,59 @@
       "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
       "General CAD/DXF parity and production readiness"
     ]
+  },
+  "m18": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "ellipse geometry, snaps and migration",
+        "evidence": "verification/ellipse-core.log, verification/ellipse-oracle.log, verification/m18-regression.log, verification/m18-linux-source.log",
+        "details": "12 focused and 181 independent source tests: v5→v6 shared-block fixture, rotated full/partial analytic bounds, true half-arc-length midpoint via converged independent Simpson quadrature (wrapped and ratio1e-6 controls), selection, mirror/block transform, invalid/unsupported and precision rollback."
+      },
+      {
+        "area": "independent DXF and raster",
+        "evidence": "verification/external-ellipse.log, verification/ellipse-render.log, verification/ellipse-translation.log",
+        "details": "ezdxf-produced ELLIPSE and nonzero-base BLOCK member retain relative axes, ratios and wrapped parameters; ezdxf validates emitted ELLIPSE/BLOCK/INSERT. Chrome SVG and Poppler PDF raster verify 20×10 mm ellipse; origin and 1e16 translated PDF rasters match exactly at 254dpi."
+      },
+      {
+        "area": "browser",
+        "evidence": "verification/ellipse-browser.log, verification/ellipse-firefox.log, verification/m18-linux-webkit.log",
+        "details": "Chrome, Firefox and Linux WebKit numeric full/partial ellipses, actual three-pointer creation, center crossing exclusion, Window selection and Properties edit/undo."
+      },
+      {
+        "area": "packaged macOS arm64",
+        "evidence": "verification/m18-desktop.log",
+        "details": "Actual three-pointer ellipse and real IPC filesystem save/reopen; OS dialog stubbed."
+      },
+      {
+        "area": "packaged Linux arm64 container",
+        "evidence": "verification/m18-linux-desktop.log, verification/m18-linux-source.log",
+        "details": "Debian12 arm64 Xvfb: actual three-pointer ellipse and real IPC save/reopen; 181 independent source tests. Root test uses --no-sandbox; OS dialog stubbed."
+      },
+      {
+        "area": "prior browser workflows",
+        "evidence": "verification/m18-browser-regression.log",
+        "details": "Held M18 Chrome baseline/native, text, signed bulge, shared Properties and block workflows passed with v6 output assertions."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "translated ellipse precision",
+        "evidence": "verification/ellipse-short.log, verification/ellipse-translation-initial.log, verification/ellipse-translation.log",
+        "details": "Unfaithful short translated chord now refuses with recovery; full ellipse PDF/SVG use local-frame projection, with independent raster translation equivalence."
+      }
+    ],
+    "unverified": [
+      "Half-arc-length midpoint is CAD Studio policy; exact AutoCAD runtime snap behavior is unverified",
+      "Ellipse trim/extend/offset/break/join remain unsupported where explicitly reported",
+      "Translated extreme aspect can reject when fidelity cannot be retained",
+      "Actual OS dialogs, Linux sandbox and physical window manager",
+      "Native macOS WebKit SIGBUS remains unresolved; Windows runtime and other architectures",
+      "General CAD/DXF parity and production readiness"
+    ],
+    "packageParity": {
+      "evidence": "verification/m18-package-parity.log",
+      "details": "Coordinator verified all12 workspace/Mac/Linux application, renderer and license files byte-identical; final artifacts hashed."
+    }
   }
 }

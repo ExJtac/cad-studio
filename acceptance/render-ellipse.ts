@@ -1,0 +1,2 @@
+import {writeFileSync} from 'node:fs';import {History} from '../src/cad.ts';import {plotPdf,plotSvg} from '../src/plot.ts';
+const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',kind:'ellipse',center:{x:0,y:0},majorAxis:{x:10,y:0},ratio:.5,startParameter:0,sweepParameter:2*Math.PI}});writeFileSync('verification/ellipse-plot.svg',plotSvg(h.document,1));writeFileSync('verification/ellipse-plot.pdf',await plotPdf(h.document,1));

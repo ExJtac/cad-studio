@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-28T20:50:32.481789+00:00",
+  "verifiedAt": "2026-11-28T21:11:04.080056+00:00",
   "containerName": "cad-studio-linux-m6",
   "containerId": "e9f787a0a7a0420b68c3ebc5f0c112f5a5465150c06c4e4a39a9cd7eb5b9e38b",
   "purpose": "Reusable isolated local Linux verification environment for active CAD goal",
@@ -31,11 +31,11 @@
   ],
   "reproduction": "acceptance/README.md",
   "evidence": [
-    "verification/programmer/m17-linux-build.log",
-    "verification/m17-linux-combined-tests.log",
-    "verification/m17-linux-desktop.log",
-    "verification/m17-package-parity.log",
-    "verification/m17-linux-webkit.log"
+    "verification/programmer/m18-linux-build.log",
+    "verification/m18-linux-combined-tests.log",
+    "verification/m18-linux-desktop.log",
+    "verification/m18-package-parity.log",
+    "verification/m18-linux-webkit.log"
   ],
   "limitations": [
     "Local Linux container under Colima virtualization, not physical desktop",
@@ -66,10 +66,10 @@
       "Linux WebKit engine only; native macOS Safari and prior macOS SIGBUS unresolved"
     ],
     "latestFollowup": {
-      "milestone": "M17",
-      "log": "verification/m17-linux-webkit.log",
-      "scope": "Actual reusable block Define/Insert, group Explode/undo, redefine and quoted padded-name lookup",
-      "cleanup": "Owned direct preview/browser cleanup exited normally"
+      "milestone": "M18",
+      "log": "verification/m18-linux-webkit.log",
+      "scope": "Full/partial ellipse creation, three-pointer drafting, interior Crossing exclusion, Window selection and Properties edit/undo",
+      "cleanup": "Owned preview/browser cleanup exited normally"
     }
   }
 }

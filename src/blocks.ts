@@ -1,3 +1,4 @@
+import { ellipsePointAt, isFullEllipse } from "./ellipse.ts";
 import { alongAxis, difference, finite } from "./analytic.ts";
 import { angleComponents } from "./angles.ts";
 import type { BlockDefinition, BlockInstance, CadDocument, Entity, Point, PrimitiveEntity } from "./cad.ts";
@@ -92,6 +93,13 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
     const b = arcPointAt(member, 0);
     vector(a, arcPointAt(original, 1), b, arcPointAt(member, 1));
     vector(original.center, arcPointAt(original, 0.5), member.center, arcPointAt(member, 0.5));
+  } else if (original.kind === "ellipse" && member.kind === "ellipse") {
+    const sourceStart = ellipsePointAt(original, 0);
+    const placedStart = ellipsePointAt(member, 0);
+    if (!isFullEllipse(original)) vector(sourceStart, ellipsePointAt(original, 1), placedStart, ellipsePointAt(member, 1));
+    for (const fraction of [0, 0.25, 0.5, 0.75]) {
+      vector(original.center, ellipsePointAt(original, fraction), member.center, ellipsePointAt(member, fraction));
+    }
   } else if (original.kind === "circle" && member.kind === "circle") {
     // A circle has no orientation; check that its radial extrema retain the radius.
     for (const axis of ["x", "y"] as const) {
