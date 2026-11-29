@@ -36,6 +36,36 @@ if '--check' in sys.argv:
             x = (a*a + 2*w*a*parameter)/denominator; y = (2*w*a*parameter + parameter*parameter)/denominator
             assert abs(point.x-x) < 1e-12 and abs(point.y-y) < 1e-12
         print('PASS edited rational quarter via ezdxf')
+    if '--m51' in sys.argv:
+        fitted = next(iter(ezdxf.readfile(out / 'm51-edited.dxf').modelspace()))
+        tool = fitted.construction_tool()
+        for parameter, expected in [(0,(0,0)),(1/3,(2,3)),(2/3,(4,-1)),(1,(6,0))]:
+            point = tool.point(parameter)
+            assert math.hypot(point.x-expected[0],point.y-expected[1]) < 1e-9
+        import runpy
+        from decimal import Decimal, localcontext
+        with localcontext() as context:
+            context.prec = 80
+            fit = {'points':[{'x':x,'y':y} for x,y in [(0,0),(2,3),(4,-1),(6,0)]],
+                   'parameterization':'uniform','tolerance':0,'kinks':[1]}
+            sites, coefficients = runpy.run_path('src/spline-fit.numeric.py')['polynomials'](fit,'open')
+            def expected(span, local, order):
+                values=[];step=sites[span+1]-sites[span]
+                for axis in coefficients:
+                    value=sum(axis[4*span+power] * Decimal(math.factorial(power)//math.factorial(power-order)) * local**(power-order) / step**order for power in range(order,4))
+                    values.append(float(value))
+                return values
+            for span in range(3):
+                for local in [Decimal('.2'),Decimal('.5'),Decimal('.8')]:
+                    parameter=float(sites[span]+local*(sites[span+1]-sites[span]))
+                    actual=tool.derivative(parameter,1)
+                    for order in [0,1]:
+                        x,y=expected(span,local,order)
+                        assert math.hypot(actual[order].x-x,actual[order].y-y)<1e-8
+            for span,local in [(0,Decimal('.99999999')),(1,Decimal('.00000001'))]:
+                parameter=float(sites[span]+local*(sites[span+1]-sites[span]));actual=tool.derivative(parameter,1)[1]
+                x,y=expected(span,local,1);assert math.hypot(actual.x-x,actual.y-y)<1e-7
+        print('PASS edited kink fit interior and one-sided derivatives via ezdxf and Decimal')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

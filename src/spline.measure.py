@@ -3,6 +3,47 @@ import json,math,os,re,sys
 from pathlib import Path
 p=Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if p==Path.cwd() or Path.cwd() in p.parents: raise ValueError('External output directory required')
+if '--m51' in sys.argv:
+    head,pixels=(p/'m51-kink.pgm').read_bytes().split(b'\n255\n',1)
+    width,height=map(int,head.split()[-2:]);samples=json.loads((p/'m51-kink-samples.json').read_text())
+    def patch(q):
+        x,y=round(q['x']),round(q['y']);return [pixels[(y+j)*width+x+i] for j in range(-2,3) for i in range(-2,3)]
+    on=min(patch(samples['on']));left=min(patch(samples['left']));right=min(patch(samples['right']));outside=min(patch(samples['outside']));assert max(on,left,right)<128 and outside>230,(on,left,right,outside)
+    import runpy
+    from decimal import Decimal, localcontext
+    with localcontext() as context:
+        context.prec=80
+        fit={'points':[{'x':x,'y':y} for x,y in [(0,0),(20,30),(40,-10),(60,0)]], 'parameterization':'uniform','tolerance':0,'kinks':[1]}
+        sites,coefficients=runpy.run_path('src/spline-fit.numeric.py')['polynomials'](fit,'open')
+        raw=re.search(r'<path d="([^"]+)',(p/'m51-kink.svg').read_text()).group(1)
+        nums=[float(x) for x in re.findall(r'[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?',raw)]
+        points=[(x-10,40-y) for x,y in zip(nums[::2],nums[1::2])]
+        assert math.dist(points[0],(0,0))<1e-9 and math.dist(points[-1],(60,0))<1e-9
+        assert any(math.dist(q,(20,30))<1e-9 for q in points)
+        assert all(a[0]<b[0] for a,b in zip(points,points[1:]))
+        def oracle(x):
+            u=Decimal(str(x))/Decimal(60);span=min(2,int(u*3));local=(u-sites[span])/(sites[span+1]-sites[span])
+            return float(sum(coefficients[1][4*span+i]*(local**i if i else Decimal(1)) for i in range(4)))
+        vertex_error=max(abs(y-oracle(x)) for x,y in points)
+        chord_error=0.0
+        for a,b in zip(points,points[1:]):
+            slope=(b[1]-a[1])/(b[0]-a[0])
+            for span in range(3):
+                lo=max(a[0],20*span);hi=min(b[0],20*(span+1))
+                if hi<lo: continue
+                c=[float(coefficients[1][4*span+i]) for i in range(4)]
+                roots=[];A=3*c[3];B=2*c[2];C=c[1]-20*slope
+                if abs(A)<1e-15:
+                    if abs(B)>1e-15: roots=[-C/B]
+                else:
+                    disc=B*B-4*A*C
+                    if disc>=0: roots=[(-B-math.sqrt(disc))/(2*A),(-B+math.sqrt(disc))/(2*A)]
+                candidates=[lo,hi]+[20*(span+t) for t in roots if lo<20*(span+t)<hi]
+                for x in candidates:
+                    residual=abs(oracle(x)-(a[1]+slope*(x-a[0])))/math.sqrt(1+slope*slope)
+                    chord_error=max(chord_error,residual)
+        assert vertex_error<1e-8 and chord_error<.020001,(vertex_error,chord_error)
+    print('PASS edited kink PDF corner/both sides/void',on,left,right,outside,'SVG vertex/chord max',vertex_error,chord_error);sys.exit()
 a=(p/'m49-quarter.svg').read_text();b=(p/'m49-quarter-translated.svg').read_text()
 pa=re.search(r'<path d="([^"]+)',a).group(1);pb=re.search(r'<path d="([^"]+)',b).group(1);assert pa==pb
 numbers=[float(x) for x in re.findall(r'[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?',pa)];points=list(zip(numbers[::2],numbers[1::2]))

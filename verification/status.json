@@ -1826,5 +1826,34 @@
       "Linux, Windows, current WebKit and DWG spline editing.",
       "Complete proprietary runtime equivalence, native OS picker and production readiness."
     ]
+  },
+  "m51": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source and migration",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m51-combined-final.log",
+        "details": "656 combined tests passed. Independent fit acceptance and migration 13/13; independent exchange 8/8. Genuine 20th native v18 fixture retained and migrates to v19."
+      },
+      {
+        "area": "browser and native IPC",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m51-chrome-final.log",
+        "details": "Chrome and instrumented Firefox actual pointer fit Move/Add, Properties Open/loss notice, options, kink and conversion. Native19 macOS packaged IPC save/reopen passed with OS dialog stubbed. ASAR b3df5cdd2c74731aeefc627067807be73764c94f2b4413b1d65a618f53810dc0."
+      },
+      {
+        "area": "exchange and plots",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m51-ezdxf.log",
+        "details": "Independent ezdxf and Decimal polynomial compare interior points and kink-side derivatives; SVG maximum perpendicular chord residual .013983 mm using stationary roots, PDF/SVG corner and both-side ink/void samples."
+      }
+    ],
+    "verificationNotes": [
+      "Initial Firefox Properties selection missed; no contemporaneous hit trace exists, so the cause remains unclassified. Final settled run checked the intended DOM hit and passed.",
+      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved.",
+      "External evidence is retained until coordinator records digests and cleans task-owned workspace."
+    ],
+    "unverified": [
+      "Linux, Windows, current WebKit and DWG spline editing.",
+      "Complete proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }

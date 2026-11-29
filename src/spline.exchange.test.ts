@@ -45,3 +45,10 @@ test('edited rational spline exports its preserved quarter-circle locus',()=>{
  h.execute({type:'add',entity:{...shape,id:'edited',layerId:'0'}});h.editSpline('edited',{kind:'insert-knot',parameter:.5});h.editSpline('edited',{kind:'elevate',degree:4});
  writeFileSync(join(dir,'m50-edited.dxf'),writeDxf(h.document).source);
 });
+test('edited fit kink exports resolved geometry while reporting native metadata loss',async()=>{
+ const {createFitSpline}=await import('./spline-fit.ts');const h=new History();
+ const shape=createFitSpline({points:[p(0,0),p(2,1),p(4,-1),p(6,0)],parameterization:'uniform',tolerance:0});
+ h.execute({type:'add',entity:{...shape,id:'fit',layerId:'0'}});h.editSpline('fit',{kind:'kink-fit',index:2});h.editSpline('fit',{kind:'move-fit',index:2,point:p(2,3)});
+ const output=writeDxf(h.document);assert.ok(output.warnings.some(w=>/omits native fit kink/i.test(w)));
+ writeFileSync(join(dir,'m51-edited.dxf'),output.source);
+});

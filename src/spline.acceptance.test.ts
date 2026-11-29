@@ -20,14 +20,14 @@ test('fit validation cannot hide Y residual in large translated X uncertainty',(
 
 test('two-point cubic fit retains authored data and exact endpoints',()=>{
  const fit={points:[p(0,0),p(10,0)],parameterization:'uniform' as const,tolerance:0};const s=createFitSpline(fit);
- assert.deepEqual(s.fit,fit);assert.equal(s.degree,3);const [a,b]=splineDomain(s);assert.deepEqual(splinePoint(s,a),fit.points[0]);assert.deepEqual(splinePoint(s,b),fit.points[1]);
+ assert.deepEqual(s.fit,{...fit,sites:[0,1]});assert.equal(s.degree,3);const [a,b]=splineDomain(s);assert.deepEqual(splinePoint(s,a),fit.points[0]);assert.deepEqual(splinePoint(s,b),fit.points[1]);
 });
 
 test('positive fit tolerance permits bounded shape change while endpoints and fit facts remain',()=>{
  const points=[p(0,0),p(1,.1),p(2,0),p(3,-.1),p(4,0)];
  for(const parameterization of ['uniform','chord','centripetal'] as const){
   const fit={points,parameterization,tolerance:.2};const approximate=createFitSpline(fit);const exact=createFitSpline({...fit,tolerance:0});
-  assert.deepEqual(approximate.fit,fit);const [a,b]=splineDomain(approximate);assert.deepEqual(splinePoint(approximate,a),points[0]);assert.deepEqual(splinePoint(approximate,b),points.at(-1));
+  assert.deepEqual(approximate.fit,{...fit,sites:[0,.25,.5,.75,1]});const [a,b]=splineDomain(approximate);assert.deepEqual(splinePoint(approximate,a),points[0]);assert.deepEqual(splinePoint(approximate,b),points.at(-1));
   assert.ok(Math.abs(splinePoint(approximate,(a+b)/4).y-splinePoint(exact,(a+b)/4).y)>1e-4);
   assert.doesNotThrow(()=>checkSplineFit(approximate));
  }
