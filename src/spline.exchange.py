@@ -86,6 +86,16 @@ if '--check' in sys.argv:
                 x=cx+radius*math.cos(start+t*sweep);y=cy+radius*math.sin(start+t*sweep)
                 assert abs(math.hypot(x,y)-1)<.0011 and x>=-1e-9 and y>=-1e-9
         print('PASS converted spline exports editable bulged polyline with quarter-circle locus')
+    if '--m53' in sys.argv:
+        periodic,clamped=list(ezdxf.readfile(out / 'm53-forms.dxf').modelspace())
+        def parameter(entity, fraction):
+            knots=list(entity.construction_tool().knots());degree=entity.dxf.degree
+            return knots[degree]+fraction*(knots[-degree-1]-knots[degree])
+        for fraction in [0,.05,.2,.4,.6,.8,.95,1]:
+            a=periodic.construction_tool().point(parameter(periodic,fraction))
+            b=clamped.construction_tool().point(parameter(clamped,fraction))
+            assert (a-b).magnitude<1e-9,(fraction,a,b)
+        print('PASS periodic and clamped rational DXF locus via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

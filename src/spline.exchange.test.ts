@@ -58,3 +58,8 @@ test('converted rational spline exports editable bulged polylines',async()=>{
  const result=h.document.entities[0];assert.equal(result.kind,'polyline');if(result.kind!=='polyline')throw Error('Expected polyline');assert.ok(result.vertices.some(v=>v.bulge!==0));
  writeFileSync(join(dir,'m52-converted.dxf'),writeDxf(h.document).source);
 });
+test('periodic and exact-clamped control forms export independently comparable curves',()=>{
+ const h=new History();const shape=createControlSpline([p(0,0),p(3,0),p(3,2),p(0,2)],3,{form:'periodic',knots:[0,1,3,4,6],weights:[1,2,1,.5]});
+ h.execute({type:'add-many',entities:[{...shape,id:'periodic',layerId:'0'},{...shape,id:'clamped',layerId:'0'}]});h.editSpline('clamped',{kind:'nonperiodic-control'});
+ writeFileSync(join(dir,'m53-forms.dxf'),writeDxf(h.document).source);
+});

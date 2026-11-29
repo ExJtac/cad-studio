@@ -3,6 +3,12 @@ import json,math,os,re,sys
 from pathlib import Path
 p=Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if p==Path.cwd() or Path.cwd() in p.parents: raise ValueError('External output directory required')
+if '--m53' in sys.argv:
+    first=(p/'m53-periodic.pgm').read_bytes();second=(p/'m53-clamped.pgm').read_bytes()
+    assert first==second
+    head,pixels=first.split(b'\n255\n',1);width,height=map(int,head.split()[-2:]);ink=sum(value<128 for value in pixels)
+    assert width>0 and height>0 and ink>100
+    print('PASS PDF periodic/clamped raster identity',width,height,'ink pixels',ink);sys.exit()
 if '--m52' in sys.argv:
     head,pixels=(p/'m52-converted.pgm').read_bytes().split(b'\n255\n',1)
     width,height=map(int,head.split()[-2:]);samples=json.loads((p/'m52-converted-samples.json').read_text())

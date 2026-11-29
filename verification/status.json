@@ -2397,5 +2397,33 @@
     },
     "commit": "d06bc60bf8b34ae13d704efb5ab67faf30a19734",
     "temporaryCleanup": "Removed only task-created M52 external workspace after public main checkpoint and validating26 evidence digests plus exact ASAR. All owned processes ended.20 native fixture hashes and reproducible verifiers retained; pre-existing checkout outputs preserved."
+  },
+  "m53": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source and geometry",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m53-acceptance.log",
+        "details": "691 combined tests passed; independent form acceptance 6/6, plus independent numerical oracle 94/94. Weighted periodic clamp, exact Open, degree-appropriate seam, degree25 and atomic History covered."
+      },
+      {
+        "area": "browser and native IPC",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m53-chrome-runtime.log",
+        "details": "Chrome and Firefox actual pointer clamp preview/apply, numeric clamp, Properties explicit Open and mixed frame/form refusal with Undo. Native19 macOS packaged IPC save/reopen passed with OS dialog stubbed; ASAR e10bdf26f51399e272b54ea67365405bfc3e43ec88b24ac63140398a27f776d7."
+      },
+      {
+        "area": "exchange and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m53-ezdxf.log",
+        "details": "Independent ezdxf compares weighted periodic and clamped DXF over the full domain. Bounded 254dpi PDF and SVG raster comparisons were identical and nonblank."
+      }
+    ],
+    "verificationNotes": [
+      "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
+      "External evidence remains until coordinator records digests and cleans task-owned workspace."
+    ],
+    "unverified": [
+      "Linux, Windows and current WebKit.",
+      "Complete proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }
