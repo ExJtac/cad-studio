@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent nominal outline and analytic area controls; see oracle source. Actual coordinates undergo separate Decimal signed-area and segment review.",
+  "passed": {
+    "constructions": 1920,
+    "vertices": 11328,
+    "arcs": 2304
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/rectangle.ts",
+      "sha256": "83793b8dd7c014a23a2f4a2bc7472a09e2ec21ff1cd2090a79601a850769ba2c"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "f22df493f6eb62816019572b7f1856da866cb3cf4249b428abeeef4ad6ba59f5"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "e166c2cd577f4e4a3684ca7349f5c5c3ea09e2a638238132129d160b178b92bb"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m33-rectangle-oracles.json",
+      "sha256": "4d3cffe04efefc6d17d4eca401d7293ae2b69fffd17cc317c7599326de4f5cd1"
+    }
+  ],
+  "sourceFilesAfter": [
+    {
+      "path": "src/rectangle.ts",
+      "sha256": "83793b8dd7c014a23a2f4a2bc7472a09e2ec21ff1cd2090a79601a850769ba2c"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "f22df493f6eb62816019572b7f1856da866cb3cf4249b428abeeef4ad6ba59f5"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "e166c2cd577f4e4a3684ca7349f5c5c3ea09e2a638238132129d160b178b92bb"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m33-rectangle-oracles.json",
+      "sha256": "4d3cffe04efefc6d17d4eca401d7293ae2b69fffd17cc317c7599326de4f5cd1"
+    }
+  ]
+}

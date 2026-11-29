@@ -1,0 +1,14 @@
+{
+  "milestone": "M33",
+  "checkedAt": "2026-11-29T02:06:13.196140+00:00",
+  "files": 708,
+  "mismatches": [],
+  "hold": "verification/programmer/m33-source-hold.log",
+  "holdSha256": "86b6c75f78c2220e865815e211facb826e1122fc6b7a3372d71b300ef02c3b5b",
+  "historicalNativeFixtures": 18,
+  "changedHistoricalNativeFixtures": [],
+  "finalNumericControlHashesMatch": true,
+  "numericCorpusStartEndHashesStable": true,
+  "packagedAsarSha256": "4fd2790e43ac36cfeda60a8668794a3d8e9f5967a35cd9a83d762c02bc00fd23",
+  "note": "All held production, acceptance, coordinator evidence and final metadata independently compared. Only this hold-review record and the checkpoint were created afterward."
+}

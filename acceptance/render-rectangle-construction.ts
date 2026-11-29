@@ -1,0 +1,15 @@
+import { writeFileSync } from 'node:fs';
+import { History } from '../src/cad.ts';
+import { rectangleConstruction } from '../src/rectangle.ts';
+import { writeDxf } from '../src/dxf.ts';
+import { plotSvg, plotPdf } from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const h=new History();
+const rounded=rectangleConstruction(p(0,0),{kind:'dimensions',length:10,width:4},{corner:{kind:'fillet',radius:2}}).polyline;
+h.execute({type:'add',entity:{...rounded,id:'rounded',layerId:'0'}});
+writeFileSync('verification/m33-rectangle.svg',plotSvg(h.document,1));
+writeFileSync('verification/m33-rectangle.pdf',await plotPdf(h.document,1));
+writeFileSync('verification/m33-rectangle-samples.json',JSON.stringify({first:p(150,140),middle:p(100,120),last:p(100+20*(1-Math.SQRT1_2),140-20*(1-Math.SQRT1_2)),fakeChord:p(100,140)}));
+const chamfer=rectangleConstruction(p(20,0),{kind:'area',area:80,knownSide:'length',size:10},{corner:{kind:'chamfer',dx:1,dy:2}}).polyline;
+h.execute({type:'add',entity:{...chamfer,id:'chamfer',layerId:'0'}});
+writeFileSync('verification/m33-rectangle.dxf',writeDxf(h.document).source);

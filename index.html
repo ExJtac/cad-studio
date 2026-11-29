@@ -105,6 +105,24 @@
       <div id="offset-settings" hidden>
         <div class="setting"><label for="offset-distance">Offset distance</label><input id="offset-distance" data-testid="offset-distance" value="10" inputmode="decimal" title="Positive distance in drawing units"></div>
       </div>
+      <div id="rectangle-settings" hidden>
+        <div class="setting"><label for="rectangle-mode">Rectangle mode</label><select id="rectangle-mode" data-testid="rectangle-mode">
+          <option value="corners">Corners</option><option value="dimensions">Dimensions</option><option value="area">Area</option>
+        </select></div>
+        <div class="setting" hidden><label for="rectangle-area">Enclosed area</label><input id="rectangle-area" data-testid="rectangle-area" value="100" inputmode="decimal"></div>
+        <div class="setting" hidden><label for="rectangle-known-side">Known side</label><select id="rectangle-known-side" data-testid="rectangle-known-side">
+          <option value="length">Length</option><option value="width">Width</option>
+        </select></div>
+        <div class="setting" hidden><label for="rectangle-length">Length (local X)</label><input id="rectangle-length" data-testid="rectangle-length" value="10" inputmode="decimal"></div>
+        <div class="setting" hidden><label for="rectangle-width">Width (local Y)</label><input id="rectangle-width" data-testid="rectangle-width" value="10" inputmode="decimal"></div>
+        <div class="setting"><label for="rectangle-rotation">Rotation (degrees)</label><input id="rectangle-rotation" data-testid="rectangle-rotation" value="0" inputmode="decimal"></div>
+        <div class="setting"><label for="rectangle-corner">Rectangle corners</label><select id="rectangle-corner" data-testid="rectangle-corner">
+          <option value="sharp">Sharp</option><option value="fillet">Fillet</option><option value="chamfer">Chamfer</option>
+        </select></div>
+        <div class="setting" hidden><label for="rectangle-radius">Fillet radius</label><input id="rectangle-radius" data-testid="rectangle-radius" value="0" inputmode="decimal"></div>
+        <div class="setting" hidden><label for="rectangle-chamfer-x">Chamfer setback X</label><input id="rectangle-chamfer-x" data-testid="rectangle-chamfer-x" value="0" inputmode="decimal"></div>
+        <div class="setting" hidden><label for="rectangle-chamfer-y">Chamfer setback Y</label><input id="rectangle-chamfer-y" data-testid="rectangle-chamfer-y" value="0" inputmode="decimal"></div>
+      </div>
       <div id="circle-settings" hidden>
         <div class="setting"><label for="circle-mode">Circle mode</label><select id="circle-mode" data-testid="circle-mode">
           <option value="radius">Center and Radius</option>

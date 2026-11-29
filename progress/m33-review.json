@@ -1,0 +1,81 @@
+{
+  "milestone": "M33",
+  "reviewedAt": "2026-11-29T02:03:52.845692+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Planar rectangle construction from opposite corners, dimensions or net area, with local-axis rotation and sharp, quarter-circle fillet or axis-bound chamfer corners, including exact meeting setbacks.",
+  "sourceReview": {
+    "owners": [
+      "src/rectangle.ts",
+      "src/app.ts"
+    ],
+    "findings": [
+      "Shared producer resolves original binary64 inputs in a local exact-rational frame; area solving avoids intermediate gross-area overflow. Closed polyline assembly compacts only exact zero straight spans and retains following bulge, including closing seam.",
+      "All four corners succeed atomically. Generic polyline corner-editing retained-span/partial-skip semantics and legacy rectangleShape migration remain unchanged.",
+      "One local-axis precision owner checks actual vertex error against the relevant side or setback on that axis; actual stored edge vectors, quarter-arc radii and signed enclosed area are checked before return.",
+      "Pointer quadrant ambiguity uses a conservative enclosure of pick rounding cells. Exact opposite-corner projection remains distinct. Explicit quadrant commands bypass pointer ambiguity.",
+      "UI preview and commit share rectangleConstruction; draft revision/reset owns invalidation. Numeric parser uses explicit/default options, validates unique clauses, and is independent of toolbar settings.",
+      "Output is ordinary native-v16 polyline; no new migration, persistent rectangle identity or corner constraints. Local-X/Y chamfer mapping and touching/one-zero behavior are declared application policy, not a claim of AutoCAD runtime parity."
+    ]
+  },
+  "validation": {
+    "combinedTests": {
+      "passed": 454,
+      "failed": 0,
+      "producer": 106,
+      "independent": 348,
+      "log": "verification/programmer/m33-macos-combined-tests-final.log"
+    },
+    "independentCoordinator": {
+      "constructions": 1920,
+      "vertices": 11328,
+      "arcs": 2304,
+      "decimalPrecision": 150,
+      "sourceStable": true,
+      "reports": [
+        "verification/coordinator/m33-rectangle-controls-final.json",
+        "verification/coordinator/m33-rectangle-incidence-final.json",
+        "verification/coordinator/m33-rectangle-extremes.json",
+        "verification/coordinator/m33-rectangle-extreme-area.json"
+      ],
+      "extremeControls": 17,
+      "extraDecimalAreaControls": 3
+    },
+    "browser": [
+      "verification/m33-chrome-final3.log",
+      "verification/m33-firefox-final3.log"
+    ],
+    "desktop": {
+      "log": "verification/m33-desktop.log",
+      "scope": "Real filesystem IPC save/reopen of v16 fillet and area-chamfer polylines; OS dialog stubbed."
+    },
+    "packageParity": "verification/programmer/m33-macos-package-parity.log",
+    "exchange": "verification/m33-ezdxf-final.log",
+    "scaledOutput": [
+      "verification/m33-rectangle-svg-final.log",
+      "verification/m33-rectangle-pdf.log"
+    ],
+    "visualReview": "Coordinator visually inspected Poppler capsule preview; correct continuous rounded ends and straight sides, no extra corner strokes."
+  },
+  "reviewFixes": [
+    {
+      "id": "independent-axis-feature-precision",
+      "rootCause": "An isotropic point error budget used the short side or one setback to judge harmless rounding along an independent long axis. Area1 with known side1e-300 and unequal-chamfer sibling were refused even though corresponding dimension constructions preserved area and local features.",
+      "structuralFix": "A shared exact local-axis error projection uses separate side/setback budgets for X and Y for sharp, fillet and chamfer cases. Obsolete per-vertex feature facts were removed. Actual edge, arc-radius and signed-area checks remain.",
+      "verification": "Root before13/14 report retains the sharp failure; final17extremes and independent acceptance cover sharp/chamfer siblings and working/refused small-corner controls. Decimal150 verifies net area1 and gross-overflow fillet net1.65e308."
+    },
+    {
+      "id": "rounded-axis-quadrant-ambiguity",
+      "rootCause": "A point obtained by rounding a point on a rotated axis can lie on either side in exact binary64 coordinates, causing arbitrary quadrant placement.",
+      "structuralFix": "Pointer-only helper bounds the pick rounding cell using coordinate ULPs, and asks for a pick farther from either local axis when that enclosure touches it. Corners and explicit quadrant semantics remain exact.",
+      "verification": "Actual rounded17degree axis pick refuses; nearby clear picks choose opposite quadrants; genuine cardinal tiny off-axis inputs remain usable."
+    }
+  ],
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Polyline width, elevation, extrusion thickness, 3D/UCS and rectangle associativity remain unfinished.",
+    "Native storage retains ordinary path geometry rather than original rectangle-construction parameters.",
+    "Coordinator rotated expectations are independent nominal Python-libm results; Decimal checks measure actual binary64 geometry, not arbitrary-precision transcendental input definitions.",
+    "Actual area reporting is unavailable when realized positive area rounds outside positive finite binary64, including a finite target near MAX whose faithfully rounded contour is slightly larger; geometry fidelity remains checked."
+  ],
+  "remainingCleanup": "No known directly related production cleanup remains after unified local-axis precision ownership. Remaining feature and platform scope is explicit."
+}

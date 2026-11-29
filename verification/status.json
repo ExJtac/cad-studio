@@ -1236,5 +1236,37 @@
       "ARC/polyline/block/ellipse/spline operands, associativity, 3D and AutoCAD candidate/tie runtime equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m33": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "rectangle geometry and history",
+        "evidence": "verification/m33-regression-final.log, verification/m33-focused-fifth.log, verification/m33-focused-edit.log",
+        "details": "348 independent source tests, including actual enclosed area, four rotated quadrants, exact-equality fillet/chamfer compaction, binary64 neighboring fit cases, zero treatments, translated and extreme-aspect geometry, native edit/scale/undo."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m33-ezdxf-final.log, verification/m33-rectangle-svg-final.log, verification/m33-rectangle-pdf.log",
+        "details": "Independent ezdxf confirms compacted six-vertex capsule with quarter bulges and axis-bound chamfer dimensions; SVG/Poppler PDF at 254dpi show straight/rounded ink and an empty sharp corner."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m33-chrome-final3.log, verification/m33-firefox-final3.log, verification/m33-desktop.log",
+        "details": "Chrome/Firefox actual anchor/quadrant pointer preview, area UI, invalid retry, no-op/failed preservation, edit/Undo/Redo/mode/Open invalidation and locked destination retry. Packaged Mac v16 IPC save/reopen with OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "extreme aspect area solve",
+        "evidence": "verification/m33-aspect-chamfer-initial.log, verification/m33-focused-fifth.log",
+        "details": "Axis-specific feature checks preserve valid area1 / known-side 1e-300 sharp and unequal-chamfer constructions while retaining distinct precision refusal."
+      }
+    ],
+    "unverified": [
+      "Linux M33 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "Width, elevation, UCS, persistent rectangle constraints and AutoCAD unequal-chamfer/runtime equivalence remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

@@ -5,6 +5,8 @@ import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportRe
 import { readDwgFile } from "./dwg-open.ts";
 import { GeometryDomainError } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
+import { rectangleConstruction, rectanglePlacementQuadrant, type RectangleCorner, type RectangleDefinition,
+  type RectangleOptions, type RectangleQuadrant } from "./rectangle.ts";
 import { threeTangentCircle } from "./three-tangent-circle.ts";
 import { tangentCircle, type TangencyPick } from "./tangent-circle.ts";
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
@@ -67,6 +69,16 @@ const circleMode = () => circleModeInput.value as CircleMode;
 const tangentMode = () => tool === "circle" && (circleMode() === "ttr" || circleMode() === "ttt");
 const tangentOperandCount = () => circleMode() === "ttt" ? 3 : 2;
 const circleSizeMode = () => circleMode() === "radius" || circleMode() === "diameter";
+const rectangleMode = html<HTMLSelectElement>("rectangle-mode");
+const rectangleCorner = html<HTMLSelectElement>("rectangle-corner");
+const rectangleRotation = html<HTMLInputElement>("rectangle-rotation");
+const rectangleLength = html<HTMLInputElement>("rectangle-length");
+const rectangleWidth = html<HTMLInputElement>("rectangle-width");
+const rectangleArea = html<HTMLInputElement>("rectangle-area");
+const rectangleKnownSide = html<HTMLSelectElement>("rectangle-known-side");
+const rectangleRadius = html<HTMLInputElement>("rectangle-radius");
+const rectangleChamferX = html<HTMLInputElement>("rectangle-chamfer-x");
+const rectangleChamferY = html<HTMLInputElement>("rectangle-chamfer-y");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const seriesEndpoint = html<HTMLSelectElement>("dimension-series-endpoint");
 const seriesProperties = html<HTMLSelectElement>("dimension-series-properties");
@@ -142,6 +154,7 @@ let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
 let circleDraftRevision: number | undefined;
+let rectangleDraftRevision: number | undefined;
 type TangentOperand = Readonly<{ id: string; pick: Point }>;
 let tangentPicks: readonly TangentOperand[] = [];
 let tangentTriplePreview: ReturnType<typeof threeTangentCircle> | undefined;
@@ -269,7 +282,8 @@ function instructions() {
     ellipse: ellipseInstructions("Ellipse", count),
     ellipticalarc: ellipseInstructions("Elliptical Arc", count),
     arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
-    rectangle: count ? "Rectangle · Specify opposite corner." : "Rectangle · Specify first corner.",
+    rectangle: !count ? "Rectangle · Specify first corner." : rectangleMode.value === "corners"
+      ? "Rectangle · Specify the opposite corner." : "Rectangle · Pick a placement quadrant away from the local axes.",
     text: "Text · Specify the left end of the baseline.",
     dimension: dimensionMode.value === "ordinate" ? [
       "Ordinate · Specify the datum origin.","Ordinate · Specify a point along datum +X.",
@@ -348,6 +362,7 @@ function circleInstructions(count: number): string {
 function resetDraft() {
   points = [];
   circleDraftRevision = undefined;
+  rectangleDraftRevision = undefined;
   tangentPicks = [];
   tangentTriplePreview = undefined;
   dimensionPointDraftRevision = undefined;
@@ -370,6 +385,7 @@ function setTool(next: Tool, announce = true) {
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
   html("circle-settings").hidden = tool !== "circle";
+  updateRectangleControls();
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
   html("mirror-settings").hidden = tool !== "mirror";
   if (tool === "mirror") mirrorErase.checked = false;
@@ -572,7 +588,13 @@ function renderPreview() {
   if (first && cursor) {
     if (tool === "line") draft = { kind: "line", start: points.at(-1)!, end: cursor };
     if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "mirror" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
-    if (tool === "rectangle" && first.x !== cursor.x && first.y !== cursor.y) draft = rectangleShape(first, cursor);
+    if (tool === "rectangle") {
+      try { draft = rectangleAtPoint(first, cursor).polyline; }
+      catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+        // The cursor or an in-progress settings edit can be invalid.
+      }
+    }
     if (tool === "arc" && !samePoint(first, cursor)) {
       const start = points[1];
       draft = start ? arcFromAngles(first, distance(first, start), direction(first, start), direction(first, cursor))
@@ -597,6 +619,13 @@ function renderPreview() {
       }
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
+  }
+  if (tool === "rectangle" && first) {
+    const marker = toScreen(first);
+    if (Number.isFinite(marker.x) && Number.isFinite(marker.y)) {
+      preview.append(svg("circle", { cx: marker.x, cy: marker.y, r: 5, class: "break-indicator",
+        "data-testid": "rectangle-first-corner" }));
+    }
   }
   const tangent = tangentMode();
   html("circle-tangent-settings").hidden = !tangent;
@@ -728,6 +757,7 @@ function renderPreview() {
     if (node) {
       node.setAttribute("class", "preview-geometry");
       if (tool === "circle") node.setAttribute("data-testid", "circle-preview");
+      if (tool === "rectangle") node.setAttribute("data-testid", "rectangle-preview");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
       preview.append(node);
     }
@@ -897,6 +927,12 @@ function render() {
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
+  const staleRectangle = rectangleDraftRevision !== undefined && rectangleDraftRevision !== history.revision;
+  if (staleRectangle) {
+    points = [];
+    rectangleDraftRevision = undefined;
+    updateCoordinatePlaceholder();
+  }
   const staleCircle = circleDraftRevision !== undefined && circleDraftRevision !== history.revision;
   if (staleCircle) {
     points = [];
@@ -925,7 +961,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
+  if ((staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -1435,12 +1471,12 @@ function pointInput(position: Point) {
       return;
     }
   } else if (tool === "rectangle") {
-    if (!first) points = [position];
-    else {
-      appendShape(rectangleShape(first, position));
-      points = [];
-      renderViewport();
-      message(`${toolDefinitions[tool][0]} created.`);
+    if (!first) {
+      points = [position];
+      rectangleDraftRevision = history.revision;
+    } else {
+      appendShape(rectangleAtPoint(first, position).polyline);
+      message("Rectangle created.");
       return;
     }
   }
@@ -1772,6 +1808,99 @@ function retainedEndpoint(source: string): CornerEnd {
   const endpoint = source.toLowerCase();
   if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the retained start or end endpoint.");
   return endpoint;
+}
+
+function updateRectangleControls() {
+  html("rectangle-settings").hidden = tool !== "rectangle";
+  const dimensions = rectangleMode.value === "dimensions";
+  const area = rectangleMode.value === "area";
+  rectangleLength.parentElement!.hidden = !dimensions && !(area && rectangleKnownSide.value === "length");
+  rectangleWidth.parentElement!.hidden = !dimensions && !(area && rectangleKnownSide.value === "width");
+  rectangleArea.parentElement!.hidden = !area;
+  rectangleKnownSide.parentElement!.hidden = !area;
+  rectangleRadius.parentElement!.hidden = rectangleCorner.value !== "fillet";
+  rectangleChamferX.parentElement!.hidden = rectangleCorner.value !== "chamfer";
+  rectangleChamferY.parentElement!.hidden = rectangleCorner.value !== "chamfer";
+}
+
+function rectangleField(input: HTMLInputElement): number {
+  try { return scalar(input.value.trim()); }
+  catch (error) {
+    if (!(error instanceof Error)) throw error;
+    throw new GeometryDomainError(error.message);
+  }
+}
+
+function rectangleAtPoint(first: Point, pick: Point) {
+  const rotation = rectangleField(rectangleRotation);
+  const corner: RectangleCorner = rectangleCorner.value === "fillet" ? { kind: "fillet", radius: rectangleField(rectangleRadius) }
+    : rectangleCorner.value === "chamfer" ? { kind: "chamfer", dx: rectangleField(rectangleChamferX), dy: rectangleField(rectangleChamferY) }
+    : { kind: "sharp" };
+  if (rectangleMode.value === "corners") return rectangleConstruction(first, { kind: "corners", opposite: pick }, { rotation, corner });
+  const quadrant = rectanglePlacementQuadrant(first, pick, rotation);
+  const knownSide = rectangleKnownSide.value === "width" ? "width" : "length";
+  const definition: RectangleDefinition = rectangleMode.value === "area"
+    ? { kind: "area", area: rectangleField(rectangleArea), knownSide, size: rectangleField(knownSide === "length" ? rectangleLength : rectangleWidth) }
+    : { kind: "dimensions", length: rectangleField(rectangleLength), width: rectangleField(rectangleWidth) };
+  return rectangleConstruction(first, definition, { rotation, corner, quadrant });
+}
+
+function rectangleFromCommand(args: readonly string[], reference: Point | undefined) {
+  const mode = args[0]?.toLowerCase();
+  const syntax = "Use rectangle P1 P2, rectangle dimensions P1 LENGTH WIDTH or rectangle area P1 AREA length|width KNOWN.";
+  let first: Point;
+  let definition: RectangleDefinition;
+  let index: number;
+  if (mode === "dimensions" && args.length >= 4) {
+    first = resolvePoint(args[1], reference);
+    definition = { kind: "dimensions", length: scalar(args[2]), width: scalar(args[3]) };
+    index = 4;
+  } else if (mode === "area" && args.length >= 5) {
+    const knownSide = args[3].toLowerCase();
+    if (knownSide !== "length" && knownSide !== "width") throw new Error("Choose length or width as the known side.");
+    first = resolvePoint(args[1], reference);
+    definition = { kind: "area", area: scalar(args[2]), knownSide, size: scalar(args[4]) };
+    index = 5;
+  } else if (args.length >= 2 && isPointToken(args[0])) {
+    const [a, b] = resolvePoints(args.slice(0, 2), reference);
+    first = a;
+    definition = { kind: "corners", opposite: b };
+    index = 2;
+  } else {
+    throw new Error(syntax);
+  }
+
+  let rotation: number | undefined;
+  let quadrant: RectangleQuadrant | undefined;
+  let corner: RectangleCorner | undefined;
+  while (index < args.length) {
+    const option = args[index++].toLowerCase();
+    const value = args[index++];
+    switch (option) {
+      case "rotation":
+        if (rotation !== undefined || value === undefined) throw new Error("Specify rotation DEGREES once.");
+        rotation = scalar(value);
+        break;
+      case "quadrant":
+        if (definition.kind === "corners") throw new Error("Specify a quadrant only with dimensions or area.");
+        if (quadrant !== undefined || (value !== "++" && value !== "+-" && value !== "-+" && value !== "--")) {
+          throw new Error("Specify one quadrant from ++, +-, -+ or --.");
+        }
+        quadrant = value;
+        break;
+      case "fillet":
+        if (corner || value === undefined) throw new Error("Choose one corner treatment using fillet RADIUS or chamfer DX DY.");
+        corner = { kind: "fillet", radius: scalar(value) };
+        break;
+      case "chamfer":
+        if (corner || value === undefined || args[index] === undefined) throw new Error("Choose one corner treatment using fillet RADIUS or chamfer DX DY.");
+        corner = { kind: "chamfer", dx: scalar(value), dy: scalar(args[index++]) };
+        break;
+      default: throw new Error("Rectangle options are rotation DEGREES, quadrant ++|+-|-+|--, fillet RADIUS and chamfer DX DY.");
+    }
+  }
+  const options: RectangleOptions = { rotation, quadrant, corner };
+  return rectangleConstruction(first, definition, options).polyline;
 }
 
 function activeEllipseParameters() {
@@ -2171,9 +2300,8 @@ function command(source: string) {
     const vertices = resolvePoints(closed ? args.slice(0, -1) : args, reference);
     if (keyword === "line") createLines(vertices, closed);
     else appendShape(straightPolyline(vertices, closed));
-  } else if (keyword === "rectangle" && args.length === 2) {
-    const [start, end] = resolvePoints(args, reference);
-    appendShape(rectangleShape(start, end));
+  } else if (keyword === "rectangle") {
+    appendShape(rectangleFromCommand(args, reference));
   } else if (keyword === "dimension" && args.length === 5) {
     const [start, end, place] = resolvePoints(args.slice(1, 4), reference);
     appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, start, end, place, scalar(args[4])));
@@ -2317,6 +2445,23 @@ seriesProperties.addEventListener("change",renderViewport);
 seriesUndo.addEventListener("click",() => run(undoDimensionSeriesRow));
 seriesReselect.addEventListener("click",reselectDimensionSeries);
 html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
+
+rectangleMode.addEventListener("change", () => {
+  resetDraft();
+  updateRectangleControls();
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message(instructions());
+});
+for (const control of [rectangleCorner, rectangleKnownSide]) {
+  control.addEventListener("change", () => {
+    updateRectangleControls();
+    renderPreview();
+  });
+}
+for (const control of [rectangleRotation, rectangleLength, rectangleWidth, rectangleArea, rectangleRadius, rectangleChamferX, rectangleChamferY]) {
+  control.addEventListener("input", renderPreview);
+}
 
 circleModeInput.addEventListener("change", () => {
   resetDraft();

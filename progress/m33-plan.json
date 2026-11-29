@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M33",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "scope": "Planar rectangle construction by corners, dimensions or enclosed area, with rotation and sharp, filleted or chamfered corners including exact meeting setbacks.",
   "nativeVersion": 16,
   "contract": [

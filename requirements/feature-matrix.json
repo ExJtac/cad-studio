@@ -159,14 +159,16 @@
         }
       ],
       "acceptanceEvidence": [
-        "verification/status.json"
-      ]
+        "verification/status.json",
+        "progress/m33-checkpoint.json"
+      ],
+      "implementedScope": "Closed polyline rectangle construction now covers opposite corners, dimensions, net area, rotation and sharp/fillet/chamfer corners; see M33 and separate options gaps."
     },
     {
       "id": "draw.rectangle-options",
       "milestone": "M33",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Create closed rectangular polylines using opposite corners, dimensions or area, with rotation, chamfer/fillet corners, width, elevation and thickness.",
       "referenceCommands": [
         {
@@ -175,13 +177,19 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m33-checkpoint.json",
+        "progress/m33-review.json",
+        "verification/status.json"
+      ],
       "reviewedSubcases": {
         "area": "Requested enclosed area includes chamfer or fillet corner effects; it is not automatically the bounding-box area.",
-        "output": "A closed rectangular polyline is produced. Width and3D elevation/thickness remain separate from planar corner geometry."
+        "output": "A closed rectangular polyline is produced. Width and3D elevation/thickness remain separate from planar corner geometry.",
+        "chamferMapping": "Declared CAD Studio local-X/local-Y setback policy independent of traversal/quadrant; exact AutoCAD unequal-distance behavior unverified.",
+        "meetingSetbacks": "Exact equality supported by zero straight-span compaction: capsule, four-arc circle, six-vertex chamfer and diamond. One-zero chamfer yields a sharp outline."
       },
-      "verificationScope": "M33 planar construction contract approved; implementation and independent gates pending. Width, elevation and thickness remain unfinished.",
-      "implementationStatus": "approved_for_implementation",
+      "verificationScope": "M33 browser/macOS planar construction, exact meeting-setback compaction, net area, input/history recovery, native/edit/transform and independent exchange/physical output verified. Width, elevation, thickness,3D/UCS and associativity unfinished; Linux/WebKit unavailable.",
+      "implementationStatus": "planar_corners_dimensions_area_rotation_fillet_chamfer_verified",
       "plan": "progress/m33-plan.json"
     },
     {
@@ -3348,5 +3356,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T01:50:25.838372+00:00"
+  "reviewedAt": "2026-11-29T02:03:52.845692+00:00"
 }

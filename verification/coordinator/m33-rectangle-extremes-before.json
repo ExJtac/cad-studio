@@ -1,0 +1,413 @@
+{
+  "passed": 13,
+  "failed": 1,
+  "failures": [
+    {
+      "id": "area-tiny-known",
+      "error": "Error: The rectangle cannot retain its dimensions or corners at available coordinate precision. Move it nearer the origin or use a representable size."
+    }
+  ],
+  "reports": [
+    {
+      "id": "huge-aspect",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 1e-300
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 0,
+                "y": 1e-300
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 1e+300,
+        "width": 1e-300,
+        "area": 1
+      }
+    },
+    {
+      "id": "huge-area-unreported",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 1e+300
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 0,
+                "y": 1e+300
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 1e+300,
+        "width": 1e+300
+      }
+    },
+    {
+      "id": "tiny-area-unreported",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e-300,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e-300,
+                "y": 1e-300
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 0,
+                "y": 1e-300
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 1e-300,
+        "width": 1e-300
+      }
+    },
+    {
+      "id": "area-huge-known",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 1e-300
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 0,
+                "y": 1e-300
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 1e+300,
+        "width": 1e-300,
+        "area": 1
+      }
+    },
+    {
+      "id": "area-missing-side-overflow",
+      "status": "expected_refusal"
+    },
+    {
+      "id": "area-missing-side-underflow",
+      "status": "expected_refusal"
+    },
+    {
+      "id": "dimension-range-overflow",
+      "status": "expected_refusal"
+    },
+    {
+      "id": "lost-small-corner",
+      "status": "expected_refusal"
+    },
+    {
+      "id": "representable-small-corner",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 1
+              },
+              "bulge": 0.41421356237309503
+            },
+            {
+              "point": {
+                "x": 1,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 999999,
+                "y": 0
+              },
+              "bulge": 0.41421356237309503
+            },
+            {
+              "point": {
+                "x": 1000000,
+                "y": 1
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1000000,
+                "y": 9
+              },
+              "bulge": 0.41421356237309503
+            },
+            {
+              "point": {
+                "x": 999999,
+                "y": 10
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1,
+                "y": 10
+              },
+              "bulge": 0.41421356237309503
+            },
+            {
+              "point": {
+                "x": 0,
+                "y": 9
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 1000000,
+        "width": 10,
+        "area": 9999999.141592653
+      }
+    },
+    {
+      "id": "lost-small-chamfer",
+      "status": "expected_refusal"
+    },
+    {
+      "id": "representable-small-chamfer",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 2
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 999999,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1000000,
+                "y": 2
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1000000,
+                "y": 8
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 999999,
+                "y": 10
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1,
+                "y": 10
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 0,
+                "y": 8
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 1000000,
+        "width": 10,
+        "area": 9999996
+      }
+    },
+    {
+      "id": "exact-huge-aspect-diamond",
+      "status": "accepted_and_native_reopened",
+      "result": {
+        "polyline": {
+          "kind": "polyline",
+          "closed": true,
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 1e-300
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 0
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 2e+300,
+                "y": 1e-300
+              },
+              "bulge": 0
+            },
+            {
+              "point": {
+                "x": 1e+300,
+                "y": 2e-300
+              },
+              "bulge": 0
+            }
+          ]
+        },
+        "length": 2e+300,
+        "width": 2e-300,
+        "area": 2
+      }
+    },
+    {
+      "id": "area-below-exact-diamond-fit",
+      "status": "expected_refusal"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/rectangle.ts",
+      "sha256": "ed165a29c7ed4367d5cd9c53f7a848cd3cc0727e1ed511fd07671e64b021f2f3"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "f22df493f6eb62816019572b7f1856da866cb3cf4249b428abeeef4ad6ba59f5"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "e166c2cd577f4e4a3684ca7349f5c5c3ea09e2a638238132129d160b178b92bb"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    }
+  ]
+}
