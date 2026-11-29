@@ -1,4 +1,5 @@
 import { coordinateStep, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { angleComponents } from "./angles.ts";
 import type { Entity, Point } from "./cad.ts";
 import { ellipsePointAt, ellipseRelativePointAt, type Ellipse } from "./ellipse.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
@@ -37,18 +38,54 @@ function linePiece(start: Point, end: Point, reversed: boolean, sourceSegment?: 
   return { shape: createControlSpline([start, end], 1), source: reversed ? [1, 0] : [0, 1], sourceSegment };
 }
 
-function bulgedQuadratic(start: Point, end: Point, bulge: number): Spline {
+type RationalPoint = Readonly<{ x: bigint; y: bigint; w: bigint }>;
+
+const exactPoint = ({ x, y }: Point): RationalPoint => ({ x: lattice(x), y: lattice(y), w: 1n });
+const worldPoint = ({ x, y, w }: RationalPoint): Point => ({ x: roundLatticeRatio(x, w), y: roundLatticeRatio(y, w) });
+const pointDifference = (a: RationalPoint, b: RationalPoint): RationalPoint =>
+  ({ x: a.x * b.w - b.x * a.w, y: a.y * b.w - b.y * a.w, w: a.w * b.w });
+
+function bulgedControl(start: Point, end: Point, bulge: number) {
   const b = lattice(bulge);
   const numerator = unit * unit - b * b;
   const denominator = unit * unit + b * b;
   const weight = roundLatticeRatio(numerator * unit, denominator);
   const chord = exactDelta(end, start);
   const arm = { x: -chord.y, y: chord.x };
-  const control = (axis: "x" | "y") => roundLatticeRatio(
-    (lattice(start[axis]) + lattice(end[axis])) * numerator - 2n * unit * b * arm[axis], 2n * numerator);
-  const middle = { x: control("x"), y: control("y") };
-  if (determinant(chord, exactDelta(middle, start)) === 0n) throw new GeometryDomainError(precision);
-  return createControlSpline([start, middle, end], 2, { weights: [1, weight, 1] });
+  const control = (axis: "x" | "y") => (lattice(start[axis]) + lattice(end[axis])) * numerator - 2n * unit * b * arm[axis];
+  return { weight, pole: { x: control("x"), y: control("y"), w: 2n * numerator } };
+}
+
+function analyticControl(center: Point, relative: Point, weight = 1): RationalPoint {
+  const w = lattice(weight);
+  return { x: lattice(center.x) * w + lattice(relative.x) * unit,
+    y: lattice(center.y) * w + lattice(relative.y) * unit, w };
+}
+
+function verifyConicFrame(frame: Spline, reference: readonly [RationalPoint, RationalPoint, RationalPoint], midpoint: Point): void {
+  const actual = frame.controlPoints.map(exactPoint);
+  const scales = [pointDifference(reference[1], reference[0]), pointDifference(reference[2], reference[1])];
+  const cell = (axis: "x" | "y") => 4n * lattice(Math.max(...frame.controlPoints.map(point => coordinateStep(point[axis]))));
+  const within = (a: RationalPoint, b: RationalPoint, scale: RationalPoint, axis: "x" | "y") => {
+    const delta = pointDifference(a, b);
+    return (abs(delta[axis]) << 26n) * scale.w <= ((cell(axis) * scale.w << 26n) + abs(scale[axis])) * delta.w;
+  };
+  for (const axis of ["x", "y"] as const) {
+    const scale = abs(scales[0][axis]) * scales[1].w >= abs(scales[1][axis]) * scales[0].w ? scales[0] : scales[1];
+    // Corresponding Cartesian Bernstein poles use the same positive
+    // weights. Their component enclosure consequently applies at every t.
+    if (actual.some((pole, i) => !within(pole, reference[i], scale, axis))) throw new GeometryDomainError(precision);
+    if (scales.some((tangent, i) => !within(pointDifference(actual[i + 1], actual[i]), tangent, tangent, axis))) {
+      throw new GeometryDomainError(precision);
+    }
+    const w = lattice(frame.weights[1]);
+    const midpointPole = {
+      x: (actual[0].x + actual[2].x) * unit + 2n * actual[1].x * w,
+      y: (actual[0].y + actual[2].y) * unit + 2n * actual[1].y * w,
+      w: 2n * (unit + w),
+    };
+    if (!within(midpointPole, exactPoint(midpoint), scale, axis)) throw new GeometryDomainError(precision);
+  }
 }
 
 function expectedSagitta(frame: Spline, offset: { x: bigint; y: bigint }): void {
@@ -84,28 +121,44 @@ function conicPieces(item: Arc | Ellipse | CurvedPolylineSegment, start: Point, 
     const a = i ? point(from) : start;
     const b = i + 1 < count ? point(to) : end;
     if (samePoint(a, b)) throw new GeometryDomainError(precision);
-    let shape: Spline;
+    const oldStart = point(from);
+    const oldEnd = point(to);
+    const half = Math.abs(radians) / (2 * count);
+    const centerFraction = (lo + hi) / 2;
+    let ideal: readonly [RationalPoint, RationalPoint, RationalPoint];
+    let weight: number;
+    let control: Point;
+    let sagitta: { x: bigint; y: bigint };
     if (curved) {
       const bulge = (count === 1 ? item.bulge : Math.tan(Math.atan(item.bulge) / count)) * (reversed ? -1 : 1);
-      shape = bulgedQuadratic(a, b, bulge);
-      const old = exactDelta(point(to), point(from));
+      const reference = bulgedControl(oldStart, oldEnd, bulge);
+      weight = reference.weight;
+      ideal = [exactPoint(oldStart), reference.pole, exactPoint(oldEnd)];
+      control = worldPoint(bulgedControl(a, b, bulge).pole);
+      const old = exactDelta(oldEnd, oldStart);
       const encoded = lattice(bulge);
-      expectedSagitta(shape, { x: old.y * encoded / (2n * unit), y: -old.x * encoded / (2n * unit) });
-    } else if (item.kind === "arc") {
-      const arc = { ...item, startAngle: (item.startAngle + item.sweepAngle * lo) % 360, sweepAngle: item.sweepAngle / count };
-      const bulge = standaloneArcBulge(arc, a, b, reversed);
-      if (bulge === undefined) throw new GeometryDomainError(precision);
-      shape = bulgedQuadratic(a, b, bulge);
+      sagitta = { x: old.y * encoded / (2n * unit), y: -old.x * encoded / (2n * unit) };
     } else {
-      const half = radians / (2 * count);
-      const weight = Math.cos(half);
-      const radial = ellipseRelativePointAt(item, (lo + hi) / 2);
-      const mid = (axis: "x" | "y") => roundLatticeRatio(
-        lattice(item.center[axis]) * lattice(weight) + lattice(radial[axis]) * unit, lattice(weight));
-      shape = createControlSpline([a, { x: mid("x"), y: mid("y") }, b], 2, { weights: [1, weight, 1] });
+      if (item.kind === "arc") {
+        const arc = { ...item, startAngle: (item.startAngle + item.sweepAngle * lo) % 360, sweepAngle: item.sweepAngle / count };
+        if (standaloneArcBulge(arc, a, b, reversed) === undefined) throw new GeometryDomainError(precision);
+      }
+      const relative = (fraction: number): Point => {
+        if (item.kind === "ellipse") return ellipseRelativePointAt(item, fraction);
+        const direction = angleComponents(item.startAngle + item.sweepAngle * fraction);
+        return { x: direction.x * item.radius, y: direction.y * item.radius };
+      };
+      weight = Math.cos(half);
+      const radial = relative(centerFraction);
+      const center = analyticControl(item.center, radial, weight);
+      ideal = [analyticControl(item.center, relative(from)), center, analyticControl(item.center, relative(to))];
+      control = worldPoint(center);
       const dip = 2 * Math.sin(half / 2) ** 2;
-      expectedSagitta(shape, { x: lattice(radial.x * dip), y: lattice(radial.y * dip) });
+      sagitta = { x: lattice(radial.x * dip), y: lattice(radial.y * dip) };
     }
+    const shape = createControlSpline([a, control, b], 2, { weights: [1, weight, 1] });
+    verifyConicFrame(shape, ideal, point(centerFraction));
+    expectedSagitta(shape, sagitta);
     return { shape, source: [from, to], sourceSegment, conicWeight: shape.weights[1] };
   });
 }
