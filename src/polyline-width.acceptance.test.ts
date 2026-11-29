@@ -31,7 +31,7 @@ test('draft width carry and local Undo restore authored widths; one History tran
   assert.deepEqual(draft.width,{start:6,end:6}); draft.setWidth(4,8); draft.append({kind:'line',end:p(10,10)});
   draft.undo(); assert.deepEqual(draft.width,{start:4,end:8});
   const history=new History();history.execute({type:'add',entity:{...draft.finish('open'),id:'width',layerId:'0'}});
-  const parsed=parseDocument(serializeDocument(history.document)); assert.deepEqual(parsed,history.document); assert.equal(parsed.version,17);
+  const parsed=parseDocument(serializeDocument(history.document)); assert.deepEqual(parsed,history.document); assert.equal(parsed.version,18);
   history.undo();assert.equal(history.document.entities.length,0);
 });
 
@@ -58,7 +58,7 @@ test('selection and bounds use filled width but do not fill closed interior', as
 test('genuine v16 fixture migrates without width invention; older wrapper rejects width fields', async () => {
   const {readFileSync} = await import('node:fs');
   const old=JSON.parse(readFileSync('acceptance/fixtures/m28-produced-v16.cadstudio','utf8'));
-  const current=parseDocument(JSON.stringify(old)); assert.equal(current.version,17);
+  const current=parseDocument(JSON.stringify(old)); assert.equal(current.version,18);
   const polylines=current.entities.filter(item=>item.kind==='polyline');
   assert.ok(polylines.length>0); assert.ok(polylines.every(item=>item.vertices.every(v=>v.width===undefined)));
   const malformed=JSON.parse(JSON.stringify(old)); const item=malformed.entities.find((e:any)=>e.kind==='polyline');

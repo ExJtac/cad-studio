@@ -5,7 +5,7 @@ import { parseDocument, serializeDocument } from '../src/cad.ts';
 const source=readFileSync('acceptance/fixtures/m1-v1.cadstudio','utf8');
 test('actual M1 v1 file migrates rectangle preserving geometry, IDs, layers and units',()=>{
  const d=parseDocument(source);
- assert.equal(d.version,17); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
+ assert.equal(d.version,18); assert.equal(d.units,'in'); assert.equal(d.activeLayerId,'survey');
  assert.deepEqual(d.layers[1],{id:'survey',name:'Survey',color:'#12ab34',visible:true,locked:false});
  assert.deepEqual(d.entities,[
   {id:'rect-1',layerId:'survey',kind:'polyline',closed:true,vertices:[{x:-2.5,y:1.25},{x:4.75,y:1.25},{x:4.75,y:3.5},{x:-2.5,y:3.5}].map(point=>({point,bulge:0}))},
@@ -24,7 +24,7 @@ test('v1 rejects future arc and v2 rejects unknown fields and legacy rectangles'
 });
 test('genuine M41 v17 widths and block instance remain native facts',()=>{
  const source=readFileSync('acceptance/fixtures/m41-produced-v17.cadstudio','utf8');
- const d=parseDocument(source);assert.equal(d.version,17);
+ const d=parseDocument(source);assert.equal(d.version,18);
  const tapered=d.entities.find(e=>e.id==='taper');assert.equal(tapered?.kind,'polyline');
  if(tapered?.kind!=='polyline')throw new Error('Expected tapered polyline');
  assert.deepEqual(tapered.vertices[0].width,{start:2,end:6});

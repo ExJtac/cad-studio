@@ -44,7 +44,7 @@ test('invalid jog parameters preserve prior document and redo', () => {
 test('genuine v15 input migrates without losing its DWG report and v15 rejects new variant', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m27-produced-v15.cadstudio', 'utf8'));
   const next = parseDocument(JSON.stringify(old));
-  assert.equal(next.version, 17);
+  assert.equal(next.version, 18);
   assert.deepEqual(JSON.parse(JSON.stringify(next.dwgImport)), old.dwgImport);
   assert.deepEqual(next.layers, old.layers);
   assert.equal(next.units, old.units);
