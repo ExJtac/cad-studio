@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M30",
-  "status": "design_approved_implementation_waits_for_M29_checkpoint",
+  "status": "implementation_in_progress",
   "scope": "Expand circle construction to center/diameter, diameter endpoints and three circumference points",
   "nativeVersion": "16; existing CIRCLE entity",
   "contract": [

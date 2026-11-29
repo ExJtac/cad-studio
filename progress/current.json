@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T00:54:58.440212+00:00",
+  "updatedAt": "2026-11-29T00:55:16.297031+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M29 verified on browser/macOS; M30 circle construction queued",
+  "currentMilestone": "M30 implementation: circle construction methods",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -226,8 +226,38 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "a010623",
+  "lastCheckpoint": "a69386a",
   "activeSlice": {
+    "id": "M30",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Expand circle construction to center/diameter, diameter endpoints and three circumference points"
+    ],
+    "contract": [
+      "Keep legacy circle C R and center/radius workflow. Add explicit circle diameter C D, circle 2p P1 P2 and circle 3p P1 P2 P3 forms; toolbar modes expose the same producers.",
+      "Diameter input has one meaning for numeric and pointer construction: D=typedvalue or distance from selected center to diameter-distance point, then R=D/2. The second point is not a rim point in this mode. Prompt this explicitly. Official2027 diagram supports this interpretation.",
+      "Two-point inputs are opposite diameter endpoints. Derive center and radius with existing exact-lattice midpoint/length owners, checking realized diameter and incidence before commit.",
+      "Three-point inputs are circumference constraints. Resolve input semantics before canonical point ordering. Use exact dyadic determinant for repeated/collinear rejection, without arbitrary angular cutoff. Compute rational center from local source deltas before rounding world coordinates; derive nominal radius before world-center rounding.",
+      "Validate achieved source-point incidence and construction geometry at the relevant local scale, including well-conditioned and shallow triangles. Refuse unrepresentable circle construction with actionable recovery; never silently substitute a line or arbitrary radius. Reuse existing radial extent/geometry admission.",
+      "Preview and commit consume the same circle producer. Stage first/second points, retain useful prior picks after invalid later input, and clear drafts on successful unrelated document edits/Open/mode change. Failed previews must not mutate the drawing or erase prior picks.",
+      "Resolve relative coordinates sequentially: second from first, third from second, in both Coordinates and numeric commands. Center/diameter scalar input remains distinct from point input.",
+      "Reuse atomic History add, existing nativeCIRCLE save/reopen, Properties, transforms and SVG/PDF/DXF consumers. Nativev16 and genuine historical fixtures/generators remain unchanged.",
+      "Verify3P(0,0),(4,0),(0,3)=>center(2,1.5),radius2.5; all point permutations; reversed2P; repeated/collinear atomic refusals; shallow accepted/refused working controls; translated geometry; full actual mouse workflow and numeric/relative recovery."
+    ],
+    "deferred": [
+      "Two-object prescribed-radius and three-object tangent circle construction",
+      "Exact AutoCAD ambiguous tangent candidate priorities",
+      "3D/UCS circle construction and associativity"
+    ],
+    "pendingReview": [
+      "Exact construction owner and local fidelity, including shallow/translated controls",
+      "Diameter numeric/pointer consistency and complete relative workflows",
+      "Independent source/browser/exchange/vector and freshmacOS package gates"
+    ],
+    "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
+    "plan": "progress/m30-plan.json"
+  },
+  "previousSlice": {
     "id": "M29",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -256,40 +286,6 @@
     "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
     "plan": "progress/m29-plan.json",
     "nextSliceDraft": "progress/m30-plan.json"
-  },
-  "previousSlice": {
-    "id": "M28",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Independent circle, ARC and curved-polyline jogged-radius annotations",
-      "Native v16, source/override/placement/jog inputs, shared true path geometry and vector output"
-    ],
-    "contract": [
-      "Persist source RadialSource, authoritative radial aimAngle/aimDistance, localOverride/localJog, jogAngle/jogSide, extension settings, cap height and font. The source true center C is local origin and placement direction is local +X. True rim is (R,0), placement is (aimDistance,0). Source C/R alone determine measurement; no redundant authoritative world display points.",
-      "u is the true source radial direction from C to P; true rim T=C+R*u. Orient U along the longitudinal direction from O toward T; N=left(U), L=dot(T-O,U), d=dot(T-O,N). Refuse singular or unrepresentable configurations with specific recovery.",
-      "Interpret world O/P/J once at construction using exact source delta dot/cross and compensated reconstruction validation. Local O/J preserve exact normal zero and genuine small offsets distinctly. Project jog midpoint onto the middle track while retaining authored local jog input. This is declared CAD Studio geometry, not verified AutoCAD pick equivalence.",
-      "For separated tracks, halfRun=abs(d)*cot(angle)/2 and knees A=M-halfRun*U-d/2*N, B=M+halfRun*U+d/2*N. Use exact cot=0 at90degrees. Require ordered longitudinal stations within the displayed span and representable terminal arrow room.",
-      "For exactly collinear tracks, use a symmetric six-vertex return around M. With positive depth h bounded by cap height and available room, e=h*cot(angle), local detour vertices are(-2e-h,0),(-e-h,h),(-e,h),(e,-h),(e+h,-h),(2e+h,0). Multiply normal coordinates by stored jogSide. Preserve the central transverse midpoint and no retracing at90degrees.",
-      "Adopt jogAngle5..90degrees and default45 as the bounded application policy, supported by the2023 primary DIMJOGANG reference. Current2027 direct variable page was unavailable; do not claim independent current-version range verification.",
-      "Keep the final radial support connected through the true rim, label station and arrow base. For distinct parallel tracks, an upstream final-track branch may be needed. For collinear tracks, account for both existing longitudinal legs and extend only outer tails; never draw a straight bypass through the jog or double-stroke the first leg for an inside label.",
-      "Arrow tip is the true rim. Its base is on the label side of the source radius, with an exact rim tie directed toward the final leg. Reuse existing source-span arc continuation/gap rules, and ignore hidden arc-gap fields for circles.",
-      "Shared typed path and any separate continuation branch supply actual rendering, bounds, snaps, selection, SVG and PDF. Do not flatten a fake chord or label a dimension-support branch as a source extension.",
-      "Shape label ink once and use shared projected glyph bounds for support/jog clearance, including arrow and actual arc continuation where relevant. Preserve the longitudinal placement anchor with an explicit outside fallback or actionable local recovery. Full DIMFIT remains deferred.",
-      "GUI sequence is source, override center, placement, jog pick. Numeric form: dimjogged SOURCE_ID O P J HEIGHT [SEGMENT] [angle DEG]. Polyline segments are1based; relative O/P anchor to true C and relative J anchors to O in both command and Coordinates flows.",
-      "Properties expose editable aim heading/distance and explicitly labeled local override/jog coordinates, angle/side/extension; derived world O/P/J, true center/rim and projected midpoint are read-only. Source snapshots remain independent of later edits/deletes. Successful unrelated edits, mode changes and Open invalidate drafts; failed later inputs retain usable prior picks.",
-      "Similarities map source and aim heading, scale authoritative local coordinates and aimDistance, and multiply local normal coordinates and jogSide by reflection parity. Preserve exact local zero through Rotate, nested projection and one-level Explode; do not rederive topology from independently rounded world coordinates.",
-      "Strict native v16, preserve all genuine v1-v15 fixtures and structured DWG report. Dimension exchange remains explicitly unsupported."
-    ],
-    "deferred": [
-      "Full DIMSTYLE/DIMFIT, text overrides and annotative scaling",
-      "Associativity and dimension DWG/DXF exchange",
-      "Exact AutoCAD projection, fitting and collinear fallback behavior"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only. Leave shared Linux VM untouched; preserve free-space floor and coordinate expensive package/browser work.",
-    "nextSliceDraft": "progress/m29-plan.json"
   },
   "pendingPlatformGates": [
     {
