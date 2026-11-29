@@ -92,3 +92,80 @@ test("OFFSET rejects materially rounded normal distance or radius while acceptin
   assert.deepEqual(singleOffset(line(large, large, large + 8, large), 4, p(large + 4, large + 32)),
     line(large, large + 4, large + 8, large + 4));
 });
+
+const neck = polyline([
+  [0, 0], [4, 0], [4, 1.5], [8, 1.5], [8, 0], [12, 0],
+  [12, 4], [8, 4], [8, 2.5], [4, 2.5], [4, 4], [0, 4],
+], true);
+
+test("Offset splits a neck at its true width, without a fuzzy disappearance band", () => {
+  for (const gapMode of [0, 1, 2] as const) {
+    assert.equal(offsetGeometry(neck, .5 - 1e-9, p(1, 1), gapMode).length, 1);
+    assert.throws(() => offsetGeometry(neck, .49999999999999994, p(1, 1), gapMode), /indistinguishable/);
+    for (const distance of [.5, .5 + 1e-9]) {
+      const result = offsetGeometry(neck, distance, p(1, 1), gapMode);
+      assert.equal(result.length, 2);
+      for (const shape of result) assert.ok(shape.kind === "polyline" && shape.closed);
+    }
+  }
+});
+
+test("multi-contour Offset commits all IDs together and an empty result leaves redo intact", () => {
+  const history = new History();
+  history.execute({ type: "add-many", entities: [
+    { ...neck, id: "neck", layerId: "0" }, { ...square, id: "square", layerId: "0" },
+  ] });
+  const prior = history.document;
+  const ids = ["left", "right"];
+  assert.deepEqual(history.offsetEntity("neck", .6, p(1, 1), () => ids.shift()!, 1), {
+    changed: true, outputIds: ["left", "right"],
+  });
+  assert.deepEqual(history.document.entities.map(({ id }) => id), ["neck", "left", "right", "square"]);
+  assert.equal(history.undo(), true);
+  assert.equal(history.document, prior);
+  assert.throws(() => history.offsetEntity("neck", .6, p(1, 1), () => "duplicate", 1), /Duplicate entity ID/);
+  assert.deepEqual(history.offsetEntity("square", 5, p(3, 3), () => assert.fail()), { changed: false, outputIds: [] });
+  assert.equal(history.document, prior);
+  assert.equal(history.canRedo, true);
+});
+
+test("a rounded world midpoint does not assign a side to an on-curve Offset pick", () => {
+  const arc = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ point: p(5, 0), bulge: Math.tan(Math.PI / 8) }, { point: p(0, 5), bulge: 0 }],
+  };
+  assert.throws(() => offsetGeometry(arc, 1, p(Math.sqrt(12.5), Math.sqrt(12.5))), /away from the polyline boundary/);
+  assert.equal(offsetGeometry(arc, 1, p(3, 3)).length, 1);
+  assert.equal(offsetGeometry(arc, 1, p(4, 4)).length, 1);
+});
+
+test("inward miter retains every edge of an ordinary convex 32-gon", () => {
+  const source = polyline(Array.from({ length: 32 }, (_, index) => {
+    const angle = 2 * Math.PI * index / 32;
+    return [100 * Math.cos(angle), 100 * Math.sin(angle)];
+  }), true);
+  const result = singleOffset(source, 1, p(0, 0));
+  assert.ok(result.kind === "polyline" && result.closed);
+  assert.equal(result.vertices.length, source.vertices.length);
+});
+
+test("diagonal round neck splits without retracing gap segments", () => {
+  const source = polyline([[0, 0], [12, 0], [12, 10], [22, 10], [22, 22], [10, 22], [10, 12], [0, 12]], true);
+  for (const [distance, count] of [[Math.SQRT2 - 1e-9, 1], [Math.SQRT2, 2], [Math.SQRT2 + 1e-9, 2]]) {
+    const result = offsetGeometry(source, distance, p(3, 3), 1);
+    assert.equal(result.length, count);
+    for (const contour of result) {
+      assert.ok(contour.kind === "polyline" && contour.closed);
+      assert.equal(new Set(contour.vertices.map(({ point }) => `${point.x},${point.y}`)).size, contour.vertices.length);
+      assert.ok(contour.vertices.some(({ bulge }) => bulge !== 0));
+    }
+  }
+});
+
+test("near reversal validates the extended miter against both original carriers", () => {
+  const open = (delta: number) => polyline([[3, 5], [13, 9], [3, 5 + delta]], false);
+  assert.equal(offsetGeometry(open(1e-6), 1, p(8, 5)).length, 1);
+  for (const delta of [1e-8, 1e-10]) {
+    assert.throws(() => offsetGeometry(open(delta), 1, p(8, 5)), /distance cannot be represented/);
+  }
+});

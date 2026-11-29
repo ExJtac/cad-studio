@@ -10,6 +10,8 @@ type Vector = ReturnType<typeof exactDelta>;
 type Line = Extract<PolylineSegment, { kind: "line" }>;
 type Curved = Exclude<ProjectableEdge, Line>;
 type CircleSupport = Readonly<{ center: Vector; denominator: bigint; squaredRadius: bigint }>;
+export type OffsetRoundSupport = Readonly<{ center: Point; radius: number; first: Vector; last: Vector }>;
+type ContactSupports = Readonly<{ first?: OffsetRoundSupport; second?: OffsetRoundSupport }>;
 type ExactPoint = Readonly<{ numerator: Vector; denominator: bigint }>;
 type LineSupport = Readonly<{ origin: ExactPoint; direction: Vector }>;
 type TargetSpan = "trim" | "start" | "end";
@@ -41,7 +43,8 @@ function gcd(a: bigint, b: bigint): bigint {
   return a;
 }
 
-function circleSupport(edge: Curved): CircleSupport {
+function circleSupport(edge: Curved, ideal?: OffsetRoundSupport): CircleSupport {
+  if (ideal) return { center: exact(ideal.center), denominator: 1n, squaredRadius: lattice(ideal.radius) ** 2n };
   if (edge.kind === "round") {
     return { center: exact(edge.arc.center), denominator: 1n, squaredRadius: lattice(edge.arc.radius) ** 2n };
   }
@@ -255,10 +258,10 @@ function atVertex(point: ExactPoint, vertex: Point): boolean {
 }
 
 type Bulged = Extract<PolylineSegment, { kind: "arc" }>;
-function bulgedRays(edge: Bulged, support: CircleSupport, point: ExactPoint) {
+function bulgedRays(edge: Bulged, support: CircleSupport, point: ExactPoint, ideal?: OffsetRoundSupport) {
   const radial = relativeRay(point, support);
-  const first = relativeRay(exactPoint(edge.start), support);
-  const last = relativeRay(exactPoint(edge.end), support);
+  const first = ideal?.first ?? relativeRay(exactPoint(edge.start), support);
+  const last = ideal?.last ?? relativeRay(exactPoint(edge.end), support);
   const sign = edge.bulge < 0 ? -1n : 1n;
   const afterStart = cross(first, radial) * sign >= 0n;
   const beforeEnd = cross(radial, last) * sign >= 0n;
@@ -266,7 +269,7 @@ function bulgedRays(edge: Bulged, support: CircleSupport, point: ExactPoint) {
   return { radial, first, last, sign, inside };
 }
 
-function curvedParameter(edge: Curved, support: CircleSupport, point: ExactPoint): number | undefined {
+function curvedParameter(edge: Curved, support: CircleSupport, point: ExactPoint, ideal?: OffsetRoundSupport): number | undefined {
   if (edge.kind === "round") {
     const p = rounded(point);
     if (edge.arc.sweepAngle === 360 || includesArcAngle(edge.arc, direction(edge.arc.center, p))) return .5;
@@ -275,7 +278,11 @@ function curvedParameter(edge: Curved, support: CircleSupport, point: ExactPoint
   }
   if (atVertex(point, edge.start)) return 0;
   if (atVertex(point, edge.end)) return 1;
-  const { radial, first, sign, inside } = bulgedRays(edge, support, point);
+  const { radial, first, last, sign, inside } = bulgedRays(edge, support, point, ideal);
+  if (ideal) {
+    if (cross(first, radial) === 0n && dot(first, radial) > 0n) return 0;
+    if (cross(last, radial) === 0n && dot(last, radial) > 0n) return 1;
+  }
   if (!inside) return;
   const parameter = rayAngle(orientedRay(first, radial, sign)) / (4 * Math.atan(Math.abs(edge.bulge)));
   if (!(parameter > 0 && parameter < 1)) throw new Error(precision);
@@ -422,6 +429,15 @@ export function bulgedCircleSide(edge: Bulged, point: Point): -1 | 0 | 1 {
   return squared < support.squaredRadius ? -1 : squared > support.squaredRadius ? 1 : 0;
 }
 
+export function bulgedSupportDistance(edge: Bulged, point: Point, scale: bigint): readonly [bigint, bigint] {
+  const circle = circleSupport(edge);
+  const ray = relativeRay(exactPoint(point), circle);
+  const denominator = circle.denominator ** 2n;
+  const [pointLower, pointUpper] = encloseLatticeLength(dot(ray, ray), denominator, scale);
+  const [radiusLower, radiusUpper] = encloseLatticeLength(circle.squaredRadius, denominator, scale);
+  return [pointLower - radiusUpper, pointUpper - radiusLower];
+}
+
 export function bulgedOffsetCollapses(edge: Bulged, signedDistance: number): boolean {
   if (Math.sign(edge.bulge) !== Math.sign(signedDistance)) return false;
   const support = circleSupport(edge);
@@ -439,7 +455,7 @@ export type ContactStation = Readonly<{
 type SegmentContact = Readonly<{ point: Point; first: ContactStation; second: ContactStation; tangent: boolean }>;
 type ContactCandidate = RootHit & Readonly<{ tangent: boolean }>;
 
-function supports(first: PolylineSegment, second: ProjectableEdge): readonly ContactCandidate[] | "coincident" {
+function supports(first: PolylineSegment, second: ProjectableEdge, ideal: ContactSupports): readonly ContactCandidate[] | "coincident" {
   if (first.kind === "line" && second.kind === "line") {
     const result = lineLineSupport(first, second);
     if (result.kind === "parallel") return result.coincident ? "coincident" : [];
@@ -448,11 +464,11 @@ function supports(first: PolylineSegment, second: ProjectableEdge): readonly Con
   if (first.kind === "line" || second.kind === "line") {
     const [linear, curved] = first.kind === "line" ? [first, second as Curved] : [second as Line, first];
     const line = lineSupport(linear);
-    const roots = circleRoots(line, circleSupport(curved));
+    const roots = circleRoots(line, circleSupport(curved, first.kind === "line" ? ideal.second : ideal.first));
     return roots.map(root => ({ ...rootHit(line, root), tangent: roots.length === 1 }));
   }
-  const a = circleSupport(first);
-  const b = circleSupport(second);
+  const a = circleSupport(first, ideal.first);
+  const b = circleSupport(second, ideal.second);
   const axis = radicalAxis(a, b);
   if (axis === null) return "coincident";
   if (!axis) return [];
@@ -460,7 +476,7 @@ function supports(first: PolylineSegment, second: ProjectableEdge): readonly Con
   return roots.map(root => ({ ...rootHit(axis, root), tangent: roots.length === 1 }));
 }
 
-function contactParameter(edge: PolylineSegment, hit: ExactPoint, span: ContactSpan): EdgeParameter | undefined {
+function contactParameter(edge: PolylineSegment, hit: ExactPoint, span: ContactSpan, ideal?: OffsetRoundSupport): EdgeParameter | undefined {
   if (edge.kind === "line") {
     const direction = exactDelta(edge.end, edge.start);
     const arm = subtract(hit.numerator, multiply(exact(edge.start), hit.denominator));
@@ -470,9 +486,9 @@ function contactParameter(edge: PolylineSegment, hit: ExactPoint, span: ContactS
     const endpointTouch = (span === "start" && parameter === 0) || (span === "end" && parameter === 1);
     return span === "line-all" || endpointTouch || lineContains(parameter, span) ? parameter : undefined;
   }
-  const circle = circleSupport(edge);
+  const circle = circleSupport(edge, ideal);
   if (span === "line-all") throw new Error("An unbounded straight support is required.");
-  if (span === "trim") return curvedParameter(edge, circle, hit);
+  if (span === "trim") return curvedParameter(edge, circle, hit, ideal);
   if (!outsideBulgedSpan(edge, circle, hit)) {
     if (span === "start" && atVertex(hit, edge.start)) return 0;
     if (span === "end" && atVertex(hit, edge.end)) return 1;
@@ -486,17 +502,21 @@ function contactParameter(edge: PolylineSegment, hit: ExactPoint, span: ContactS
   return { numerator: span === "start" ? -increment : sweep + increment, denominator: sweep };
 }
 
-function contactStation(edge: PolylineSegment, hit: RootHit, span: ContactSpan): ContactStation {
-  const parameter = contactParameter(edge, hit.point, span)!;
+function contactStation(edge: PolylineSegment, hit: RootHit, span: ContactSpan, ideal?: OffsetRoundSupport): ContactStation {
+  const parameter = contactParameter(edge, hit.point, span, ideal)!;
   if (edge.kind === "line") {
     const first = contactParameter(edge, hit.lower, span)!;
     const last = contactParameter(edge, hit.upper, span)!;
     return compareParameters(first, last) <= 0 ? { parameter, lower: first, upper: last }
       : { parameter, lower: last, upper: first };
   }
-  const circle = circleSupport(edge);
+  const circle = circleSupport(edge, ideal);
+  if (ideal && (parameter === 0 || parameter === 1)) {
+    const first = orientedRay(ideal.first, parameter === 0 ? ideal.first : ideal.last, edge.bulge < 0 ? -1n : 1n);
+    return { parameter, angle: { ray: first, lower: first, upper: first } };
+  }
   const ray = (point: ExactPoint) => {
-    const { radial, first, last, sign } = bulgedRays(edge, circle, point);
+    const { radial, first, last, sign } = bulgedRays(edge, circle, point, ideal);
     return orientedRay(span === "end" ? last : first, radial, span === "start" ? -sign : sign);
   };
   const a = ray(hit.lower);
@@ -516,31 +536,65 @@ export function checkContactOrder(a: ContactStation, b: ContactStation): void {
 }
 
 /** Exact support contacts retain both source stations and their ordering enclosures. */
-export function segmentContacts(first: PolylineSegment, second: PolylineSegment, firstSpan: ContactSpan, secondSpan: ContactSpan):
+export function segmentContacts(first: PolylineSegment, second: PolylineSegment, firstSpan: ContactSpan, secondSpan: ContactSpan, ideal: ContactSupports = {}):
   Readonly<{ kind: "coincident" }> | Readonly<{ kind: "points"; contacts: readonly SegmentContact[] }> {
-  const candidates = supports(first, second);
+  const candidates = supports(first, second, ideal);
   if (candidates === "coincident") return { kind: "coincident" };
   const contacts = candidates.flatMap(hit => {
-    if (!enclosedAdmission(hit, point => contactParameter(first, point, firstSpan) !== undefined &&
-        contactParameter(second, point, secondSpan) !== undefined)) return [];
+    if (!enclosedAdmission(hit, point => contactParameter(first, point, firstSpan, ideal.first) !== undefined &&
+        contactParameter(second, point, secondSpan, ideal.second) !== undefined)) return [];
     return [{
-      point: roundedHit(hit), first: contactStation(first, hit, firstSpan),
-      second: contactStation(second, hit, secondSpan), tangent: hit.tangent,
+      point: roundedHit(hit), first: contactStation(first, hit, firstSpan, ideal.first),
+      second: contactStation(second, hit, secondSpan, ideal.second), tangent: hit.tangent,
     }];
   });
   return { kind: "points", contacts };
 }
 
-export function segmentDistanceCircleContacts(target: PolylineSegment, center: Point, radius: number):
+export function segmentDistanceCircleContacts(target: PolylineSegment, center: Point, radius: number, ideal?: OffsetRoundSupport):
   readonly Readonly<{ point: Point; station: ContactStation }>[] {
-  const candidates = supports(target, { kind: "round", arc: { kind: "arc", center, radius, startAngle: 0, sweepAngle: 360 } });
+  const candidates = supports(target, { kind: "round", arc: { kind: "arc", center, radius, startAngle: 0, sweepAngle: 360 } }, { first: ideal });
   if (candidates === "coincident") return [];
-  return candidates.flatMap(hit => enclosedAdmission(hit, point => contactParameter(target, point, "trim") !== undefined)
-    ? [{ point: roundedHit(hit), station: contactStation(target, hit, "trim") }] : []);
+  return candidates.flatMap(hit => enclosedAdmission(hit, point => contactParameter(target, point, "trim", ideal) !== undefined)
+    ? [{ point: roundedHit(hit), station: contactStation(target, hit, "trim", ideal) }] : []);
 }
 
-export function coincidentContactStation(edge: PolylineSegment, point: Point): ContactStation | undefined {
+export function coincidentContactStation(edge: PolylineSegment, point: Point, ideal?: OffsetRoundSupport): ContactStation | undefined {
   const exactHit = exactPoint(point);
   const hit = {point:exactHit, lower:exactHit, upper:exactHit};
-  return contactParameter(edge, exactHit, "trim") === undefined ? undefined : contactStation(edge, hit, "trim");
+  return contactParameter(edge, exactHit, "trim", ideal) === undefined ? undefined : contactStation(edge, hit, "trim", ideal);
+}
+
+/** Whether a point is strictly closer than a supplied distance in lattice units. */
+export function segmentDistanceBelow(edge: PolylineSegment, point: Point, distance: bigint): boolean {
+  if (distance <= 0n) return false;
+  const endDistance = (endpoint: Point) => {
+    const gap = exactDelta(point, endpoint);
+    return dot(gap, gap) < distance * distance;
+  };
+  if (edge.kind === "line") {
+    const direction = exactDelta(edge.end, edge.start);
+    const offset = exactDelta(point, edge.start);
+    const length = dot(direction, direction);
+    const station = dot(direction, offset);
+    if (station <= 0n) return endDistance(edge.start);
+    if (station >= length) return endDistance(edge.end);
+    return cross(direction, offset) ** 2n < distance * distance * length;
+  }
+  const circle = circleSupport(edge);
+  const hit = exactPoint(point);
+  const { radial, inside } = bulgedRays(edge, circle, hit);
+  if (!inside) return endDistance(edge.start) || endDistance(edge.end);
+  const pointSquared = dot(radial, radial);
+  const boundSquared = (distance * circle.denominator) ** 2n;
+  // |sqrt(pointSquared) - sqrt(radiusSquared)| < distance, without rounding
+  // either radius or the distance to the supporting circle.
+  const sum = pointSquared + circle.squaredRadius - boundSquared;
+  return sum < 0n || sum * sum < 4n * pointSquared * circle.squaredRadius;
+}
+
+/** Positive angular span of two ordered finite contacts, without subtracting rounded atan2 stations. */
+export function contactAngularSpan(first: ContactStation, last: ContactStation): number | undefined {
+  if (!first.angle || !last.angle) return;
+  return rayAngle(orientedRay(first.angle.ray, last.angle.ray, 1n));
 }

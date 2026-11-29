@@ -2,7 +2,7 @@ import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, orienta
 import type { Point } from "./cad.ts";
 import { projectFiniteEdge, type EdgeParameter } from "./curve-projection.ts";
 import { samePoint } from "./geometry.ts";
-import { bulgedCircleSide, bulgedOffsetCollapses, segmentContacts } from "./polyline-intersections.ts";
+import { bulgedCircleSide, bulgedOffsetCollapses, bulgedSupportDistance, segmentContacts } from "./polyline-intersections.ts";
 import { polylineArcFromBulge, polylineSegmentTangent, type PolylineSegment } from "./polyline.ts";
 
 export type OffsetGapMode = 0 | 1 | 2;
@@ -44,12 +44,39 @@ export function offsetNormalPoint(origin: Point, tangent: Vector, signedDistance
   return { x: coordinate("x"), y: coordinate("y") };
 }
 
+export function checkParallelOffset(source: PolylineSegment, result: PolylineSegment, signed: number): void {
+  const shift = lattice(signed);
+  const tolerance = (shift < 0n ? -shift : shift) * sublattice / accuracy;
+  if (source.kind === "line") {
+    const along = exactDelta(source.end, source.start);
+    const squared = dot(along, along);
+    for (const point of [result.start, result.end]) {
+      const across = cross(along, exactDelta(point, source.start)) * accuracy;
+      const requested = shift * accuracy;
+      const budget = shift < 0n ? -shift : shift;
+      const lo = requested - budget;
+      const hi = requested + budget;
+      const hasSign = (across > 0n) === (shift > 0n);
+      const min = shift > 0n ? lo : hi;
+      const max = shift > 0n ? hi : lo;
+      if (!hasSign || across ** 2n < min ** 2n * squared || across ** 2n > max ** 2n * squared) throw new GeometryDomainError(precision);
+    }
+    return;
+  }
+  if (result.kind !== "arc") throw new GeometryDomainError(precision);
+  const requested = (source.bulge > 0 ? -shift : shift) * sublattice;
+  for (const point of [result.start, result.midpoint, result.end]) {
+    const [lower, upper] = bulgedSupportDistance(source, point, sublattice);
+    if (lower < requested - tolerance || upper > requested + tolerance) throw new GeometryDomainError(precision);
+  }
+}
+
 export function sourceOffsetSide(edges: readonly PolylineSegment[], pick: Point): 1 | -1 {
   const picks = edges.flatMap(edge => projectFiniteEdge(edge, pick).map(candidate => ({
     ...candidate, side: edge.kind === "line" ? orientation(edge.start, edge.end, pick)
       : -Math.sign(edge.bulge) * bulgedCircleSide(edge, pick),
   })));
-  if (picks.some(candidate => candidate.distance === 0 && candidate.side === 0)) {
+  if (picks.some(candidate => candidate.distance === 0)) {
     throw new GeometryDomainError("Pick a side away from the polyline boundary.");
   }
   // A pick on a supporting line beyond a terminal vertex has no side for

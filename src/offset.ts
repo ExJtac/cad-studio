@@ -31,7 +31,7 @@ function offsetPolyline(target: Polyline, distance: number, pick: Point, mode: O
   const raw = rawOffsetRuns(edges, target.closed, signedDistance, mode);
   if (!raw.length) return [];
   const dual = rawOffsetEdges(edges, -signedDistance).flatMap(edge => edge ? [edge.displaced] : []);
-  return offsetTopology(raw, target, edges, dual, distance).map(run => offsetRunShape(run, target));
+  return offsetTopology(raw, target, edges, dual, signedDistance).map(run => offsetRunShape(run, target));
 }
 
 export function offsetGeometry(target: Shape, distance: number, side: Point, gapMode: OffsetGapMode = 0): readonly Shape[] {
