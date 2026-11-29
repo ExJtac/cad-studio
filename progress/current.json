@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T09:51:14.085833+00:00",
+  "updatedAt": "2026-11-29T10:05:01.140069+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -306,7 +306,7 @@
   "lastCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc",
   "activeSlice": {
     "milestone": "M55",
-    "status": "implementation_in_progress",
+    "status": "final_verification_in_progress",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -332,6 +332,38 @@
       "Other elliptical edge operations, DWG/3D/kernel/toolsets and remaining full inventory",
       "Unverified platforms and unresolved M39/M46/M51 gesture observations",
       "Exact proprietary runtime equivalence"
+    ],
+    "producerCommit": "23049ee0771540547b1469e1453ac6493bf3ec13",
+    "independentNumerics": {
+      "verifier": "src/spline-join.numeric.py",
+      "cases": 23,
+      "passed": {
+        "cases": 23,
+        "intervals": 71,
+        "coordinates": 2414,
+        "derivatives": 2244,
+        "conicSupport": 646,
+        "noOps": 1,
+        "ellipseSources": 4,
+        "precisionRefusals": 1
+      },
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/join.ts": "a8c66d4d0a304e506f2d74e8ea9738b8b10e8f22f2e7fe67889802ce950ac3f1",
+        "src/join-spline.ts": "c0786787586ab872e36b8aeb591c1abe04ca9afd58192ca1c60b7ed63a852af4",
+        "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+        "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+        "src/ellipse.ts": "22a24570367f5c95c36bd8b81249aaa5ae9ee309d3eee5f33a27c74208e0d012",
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/angles.ts": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1",
+        "src/cad.ts": "a75e15702718abc8fcafca8ea95fe2b18ef469948742e2ea3172c8b83fdf0907"
+      },
+      "failures": []
+    },
+    "reviewFixes": [
+      "Mixed-graph computed conic contacts no longer swallow a real cardinal endpoint gap; exact contact and 2^-50 gap have paired independent controls.",
+      "Conic conversion verifies corresponding positive rational poles over the entire parameter interval, both tangent-arm components, original midpoint and signed sagitta. Valid translated bulges at 0/1e6/1e12 admit; 1e16 refuses atomically when this declared quadratic representation cannot retain its tangent pole.",
+      "Affine native knot remapping checks every original span; collapsed tiny intervals recover through exact per-span extraction with explicit correspondence."
     ]
   },
   "previousSlice": {
