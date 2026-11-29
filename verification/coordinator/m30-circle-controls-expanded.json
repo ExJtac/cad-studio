@@ -1,0 +1,57 @@
+{
+  "passed": {
+    "threePoint": 396,
+    "twoPoint": 132,
+    "diameter": 66,
+    "extentRefusals": 2
+  },
+  "failed": 0,
+  "failures": [],
+  "probes": [
+    {
+      "id": "shallow-exact",
+      "admitted": true,
+      "actual": {
+        "kind": "circle",
+        "center": {
+          "x": 1,
+          "y": -524287.99999952316
+        },
+        "radius": 524288.0000004768
+      },
+      "expected": {
+        "center": {
+          "x": 1,
+          "y": -524287.99999952316
+        },
+        "radius": 524288.0000004768
+      }
+    },
+    {
+      "id": "shallow-inexact",
+      "admitted": false,
+      "error": "Error: This circle cannot retain the picked geometry at available coordinate precision. Move the points nearer the origin or choose a wider span.",
+      "expected": {
+        "center": {
+          "x": 1,
+          "y": -499999.9999995
+        },
+        "radius": 500000.0000005
+      }
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/circle.ts",
+      "sha256": "eadb79af489725c657d037e70eee9337c0fa05172ac10fb4eb3afe91e0036b88"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0790d7c4f21b1d98ecd81850e74386de8213e7b36add28bdfad5b25dd3075a8d"
+    },
+    {
+      "path": "verification/coordinator/m30-circle-oracles.json",
+      "sha256": "a3e28681024eba37539fd38183ed719958ffa2843966782092940b1221fa613b"
+    }
+  ]
+}

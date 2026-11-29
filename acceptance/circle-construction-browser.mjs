@@ -1,0 +1,114 @@
+import { launchBrowser } from './browser-launch.mjs';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const browser = await launchBrowser();
+try {
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    window.showSaveFilePicker = async () => ({ createWritable: async () => ({
+      write: async value => { window.testSaved = value; }, close: async () => {}, abort: async () => {},
+    }) });
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(process.env.CAD_BASE_URL || 'http://127.0.0.1:5179/');
+  await page.locator('#file-input').setInputFiles({ name: 'seed.cadstudio', mimeType: 'application/json', buffer: readFileSync('verification/m30-browser-seed.cadstudio') });
+  await page.getByText('Opened "Untitled drawing".', { exact: true }).waitFor();
+  await page.locator('#fit').click();
+  await page.getByTestId('tool-circle').click();
+  await page.getByTestId('circle-mode').selectOption('diameter');
+  await page.getByTestId('grid-snap').uncheck(); await page.getByTestId('object-snap').uncheck();
+  const reference = page.getByTestId('entity-reference').locator('.geometry');
+  const points = await reference.evaluate(element => {
+    const ctm = element.getScreenCTM();
+    const a = element.points.getItem(0), b = element.points.getItem(1);
+    return [new DOMPoint(a.x, a.y).matrixTransform(ctm), new DOMPoint(b.x, b.y).matrixTransform(ctm)];
+  });
+  await page.mouse.click(points[0].x, points[0].y);
+  await page.getByText(/Specify diameter or a diameter distance point/).waitFor();
+  await page.mouse.move(points[1].x, points[1].y);
+  await page.getByTestId('circle-preview').waitFor();
+  const previewBox = await page.getByTestId('circle-preview').boundingBox();
+  assert.ok(previewBox);
+  assert.ok(Math.abs(previewBox.width - Math.abs(points[1].x - points[0].x)) <= 2, `preview diameter ${previewBox.width}`);
+  await page.mouse.click(points[1].x, points[1].y);
+  await page.getByText('Circle created.', { exact: true }).waitFor();
+  const command = async text => { await page.locator('#command-input').fill(text); await page.locator('#command-input').press('Enter'); };
+  await command('circle diameter 20,0 10');
+  await command('circle 2p 30,0 @10,0');
+  await command('circle 3p 50,0 @4,0 @-4,3');
+  await page.locator('#save-native').click();
+  await page.getByText('Drawing saved.', { exact: true }).waitFor();
+  const drawing = JSON.parse(await page.evaluate(() => window.testSaved));
+  const circles = drawing.entities.filter(e => e.kind === 'circle');
+  assert.equal(circles.length, 4);
+  const tolerance = 20 / Math.abs(points[1].x - points[0].x);
+  assert.ok(Math.abs(circles[0].center.x) <= tolerance);
+  assert.ok(Math.abs(circles[0].radius - 5) <= tolerance);
+  assert.deepEqual(circles[1].center, { x: 20, y: 0 }); assert.equal(circles[1].radius, 5);
+  assert.deepEqual(circles[2].center, { x: 35, y: 0 }); assert.equal(circles[2].radius, 5);
+  assert.deepEqual(circles[3].center, { x: 52, y: 1.5 }); assert.equal(circles[3].radius, 2.5);
+  console.log('PASS actual diameter-distance pointer preview+commit; numeric diameter, relative 2P/3P and native save');
+  await page.getByTestId('tool-circle').click();
+  await page.getByTestId('circle-mode').selectOption('3p');
+  const coordinate = async value => { await page.locator('#coordinate-input').fill(value); await page.locator('#coordinate-input').press('Enter'); };
+  await coordinate('0,0'); await coordinate('@4,0');
+  const beforeInvalid = await page.locator('[data-kind="circle"]').count();
+  await coordinate('@-4,0');
+  assert.match(await page.locator('#status').innerText(), /collinear|distinct/i);
+  assert.equal(await page.locator('[data-kind="circle"]').count(), beforeInvalid);
+  await coordinate('@-4,3');
+  await page.getByText('Circle created.', { exact: true }).waitFor();
+  await page.locator('#save-native').click();
+  await page.getByText('Drawing saved.', { exact: true }).waitFor();
+  const recovered = JSON.parse(await page.evaluate(() => window.testSaved)).entities.filter(e => e.kind === 'circle').at(-1);
+  assert.deepEqual(recovered.center, { x: 2, y: 1.5 }); assert.equal(recovered.radius, 2.5);
+  console.log('PASS failed collinear 3P retains first/second picks for relative retry');
+  const referenceNow = await reference.evaluate(element => {
+    const ctm = element.getScreenCTM(), a = element.points.getItem(0), b = element.points.getItem(1);
+    return [new DOMPoint(a.x, a.y).matrixTransform(ctm), new DOMPoint(b.x, b.y).matrixTransform(ctm)];
+  });
+  const scale = (referenceNow[1].x - referenceNow[0].x) / 10;
+  const clickModel = async (x, y) => page.mouse.click(referenceNow[0].x + x * scale, referenceNow[0].y - y * scale);
+  await page.getByTestId('circle-mode').selectOption('2p');
+  await clickModel(1, -1); await clickModel(5, -1);
+  await page.getByText('Circle created.', { exact: true }).waitFor();
+  await page.getByTestId('circle-mode').selectOption('3p');
+  await clickModel(1, 0); await clickModel(5, 0); await clickModel(1, 2);
+  await page.getByText('Circle created.', { exact: true }).waitFor();
+  await page.locator('#save-native').click();
+  await page.getByText('Drawing saved.', { exact: true }).waitFor();
+  const pointerCircles = JSON.parse(await page.evaluate(() => window.testSaved)).entities.filter(e => e.kind === 'circle').slice(-2);
+  for (const [circle, expected] of [[pointerCircles[0], { x: 3, y: -1, radius: 2 }], [pointerCircles[1], { x: 3, y: 1, radius: Math.sqrt(5) }]]) {
+    assert.ok(Math.abs(circle.center.x - expected.x) < 4 / scale);
+    assert.ok(Math.abs(circle.center.y - expected.y) < 4 / scale);
+    assert.ok(Math.abs(circle.radius - expected.radius) < 4 / scale);
+  }
+  console.log('PASS actual 2P and 3P point-click constructions');
+  await coordinate('0,0'); await coordinate('4,0');
+  await page.locator('#drawing-name').fill('Untitled drawing');
+  await page.locator('#drawing-name').press('Tab');
+  await command('circle 3p 0,0 1,0 2,0');
+  assert.match(await page.locator('#status').innerText(), /collinear|distinct/i);
+  await coordinate('@-4,3');
+  await page.getByText('Circle created.', { exact: true }).waitFor();
+  console.log('PASS no-op and failed commands preserve staged 3P');
+  await coordinate('0,0'); await coordinate('4,0');
+  await page.locator('#drawing-name').fill('Changed');
+  await page.locator('#drawing-name').press('Tab');
+  await coordinate('1,1');
+  await page.getByText(/Specify second circumference point/).waitFor();
+  await page.getByTestId('circle-mode').selectOption('2p');
+  await page.getByText(/Specify first diameter endpoint/).waitFor();
+  await coordinate('1,1');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#file-input').setInputFiles({ name: 'seed.cadstudio', mimeType: 'application/json', buffer: readFileSync('verification/m30-browser-seed.cadstudio') });
+  await page.getByText('Opened "Untitled drawing".', { exact: true }).waitFor();
+  await page.getByTestId('tool-circle').click();
+  await page.getByTestId('circle-mode').selectOption('2p');
+  await coordinate('2,2');
+  await page.getByText(/Specify opposite diameter endpoint/).waitFor();
+  console.log('PASS successful unrelated edit, mode change and Open invalidate circle draft');
+  await context.close();
+} finally { await browser.close(); }

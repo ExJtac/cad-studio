@@ -1,0 +1,45 @@
+{
+  "milestone": "M30",
+  "reviewedAt": "2026-11-29T01:07:45.413000+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Center/diameter, opposite diameter endpoints and three circumference points; existing native circle v16.",
+  "findings": [
+    {
+      "id": "diameter-pointer-meaning",
+      "rootCause": "A center-to-second-point rim interpretation would make pointer diameter twice the numeric diameter input.",
+      "resolution": "Numeric diameter and picked distance share D, R=D/2. Prompt identifies diameter distance point. Official CIRCLE diagram supports this interpretation; no reference-runtime equivalence claim.",
+      "verification": "Chrome and Firefox actual preview screen diameter equals selected span and committed radius is half."
+    },
+    {
+      "id": "radius-rounding",
+      "rootCause": "Approximate lattice length could return a one-ulp error for an exactly representable two-point radius.",
+      "resolution": "Circle construction owns correctly rounded square-root ratio with exact midpoint comparison and ties to even. Existing general approximate length owner remains unchanged.",
+      "verification": "598 independent controls include exact Fraction/Decimal250 oracle, 396 point permutations, 132 reversed endpoint cases and 2 midpoint ties."
+    },
+    {
+      "id": "local-construction-fidelity",
+      "rootCause": "Rounded world center or rounded tolerance endpoints can obscure picked geometry in shallow or translated configurations.",
+      "resolution": "Exact rational world center and nominal radius precede rounding; exact lattice squared incidence bounds use local chord/altitude budgets. Native radial extent admission remains authoritative.",
+      "verification": "Representable shallow and subnormal/large cases pass; unfaithful shallow and overflowing diameter cases explicitly refuse atomically."
+    }
+  ],
+  "validation": {
+    "sourceTests": 414,
+    "producerTests": 102,
+    "independentTests": 312,
+    "coordinatorNumericControls": 598,
+    "browsers": [
+      "Chrome",
+      "Firefox"
+    ],
+    "macOS": "arm64 packaged smoke and real native IPC save/reopen; OS save dialog stubbed",
+    "exchange": "Independent ezdxf centers/radii; actual SVG and Poppler PDF at254dpi; coordinator visually reviewed PDF circle",
+    "hold": "verification/coordinator/m30-final-hold-review.json"
+  },
+  "remaining": [
+    "TTR and three-object tangent circles",
+    "3D/UCS and associativity",
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI unverified",
+    "Exact AutoCAD runtime equivalence unverified"
+  ]
+}

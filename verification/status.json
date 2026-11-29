@@ -1147,5 +1147,30 @@
       "Full DIMSTYLE, associativity, angular/ordinate chains and AutoCAD pointer-priority/runtime equivalence remain unverified",
       "Native OS picker, Windows/other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m30": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "circle geometry and history",
+        "evidence": "verification/m30-regression.log, verification/m30-focused-second.log, verification/programmer/m30-macos-combined-tests.log",
+        "details": "414 combined tests (102 producer and 312 independent), including diameter/2P/3P, six permutations, reversed endpoints, shallow and translated working controls, explicit precision refusal and atomic History invalid-add rollback."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m30-ezdxf.log, verification/m30-circle-svg.log, verification/m30-circle-pdf.log",
+        "details": "Independent ezdxf verifies exported center/radius; SVG and Poppler PDF at 254dpi show 10mm physical diameter and empty circle center."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m30-chrome-final.log, verification/m30-firefox-final.log, verification/m30-desktop-second.log",
+        "details": "Chrome/Firefox actual diameter-distance, 2P and 3P mouse picks, preview diameter, relative Coordinates/commands, 3P recovery and draft ownership. Packaged Mac v16 actual IPC save/reopen with OS save dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Linux M30 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "Tangent and 3D/UCS circle construction, associativity and full AutoCAD runtime equivalence remain deferred",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

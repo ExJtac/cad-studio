@@ -107,8 +107,8 @@
     {
       "id": "draw.circle-methods",
       "milestone": "M30",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Support diameter, two-point, three-point, and tangent circle construction with ambiguity handling.",
       "referenceCommands": [
         {
@@ -117,21 +117,26 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m30-checkpoint.json",
+        "progress/m30-review.json",
+        "verification/status.json",
+        "verification/coordinator/m30-circle-controls-final.json"
+      ],
       "plannedScope": "Center with radius or diameter (numeric or picked); diameter endpoints; three circumference points; tangent to three objects; tangent to two objects with prescribed radius.",
       "reviewedSubcases": {
         "tangentAmbiguity": "2027 CIRCLE chooses a prescribed-radius candidate based on tangent points nearest the selected locations. Exact candidate eligibility, distance aggregation and ties remain unresolved.",
         "twoPoint": "The supplied points are diameter endpoints, not arbitrary circumference constraints.",
         "diameterPointer": "Official2027 illustration shows the selected center-to-second-point distance spanning approximately two drawn radii. Use that distance as diameter, not as radius. This is an inference from the official diagram; separate runtime equivalence remains unverified."
       },
-      "verificationScope": "Primary2027 command reviewed; additional construction methods and reference-runtime equivalence unimplemented.",
+      "verificationScope": "M30:414 source tests; Chrome/Firefox pointer, relative and lifecycle flows; macOS package/IPC; independent ezdxf, scaledSVG/PDF and598 coordinator numeric controls. Tangent methods, Linux and reference-runtime equivalence remain unverified.",
       "referenceImage": {
         "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/images/GUID-4DFD8BC3-5653-4D0F-A9BE-C1DE5744788E.gif",
         "reviewer": "coordinator",
         "status": "visually_reviewed",
         "sha256": "efd94fc9e753ac5c5ac443d0404cc0b5f6a9ad72e1ecdd972c8b47c81a31171d"
       },
-      "implementationStatus": "diameter_two_point_three_point_slice_in_progress",
+      "implementationStatus": "diameter_two_point_three_point_verified",
       "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope."
     },
     {
@@ -3335,5 +3340,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T00:53:43.952260+00:00"
+  "reviewedAt": "2026-11-29T01:07:45.413000+00:00"
 }

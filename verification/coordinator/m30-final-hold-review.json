@@ -1,0 +1,13 @@
+{
+  "milestone": "M30",
+  "checkedAt": "2026-11-29T01:07:45.413000+00:00",
+  "hold": "verification/programmer/m30-source-hold.log",
+  "holdSha256": "0443984e568cce3f40bf7a6751fbddf26a0e010fd2f9e2d0f3f67094e84fc738",
+  "files": 620,
+  "mismatches": [],
+  "historicalNativeFixtures": 18,
+  "changedHistoricalNativeFixtures": [],
+  "finalNumericControlsSourceHashesMatch": true,
+  "packagedAsarSha256": "0413458a2811d1bfd38568d9360ca9ca178ae7d5ce38d68b1990852f62ba51c9",
+  "note": "All 620 held inputs matched before coordinator checkpoint metadata updates. Production, acceptance and package remain unchanged. New checkpoint and final review records are written after this comparison."
+}

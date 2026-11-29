@@ -41,6 +41,10 @@ Points accept `X,Y` or `distance<angle`. Prefix either form with `@` to measure 
 
 The Line tool commits each segment as its own entity. Press Enter or enter `finish` to end the sequence, `close` to add a return segment after two segments, or `undo` to step back while the current change belongs to the active line. Escape ends the tool and keeps committed segments. A multi-point `line` command commits its validated segments together. Continuation from the latest entity, tangent continuation and dynamic input remain future work.
 
+In the Circle tool, choose **Center and Radius**, **Center and Diameter**, **Two Diameter Endpoints**, or **Three Circumference Points**. For diameter input, enter the diameter directly or pick a point at that distance from the center. The displayed radius is half that distance. In the two-point mode, the points are opposite ends of the diameter. In the three-point mode, all three points lie on the circumference. Coordinates and commands resolve each relative point from the preceding pick.
+
+Use `circle C R`, `circle diameter C D`, `circle 2p P1 P2`, or `circle 3p P1 P2 P3`. Repeated or collinear picks and constructions that exceed local coordinate precision leave the drawing intact. The two-point precision check is relative to the diameter. The three-point check is relative to the triangle's shortest altitude, which protects shallow picks even when the derived radius is large. Tangent circle modes remain planned.
+
 Object Snap can combine Endpoint, Midpoint, Center, Quadrant, Insertion and Node. Use the Snap modes panel to enable the modes you need. Midpoint follows the arc sweep or the selected straight segment, including a closed polyline’s return segment. The marker indicates the selected snap mode.
 
 Click geometry to select it. Drag right to select visible entities contained by the Window, or drag left to select visible entities that intersect the Crossing rectangle. Hold Shift to toggle the matching entities in the current selection. Crossing tests model geometry, including the actual ink and holes of outlined text. Zooming, fitting, resizing, switching tools or losing window focus cancels the drag.

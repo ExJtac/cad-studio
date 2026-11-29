@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T00:55:16.297031+00:00",
+  "updatedAt": "2026-11-29T01:07:45.413000+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M30 implementation: circle construction methods",
+  "currentMilestone": "M30 verified; next tangent-circle slice under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -182,7 +182,8 @@
     "585heldinputs zero mismatches,402packagedfiles match; genuine guardedv16 fixture preserves DWGreport",
     "M29 fixed-axis linear baseline/continued sequences with named source offsets and guarded history ownership",
     "408combinedtests(306independent),864coordinatorgeometrycontrols, Chrome/Firefoxsettings/recovery/pointer andfreshMacIPC pass",
-    "600heldinputs zero mismatches,402packagedfiles match; nativev16 and18historicalfixtures unchanged"
+    "600heldinputs zero mismatches,402packagedfiles match; nativev16 and18historicalfixtures unchanged",
+    "M30 circle diameter/2P/3P:414 source tests,598 coordinator numeric controls, Chrome/Firefox andmacOSpackage/IPC, ezdxf andscaledSVG/PDF passed; nativev16 preserved."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -215,8 +216,7 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Implement M30 center/diameter,two-point andthree-point circle construction",
-    "Independently verify diameter pointer meaning and robust circumference constraints",
+    "Review and approve bounded tangent-circle construction contract",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -229,7 +229,7 @@
   "lastCheckpoint": "a69386a",
   "activeSlice": {
     "id": "M30",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Expand circle construction to center/diameter, diameter endpoints and three circumference points"
     ],
@@ -250,9 +250,7 @@
       "3D/UCS circle construction and associativity"
     ],
     "pendingReview": [
-      "Exact construction owner and local fidelity, including shallow/translated controls",
-      "Diameter numeric/pointer consistency and complete relative workflows",
-      "Independent source/browser/exchange/vector and freshmacOS package gates"
+      "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
     "plan": "progress/m30-plan.json"
@@ -332,6 +330,11 @@
       "milestone": "M29",
       "scope": "Linux/WebKit and Linux package linear dimension sequences",
       "record": "progress/m29-checkpoint.json"
+    },
+    {
+      "milestone": "M30",
+      "scope": "Linux/WebKit and Linux package circle construction",
+      "record": "progress/m30-checkpoint.json"
     }
   ]
 }

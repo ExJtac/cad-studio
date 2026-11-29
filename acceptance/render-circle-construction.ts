@@ -1,0 +1,13 @@
+import { writeFileSync } from 'node:fs';
+import { History } from '../src/cad.ts';
+import { circleFromDiameter, circleThroughPoints } from '../src/circle.ts';
+import { writeDxf } from '../src/dxf.ts';
+import { plotPdf, plotSvg } from '../src/plot.ts';
+const p = (x: number, y: number) => ({ x, y });
+const h = new History();
+h.execute({ type: 'add', entity: { ...circleFromDiameter(p(0, 0), 10), id: 'diameter', layerId: '0' } });
+writeFileSync('verification/m30-circle.svg', plotSvg(h.document, 1));
+writeFileSync('verification/m30-circle.pdf', await plotPdf(h.document, 1));
+writeFileSync('verification/m30-circle-samples.json', JSON.stringify({ first: p(100, 150), middle: p(150, 100), last: p(200, 150), fakeChord: p(150, 150) }));
+h.execute({ type: 'add', entity: { ...circleThroughPoints(p(20, 0), p(24, 0), p(20, 3)), id: 'through', layerId: '0' } });
+writeFileSync('verification/m30-circle.dxf', writeDxf(h.document).source);

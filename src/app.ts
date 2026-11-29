@@ -3,6 +3,8 @@ import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyl
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
+import { GeometryDomainError } from "./analytic.ts";
+import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
 import { projectBreakPoint } from "./break.ts";
 import "./style.css";
@@ -55,6 +57,10 @@ const textPosition = html<HTMLInputElement>("text-position");
 const textHeight = html<HTMLInputElement>("text-height");
 const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
+type CircleMode = "radius" | "diameter" | "2p" | "3p";
+const circleModeInput = html<HTMLSelectElement>("circle-mode");
+const circleMode = () => circleModeInput.value as CircleMode;
+const circleSizeMode = () => circleMode() === "radius" || circleMode() === "diameter";
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const seriesEndpoint = html<HTMLSelectElement>("dimension-series-endpoint");
 const seriesProperties = html<HTMLSelectElement>("dimension-series-properties");
@@ -129,6 +135,7 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
+let circleDraftRevision: number | undefined;
 let dimensionPointDraftRevision: number | undefined;
 let dimensionSeries: LinearDimensionSeries | undefined;
 function seriesMode(): DimensionSeriesMode | undefined {
@@ -282,7 +289,7 @@ function instructions() {
       : radialMode() ? (curveDimensionDraft ? "Dimension · Specify the label placement." : "Dimension · Pick a visible circle, arc or curved polyline segment.") : count === 2 ? "Dimension · Specify the dimension line position." : count
       ? "Dimension · Specify the second extension origin."
       : "Dimension · Choose an orientation and specify the first extension origin.",
-    circle: count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.",
+    circle: circleInstructions(count),
     polyline: count ? `Polyline · ${count} vertices. Add a vertex, or enter “finish” or “close”.` : "Polyline · Specify first vertex.",
     move: !selected.size ? "Move · Select geometry first." : count ? "Move · Specify destination." : "Move · Specify base point, or type “move dX,dY” in Command.",
     copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
@@ -313,8 +320,19 @@ function clearPointerPreview() {
   html("snap-readout").textContent = "";
 }
 
+function circleInstructions(count: number): string {
+  switch (circleMode()) {
+    case "radius": return count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.";
+    case "diameter": return count ? "Circle · Specify diameter or a diameter distance point." : "Circle · Specify center.";
+    case "2p": return count ? "Circle · Specify opposite diameter endpoint." : "Circle · Specify first diameter endpoint.";
+    case "3p": return ["Circle · Specify first circumference point.", "Circle · Specify second circumference point.",
+      "Circle · Specify third circumference point."][count];
+  }
+}
+
 function resetDraft() {
   points = [];
+  circleDraftRevision = undefined;
   dimensionPointDraftRevision = undefined;
   dimensionSeries = undefined;
   curveDimensionDraft = undefined;
@@ -334,6 +352,7 @@ function setTool(next: Tool, announce = true) {
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
+  html("circle-settings").hidden = tool !== "circle";
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
   html("mirror-settings").hidden = tool !== "mirror";
   if (tool === "mirror") mirrorErase.checked = false;
@@ -356,7 +375,8 @@ function setTool(next: Tool, announce = true) {
 }
 
 function updateCoordinatePlaceholder() {
-  const toolInput: Partial<Record<Tool, string>> = { circle: "radius or point", rotate: "degrees or point", scale: "factor" };
+  const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
+  if (tool === "circle" && circleSizeMode()) toolInput.circle = `${circleMode()} or point`;
   coordinateInput.placeholder = isEllipseTool(tool) && points.length === 2 ? "minor radius or point" :
     points.length || dimensionSeries?.active ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
 }
@@ -533,7 +553,16 @@ function renderPreview() {
       draft = start ? arcFromAngles(first, distance(first, start), direction(first, start), direction(first, cursor))
         : { kind: "line", start: first, end: cursor };
     }
-    if (tool === "circle") draft = { kind: "circle", center: first, radius: distance(first, cursor) };
+    if (tool === "circle") {
+      try {
+        draft = circleMode() === "3p" && !points[1]
+          ? { kind: "line", start: first, end: cursor }
+          : circleAtPoint(cursor);
+      } catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+        // An unfinished cursor preview can lie outside the construction domain.
+      }
+    }
     if (isEllipseTool(tool)) {
       const major = points[1];
       if (!major) draft = { kind: "line", start: first, end: cursor };
@@ -653,6 +682,7 @@ function renderPreview() {
     const node = geometry(draft);
     if (node) {
       node.setAttribute("class", "preview-geometry");
+      if (tool === "circle") node.setAttribute("data-testid", "circle-preview");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
       preview.append(node);
     }
@@ -822,6 +852,12 @@ function render() {
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
+  const staleCircle = circleDraftRevision !== undefined && circleDraftRevision !== history.revision;
+  if (staleCircle) {
+    points = [];
+    circleDraftRevision = undefined;
+    updateCoordinatePlaceholder();
+  }
   const staleDimensionPoints = dimensionPointDraftRevision !== undefined && dimensionPointDraftRevision !== history.revision;
   if (staleDimensionPoints) {
     points = [];
@@ -842,7 +878,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
+  if ((staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -1342,12 +1378,19 @@ function pointInput(position: Point) {
     }
     if (first && samePoint(first, position)) throw new Error("Arc start must differ from its center.");
     points.push(position);
-  } else if (tool === "rectangle" || tool === "circle") {
+  } else if (tool === "circle") {
+    if (!first || (circleMode() === "3p" && !points[1])) {
+      if (first && samePoint(first, position)) throw new Error("Choose distinct circumference points.");
+      circleDraftRevision = history.revision;
+      points.push(position);
+    } else {
+      finishCircle(circleAtPoint(position));
+      return;
+    }
+  } else if (tool === "rectangle") {
     if (!first) points = [position];
     else {
-      const shape = tool === "circle" ? { kind: "circle" as const, center: first, radius: distance(first, position) }
-        : rectangleShape(first, position);
-      appendShape(shape);
+      appendShape(rectangleShape(first, position));
       points = [];
       renderViewport();
       message(`${toolDefinitions[tool][0]} created.`);
@@ -1688,6 +1731,21 @@ function activeEllipseParameters() {
   return tool === "ellipticalarc" ? { startDegrees: scalar(ellipseStart.value), endDegrees: scalar(ellipseEnd.value) } : undefined;
 }
 
+function circleAtPoint(position: Point) {
+  const [first, second] = points;
+  switch (circleMode()) {
+    case "radius": return circleFromRadius(first, distance(first, position));
+    case "diameter": return circleFromDiameter(first, distance(first, position));
+    case "2p": return circleFromDiameterEndpoints(first, position);
+    case "3p": return circleThroughPoints(first, second, position);
+  }
+}
+
+function finishCircle(circle: ReturnType<typeof circleFromRadius>) {
+  appendShape(circle);
+  message("Circle created.");
+}
+
 function finishEllipse(minorRadius: number) {
   const ellipse = ellipseFromAxis(points[0], points[1], minorRadius, activeEllipseParameters());
   appendShape(ellipse);
@@ -1707,12 +1765,9 @@ function coordinate(source: string) {
     if (seriesMode()) undoDimensionSeriesRow();
     else if (tool === "line") undoLineSegment();
     else throw new Error("Choose Line or a dimension series to undo a row.");
-  } else if (tool === "circle" && points.length && !isPointToken(source)) {
-    appendShape({ kind: "circle", center: points[0], radius: scalar(source) });
-    points = [];
-    updateCoordinatePlaceholder();
-    renderViewport();
-    message("Circle created.");
+  } else if (tool === "circle" && points.length && circleSizeMode() && !isPointToken(source)) {
+    const construct = circleMode() === "diameter" ? circleFromDiameter : circleFromRadius;
+    finishCircle(construct(points[0], scalar(source)));
   } else if (isEllipseTool(tool) && points.length === 2 && !isPointToken(source)) {
     finishEllipse(scalar(source));
   } else if (tool === "rotate" && points.length && !isPointToken(source)) {
@@ -2033,8 +2088,21 @@ function command(source: string) {
     appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, start, end, place, scalar(args[4])));
   } else if (keyword === "arc" && args.length === 4) {
     appendShape(arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3])));
-  } else if (keyword === "circle" && args.length === 2) {
-    appendShape({ kind: "circle", center: resolvePoint(args[0], reference), radius: scalar(args[1]) });
+  } else if (keyword === "circle") {
+    const mode = args[0].toLowerCase();
+    if (mode === "diameter" && args.length === 3) {
+      appendShape(circleFromDiameter(resolvePoint(args[1], reference), scalar(args[2])));
+    } else if (mode === "2p" && args.length === 3) {
+      const [first, second] = resolvePoints(args.slice(1), reference);
+      appendShape(circleFromDiameterEndpoints(first, second));
+    } else if (mode === "3p" && args.length === 4) {
+      const [first, second, third] = resolvePoints(args.slice(1), reference);
+      appendShape(circleThroughPoints(first, second, third));
+    } else if (args.length === 2 && isPointToken(args[0])) {
+      appendShape(circleFromRadius(resolvePoint(args[0], reference), scalar(args[1])));
+    } else {
+      throw new Error("Use circle C R, circle diameter C D, circle 2p P1 P2 or circle 3p P1 P2 P3.");
+    }
   } else if (args.length === 0 && isPointToken(name) && !coordinateForm.hidden) {
     coordinate(name);
     return;
@@ -2145,6 +2213,13 @@ seriesProperties.addEventListener("change",renderViewport);
 seriesUndo.addEventListener("click",() => run(undoDimensionSeriesRow));
 seriesReselect.addEventListener("click",reselectDimensionSeries);
 html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
+
+circleModeInput.addEventListener("change", () => {
+  resetDraft();
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message(instructions());
+});
 
 dimensionMode.addEventListener("change", () => {
   resetDraft();

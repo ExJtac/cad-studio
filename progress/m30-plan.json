@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M30",
-  "status": "implementation_in_progress",
+  "status": "verified_browser_macos_linux_pending",
   "scope": "Expand circle construction to center/diameter, diameter endpoints and three circumference points",
   "nativeVersion": "16; existing CIRCLE entity",
   "contract": [

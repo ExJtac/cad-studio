@@ -105,6 +105,14 @@
       <div id="offset-settings" hidden>
         <div class="setting"><label for="offset-distance">Offset distance</label><input id="offset-distance" data-testid="offset-distance" value="10" inputmode="decimal" title="Positive distance in drawing units"></div>
       </div>
+      <div id="circle-settings" hidden>
+        <div class="setting"><label for="circle-mode">Circle mode</label><select id="circle-mode" data-testid="circle-mode">
+          <option value="radius">Center and Radius</option>
+          <option value="diameter">Center and Diameter</option>
+          <option value="2p">Two Diameter Endpoints</option>
+          <option value="3p">Three Circumference Points</option>
+        </select></div>
+      </div>
       <div id="dimension-settings" hidden>
         <div class="setting"><label for="dimension-mode">Dimension mode</label><select id="dimension-mode" data-testid="dimension-mode"><option value="aligned">Aligned</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="radius">Radius</option><option value="diameter">Diameter</option><option value="angular-points">Angular · Three points</option><option value="angular-arc">Angular · Arc</option><option value="angular-circle">Angular · Circle</option><option value="angular-lines">Angular · Two lines</option><option value="ordinate">Ordinate</option><option value="arc-length">Arc Length</option><option value="jogged-radius">Jogged Radius</option><option value="baseline">Baseline</option><option value="continued">Continued</option></select></div>
         <div class="setting"><label for="dimension-text-height">Label cap height</label><input id="dimension-text-height" data-testid="dimension-text-height" value="2.5" inputmode="decimal"></div>
