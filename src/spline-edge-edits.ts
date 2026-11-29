@@ -1,9 +1,11 @@
+import { SplinePairBudget } from "./spline-pair-algebra.ts";
+import { splinePairContacts } from "./spline-pair-contacts.ts";
 import { GeometryDomainError, exactDelta, lattice, roundLatticeRatio } from "./analytic.ts";
 import { sameExactBezierPoint, type ExactBezierPole } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { conicIntersectionPrecision, contactPoint } from "./ellipse-contacts.ts";
-import { boundaryContactSupport, coincidentSplineSpanContacts, finiteBoundaries, finiteContactAdmission, nearestRayContact } from "./polyline-intersections.ts";
-import { compareSplineContacts, compareSplineContactToPick, realizeSplineContact, splineSupportContacts,
+import { boundaryContactSupport, coincidentSplineSpanContacts, editingBoundaries, finiteContactAdmission, nearestRayContact } from "./polyline-intersections.ts";
+import { compareSplineContacts, compareSplineContactToPick, mergeSplineContacts, realizeSplineContact, splineSupportContacts,
   type SplineContact } from "./spline-contacts.ts";
 import { nearestSplineStation } from "./spline-projection.ts";
 import { appendSplineTangent, retainSplineCycle, splineRetainedInterval, splineSeamIsContinuous } from "./spline-slice.ts";
@@ -15,13 +17,15 @@ type TrimResult = Readonly<{
 }>;
 
 function splineCuts(target: Spline, boundaries: readonly Shape[]): readonly SplineContact[] {
-  const contacts = finiteBoundaries(boundaries).flatMap(boundary =>
-    splineSupportContacts(target, boundaryContactSupport(boundary), contact => {
+  const inputs = editingBoundaries(boundaries);
+  const budget = inputs.some(boundary => boundary.kind === "spline") ? new SplinePairBudget() : undefined;
+  const contacts = inputs.flatMap(boundary => boundary.kind === "spline"
+    ? splinePairContacts(target, boundary, budget)
+    : splineSupportContacts(target, boundaryContactSupport(boundary), contact => {
       const state = finiteContactAdmission(boundary, contact.cell);
       return state === "inside" ? contact : state === "outside" ? null : undefined;
     }, (span, patch) => coincidentSplineSpanContacts(boundary, patch).map(contact => ({ span, ...contact }))));
-  contacts.sort(compareSplineContacts);
-  return contacts.filter((cut, i) => i === 0 || compareSplineContacts(contacts[i - 1], cut) !== 0);
+  return mergeSplineContacts(contacts, budget?.polynomialWork);
 }
 
 export function trimSplineGeometry(target: Spline, boundaries: readonly Shape[], pick: Point): TrimResult {

@@ -57,7 +57,7 @@ export function bernsteinVariations(values: readonly bigint[]): number {
   return count;
 }
 
-function powerCoefficients(bernstein: readonly bigint[]): readonly bigint[] {
+export function powerCoefficients(bernstein: readonly bigint[]): readonly bigint[] {
   const degree = bernstein.length - 1;
   const coefficients = bernsteinRow(degree);
   return bernstein.map((_, k) => bernsteinRow(k).reduce((sum, factor, i) =>
@@ -70,10 +70,25 @@ function primitivePower(values: bigint[]): bigint[] {
   return divisor > 1n ? values.map(value => value / divisor) : values;
 }
 
-function powerRemainder(numerator: bigint[], denominator: bigint[]): bigint[] {
+export function primitiveIntegerPolynomial(values: readonly bigint[]): bigint[] {
+  return primitivePower([...values]);
+}
+
+export type PolynomialWork = (first: readonly bigint[], second: readonly bigint[]) => void;
+
+export function integerPolynomialGcd(first: readonly bigint[], second: readonly bigint[], work?: PolynomialWork): bigint[] {
+  let a = primitiveIntegerPolynomial(first);
+  let b = primitiveIntegerPolynomial(second);
+  if (a.length && b.length && coprimePrimeReduction(a, b)) return [1n];
+  while (b.length) [a, b] = [b, powerRemainder(a, b, work)];
+  return (a.at(-1) ?? 0n) < 0n ? a.map(value => -value) : a;
+}
+
+function powerRemainder(numerator: bigint[], denominator: bigint[], work?: PolynomialWork): bigint[] {
   let remainder = numerator;
   const leading = denominator.at(-1)!;
   while (remainder.length >= denominator.length) {
+    work?.(remainder, denominator);
     const shift = remainder.length - denominator.length;
     const last = remainder.at(-1)!;
     remainder = primitivePower(remainder.map((value, i) =>
@@ -82,7 +97,7 @@ function powerRemainder(numerator: bigint[], denominator: bigint[]): bigint[] {
   return remainder;
 }
 
-function powerToBernstein(polynomial: readonly bigint[]): readonly bigint[] {
+export function powerToBernstein(polynomial: readonly bigint[]): readonly bigint[] {
   const degree = polynomial.length - 1;
   const row = bernsteinRow(degree);
   const common = row.reduce((lcm, value) => lcm / integerGcd(lcm, value) * value, 1n);
@@ -100,18 +115,20 @@ function powerValue(polynomial: readonly bigint[], { n, d }: Fraction): bigint {
   return value;
 }
 
-function commonPowerRoot(p: bigint[], q: bigint[], lower: Fraction, upper: Fraction): boolean {
+function commonPowerRoot(p: bigint[], q: bigint[], lower: Fraction, upper: Fraction, work?: PolynomialWork): boolean {
   if (q.length && coprimePrimeReduction(p, q)) return false;
-  while (q.length > 1) [p, q] = [q, powerRemainder(p, q)];
+  while (q.length > 1) [p, q] = [q, powerRemainder(p, q, work)];
   if (q.length || p.length <= 1) return false;
   if (compareFraction(lower, upper) === 0n) return powerValue(p, lower) === 0n;
-  const distinctRoots = powerCoefficients(squarefreeBernstein(powerToBernstein(p)));
+  const distinctRoots = powerCoefficients(squarefreeBernstein(powerToBernstein(p), work));
   return powerValue(distinctRoots, lower) * powerValue(distinctRoots, upper) < 0n;
 }
 
 /** Caller has isolated one open root of each polynomial in the requested interval. */
-export function commonBernsteinRoot(a: readonly bigint[], b: readonly bigint[], lower: Fraction, upper: Fraction): boolean {
-  return commonPowerRoot(primitivePower([...powerCoefficients(a)]), primitivePower([...powerCoefficients(b)]), lower, upper);
+export function commonBernsteinRoot(
+  a: readonly bigint[], b: readonly bigint[], lower: Fraction, upper: Fraction, work?: PolynomialWork,
+): boolean {
+  return commonPowerRoot(primitivePower([...powerCoefficients(a)]), primitivePower([...powerCoefficients(b)]), lower, upper, work);
 }
 
 function multiplyPower(a: readonly bigint[], b: readonly bigint[]): bigint[] {
@@ -200,12 +217,12 @@ function coprimePrimeReduction(first: readonly bigint[], second: readonly bigint
   return b.length === 1 && b[0] !== 0n;
 }
 
-export function squarefreeBernstein(values: readonly bigint[]): readonly bigint[] {
+export function squarefreeBernstein(values: readonly bigint[], work?: PolynomialWork): readonly bigint[] {
   const polynomial = primitivePower([...powerCoefficients(values)]);
   let a = polynomial;
   let b = primitivePower(polynomial.slice(1).map((value, i) => value * BigInt(i + 1)));
   if (coprimePrimeReduction(a, b)) return values;
-  while (b.length > 1) [a, b] = [b, powerRemainder(a, b)];
+  while (b.length > 1) [a, b] = [b, powerRemainder(a, b, work)];
   if (b.length || a.length <= 1) return values;
   // The primitive polynomial gcd divides exactly over Q. Pseudo-division
   // keeps a common quotient scale without rounding any root.
@@ -213,6 +230,7 @@ export function squarefreeBernstein(values: readonly bigint[]): readonly bigint[
   let quotient = Array<bigint>(polynomial.length - a.length + 1).fill(0n);
   const lead = a.at(-1)!;
   while (remainder.length >= a.length) {
+    work?.(remainder, a);
     const shift = remainder.length - a.length;
     const last = remainder.at(-1)!;
     quotient = quotient.map((value, i) => value * lead + (i === shift ? last : 0n));

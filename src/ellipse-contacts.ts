@@ -1,7 +1,7 @@
 import { GeometryDomainError, encloseLatticeLength, lattice, roundLatticeRatio } from "./analytic.ts";
 import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBernsteinRoot, commonDegreeRayRoot, compareFraction, componentBounds, integerGcd,
-  splitBernsteinRootCell, splitExactBezier, squarefreeBernstein, type BernsteinRootCell, type ExactBezierPole,
-  type Fraction, sameExactBezierPoint } from "./bernstein.ts";
+  splitBernstein, splitBernsteinRootCell, splitExactBezier, squarefreeBernstein, type BernsteinRootCell, type ExactBezierPole,
+  type Fraction, type PolynomialWork, sameExactBezierPoint } from "./bernstein.ts";
 import type { Point } from "./cad.ts";
 import { conicChartPatch, ellipseAngularBounds, ellipseBasis, ellipseCardinalPhases, ellipseConicFrame, ellipseDirections, ellipseTurn,
   type ExactVector, type RationalConicFrame } from "./ellipse-chart.ts";
@@ -160,26 +160,39 @@ export const conicIntersectionPrecision =
 export function patchSupportContacts<T>(
   patch: Patch, equation: readonly bigint[],
   consume: (cell: ConicContactCell, start: boolean, end: boolean) => T | null | undefined,
-  budget = { remaining: 8192 },
+  budget = { remaining: 8192 }, options: Readonly<{ lazySquarefree?: boolean; polynomialWork?: PolynomialWork }> = {},
 ): readonly T[] | "coincident" {
   if (equation.every(value => value === 0n)) return "coincident";
-  const polynomial = bernsteinVariations(equation) > 1 ? squarefreeBernstein(equation) : equation;
-  const info = { original: patch, polynomial };
+  const polynomial = !options.lazySquarefree && bernsteinVariations(equation) > 1 ? squarefreeBernstein(equation, options.polynomialWork) : equation;
+  let reduced: readonly bigint[] | undefined;
   const contacts: T[] = [];
   const exact = (pole: ExactBezierPole, at: Fraction, start = false, end = false) => {
-    const result = consume({ ...info, bounds: [at, at], patch: [pole] }, start, end);
+    const result = consume({ original: patch, polynomial, bounds: [at, at], patch: [pole] }, start, end);
     if (result === undefined) throw new GeometryDomainError(conicIntersectionPrecision);
     if (result !== null) contacts.push(result);
   };
   if (polynomial[0] === 0n) exact(patch[0], { n: 0n, d: 1n }, true);
-  const visit = (cell: BernsteinRootCell) => {
-    const variations = bernsteinVariations(cell.polynomial);
+  const visit = (cell: BernsteinRootCell, witness = polynomial) => {
+    let variations = bernsteinVariations(cell.polynomial);
+    if (options.lazySquarefree && variations > 1 && cell.depth >= 16 && witness === polynomial) {
+      reduced ??= squarefreeBernstein(polynomial, options.polynomialWork);
+      if (reduced !== polynomial) {
+        let local = reduced;
+        for (let bit = cell.depth - 1; bit >= 0; bit--) {
+          const [left, right] = splitBernstein(local, (a, b) => a + b, (value, count) => value << count);
+          local = (cell.part & (1n << BigInt(bit))) !== 0n ? right : left;
+        }
+        cell = { ...cell, polynomial: local };
+        witness = reduced;
+        variations = bernsteinVariations(local);
+      }
+    }
     if (!variations) return;
     if (--budget.remaining < 0) {
       throw new GeometryDomainError("The boundary intersections exceeded the isolation budget. Choose fewer or simpler boundaries.");
     }
     if (variations === 1) {
-      const result = consume({ ...info, bounds: bernsteinCellBounds(cell.part, cell.depth), patch: cell.patch, isolation: cell }, false, false);
+      const result = consume({ original: patch, polynomial: witness, bounds: bernsteinCellBounds(cell.part, cell.depth), patch: cell.patch, isolation: cell }, false, false);
       if (result !== undefined) {
         if (result !== null) contacts.push(result);
         return;
@@ -187,9 +200,9 @@ export function patchSupportContacts<T>(
     }
     if (cell.depth >= 1152) throw new GeometryDomainError(conicIntersectionPrecision);
     const [left, right] = splitBernsteinRootCell(cell);
-    visit(left);
+    visit(left, witness);
     if (left.polynomial.at(-1) === 0n) exact(left.patch.at(-1)!, bernsteinCellBounds(left.part, left.depth)[1]);
-    visit(right);
+    visit(right, witness);
   };
   visit({ part: 0n, depth: 0, polynomial, patch });
   if (polynomial.at(-1) === 0n) exact(patch.at(-1)!, { n: 1n, d: 1n }, false, true);
@@ -448,12 +461,12 @@ export function compareConicContactOrder(first: EllipseContactCell, second: Elli
   }
 }
 
-export function sameContactRoot(a: ConicContactCell, b: ConicContactCell): boolean {
+export function sameContactRoot(a: ConicContactCell, b: ConicContactCell, work?: PolynomialWork): boolean {
   const [a0, a1] = a.bounds;
   const [b0, b1] = b.bounds;
   if (compareFraction(a0, a1) === 0n && compareFraction(b0, b1) === 0n) return compareFraction(a0, b0) === 0n;
   const low = compareFraction(a0, b0) >= 0n ? a0 : b0;
   const high = compareFraction(a1, b1) <= 0n ? a1 : b1;
   if (compareFraction(a1, b0) <= 0n || compareFraction(b1, a0) <= 0n) return false;
-  return commonBernsteinRoot(a.polynomial, b.polynomial, low, high);
+  return commonBernsteinRoot(a.polynomial, b.polynomial, low, high, work);
 }

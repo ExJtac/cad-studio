@@ -1,6 +1,6 @@
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { compareFraction, exactBezierPointAt, rationalContactFidelity, sameExactBezierPoint,
-  type Fraction } from "./bernstein.ts";
+  type Fraction, type PolynomialWork } from "./bernstein.ts";
 import { conicIntersectionPrecision, contactPoint, contactPolynomial, patchSupportContacts, refineConicContact,
   sameContactRoot, type ConicContactCell, type EllipseContactSupport } from "./ellipse-contacts.ts";
 import { exactSplineBezierPatch, splineSpans, type Spline, type SplineSpan } from "./spline.ts";
@@ -10,6 +10,7 @@ export type SplineContact = {
   span: SplineSpan;
   cell: ConicContactCell;
   side: "left" | "right" | "interior";
+  paired?: readonly Readonly<{ boundary: Spline; span: SplineSpan; bounds: readonly [Fraction, Fraction] }>[];
 };
 
 export function splineSupportContacts<T>(
@@ -41,17 +42,32 @@ function adjacentStation(a: SplineContact, b: SplineContact): boolean {
     sameExactBezierPoint(a.cell.patch[0], b.cell.patch[0]);
 }
 
-export function compareSplineContacts(a: SplineContact, b: SplineContact): number {
+export function compareSplineContacts(a: SplineContact, b: SplineContact, work?: PolynomialWork): number {
   if (a === b || adjacentStation(a, b) || adjacentStation(b, a)) return 0;
   if (a.span.index !== b.span.index) return a.span.index - b.span.index;
   for (;;) {
-    if (sameContactRoot(a.cell, b.cell)) return 0;
+    if (sameContactRoot(a.cell, b.cell, work)) return 0;
     if (compareFraction(a.cell.bounds[1], b.cell.bounds[0]) <= 0n) return -1;
     if (compareFraction(b.cell.bounds[1], a.cell.bounds[0]) <= 0n) return 1;
     if (!a.cell.isolation && !b.cell.isolation) throw new GeometryDomainError(conicIntersectionPrecision);
+    work?.(a.cell.polynomial, b.cell.polynomial);
     if (a.cell.isolation) a.cell = refineConicContact(a.cell);
     if (b.cell.isolation) b.cell = refineConicContact(b.cell);
   }
+}
+
+export function mergeSplineContacts(contacts: readonly SplineContact[], work?: PolynomialWork): SplineContact[] {
+  const ordered = [...contacts].sort((a, b) => compareSplineContacts(a, b, work));
+  const result: SplineContact[] = [];
+  for (const contact of ordered) {
+    const previous = result.at(-1);
+    if (!previous || compareSplineContacts(previous, contact, work) !== 0) {
+      result.push(contact);
+    } else if (contact.paired?.length) {
+      previous.paired = [...(previous.paired ?? []), ...contact.paired];
+    }
+  }
+  return result;
 }
 
 /** Equal or unresolved at native parameter precision must not pick a side. */

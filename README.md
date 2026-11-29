@@ -131,7 +131,7 @@ Select visible boundary entities, then choose Trim or Extend. Trim removes the i
 
 Trim projects the pick to the nearest point on a native spline and keeps the remaining original rational intervals at the same degree. A closed continuous spline keeps the complementary open interval. Discontinuous knot sides keep their separate positions. Extend adds a straight span from the selected end of an open spline along its outward tangent to the first finite boundary contact. The original rational curve remains intact. A constant terminal span has no extension direction. These edits remove fit points, tangent constraints and imported tolerances tied to the old curve. Undo restores them.
 
-A native spline can serve as a finite boundary for lines, circular arcs, circles, ellipses and straight or curved polylines. Intersections between two splines remain unavailable.
+A native spline can serve as a finite boundary for lines, circular arcs, circles, ellipses, straight or curved polylines, and other splines. Spline-pair Trim verifies each contact on both finite source spans, including tangencies. Coincident intervals and intersections that cannot be certified within the computation budget preserve the drawing. Spline Extend can also stop at the first finite contact with another spline.
 
 For precise picks, enter `trim targetId X,Y boundaryId …` or `extend targetId start|end boundaryId …`. The Properties panel shows the entity ID. Quote any ID that contains spaces. Pick away from cutting boundaries. Ambiguous overlaps, missing intersections and unsupported shapes produce a message and preserve the drawing. Trim and Extend each commit one undoable change.
 
