@@ -57,3 +57,30 @@ export function splineFromCommand(tokens: ReturnType<typeof tokenizeCommand>): S
     startTangent: splineTangent(single("start") ?? ""), endTangent: splineTangent(single("end") ?? ""),
   }, form);
 }
+
+export const splineEditSyntax = "splinedit ID move N P | add N P [WEIGHT [KNOT]] | delete N [KNOT_INDEX] | weight N W | refine KNOT | elevate DEGREE | reverse | purge";
+
+export function splineEditFromCommand(spline: Spline, tokens: ReturnType<typeof tokenizeCommand>): import("./spline-edit.ts").SplineEdit {
+  if (!tokens.length || tokens.some(token => token.quoted)) throw new Error(`Use ${splineEditSyntax}.`);
+  const [operation, ...args] = tokens.map(token => token.value);
+  if (!args.length && operation === "reverse") return { kind: "reverse" };
+  if (!args.length && operation === "purge") return { kind: "purge-fit" };
+  if (args.length === 1 && operation === "refine") return { kind: "insert-knot", parameter: scalar(args[0]) };
+  if (args.length === 1 && operation === "elevate") return { kind: "elevate", degree: scalar(args[0]) };
+  if (operation === "delete" && (args.length === 1 || args.length === 2)) {
+    return { kind: "delete-control", index: scalar(args[0]), ...(args[1] === undefined ? {} : { knotIndex: scalar(args[1]) }) };
+  }
+  if (args.length === 2 && operation === "weight") return { kind: "weight", index: scalar(args[0]), weight: scalar(args[1]) };
+  if ((operation === "move" && args.length === 2) || (operation === "add" && args.length >= 2 && args.length <= 4)) {
+    const index = scalar(args[0]);
+    const reference = spline.controlPoints[index - 1];
+    if (!reference) throw new Error("Specify an existing control vertex number.");
+    const point = resolvePoint(args[1], reference);
+    return operation === "move" ? { kind: "move-control", index, point } : {
+      kind: "add-control", after: index, point,
+      ...(args[2] === undefined ? {} : { weight: scalar(args[2]) }),
+      ...(args[3] === undefined ? {} : { knot: scalar(args[3]) }),
+    };
+  }
+  throw new Error(`Use ${splineEditSyntax}.`);
+}

@@ -101,7 +101,7 @@ function cartesian(point: HomogeneousPoint): Point {
   return { x: scaledQuotient(point.x, point.weight), y: scaledQuotient(point.y, point.weight) };
 }
 
-function expandedKnot(spline: Spline, index: number): bigint {
+export function splineKnotUnits(spline: Spline, index: number): bigint {
   if (spline.form !== "periodic") return lattice(spline.knots[index]);
   const count = spline.controlPoints.length;
   const logical = index - spline.degree;
@@ -163,7 +163,7 @@ function spanData(spline: Spline, span: number, origin?: Point) {
     const index = (span - degree + j) % count;
     return homogeneous(controlPoints[index], weights[index], origin);
   });
-  const knots = Array.from({ length: 2 * degree }, (_, j) => expandedKnot(spline, span - degree + 1 + j));
+  const knots = Array.from({ length: 2 * degree }, (_, j) => splineKnotUnits(spline, span - degree + 1 + j));
   return { controls, knots };
 }
 
@@ -283,8 +283,8 @@ export function splineJet(spline: Spline, parameter: number, side?: SplineSide):
   const { degree } = spline;
   const sample = sampleParameter(spline, parameter, side);
   const index = splineSpanIndex(spline, sample, side);
-  const start = expandedKnot(spline, index);
-  const end = expandedKnot(spline, index + 1);
+  const start = splineKnotUnits(spline, index);
+  const end = splineKnotUnits(spline, index + 1);
   const delta = end - start;
   const weights = blendWeights(lattice(sample) - start, delta);
   const origin = spline.controlPoints[(index - degree) % spline.controlPoints.length];
@@ -533,10 +533,250 @@ export function expandPeriodicSpline(spline: Spline): Pick<Spline, "knots" | "co
   const degree = spline.degree;
   const controlPoints = Array.from({length: count + degree}, (_, i) => spline.controlPoints[i % count]);
   const weights = Array.from({length: count + degree}, (_, i) => spline.weights[i % count]);
-  const exactKnots = Array.from({length: count + 2 * degree + 1}, (_, i) => expandedKnot(spline, i));
+  const exactKnots = Array.from({length: count + 2 * degree + 1}, (_, i) => splineKnotUnits(spline, i));
   const knots = exactKnots.map(value => roundLatticeRatio(value, 1n));
   if (knots.some((value, i) => i > 0 && value === knots[i - 1] && exactKnots[i] !== exactKnots[i - 1])) {
     throw new GeometryDomainError("Periodic spline extension knots cannot be represented without merging distinct knots.");
   }
   return { controlPoints, weights, knots };
+}
+
+function binomial(n: number, k: number): bigint {
+  let result = 1n;
+  const count = Math.min(k, n - k);
+  for (let i = 1; i <= count; i++) result = result * BigInt(n - i + 1) / BigInt(i);
+  return result;
+}
+
+const massOne = scaled(1);
+const homogeneousZero: HomogeneousPoint = { x: zero, y: zero, weight: zero };
+const valueAxes = ["x", "y", "weight"] as const;
+function scaleHomogeneous(point: HomogeneousPoint, scale: Scaled): HomogeneousPoint {
+  return { x: scaledProduct(point.x, scale), y: scaledProduct(point.y, scale), weight: scaledProduct(point.weight, scale) };
+}
+function sumHomogeneous(a: HomogeneousPoint, b: HomogeneousPoint): HomogeneousPoint {
+  return { x: scaledSum(a.x, b.x), y: scaledSum(a.y, b.y), weight: scaledSum(a.weight, b.weight) };
+}
+function divideHomogeneous(point: HomogeneousPoint, divisor: number): HomogeneousPoint {
+  const { significand, exponent } = scaled(divisor);
+  return scaleHomogeneous(point, scaled(1 / significand, -exponent));
+}
+
+// Bernstein degree elevation via multiplication by (u + (1-u))^r.
+// This changes the basis, keeping the homogeneous polynomial unchanged.
+function elevateBernstein(control: readonly HomogeneousPoint[], degree: number): readonly HomogeneousPoint[] {
+  const prior = control.length - 1;
+  const increment = degree - prior;
+  if (increment === 0) return control;
+  return Array.from({ length: degree + 1 }, (_, i) => {
+    const divisor = binomial(degree, i);
+    let point = homogeneousZero;
+    for (let j = Math.max(0, i - increment); j <= Math.min(prior, i); j++) {
+      const value = binomial(prior, j) * binomial(increment, i - j);
+      point = sumHomogeneous(point, scaleHomogeneous(control[j], scaledRatio(value, divisor)));
+    }
+    return point;
+  });
+}
+
+type BasisRow = Map<number, number>;
+/**
+ * Extracts homogeneous Bézier coefficients of each target B-spline basis
+ * function from the same knot spans used by the evaluated curve.
+ */
+function splineBasisRows(spline: Spline, span: SplineSpan): readonly BasisRow[] {
+  const degree = spline.degree;
+  const knots = Array.from({ length: 2 * degree }, (_, j) => splineKnotUnits(spline, span.index - degree + 1 + j));
+  const rows = (u: bigint) => Array.from({ length: degree }, (_, i) => spanRow(degree, i + 1, knots, u));
+  const first = rows(lattice(span.start));
+  const last = rows(lattice(span.end));
+  return Array.from({ length: degree + 1 }, (_, i) => {
+    const values = Array.from({ length: degree + 1 }, (_, j) => {
+      const index = (span.index - degree + j) % spline.controlPoints.length;
+      return new Map([[index, 1]]);
+    });
+    for (let level = 1; level <= degree; level++) {
+      const selected = (level <= degree - i ? first : last)[level - 1];
+      for (let j = degree; j >= level; j--) {
+        const weights = selected[degree - j];
+        if (weights === "last") continue;
+        if (weights === "first") {
+          values[j] = values[j - 1];
+          continue;
+        }
+        const alpha = scaledQuotient(weights.alpha, massOne);
+        const beta = scaledQuotient(weights.beta, massOne);
+        const row: BasisRow = new Map();
+        for (const [column, coefficient] of values[j - 1]) row.set(column, coefficient * beta);
+        for (const [column, coefficient] of values[j]) row.set(column, (row.get(column) ?? 0) + coefficient * alpha);
+        values[j] = row;
+      }
+    }
+    return values[degree];
+  });
+}
+
+type BasisEquation = { coefficients: BasisRow; value: HomogeneousPoint; pivot: number };
+function putEquation(pivots: Map<number, BasisEquation>, coefficients: BasisRow, value: HomogeneousPoint): void {
+  while (coefficients.size) {
+    let leading = Infinity;
+    for (const [column, coefficient] of coefficients) {
+      if (coefficient === 0) coefficients.delete(column);
+      else if (column < leading) leading = column;
+    }
+    if (!Number.isFinite(leading)) return;
+    const pivot = coefficients.get(leading)!;
+    if (!Number.isFinite(pivot)) throw new GeometryDomainError(precision);
+    coefficients.delete(leading);
+    let prior = pivots.get(leading);
+    if (!prior || Math.abs(prior.pivot) < Math.abs(pivot)) {
+      const normalized = new Map([...coefficients].map(([column, coefficient]) => [column, coefficient / pivot]));
+      const replacement = { coefficients: normalized, value: divideHomogeneous(value, pivot), pivot };
+      pivots.set(leading, replacement);
+      if (!prior) return;
+      coefficients = prior.coefficients;
+      value = prior.value;
+      prior = replacement;
+      for (const [column, coefficient] of prior.coefficients) {
+        const previous = coefficients.get(column) ?? 0;
+        const next = previous - coefficient;
+        if (Math.abs(next) <= 4 * Number.EPSILON * Math.max(Math.abs(previous), Math.abs(coefficient))) coefficients.delete(column);
+        else coefficients.set(column, next);
+      }
+      value = sumHomogeneous(value, scaleHomogeneous(prior.value, scaled(-1)));
+    } else {
+      for (const [column, coefficient] of prior.coefficients) {
+        const previous = coefficients.get(column) ?? 0;
+        const subtract = coefficient * pivot;
+        const next = previous - subtract;
+        if (Math.abs(next) <= 4 * Number.EPSILON * Math.max(Math.abs(previous), Math.abs(subtract))) coefficients.delete(column);
+        else coefficients.set(column, next);
+      }
+      value = sumHomogeneous(value, scaleHomogeneous(prior.value, scaled(-pivot)));
+    }
+  }
+}
+
+function magnitude(value: Scaled): Scaled {
+  return { ...value, significand: Math.abs(value.significand) };
+}
+function maximumMagnitude(a: Scaled, b: Scaled): Scaled {
+  const aa = magnitude(a);
+  const bb = magnitude(b);
+  if (!aa.significand) return bb;
+  if (!bb.significand) return aa;
+  return aa.exponent > bb.exponent || (aa.exponent === bb.exponent && aa.significand >= bb.significand) ? aa : bb;
+}
+function matchesHomogeneous(source: readonly HomogeneousPoint[], target: readonly HomogeneousPoint[]): boolean {
+  for (const axis of valueAxes) {
+    let limit = zero;
+    for (const point of source) limit = maximumMagnitude(limit, point[axis]);
+    const allowed = scaledProduct(limit, scaled(2 ** -26));
+    for (let i = 0; i < source.length; i++) {
+      const given = target[i][axis];
+      const difference = magnitude(scaledSum(source[i][axis], { ...given, significand: -given.significand }));
+      if (!difference.significand) continue;
+      if (!allowed.significand || maximumMagnitude(difference, allowed).significand !== allowed.significand ||
+          maximumMagnitude(difference, allowed).exponent !== allowed.exponent) return false;
+    }
+  }
+  return true;
+}
+
+function refinementPairs(spline: Spline, frame: Spline): readonly { source: SplineSpan; target: SplineSpan }[] {
+  const [start, end] = splineDomain(spline);
+  const targetDomain = splineDomain(frame);
+  if (start !== targetDomain[0] || end !== targetDomain[1]) throw new GeometryDomainError("Spline refinement must preserve its original knot domain.");
+  const before = splineSpans(spline);
+  let index = 0;
+  return splineSpans(frame).map(target => {
+    while (before[index] && before[index].end <= target.start) index++;
+    const source = before[index];
+    if (!source || source.start > target.start || source.end < target.end) {
+      throw new GeometryDomainError("Spline refinement must preserve original interval boundaries.");
+    }
+    return { source, target };
+  });
+}
+
+function verifyRefinement(spline: Spline, result: Spline, pairs = refinementPairs(spline, result)): Spline {
+  checkSplineControl(result);
+  for (const { source, target } of pairs) {
+    const a = lattice(target.start);
+    const b = lattice(target.end);
+    const local = evaluateSpan(spline, source.index, a);
+    const expected = elevateBernstein(spanControl(spline, source.index, a, b, local), result.degree);
+    const actual = spanControl(result, target.index, a, b, local);
+    if (!matchesHomogeneous(expected, actual)) throw new GeometryDomainError(precision);
+  }
+  return result;
+}
+
+/**
+ * Transform an existing NURBS into a known containing knot/degree basis.
+ * The solve uses every Bernstein coefficient of every nonzero interval,
+ * not a sample fit. Re-extracting the admitted binary64 control frame
+ * checks the complete rational span after coordinate rounding.
+ */
+export function reexpressSpline(spline: Spline, degree: number, knots: readonly number[]): Spline {
+  const count = knots.length - (spline.form === "periodic" ? 1 : degree + 1);
+  const origin = spline.controlPoints[0];
+  const frame: Spline = { ...spline, degree, knots, controlPoints: Array<Point>(count).fill(origin), weights: Array<number>(count).fill(1) };
+  const pivots = new Map<number, BasisEquation>();
+  const pairs = refinementPairs(spline, frame);
+  for (const { source, target } of pairs) {
+    const elevated = elevateBernstein(spanControl(spline, source.index, lattice(target.start), lattice(target.end), origin), degree);
+    for (const [i, row] of splineBasisRows(frame, target).entries()) putEquation(pivots, row, elevated[i]);
+  }
+  const values = Array<HomogeneousPoint>(count);
+  const controlPoints = Array<Point>(count);
+  const weights = Array<number>(count);
+  for (let i = count - 1; i >= 0; i--) {
+    const row = pivots.get(i);
+    // A control with zero support inside the active domain belongs to the
+    // dormant outer frame. Prefer its original control and weight there.
+    const fallback = Math.min(i, spline.controlPoints.length - 1);
+    let value = row?.value ?? homogeneous(spline.controlPoints[fallback], spline.weights[fallback], origin);
+    if (row) for (const [column, coefficient] of row.coefficients) {
+      value = sumHomogeneous(value, scaleHomogeneous(values[column], scaled(-coefficient)));
+    }
+    values[i] = value;
+    weights[i] = scaledQuotient(value.weight, massOne);
+    if (!(weights[i] > 0)) throw new GeometryDomainError(precision);
+    const coordinate = (axis: keyof Point) => scaledQuotient(
+      scaledSum(value[axis], scaledProduct(value.weight, scaled(origin[axis]))), value.weight);
+    controlPoints[i] = { x: coordinate("x"), y: coordinate("y") };
+  }
+  return verifyRefinement(spline, { ...frame, controlPoints, weights }, pairs);
+}
+
+// Boehm's rational insertion update is adapted from ezdxf 1.4.3,
+// BSpline._insert_knot_rational (Manfred Moitzi, MIT), with exact source
+// knot ratios and shared scaled homogeneous arithmetic.
+export function refineSplineKnot(spline: Spline, parameter: number, knots: readonly number[]): Spline {
+  if (spline.form === "periodic") return reexpressSpline(spline, spline.degree, knots);
+  const { controlPoints: before, weights: prior, degree } = spline;
+  const last = spline.knots.findLastIndex(knot => knot <= parameter);
+  const repeats = spline.knots.filter(knot => knot === parameter).length;
+  const controlPoints: Point[] = [];
+  const weights: number[] = [];
+  const at = lattice(parameter);
+  for (let i = 0; i <= before.length; i++) {
+    if (i <= last - degree || i > last - repeats) {
+      const index = i <= last - degree ? i : i - 1;
+      controlPoints.push(before[index]);
+      weights.push(prior[index]);
+      continue;
+    }
+    const origin = before[i - 1];
+    const next = before[i];
+    const a = lattice(spline.knots[i]);
+    const b = lattice(spline.knots[i + degree]);
+    const result = blend(homogeneous(origin, prior[i - 1], origin), homogeneous(next, prior[i], origin), blendWeights(at - a, b - a));
+    const coordinate = (axis: keyof Point) => origin[axis] === next[axis] ? origin[axis]
+      : scaledQuotient(scaledSum(result[axis], scaledProduct(result.weight, scaled(origin[axis]))), result.weight);
+    controlPoints.push({ x: coordinate("x"), y: coordinate("y") });
+    weights.push(prior[i - 1] === prior[i] ? prior[i] : scaledQuotient(result.weight, massOne));
+  }
+  return verifyRefinement(spline, { ...spline, controlPoints, weights, knots });
 }

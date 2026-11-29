@@ -131,6 +131,24 @@
         </div>
         <div class="setting"><button id="spline-undo-point" data-testid="spline-undo-point" type="button">Undo point</button><button id="spline-finish" data-testid="spline-finish" type="button">Finish spline</button></div>
       </div>
+      <div id="spline-edit-settings" hidden>
+        <div class="setting"><label for="spline-edit-operation">Spline edit</label><select id="spline-edit-operation" data-testid="spline-edit-operation">
+          <option value="move-control">Move control</option><option value="add-control">Add control</option><option value="delete-control">Delete control</option>
+          <option value="weight">Change weight</option><option value="insert-knot">Refine knot</option><option value="elevate">Elevate degree</option>
+          <option value="reverse">Reverse direction</option><option value="purge-fit">Purge fit data</option>
+        </select></div>
+        <div id="spline-edit-index-settings">
+          <div class="setting"><label for="spline-edit-index">Control vertex</label><input id="spline-edit-index" data-testid="spline-edit-index" inputmode="numeric" value="1"></div>
+          <div class="setting"><button id="spline-edit-previous" data-testid="spline-edit-previous" type="button">Previous</button><button id="spline-edit-next" data-testid="spline-edit-next" type="button">Next</button></div>
+        </div>
+        <div class="setting"><label id="spline-edit-value-label" for="spline-edit-value">Weight</label><input id="spline-edit-value" data-testid="spline-edit-value" inputmode="decimal"></div>
+        <div class="setting"><label id="spline-edit-knot-label" for="spline-edit-knot">Knot override</label><input id="spline-edit-knot" data-testid="spline-edit-knot" inputmode="decimal"></div>
+        <div class="setting">
+          <button id="spline-edit-preview" data-testid="spline-edit-preview" type="button">Preview edit</button>
+          <button id="spline-edit-apply" data-testid="spline-edit-apply" type="button">Apply edit</button>
+          <button id="spline-edit-cancel" data-testid="spline-edit-cancel" type="button">Cancel edit</button>
+        </div>
+      </div>
       <div id="polyline-settings" hidden>
         <div class="setting"><label for="polyline-mode">Segment mode</label><select id="polyline-mode" data-testid="polyline-mode">
           <option value="line">Line</option>

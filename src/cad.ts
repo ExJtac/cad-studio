@@ -1,3 +1,4 @@
+import { planSplineEdit, type SplineEdit } from "./spline-edit.ts";
 import { checkSplineControl, type Spline, type SplineFit, type SplineExchange } from "./spline.ts";
 import { checkSplineFit } from "./spline-fit.ts";
 import { defaultRadialExtension, type RadialSource } from "./radial-source.ts";
@@ -803,6 +804,15 @@ export class History {
     this.#changeSerial++;
     this.#future = [];
     return true;
+  }
+
+  editSpline(targetId: string, operation: SplineEdit): Readonly<{ changed: boolean; removedFitData: boolean }> {
+    const target = this.document.entities.find(item => item.id === targetId);
+    if (target?.kind !== "spline") throw new Error("Select a spline to edit its control frame.");
+    requireEditableLayer(this.document, target.layerId);
+    const { spline, removedFitData } = planSplineEdit(target, operation);
+    const changed = spline !== target && this.execute({ type: "edit-geometry", id: targetId, geometry: spline });
+    return { changed, removedFitData: changed && removedFitData };
   }
 
   offsetEntity(targetId: string, distance: number, side: Point, createId: () => string, gapMode: OffsetGapMode = 0) {
