@@ -2017,12 +2017,14 @@ function pickBreak(event: PointerEvent, position: Point) {
   message(breakDraft.first ? `First point ${formatPoint(breakDraft.first.projected)}. ${instructions()}` : instructions());
 }
 
-type JoinReport = Pick<ReturnType<History["joinEntities"]>, "skipped" | "lostDormantBulges">;
+type JoinReport = Pick<ReturnType<History["joinEntities"]>, "skipped" | "lostDormantBulges" | "lostDormantWidths">;
 
 function reportJoin(summary: string, result: JoinReport) {
   const skips = result.skipped.map(({ id, reason }) => `Skipped ${id}. ${reason}`);
   const dormant = result.lostDormantBulges.map(({ id, bulge }) => `Dormant terminal bulge ${bulge} on ${id} had no terminal role in the joined path.`);
-  message([summary, ...skips, ...dormant].join(" "));
+  const widths = result.lostDormantWidths.map(({ id, width }) =>
+    `Dormant terminal widths ${width.start} → ${width.end} on ${id} had no terminal role in the joined path.`);
+  message([summary, ...skips, ...dormant, ...widths].join(" "));
 }
 
 function updateAfterJoin(consumed: ReadonlySet<string>, outputs: readonly string[]) {

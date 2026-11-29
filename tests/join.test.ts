@@ -1,6 +1,8 @@
 import { strict as assert } from "node:assert";
 import test from "node:test";
+import { projectedEntities } from "../src/blocks.ts";
 import { History, type Entity } from "../src/cad.ts";
+import { polylineWidthExtentPoints } from "../src/polyline-width.ts";
 import { canonicalPolylineArc, polylineSegments } from "../src/polyline.ts";
 
 const p = (x: number, y: number) => ({ x, y });
@@ -79,4 +81,78 @@ test("polyline rejoins an oblique translated exploded semicircle without changin
   const [joined] = history.document.entities;
   assert.equal(joined.kind, "polyline");
   assert.deepEqual(joined.vertices.slice(1, 3), vertices);
+});
+
+test("Join retains the same analytic ink when reversal puts a center crossing next to the end", () => {
+  for (const bulge of [-1, 1]) for (const narrow of [10 - 2 ** -49, 10]) {
+    const curved = path("curved", [
+      { ...v(-5, 0, bulge), width: { start: narrow, end: 100 } },
+      { ...v(5, 0, .5), width: { start: 2, end: 8 } },
+    ]);
+    const history = drawing(path("source", [v(10, 0), v(5, 0)]), curved);
+    const expectedInk = polylineWidthExtentPoints(curved);
+    const result = history.joinEntities("source", ["curved"]);
+    assert.deepEqual(result.consumedIds, ["curved"]);
+    assert.deepEqual(result.lostDormantBulges, [{ id: "curved", bulge: .5 }]);
+    assert.deepEqual(result.lostDormantWidths, [{ id: "curved", width: { start: 2, end: 8 } }]);
+    const [joined] = history.document.entities;
+    assert.equal(joined.kind, "polyline");
+    assert.deepEqual(joined.vertices, [
+      v(10, 0), { ...v(5, 0, -bulge), width: { start: 100, end: narrow } }, v(-5, 0),
+    ]);
+    const actual = polylineWidthExtentPoints(joined);
+    if (narrow < 10) assert.deepEqual(actual, expectedInk);
+    else {
+      for (const axis of ["x", "y"] as const) {
+        for (const extreme of [Math.min, Math.max]) {
+          assert.ok(Math.abs(extreme(...actual.map(point => point[axis])) -
+            extreme(...expectedInk.map(point => point[axis]))) < 1e-12);
+        }
+      }
+    }
+    history.execute({
+      type: "define-block", blockId: "band", name: "Band", basePoint: p(0, 0), sourceIds: ["source"],
+    });
+    history.execute({ type: "add", entity: {
+      id: "instance", kind: "insert", layerId: "0", blockId: "band",
+      position: p(100, 200), rotation: 90, scale: 2, handedness: -1,
+    } });
+    const projected = projectedEntities(history.document).find(group => group.owner.id === "instance")?.members[0].entity;
+    assert.ok(projected?.kind === "polyline");
+    assert.deepEqual(projected.vertices[1].width, { start: 200, end: 2 * narrow });
+    assert.equal(projected.vertices[1].bulge, bulge);
+    const transformed = polylineWidthExtentPoints(projected);
+    for (const [axis, local, origin] of [["x", "y", 100], ["y", "x", 200]] as const) {
+      for (const extreme of [Math.min, Math.max]) {
+        assert.ok(Math.abs(extreme(...transformed.map(point => point[axis])) -
+          (origin + 2 * extreme(...expectedInk.map(point => point[local])))) < 1e-10);
+      }
+    }
+  }
+});
+
+test("incompatible wide candidates do not block a native line join", () => {
+  const wide = path("wide", [
+    { ...v(10, 0), width: { start: 2, end: 4 } },
+    { ...v(20, 0), width: { start: 8, end: 2 } },
+  ]);
+  const history = drawing(line("source", p(0, 0), p(10, 0)), wide, line("tail", p(20, 0), p(30, 0)));
+  const result = history.joinEntities("source", ["wide", "tail"]);
+  assert.deepEqual(result.consumedIds, ["tail"]);
+  assert.deepEqual(result.skipped.map(({ id }) => id), ["wide"]);
+  assert.deepEqual(result.lostDormantWidths, []);
+  assert.deepEqual(history.document.entities, [line("source", p(0, 0), p(30, 0)), wide]);
+});
+
+test("an invalid closed join with widths leaves the drawing and redo intact", () => {
+  const source = path("source", [{ ...v(0, 0), width: { start: 2, end: 4 } }, v(10, 0)]);
+  const history = drawing(source, line("closing", p(10, 0), p(0, 0)));
+  history.execute({ type: "rename", name: "Retained redo" });
+  history.undo();
+  const before = history.document;
+  const revision = history.revision;
+  assert.throws(() => history.joinEntities("source", ["closing"]), /closed straight polyline needs three vertices/i);
+  assert.equal(history.document, before);
+  assert.equal(history.revision, revision);
+  assert.ok(history.canRedo);
 });

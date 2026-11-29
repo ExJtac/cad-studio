@@ -1,7 +1,7 @@
 import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { maximumExpansionCost, vectorPathCommandCost } from "./ink-geometry.ts";
-import type { CurvedPolylineSegment } from "./polyline.ts";
+import { polylineArcFromBulge, type CurvedPolylineSegment } from "./polyline.ts";
 import { polylineWidthNumerator, type PolylineWidth } from "./polyline-width.ts";
 
 type Vector = ReturnType<typeof exactDelta>;
@@ -91,7 +91,7 @@ function splitAtCenter(frame: ArcWidthFrame): number {
   const delta = (lattice(widths.end) - lattice(widths.start)) * sublattice;
   const a = roundLatticeRatio((lo - first) * unit, delta);
   const b = roundLatticeRatio((hi - first) * unit, delta);
-  if (!(a > 0 && a < 1) || a !== b) throw new GeometryDomainError(precision);
+  if (!(a > 0 && a <= 1) || a !== b) throw new GeometryDomainError(precision);
   return a;
 }
 
@@ -149,7 +149,9 @@ function subdivisions(frame: ArcWidthFrame, start: number, end: number) {
   return count;
 }
 
-export function curvedWidthPatches(arc: CurvedPolylineSegment, widths: PolylineWidth, endpointCaps: readonly [WidthCap, WidthCap]) {
+export function curvedWidthPatches(
+  arc: CurvedPolylineSegment, widths: PolylineWidth, endpointCaps: readonly [WidthCap, WidthCap],
+): { patches: readonly RadialWidthPatch[]; sections: readonly (WidthCap & { center: Point })[] } {
   const direction = exactDelta(arc.end, arc.start);
   const norm = dot(direction, direction);
   const normal = { x: -direction.y, y: direction.x };
@@ -174,6 +176,19 @@ export function curvedWidthPatches(arc: CurvedPolylineSegment, widths: PolylineW
   const a = radiusSign(frame, widths.start);
   const b = radiusSign(frame, widths.end);
   const cut = a * b < 0n ? splitAtCenter(frame) : undefined;
+  if (cut === 1) {
+    // The crossing is interior by the exact radius tests, but its station
+    // rounds to the endpoint. Use the same geometric rail frame measured
+    // from that end, where the complementary fraction can still be kept.
+    const reversedArc = polylineArcFromBulge(arc.end, arc.start, -arc.bulge);
+    const swapped = ({ left, right }: WidthCap) => ({ left: right, right: left });
+    const result = curvedWidthPatches(reversedArc, { start: widths.end, end: widths.start },
+      [swapped(endpointCaps[1]), swapped(endpointCaps[0])]);
+    return {
+      patches: result.patches,
+      sections: [...result.sections].reverse().map(section => Object.freeze({ center: section.center, ...swapped(section) })),
+    };
+  }
   const splits = cut === undefined ? [0, 1] : [0, cut, 1];
   const isCenter = (t: number) => t === cut || (t === 0 ? a === 0n : t === 1 && b === 0n);
   const centered = a <= 0n || b <= 0n;

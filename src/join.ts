@@ -1,4 +1,4 @@
-import { requireWidthlessPolyline } from "./polyline-width.ts";
+import type { PolylineWidth } from "./polyline-width.ts";
 import { lattice, orientation, roundoff } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
 import { arcEndAngle, arcEndpoints, arcPointAt, samePoint, type Arc } from "./geometry.ts";
@@ -7,16 +7,18 @@ import { polylineSegments, type Polyline, type PolylineVertex } from "./polyline
 type Line = Extract<Shape, { kind: "line" }>;
 type OpenComponent = Entity & (Line | Arc | Polyline);
 type Skip = Readonly<{ id: string; reason: string }>;
-type Dormant = Readonly<{ id: string; bulge: number }>;
-type JoinPlan = Readonly<{ shape: Shape; consumedIds: readonly string[]; skipped: readonly Skip[]; lostDormantBulges: readonly Dormant[] }>;
+type DormantBulge = Readonly<{ id: string; bulge: number }>;
+type DormantWidth = Readonly<{ id: string; width: PolylineWidth }>;
+type JoinPlan = Readonly<{
+  shape: Shape; consumedIds: readonly string[]; skipped: readonly Skip[];
+  lostDormantBulges: readonly DormantBulge[]; lostDormantWidths: readonly DormantWidth[];
+}>;
 const curvePrecision = Math.sqrt(Number.EPSILON);
 
 export function joinGeometry(source: Entity, candidates: readonly Entity[], close = false): JoinPlan {
-  requireWidthlessPolyline(source, "Join");
-  for (const candidate of candidates) requireWidthlessPolyline(candidate, "Join");
   if (close) {
     if (source.kind !== "arc" || candidates.length) throw new Error("Close requires a source arc and no other objects.");
-    return { shape: { kind: "circle", center: source.center, radius: source.radius }, consumedIds: [], skipped: [], lostDormantBulges: [] };
+    return { shape: { kind: "circle", center: source.center, radius: source.radius }, consumedIds: [], skipped: [], lostDormantBulges: [], lostDormantWidths: [] };
   }
   if (source.kind === "polyline") {
     if (source.closed) throw new Error("Choose an open source polyline.");
@@ -28,7 +30,7 @@ export function joinGeometry(source: Entity, candidates: readonly Entity[], clos
   const shape = source.kind === "line"
     ? joinLines(source, candidates, consumedIds, skipped)
     : joinArcs(source, candidates, consumedIds, skipped);
-  return { shape, consumedIds, skipped, lostDormantBulges: [] };
+  return { shape, consumedIds, skipped, lostDormantBulges: [], lostDormantWidths: [] };
 }
 
 function joinLines(source: Line, candidates: readonly Entity[], consumed: string[], skips: Skip[]): Line {
@@ -179,28 +181,39 @@ function assemblePath(
   }
   const chain = [...before, { entry: starts.start, exit: starts.end }, ...forward.traversals];
   const consumedIds = chain.map(({ entry }) => entry.component.id).filter(id => id !== source.id);
-  if (!consumedIds.length) return { shape: source, consumedIds, skipped, lostDormantBulges: [] };
+  if (!consumedIds.length) return { shape: source, consumedIds, skipped, lostDormantBulges: [], lostDormantWidths: [] };
 
   const joints = chain.map(({ exit }, index) => {
     const entry = chain[index + 1]?.entry ?? (forward.closed ? chain[0].entry : undefined);
     return entry && exit.component.kind === "arc" && entry.component.kind !== "arc" ? entry.point : exit.point;
   });
   const vertices: PolylineVertex[] = [];
-  const lostDormantBulges: Dormant[] = [];
+  const lostDormantBulges: DormantBulge[] = [];
+  const lostDormantWidths: DormantWidth[] = [];
   for (const [index, { entry, exit }] of chain.entries()) {
     const item = entry.component;
     const initial = joints[index - 1] ?? (forward.closed ? joints.at(-1)! : entry.point);
     const final = joints[index];
     const reversed = entry.side === 1;
-    let terminalBulge = 0;
+    const isOpenTerminal = index === chain.length - 1 && !forward.closed;
+    let terminal: PolylineVertex = { point: exit.point, bulge: 0 };
     if (item.kind === "polyline") {
       const last = item.vertices.at(-1)!;
-      if (index === chain.length - 1 && !reversed && !forward.closed) terminalBulge = last.bulge;
-      else if (last.bulge !== 0) lostDormantBulges.push({ id: item.id, bulge: last.bulge });
+      if (isOpenTerminal && !reversed) terminal = last;
+      else {
+        if (last.bulge !== 0) lostDormantBulges.push({ id: item.id, bulge: last.bulge });
+        if (last.width) lostDormantWidths.push({ id: item.id, width: last.width });
+      }
       if (reversed) {
-        for (let i = item.vertices.length - 1; i > 0; i--) vertices.push({
-          point: item.vertices[i].point, bulge: -item.vertices[i - 1].bulge || 0,
-        });
+        for (let i = item.vertices.length - 1; i > 0; i--) {
+          // Each vertex owns the segment leaving it. After reversal that
+          // channel comes from the original predecessor, never the terminal.
+          const { bulge, width } = item.vertices[i - 1];
+          vertices.push({
+            point: item.vertices[i].point, bulge: -bulge || 0,
+            ...(width ? { width: { start: width.end, end: width.start } } : {}),
+          });
+        }
       } else {
         for (const vertex of item.vertices.slice(0, -1)) vertices.push(vertex);
       }
@@ -209,9 +222,9 @@ function assemblePath(
     } else {
       vertices.push({ point: initial, bulge: 0 });
     }
-    if (index === chain.length - 1 && !forward.closed) vertices.push({ point: exit.point, bulge: terminalBulge });
+    if (isOpenTerminal) vertices.push(terminal);
   }
-  return { shape: { kind: "polyline", vertices, closed: forward.closed }, consumedIds, skipped, lostDormantBulges };
+  return { shape: { kind: "polyline", vertices, closed: forward.closed }, consumedIds, skipped, lostDormantBulges, lostDormantWidths };
 }
 
 function arcVertex(arc: Arc & { id: string }, start: Point, end: Point, reversed: boolean): PolylineVertex {
@@ -290,7 +303,6 @@ function encloseArcs(arcs: readonly Arc[]): Extract<Shape, { kind: "arc" | "circ
 }
 
 export function joinMultipleGeometry(inputs: readonly Entity[]) {
-  for (const input of inputs) requireWidthlessPolyline(input, "Join");
   const components = new Map<string, Component>();
   const order = new Map<string, number>();
   const skipped: Skip[] = [];
@@ -343,9 +355,13 @@ export function joinMultipleGeometry(inputs: readonly Entity[]) {
     const consumedIds: string[] = [];
     const shape = first.kind === "line" ? joinLines(first, others, consumedIds, skipped) : encloseArcs(group as Arc[]);
     if (first.kind === "arc") for (const item of others) consumedIds.push(item.id);
-    plans.push({ outputId: first.id, shape, consumedIds, skipped: [], lostDormantBulges: [] });
+    plans.push({ outputId: first.id, shape, consumedIds, skipped: [], lostDormantBulges: [], lostDormantWidths: [] });
   }
   plans.sort((a, b) => order.get(a.outputId)! - order.get(b.outputId)!);
   skipped.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
-  return { plans, skipped, lostDormantBulges: plans.flatMap(plan => plan.lostDormantBulges) };
+  return {
+    plans, skipped,
+    lostDormantBulges: plans.flatMap(plan => plan.lostDormantBulges),
+    lostDormantWidths: plans.flatMap(plan => plan.lostDormantWidths),
+  };
 }

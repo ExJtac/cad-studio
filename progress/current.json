@@ -278,7 +278,7 @@
   "lastCheckpoint": "6d0b69f264eb7935cd275561bba5a2e9f8429629",
   "activeSlice": {
     "milestone": "M44",
-    "status": "approved_for_implementation",
+    "status": "implemented_verification_in_progress",
     "nativeVersionTarget": 17,
     "scope": "Join preserves outgoing straight/curved polyline width channels through forward/reversed assembly, mixed entities and closed seams; explicitly report lost dormant terminal widths.",
     "references": [
@@ -304,7 +304,23 @@
       "Width-preserving Offset/Trim/Extend/Fillet and separate Explode semantics",
       "Full feature parity and proprietary runtime equivalence",
       "Remaining platform verification"
-    ]
+    ],
+    "reviewProgress": {
+      "source": "src/join-width.numeric.py",
+      "controls": {
+        "chains": 288,
+        "outgoingChannels": 1728,
+        "dormantReports": 576,
+        "inside": 1728,
+        "outside": 1728,
+        "joinedInk": 1728,
+        "witnessBounds": 1728,
+        "nativeHistory": 288
+      },
+      "sourceReview": "Single graph/assembly owner preserves outgoing width channels and dormant terminal policy. Concrete reversal near-center crossing defect fixed by measuring the same internal rail frame from the representable end; authored section order and sides restored for transform consumers. No endpoint clamping or source schema change.",
+      "visualReview": "1200px PDF review: continuous straight-to-curved tapered fill, visible inner opening and correct empty opposite side.",
+      "remaining": "Combined suite and fresh macOS package/IPC pending; prior numeric sibling controls in progress."
+    }
   },
   "previousSlice": {
     "milestone": "M43",
