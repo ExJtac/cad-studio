@@ -73,7 +73,9 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   const saved = JSON.parse(await readFile(target, 'utf8'));
-  assert.equal(saved.version, (m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49) ? (m49 ? 18 : 17) : 16);
+  const expectedVersionText = process.env.CAD_EXPECT_NATIVE_VERSION ?? '18';
+  if (!/^[1-9]\d*$/.test(expectedVersionText) || !Number.isSafeInteger(Number(expectedVersionText))) throw new Error('CAD_EXPECT_NATIVE_VERSION must be a positive safe integer.');
+  assert.equal(saved.version, Number(expectedVersionText));
   const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,m49 ? 0 : (m41 || m42 || m44 || m46 || m48) ? 1 : 2);
   if (m49) {
     const splines=saved.entities.filter(e=>e.kind==='spline');assert.equal(splines.length,2);assert.equal(splines[0].degree,2);assert.deepEqual(splines[0].weights,[1,Math.SQRT1_2,1]);assert.equal(splines[1].fit.tolerance,.2);assert.equal(splines[1].fit.parameterization,'uniform');
