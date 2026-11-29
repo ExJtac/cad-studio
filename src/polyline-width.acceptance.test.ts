@@ -94,7 +94,6 @@ test('width-sensitive editing refuses atomically with retained redo', () => {
   const before=history.document, revision=history.revision;
   for(const operation of [
     ()=>history.explodeEntities(['wide'],()=> 'part'),
-    ()=>history.execute({type:'offset',targetId:'wide',newIds:['offset'],distance:1,side:p(0,2)}),
   ]) {
     assert.throws(operation,/width/i); assert.equal(history.document,before); assert.equal(history.revision,revision); assert.equal(history.canRedo,true);
   }

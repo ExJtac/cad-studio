@@ -10,7 +10,7 @@ test('open L is a single oriented mitered path on either side',()=>{
 });
 test('closed square and simple concave polygon preserve direction without collapse',()=>{
  assert.deepEqual(singleOffset(square,2,p(5,5)),{kind:'polyline',closed:true,vertices:[p(2,2),p(8,2),p(8,8),p(2,8)].map(point=>({point,bulge:0}))});
- assert.throws(()=>singleOffset(square,6,p(5,5)));
+ assert.deepEqual(offsetGeometry(square,6,p(5,5)),[]);
  const concave={kind:'polyline' as const,closed:true,vertices:[p(0,0),p(8,0),p(8,3),p(3,3),p(3,8),p(0,8)].map(point=>({point,bulge:0}))};
  assert.deepEqual(singleOffset(concave,1,p(1.5,1.5)),{kind:'polyline',closed:true,vertices:[p(1,1),p(7,1),p(7,2),p(2,2),p(2,7),p(1,7)].map(point=>({point,bulge:0}))});
 });
@@ -108,3 +108,89 @@ test('raw offset gap modes retain distinct analytic sharp, fillet and chamfer co
  }
 });
 function nearPoint(actual:{x:number;y:number},expected:{x:number;y:number}){assert.ok(Math.hypot(actual.x-expected.x,actual.y-expected.y)<1e-10,`${JSON.stringify(actual)} != ${JSON.stringify(expected)}`);}
+
+test('topology split creates two contours atomically with exact IDs and preserves source',()=>{
+ const points=[p(0,0),p(4,0),p(4,1.5),p(8,1.5),p(8,0),p(12,0),p(12,4),p(8,4),p(8,2.5),p(4,2.5),p(4,4),p(0,4)];
+ const h=new History();h.execute({type:'add',entity:{kind:'polyline',id:'source',layerId:'0',closed:true,vertices:points.map(point=>({point,bulge:0}))}});
+ const before=h.document,shapes=offsetGeometry(h.document.entities[0],.6,p(2,2),1);assert.equal(shapes.length,2);assert.ok(shapes.every(shape=>shape.kind==='polyline'&&shape.closed));
+ h.execute({type:'rename',name:'Changed'});h.undo();const old=h.document,revision=h.revision;
+ for(const newIds of [['same','same'],['source','new'],['only']]){assert.throws(()=>h.execute({type:'offset',targetId:'source',newIds,distance:.6,side:p(2,2),gapMode:1}));assert.equal(h.document,old);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);}
+ let n=0;const result=h.offsetEntity('source',.6,p(2,2),()=>`out-${++n}`,1);assert.equal(result.changed,true);assert.deepEqual(result.outputIds,['out-1','out-2']);assert.deepEqual(h.document.entities[0],before.entities[0]);assert.equal(h.document.entities.length,3);
+ const after=h.document;h.undo();assert.deepEqual(h.document,before);h.redo();assert.deepEqual(h.document,after);
+});
+
+test('collapsed closed offset returns empty without allocating IDs or altering redo',()=>{
+ const h=new History();h.execute({type:'add',entity:{id:'source',layerId:'0',...square}});h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;let calls=0;
+ const result=h.offsetEntity('source',6,p(5,5),()=>{calls++;return 'unused';});assert.equal(result.changed,false);assert.deepEqual(result.outputIds,[]);assert.equal(calls,0);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+});
+
+test('width lineage follows parallel stations and inserted gap endpoints, preserving dormant terminal',()=>{
+ const source={kind:'polyline' as const,closed:false,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:6}},{point:p(10,0),bulge:0,width:{start:8,end:10}},{point:p(10,10),bulge:.5,width:{start:7,end:9}}]};
+ const a=2*Math.SQRT2-2;
+ for(const mode of [0,1,2] as const){
+  const result=offsetGeometry(source,2,p(5,-3),mode);assert.equal(result.length,1);const out=result[0];assert.equal(out.kind,'polyline');if(out.kind!=='polyline')throw new Error('expected polyline');
+  assert.deepEqual(out.vertices.at(-1),{point:p(12,10),bulge:.5,width:{start:7,end:9}});
+  if(mode===0){assert.equal(out.vertices.length,3);assert.ok(Math.abs(out.vertices[0].width!.end-6.8)<1e-10);assert.ok(Math.abs(out.vertices[1].width!.start-7.6)<1e-10);}
+  else {assert.equal(out.vertices.length,4);const first=mode===1?6:6+4*a/10,second=mode===1?8:8-2*a/10;
+   assert.ok(Math.abs(out.vertices[0].width!.end-first)<1e-10);assert.ok(Math.abs(out.vertices[1].width!.start-first)<1e-10);assert.ok(Math.abs(out.vertices[1].width!.end-second)<1e-10);assert.ok(Math.abs(out.vertices[2].width!.start-second)<1e-10);
+  }
+ }
+});
+
+test('dumbbell neck topology does not retain below-distance bridge above collapse',()=>{
+ const points=[p(0,0),p(4,0),p(4,1.5),p(8,1.5),p(8,0),p(12,0),p(12,4),p(8,4),p(8,2.5),p(4,2.5),p(4,4),p(0,4)];
+ for(const scale of [1,1e-8]){
+  const source={kind:'polyline' as const,closed:true,vertices:points.map(q=>({point:p(q.x*scale,q.y*scale),bulge:0}))};
+  let out:ReturnType<typeof offsetGeometry>;
+  try{out=offsetGeometry(source,(.5+1e-9)*scale,p(2*scale,2*scale),1);}catch(error){assert.match(String(error),/precision|represent|distinguish|resolve/i);continue;}
+  assert.equal(out.length,2,'above-neck collapse must not retain a bridge');
+  for(const shape of out){assert.equal(shape.kind,'polyline');if(shape.kind!=='polyline')continue;for(const v of shape.vertices){
+   const x=v.point.x/scale,y=v.point.y/scale;if(x>4.1&&x<7.9)assert.ok(Math.min(Math.abs(y-1.5),Math.abs(y-2.5))>=.5+1e-9-1e-12,'bridge is closer than requested offset');
+  }}
+ }
+});
+
+test('dumbbell neck below collapse remains connected or reports unresolved precision',()=>{
+ const points=[p(0,0),p(4,0),p(4,1.5),p(8,1.5),p(8,0),p(12,0),p(12,4),p(8,4),p(8,2.5),p(4,2.5),p(4,4),p(0,4)];
+ const source={kind:'polyline' as const,closed:true,vertices:points.map(point=>({point,bulge:0}))};assert.equal(offsetGeometry(source,.49,p(2,2),1).length,1);
+ const dv=new DataView(new ArrayBuffer(8));dv.setFloat64(0,.5);dv.setBigUint64(0,dv.getBigUint64(0)-1n);for(const distance of [.5-1e-9,dv.getFloat64(0)]){
+  let out:ReturnType<typeof offsetGeometry>;try{out=offsetGeometry(source,distance,p(2,2),1);}catch(error){assert.match(String(error),/precision|represent|distinguish|resolve/i);continue;}
+  assert.equal(out.length,1,'positive-width neck must stay connected');
+ }
+});
+
+test('mixed tangent line/arc and opposing signed arc/arc offsets preserve editable bulges and widths',()=>{
+ const q=Math.SQRT2-1,source={kind:'polyline' as const,closed:false,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:4}},{point:p(10,0),bulge:q,width:{start:6,end:8}},{point:p(15,5),bulge:.5,width:{start:3,end:7}}]};
+ for(const [side,y,x] of [[p(5,3),2,13],[p(5,-3),-2,17]] as const)for(const mode of [0,1,2] as const){
+  const out=offsetGeometry(source,2,side,mode);assert.equal(out.length,1);const shape=out[0];assert.equal(shape.kind,'polyline');if(shape.kind!=='polyline')throw new Error('expected polyline');
+  nearPoint(shape.vertices[0].point,p(0,y));nearPoint(shape.vertices[1].point,p(10,y));nearPoint(shape.vertices[2].point,p(x,5));assert.ok(Math.abs(shape.vertices[1].bulge-q)<1e-12);
+  assert.deepEqual(shape.vertices[0].width,{start:2,end:4});assert.deepEqual(shape.vertices[1].width,{start:6,end:8});assert.equal(shape.vertices[2].bulge,.5);assert.deepEqual(shape.vertices[2].width,{start:3,end:7});
+ }
+ const double={kind:'polyline' as const,closed:false,vertices:[{point:p(0,0),bulge:1,width:{start:2,end:4}},{point:p(10,0),bulge:-1,width:{start:6,end:8}},{point:p(20,0),bulge:0}]};
+ for(const [side,a,b] of [[p(5,-6),-1,11],[p(5,-4),1,9]] as const){
+  const out=offsetGeometry(double,1,side,1);assert.equal(out.length,1);const shape=out[0];assert.equal(shape.kind,'polyline');if(shape.kind!=='polyline')throw new Error('expected polyline');
+  nearPoint(shape.vertices[0].point,p(a,0));nearPoint(shape.vertices[1].point,p(b,0));nearPoint(shape.vertices[2].point,p(20+a,0));assert.equal(shape.vertices[0].bulge,1);assert.equal(shape.vertices[1].bulge,-1);
+ }
+});
+
+test('non-tangent line-to-arc corner supports all gap modes on both sides',()=>{
+ const q=Math.SQRT2-1,source={kind:'polyline' as const,closed:false,vertices:[{point:p(0,0),bulge:0},{point:p(10,0),bulge:-q},{point:p(15,5),bulge:0}]};
+ for(const mode of [0,1,2] as const){
+  const inner=offsetGeometry(source,2,p(5,3),mode);assert.equal(inner.length,1);const one=inner[0];assert.equal(one.kind,'polyline');if(one.kind!=='polyline')throw new Error('expected polyline');nearPoint(one.vertices[0].point,p(0,2));nearPoint(one.vertices.at(-1)!.point,p(15,7));
+  const outer=offsetGeometry(source,2,p(5,-3),mode);assert.equal(outer.length,1);const two=outer[0];assert.equal(two.kind,'polyline');if(two.kind!=='polyline')throw new Error('expected polyline');nearPoint(two.vertices[0].point,p(0,-2));nearPoint(two.vertices.at(-1)!.point,p(15,3));
+  if(mode===0)nearPoint(two.vertices[1].point,p(15-Math.sqrt(5),-2));
+  if(mode===1){nearPoint(two.vertices[1].point,p(10,-2));nearPoint(two.vertices[2].point,p(12,0));assert.ok(Math.abs(two.vertices[1].bulge-q)<1e-10);}
+  if(mode===2){const a=two.vertices[1].point,b=two.vertices[2].point;for(const v of [a,b])assert.ok(Math.abs((v.x-10-v.y)/Math.SQRT2-2)<1e-9);}
+ }
+});
+
+test('non-tangent arc-to-arc corner has sharp, fillet and chamfer loci',()=>{
+ const q=Math.SQRT2-1,source={kind:'polyline' as const,closed:false,vertices:[{point:p(0,0),bulge:1},{point:p(10,0),bulge:q},{point:p(15,5),bulge:0}]};
+ for(const mode of [0,1,2] as const){
+  const out=offsetGeometry(source,1,p(5,-4),mode);assert.equal(out.length,1);const shape=out[0];assert.equal(shape.kind,'polyline');if(shape.kind!=='polyline')throw new Error('expected polyline');
+  nearPoint(shape.vertices[0].point,p(1,0));nearPoint(shape.vertices.at(-1)!.point,p(14,5));
+  if(mode===0)nearPoint(shape.vertices[1].point,p((15+Math.sqrt(7))/2,(5-Math.sqrt(7))/2));
+  if(mode===1){nearPoint(shape.vertices[1].point,p(9,0));nearPoint(shape.vertices[2].point,p(10,1));assert.ok(Math.abs(shape.vertices[1].bulge+q)<1e-10);}
+  if(mode===2)for(const v of [shape.vertices[1].point,shape.vertices[2].point])assert.ok(Math.abs(Math.abs((v.x-10-v.y)/Math.SQRT2)-1)<1e-9);
+ }
+});

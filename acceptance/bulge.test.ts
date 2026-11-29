@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync,writeFileSync} from 'node:fs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync,writeFileSync} from 'node:fs';import {join} from 'node:path';
 import {History,bounds,snapCandidates,parseDocument,serializeDocument} from '../src/cad.ts';import {polylineSegments} from '../src/polyline.ts';import {selectInRegion} from '../src/selection.ts';import {readDxf,writeDxf} from '../src/dxf.ts';import {trimGeometry} from '../src/edge-edits.ts';import {offsetGeometry} from '../src/offset.ts';
 const p=(x:number,y:number)=>({x,y}),v=(x:number,y:number,bulge:number)=>({point:p(x,y),bulge});const near=(a:number,b:number,tol=1e-9)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
 const shape=(bulge:number)=>({kind:'polyline' as const,closed:false,vertices:[v(0,0,bulge),v(10,0,0)]});
@@ -32,12 +32,12 @@ test('independent DXF bulges preserve signs, closing and dormant terminal',()=>{
  const x=readDxf(readFileSync('acceptance/fixtures/ezdxf-bulge.dxf','utf8'));const es=x.document.entities;assert.equal(es.length,2);
  if(es[0].kind!=='polyline'||es[1].kind!=='polyline')assert.fail('expected polylines');
  assert.equal(es[0].closed,true);assert.deepEqual(es[0].vertices.map(x=>x.bulge),[.5,-.25,2,-1]);assert.equal(es[1].closed,false);assert.deepEqual(es[1].vertices.map(x=>x.bulge),[1,.75]);
- writeFileSync('verification/bulge-control.dxf',writeDxf(x.document).source);
+ if(process.env.CAD_OUTPUT_DIR)writeFileSync(join(process.env.CAD_OUTPUT_DIR,'bulge-control.dxf'),writeDxf(x.document).source);
 });
-test('curved polyline boundary participates in analytic trim and offset rejects active arcs',()=>{
+test('curved polyline boundary participates in analytic trim and offset preserves an active arc',()=>{
  const boundary=shape(1);const target={kind:'line' as const,start:p(5,-10),end:p(5,0)};
  const result=trimGeometry(target,[boundary],p(5,-8));assert.equal(result.length,1);if(result[0].kind==='line'){near(result[0].start.y,-5);near(result[0].end.y,0);}else assert.fail('expected line');
- assert.throws(()=>offsetGeometry(boundary,1,p(5,-8)),/curv|bulge|arc/i);
+ const offset=offsetGeometry(boundary,1,p(5,-8));assert.equal(offset.length,1);assert.equal(offset[0].kind,'polyline');if(offset[0].kind==='polyline'){near(offset[0].vertices[0].point.x,-1);near(offset[0].vertices[1].point.x,11);assert.equal(offset[0].vertices[0].bulge,1);}
 });
 test('shallow nonzero bulge preserves representable sagitta and bounds',()=>{
  const s=shape(1e-8),segments=polylineSegments(s);

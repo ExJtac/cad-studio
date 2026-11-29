@@ -6,6 +6,17 @@ import ezdxf
 out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+if '--check-offset' in sys.argv:
+    import math
+    items=[e for e in ezdxf.readfile(out / 'm47-offset.dxf').modelspace() if e.dxftype()=='LWPOLYLINE']
+    assert len(items)==2
+    paths=[list(e.get_points('xyseb')) for e in items]
+    result=next(path for path in paths if math.isclose(path[0][1],2,abs_tol=1e-9))
+    assert all(math.isclose(x,y,abs_tol=1e-9) for x,y in zip(result[1][:2],(10,2)))
+    assert tuple(result[0][2:4])==(2,4) and tuple(result[1][2:4])==(6,8) and tuple(result[2][2:4])==(3,7)
+    assert math.isclose(result[1][4],math.sqrt(2)-1,abs_tol=1e-10) and result[2][4]==.5
+    print('PASS ezdxf editable offset arc and width provenance')
+    sys.exit()
 if '--check-extend' in sys.argv:
     import math
     items=[e for e in ezdxf.readfile(out / 'm46-extend.dxf').modelspace() if e.dxftype()=='LWPOLYLINE']

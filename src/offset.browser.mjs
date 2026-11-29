@@ -1,0 +1,22 @@
+import {launchBrowser} from '../acceptance/browser-launch.mjs';
+import assert from 'node:assert/strict';
+const browser=await launchBrowser();
+try {
+ const context=await browser.newContext(),errors=[];context.on('page',page=>page.on('pageerror',e=>errors.push(String(e))));
+ await context.addInitScript(()=>{window.showSaveFilePicker=async()=>({createWritable:async()=>({write:async value=>{window.testSaved=value;},close:async()=>{},abort:async()=>{}})});});
+ async function setup(entities){const page=await context.newPage();page.setDefaultTimeout(8000);await page.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5179/');
+  const seed={format:'cad-studio',version:17,mirrorText:false,name:'Offset test',units:'mm',activeLayerId:'0',layers:[{id:'0',name:'0',color:'#b5d9e8',visible:true,locked:false}],blocks:[],entities:[{id:'reference',layerId:'0',kind:'line',start:{x:0,y:-10},end:{x:10,y:-10}},...entities]};
+  await page.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seed))});await page.getByText('Opened "Offset test".',{exact:true}).waitFor();await page.locator('#fit').click();await page.getByTestId('grid-snap').uncheck();await page.getByTestId('object-snap').uncheck();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const ref=await page.getByTestId('entity-reference').locator('.geometry').evaluate(e=>{const a=e.points.getItem(0),b=e.points.getItem(1),m=e.getScreenCTM();return[new DOMPoint(a.x,a.y).matrixTransform(m),new DOMPoint(b.x,b.y).matrixTransform(m)];});const scale=(ref[1].x-ref[0].x)/10,at=(x,y)=>({x:ref[0].x+x*scale,y:ref[0].y-(y+10)*scale});
+  return {page,seed,at};}
+ const v=(x,y,bulge=0,width)=>({point:{x,y},bulge,...(width?{width}:{})});
+ const source={id:'source',layerId:'0',kind:'polyline',closed:false,vertices:[v(0,0,0,{start:2,end:6}),v(10,0,0,{start:8,end:10}),v(10,10,.5,{start:7,end:9})]};
+ const {page,seed,at}=await setup([source]);let q=at(5,1);assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-entity-id]')?.getAttribute('data-entity-id'),q),'source');await page.mouse.click(q.x,q.y);await page.getByTestId('tool-offset').click();await page.getByTestId('offset-distance').fill('2');
+ for(const mode of ['0','1','2']){await page.getByTestId('offset-gap').selectOption(mode);q=at(5,-3);await page.mouse.click(q.x,q.y);assert.match(await page.locator('#status').innerText(),/offset/i);}
+ await page.locator('#save-native').click();await page.getByText('Drawing saved.',{exact:true}).waitFor();let doc=JSON.parse(await page.evaluate(()=>window.testSaved));const outputs=doc.entities.filter(e=>e.kind==='polyline'&&e.id!=='source');assert.equal(outputs.length,3);assert.deepEqual(doc.entities.find(e=>e.id==='source'),source);
+ const sharp=outputs.find(e=>e.id==='entity-1'),round=outputs.find(e=>e.id==='entity-2'),chamfer=outputs.find(e=>e.id==='entity-3');assert.equal(sharp.vertices.length,3);assert.equal(round.vertices.length,4);assert.ok(Math.abs(round.vertices[1].bulge-(Math.SQRT2-1))<1e-10);assert.equal(chamfer.vertices.length,4);assert.equal(chamfer.vertices[1].bulge,0);for(const e of outputs)assert.deepEqual(e.vertices.at(-1).width,{start:7,end:9});
+ console.log('PASS actual width source pointer, all three gap modes and source/dormant retention');await page.close();
+ const points=[[0,0],[4,0],[4,1.5],[8,1.5],[8,0],[12,0],[12,4],[8,4],[8,2.5],[4,2.5],[4,4],[0,4]];const dumb={id:'dumb',layerId:'0',kind:'polyline',closed:true,vertices:points.map(([x,y])=>v(x,y))};const second=await setup([dumb]);const z=second.page;let t=second.at(2,0);await z.mouse.click(t.x,t.y);await z.getByTestId('tool-offset').click();await z.getByTestId('offset-distance').fill('.6');await z.getByTestId('offset-gap').selectOption('1');t=second.at(2,2);await z.mouse.click(t.x,t.y);
+ await z.locator('#save-native').click();await z.getByText('Drawing saved.',{exact:true}).waitFor();doc=JSON.parse(await z.evaluate(()=>window.testSaved));assert.equal(doc.entities.filter(e=>e.kind==='polyline').length,3);await z.locator('#undo').click();await z.locator('#save-native').click();await z.getByText('Drawing saved.',{exact:true}).waitFor();assert.deepEqual(JSON.parse(await z.evaluate(()=>window.testSaved)).entities,second.seed.entities);
+ console.log('PASS actual multiple contour Offset and single Undo');await z.close();assert.deepEqual(errors,[]);await context.close();
+}finally{await browser.close();}
