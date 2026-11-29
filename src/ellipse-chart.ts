@@ -78,12 +78,23 @@ export function ellipseChartAdmission(limits: EllipseChartLimits, lower: Fractio
   return compareFraction(lower, limits.low[1]) >= 0n && compareFraction(upper, limits.high[0]) <= 0n ? "inside" : "unresolved";
 }
 
+export type RationalConicFrame = Readonly<{
+  center: ExactVector; major: ExactVector; minor: ExactVector; denominator: bigint;
+}>;
+
+export function ellipseConicFrame(ellipse: Ellipse): RationalConicFrame {
+  const { center, major, minor } = ellipseBasis(ellipse);
+  return { center: { x: center.x * unit, y: center.y * unit }, major, minor, denominator: unit };
+}
+
 /** Rational quarter curve in world lattice coordinates. */
-export function ellipseChartPatch(frame: ReturnType<typeof ellipseBasis>, a: ExactVector, b: ExactVector): Patch {
+export function conicChartPatch(frame: RationalConicFrame, quarter: number): Patch {
+  const [a, b] = ellipseChartAxes(frame.major, frame.minor, quarter);
   return ellipseDenominatorControls.map((w, index) => ({
-      x: frame.center.x * unit * w + a.x * ellipseCosineControls[index] + b.x * ellipseSineControls[index],
-      y: frame.center.y * unit * w + a.y * ellipseCosineControls[index] + b.y * ellipseSineControls[index], w: unit * w,
-    }));
+    x: frame.center.x * w + a.x * ellipseCosineControls[index] + b.x * ellipseSineControls[index],
+    y: frame.center.y * w + a.y * ellipseCosineControls[index] + b.y * ellipseSineControls[index],
+    w: frame.denominator * w,
+  }));
 }
 
 export function ellipseAngularBounds(quarter: number, offset: bigint, lower: Fraction, upper: Fraction): Fixed {

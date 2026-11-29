@@ -4,7 +4,7 @@ import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { scaledRatioBounds, trigScale, type Fixed } from "./fixed-trig.ts";
-import { ellipseBasis, ellipseChartAxes, ellipseChartPatch, ellipseChartLimit, ellipseChartAdmission, ellipsePhaseHull,
+import { conicChartPatch, ellipseBasis, ellipseConicFrame, ellipseChartAxes, ellipseChartLimit, ellipseChartAdmission, ellipsePhaseHull,
   ellipseAngularBounds, ellipseCosineControls, ellipseSineControls, ellipseDenominatorControls,
   ellipseTurn, ellipseCardinalPhases, normalizeEllipsePhase, type ExactVector, type EllipseChartLimits } from "./ellipse-chart.ts";
 
@@ -113,6 +113,7 @@ function station(ellipse: Ellipse, candidate: Candidate, x: bigint, y: bigint): 
 function findNearest(ellipse: Ellipse, pick: Point): EllipseStation {
   if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new GeometryDomainError("Enter a finite ellipse break point.");
   const frame = ellipseBasis(ellipse);
+  const conic = ellipseConicFrame(ellipse);
   const x = lattice(pick.x);
   const y = lattice(pick.y);
   const relative = { x: (frame.center.x - x) * unit, y: (frame.center.y - y) * unit };
@@ -145,7 +146,7 @@ function findNearest(ellipse: Ellipse, pick: Point): EllipseStation {
     if (polynomial.every(value => value === 0n)) throw new GeometryDomainError(ambiguous);
     const limits = { low: ellipseChartLimit(low - lap, quarter), high: ellipseChartLimit(high - lap, quarter) };
     const chart = { quarter, lap, limits, polynomial };
-    const patch = ellipseChartPatch(frame, a, b);
+    const patch = conicChartPatch(conic, quarter);
     if (!polynomial[0] && (first > start || closed) && first < end && low === first) {
       const point = [patch[0]];
       candidates.push({ kind: "point", phase: first, patch: point, inside: true, ...distanceBounds(point, x, y) });

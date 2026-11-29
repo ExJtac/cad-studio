@@ -1,7 +1,7 @@
 import { exactDelta, GeometryDomainError, lattice } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 import { preservesLineSpan } from "./path-slice.ts";
-import { compareExtensionCuts, finiteBoundaries, intersectionPrecision, segmentCuts, validateNearestExtensionCut } from "./polyline-intersections.ts";
+import { compareExtensionCuts, finiteBoundaries, intersectionPrecision, segmentBoundaryCuts, validateNearestExtensionCut } from "./polyline-intersections.ts";
 import { polylineArcFromBulge, polylineSegments, polylineSegmentTangent, type CurvedPolylineSegment, type Polyline } from "./polyline.ts";
 import { extendPolylineWidth } from "./polyline-width.ts";
 
@@ -60,7 +60,7 @@ export function extendPolyline(target: Polyline, inputs: readonly Shape[], endpo
   const edges = polylineSegments(target);
   const index = endpoint === "start" ? 0 : edges.length - 1;
   const edge = edges[index];
-  const cuts = finiteBoundaries(inputs).flatMap(boundary => segmentCuts(edge, boundary, endpoint));
+  const cuts = [...segmentBoundaryCuts(edge, finiteBoundaries(inputs), endpoint)];
   cuts.sort((a, b) => compareExtensionCuts(a, b, endpoint));
   const nearest = cuts[0];
   if (!nearest) {

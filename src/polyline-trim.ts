@@ -1,7 +1,7 @@
 import type { Point, Shape } from "./cad.ts";
 import { samePoint } from "./geometry.ts";
 import { compareStations, nearestStation, pathEndpoint, pathStation, slicePolyline, type Station } from "./path-slice.ts";
-import { finiteBoundaries, intersectionPrecision, sameCurveRay, segmentCuts } from "./polyline-intersections.ts";
+import { finiteBoundaries, intersectionPrecision, sameCurveRay, segmentBoundaryCuts } from "./polyline-intersections.ts";
 import { polylineSegments, type Polyline, type PolylineSegment } from "./polyline.ts";
 
 function isPickedCut(edges: readonly PolylineSegment[], pick: Point, picked: Station, cut: Station): boolean {
@@ -22,9 +22,8 @@ export function trimPolyline(target: Polyline, inputs: readonly Shape[], pick: P
   const boundaries = finiteBoundaries(inputs);
   const first = pathEndpoint(path, false);
   const last = pathEndpoint(path, true);
-  const ordered = edges.flatMap((edge, index) => boundaries.flatMap(boundary =>
-    segmentCuts(edge, boundary, "trim").map(cut => pathStation(path, index, cut.parameter, cut.point)),
-  )).sort(compareStations);
+  const ordered = edges.flatMap((edge, index) => segmentBoundaryCuts(edge, boundaries, "trim")
+    .map(cut => pathStation(path, index, cut.parameter, cut.point))).sort(compareStations);
   const cuts: Station[] = [];
   for (const cut of ordered) {
     if (!path.closed && (compareStations(cut, first) === 0 || compareStations(cut, last) === 0)) continue;

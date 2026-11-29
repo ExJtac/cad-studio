@@ -1,10 +1,10 @@
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
-import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBernsteinRoot, componentBounds, integerGcd,
+import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBernsteinRoot, compareFraction, componentBounds, integerGcd,
   splitBernsteinRootCell, splitExactBezier, squarefreeBernstein, type BernsteinRootCell, type ExactBezierPole,
   type Fraction } from "./bernstein.ts";
 import type { Point } from "./cad.ts";
-import { ellipseAngularBounds, ellipseBasis, ellipseCardinalPhases, ellipseChartAxes, ellipseChartPatch, ellipseDirections,
-  type ExactVector } from "./ellipse-chart.ts";
+import { conicChartPatch, ellipseAngularBounds, ellipseBasis, ellipseCardinalPhases, ellipseConicFrame, ellipseDirections,
+  type ExactVector, type RationalConicFrame } from "./ellipse-chart.ts";
 import { isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { trigScale, type Fixed } from "./fixed-trig.ts";
 
@@ -81,11 +81,16 @@ export function ellipseContactMidpoint(cell: EllipseContactCell): ExactBezierPol
 export function ellipseSupportContacts<T>(
   ellipse: Ellipse, support: EllipseContactSupport, consume: (cell: EllipseContactCell) => T | null | undefined,
 ): readonly T[] | "coincident" {
-  const frame = ellipseBasis(ellipse);
+  return conicSupportContacts(ellipseConicFrame(ellipse), support, consume);
+}
+
+export function conicSupportContacts<T>(
+  frame: RationalConicFrame, support: EllipseContactSupport, consume: (cell: EllipseContactCell) => T | null | undefined,
+): readonly T[] | "coincident" {
   const contacts: T[] = [];
   let work = 0;
   for (let quarter = 0; quarter < 4; quarter++) {
-    const patch = ellipseChartPatch(frame, ...ellipseChartAxes(frame.major, frame.minor, quarter));
+    const patch = conicChartPatch(frame, quarter);
     const equation = contactPolynomial(support, patch);
     if (equation.every(value => value === 0n)) return "coincident";
     const polynomial = squarefreeBernstein(equation);
@@ -202,4 +207,16 @@ export function angularDomainRelation(a: AngularDomain, b: AngularDomain): "over
   if (memberships.some(item => item === true)) return "overlap";
   if (memberships.some(item => item === undefined)) return "unresolved";
   return equal(a.start, b.end) || equal(a.end, b.start) ? "touch" : "disjoint";
+}
+
+export function sameConicContact(a: EllipseContactCell, b: EllipseContactCell): boolean {
+  if (a.cardinal !== undefined && b.cardinal !== undefined) return a.cardinal === b.cardinal;
+  if (a.quarter !== b.quarter) return false;
+  const [a0, a1] = a.bounds;
+  const [b0, b1] = b.bounds;
+  if (compareFraction(a0, a1) === 0n && compareFraction(b0, b1) === 0n) return compareFraction(a0, b0) === 0n;
+  const low = compareFraction(a0, b0) >= 0n ? a0 : b0;
+  const high = compareFraction(a1, b1) <= 0n ? a1 : b1;
+  if (compareFraction(a1, b0) <= 0n || compareFraction(b1, a0) <= 0n) return false;
+  return commonBernsteinRoot(a.polynomial, b.polynomial, low, high);
 }

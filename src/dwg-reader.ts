@@ -2,7 +2,7 @@ import { propagateBlockOmissions } from "./block-graph.ts";
 import { blockNameKey } from "./blocks.ts";
 import { createDocument, serializeDocument, validateDocument, validateExchangeEntity, type BlockDefinition, type CadDocument, type Entity, type Layer, type Point, type Unit } from "./cad.ts";
 import { drawingFileLimit, dwgPlanningLimit, type DwgImportReport, type DwgOutcome, type DwgReportRow, type DwgScope } from "./dwg-report.ts";
-import { normalizeEllipseParameter, fullTurn } from "./ellipse.ts";
+import { ellipseParameterDifference, normalizeEllipseParameter, fullTurn } from "./ellipse.ts";
 import { arcFromAngles } from "./geometry.ts";
 import { signedBasis } from "./orientation.ts";
 import { CAD_TEXT_FONT } from "./typography.ts";
@@ -117,7 +117,7 @@ function measureShape(api: DwgApi, raw: Raw, blockId: string | undefined, layerI
       if (Math.abs(delta) > fullTurn) throw new UnsupportedDwgFact("Ellipse parameter interval exceeds one turn.");
       const full = delta === fullTurn;
       return { ...identity, kind:"ellipse", center:xy(f("center")), majorAxis:xy(f("sm_axis")), ratio:finite(f("axis_ratio")),
-        startParameter:full ? 0 : normalizeEllipseParameter(start), sweepParameter:full ? fullTurn : normalizeEllipseParameter(delta) };
+        startParameter:full ? 0 : normalizeEllipseParameter(start), sweepParameter:full ? fullTurn : ellipseParameterDifference(end, start) };
     }
     case "LWPOLYLINE": {
       const flags = count(f("flag"));

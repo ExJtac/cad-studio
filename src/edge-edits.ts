@@ -1,4 +1,4 @@
-import { chooseEllipseExtendEndpoint, circularEllipseCuts, extendEllipse, trimEllipse } from "./ellipse-edge-edits.ts";
+import { chooseEllipseExtendEndpoint, circularEllipseCuts, extendEllipse, trimEllipse, validateCircularEllipseContacts } from "./ellipse-edge-edits.ts";
 import { trimPolyline } from "./polyline-trim.ts";
 import { choosePolylineExtendEndpoint, extendPolyline } from "./polyline-extend.ts";
 import { includesArcAngle, normalizeAngle } from "./angles.ts";
@@ -259,12 +259,23 @@ export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: 
   if (elliptical && target.kind === "line") return trimPolyline(asLinePath(target), boundaries, pick).map(lineFromPath);
   if (elliptical && target.kind !== "line") {
     const angle = direction(target.center, pick);
-    const cuts = circularEllipseCuts(target, boundaries, "trim");
-    if (target.kind === "circle") return circularTrim(target, cuts, angle, 0);
-    return survivors(cuts, target.sweepAngle, normalizeAngle(angle - target.startAngle), 0).map(([start, end]) => ({
-      kind: "arc", center: target.center, radius: target.radius,
-      startAngle: normalizeAngle(target.startAngle + start), sweepAngle: end - start,
-    }));
+    const contacts = circularEllipseCuts(target, boundaries, "trim");
+    const cuts = contacts.map(contact => contact.progress);
+    if (target.kind === "circle") {
+      const pieces = circularTrim(target, cuts, angle, 0);
+      const index = contacts.findIndex(contact => contact.progress === pieces[0].startAngle);
+      validateCircularEllipseContacts(pieces[0], contacts[index], contacts[(index + contacts.length - 1) % contacts.length]);
+      return pieces;
+    }
+    const contactAt = (progress: number) => contacts.find(contact => contact.progress === progress);
+    return survivors(cuts, target.sweepAngle, normalizeAngle(angle - target.startAngle), 0).map(([start, end]) => {
+      const first = contactAt(start);
+      const last = contactAt(end);
+      const arc = { kind: "arc" as const, center: target.center, radius: target.radius,
+        startAngle: first?.angle ?? target.startAngle, sweepAngle: end - start };
+      validateCircularEllipseContacts(arc, first, last);
+      return arc;
+    });
   }
   const edges = boundariesOf(boundaries);
   if (target.kind === "line") {
@@ -309,9 +320,11 @@ export function extendGeometry(target: Shape, boundaries: readonly Shape[], endp
     const hits = circularEllipseCuts(target, boundaries, "extend");
     if (!hits.length) throw new Error("No forward boundary intersection extends this endpoint without making a full circle.");
     const nearest = endpoint === "start" ? hits.at(-1)! : hits[0];
-    const sweepAngle = endpoint === "start" ? target.sweepAngle + (360 - nearest) : nearest;
+    const sweepAngle = endpoint === "start" ? target.sweepAngle + (360 - nearest.progress) : nearest.progress;
     if (!(sweepAngle > target.sweepAngle && sweepAngle < 360)) throw new Error("Extend cannot retain the circular interval at this precision.");
-    return { ...target, sweepAngle, startAngle: endpoint === "start" ? normalizeAngle(target.startAngle + nearest) : target.startAngle };
+    const arc = { ...target, sweepAngle, startAngle: endpoint === "start" ? nearest.angle : target.startAngle };
+    validateCircularEllipseContacts(arc, endpoint === "start" ? nearest : undefined, endpoint === "end" ? nearest : undefined);
+    return arc;
   }
   const edges = boundariesOf(boundaries);
   if (target.kind === "line") {

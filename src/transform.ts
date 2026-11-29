@@ -1,5 +1,5 @@
 import { transformRadialSource } from "./radial-source.ts";
-import { ellipsePointAt, isFullEllipse, normalizeEllipseParameter } from "./ellipse.ts";
+import { ellipsePointAt, isFullEllipse, reflectedEllipseStart } from "./ellipse.ts";
 import { alongAxis } from "./analytic.ts";
 import { angleComponents, readableAngle } from "./angles.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
@@ -83,7 +83,7 @@ export function transformPrimitive(
       const ellipse = {
         ...item, center: project(item.center), majorAxis,
         startParameter: reversed && !isFullEllipse(item)
-          ? normalizeEllipseParameter(-item.startParameter - item.sweepParameter) : item.startParameter,
+          ? reflectedEllipseStart(item) : item.startParameter,
       };
       if (reflection) {
         const tolerance = item.ratio * Math.hypot(x, y) * reflectionPrecision;

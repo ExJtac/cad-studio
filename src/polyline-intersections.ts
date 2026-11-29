@@ -1,6 +1,6 @@
 import { type ExactBezierPole } from "./bernstein.ts";
-import { angularDomainRelation, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, ellipseContactMidpoint, ellipseContactPoint,
-  ellipseSupportContacts, type ContactAdmission, type ContactSide, type EllipseContactCell, type EllipseContactSupport,
+import { angularDomainRelation, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, ellipseContactMidpoint, ellipseContactPoint, sameConicContact,
+  type ContactAdmission, type ContactSide, type EllipseContactCell, type EllipseContactSupport,
   type AngularDomain, type ConicContactCell, type ExactCircleSupport } from "./ellipse-contacts.ts";
 import { enclosedDegreeDirections } from "./fixed-trig.ts";
 import type { Ellipse } from "./ellipse.ts";
@@ -23,7 +23,7 @@ type LineSupport = Readonly<{ origin: ExactPoint; direction: Vector }>;
 type TargetSpan = "trim" | "start" | "end";
 type AngularOrder = Readonly<{ ray: Vector; lower: Vector; upper: Vector }>;
 type Cut = Readonly<{
-  parameter: EdgeParameter; point: Point; advance?: number; angleOrder?: AngularOrder;
+  parameter: EdgeParameter; point: Point; advance?: number; angleOrder?: AngularOrder; contact?: EllipseContactCell;
   lineOrder?: Readonly<{ lower: EdgeParameter; upper: EdgeParameter }>;
 }>;
 type LineRoot = Readonly<{ low: bigint; high: bigint; denominator: bigint }>;
@@ -524,18 +524,19 @@ export function rejectCoincidentOverlap(target: Exclude<FiniteBoundary, Line>, b
   if (state === "unresolved") throw new Error(precision);
 }
 
-function ellipseBoundaryCuts(target: PolylineSegment, boundary: Ellipse, span: TargetSpan): readonly Cut[] {
-  if (target.kind === "line") return ellipseLineCuts(target, boundary, span);
-  const support = boundaryContactSupport(target);
+function conicBulgeCuts(target: Bulged, boundary: FiniteBoundary, span: TargetSpan): readonly Cut[] {
+  const support = boundaryContactSupport(boundary);
   const circle = circleSupport(target);
-  const contacts = ellipseSupportContacts(boundary, support, cell => {
-    const finite = ellipseFiniteAdmission(boundary, cell);
+  const major = relativeRay(exactPoint(target.start), circle);
+  const frame = { center: circle.center, major, minor: { x: -major.y, y: major.x }, denominator: circle.denominator };
+  const contacts = conicSupportContacts(frame, support, cell => {
+    const finite = finiteContactAdmission(boundary, cell);
     const inside = circularContactAdmission(target, circle, cell);
     if (finite === "outside" || (span === "trim" ? inside === "outside" : inside === "inside")) return null;
     if (finite === "unresolved" || inside === "unresolved") return;
     const point = ellipseContactPoint(cell);
     if (!point) return;
-    return ellipseBulgeCut(target, circle, cell, span, point);
+    return { ...ellipseBulgeCut(target, circle, cell, span, point), contact: cell };
   });
   if (contacts === "coincident") {
     rejectCoincidentOverlap(target, boundary, span !== "trim");
@@ -544,8 +545,27 @@ function ellipseBoundaryCuts(target: PolylineSegment, boundary: Ellipse, span: T
   return contacts;
 }
 
+export function segmentBoundaryCuts(target: PolylineSegment, boundaries: readonly FiniteBoundary[], span: TargetSpan): readonly Cut[] {
+  if (target.kind !== "arc" || !boundaries.some(boundary => boundary.kind === "ellipse")) {
+    return boundaries.flatMap(boundary => segmentCuts(target, boundary, span));
+  }
+  const cuts = boundaries.flatMap(boundary => conicBulgeCuts(target, boundary, span));
+  cuts.sort((a, b) => span === "trim" ? compareParameters(a.parameter, b.parameter) : compareExtensionCuts(a, b, span));
+  const result: Cut[] = [];
+  for (const cut of cuts) {
+    const prior = result.at(-1);
+    if (prior && sameConicContact(prior.contact!, cut.contact!)) continue;
+    if (prior && (samePoint(prior.point, cut.point) || compareParameters(prior.parameter, cut.parameter) === 0)) {
+      throw new Error(precision);
+    }
+    result.push(cut);
+  }
+  return result;
+}
+
 export function segmentCuts(target: PolylineSegment, boundary: FiniteBoundary, span: TargetSpan): readonly Cut[] {
-  if (boundary.kind === "ellipse") return ellipseBoundaryCuts(target, boundary, span);
+  if (boundary.kind === "ellipse") return target.kind === "line"
+    ? ellipseLineCuts(target, boundary, span) : conicBulgeCuts(target, boundary, span);
   if (target.kind === "line") {
     if (boundary.kind === "line") return lineLineCuts(target, boundary, span);
     const line = lineSupport(target);

@@ -42,9 +42,27 @@ function relativePoint(ellipse: Ellipse, parameter: number, derivative = false):
 const parameterUnit = lattice(1);
 const parameterTurn = lattice(fullTurn);
 
+const normalizedPhase = (phase: bigint) => (phase % parameterTurn + parameterTurn) % parameterTurn;
+
+function parameterFromPhase(phase: bigint): number {
+  const angle = roundLatticeRatio(normalizedPhase(phase), 1n);
+  return angle === fullTurn ? 0 : angle;
+}
+
+function ellipseEndPhase(ellipse: Ellipse): bigint {
+  return lattice(ellipse.startParameter) + lattice(ellipse.sweepParameter);
+}
+
 export function ellipseEndParameter(ellipse: Ellipse): number {
-  const phase = (lattice(ellipse.startParameter) + lattice(ellipse.sweepParameter)) % parameterTurn;
-  return roundLatticeRatio(phase, 1n);
+  return parameterFromPhase(ellipseEndPhase(ellipse));
+}
+
+export function reflectedEllipseStart(ellipse: Ellipse): number {
+  return parameterFromPhase(-ellipseEndPhase(ellipse));
+}
+
+export function ellipseParameterDifference(end: number, start: number): number {
+  return parameterFromPhase(lattice(end) - lattice(start));
 }
 
 function parameterAt(ellipse: Ellipse, fraction: number): number {
@@ -71,7 +89,8 @@ export function ellipsePointAt(ellipse: Ellipse, fraction: number): Point {
 }
 
 export function ellipseParameterFraction(ellipse: Ellipse, parameter: number): number {
-  return normalizeEllipseParameter(parameter - ellipse.startParameter) / ellipse.sweepParameter;
+  const phase = normalizedPhase(lattice(parameter) - lattice(ellipse.startParameter));
+  return roundLatticeRatio(phase * parameterUnit, lattice(ellipse.sweepParameter));
 }
 
 type Axis = "x" | "y";

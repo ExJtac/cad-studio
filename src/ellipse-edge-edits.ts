@@ -1,13 +1,13 @@
 import { exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
-import { commonBernsteinRoot, compareFraction, rationalContactFidelity } from "./bernstein.ts";
+import { rationalContactFidelity } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { ellipseCardinalPhases, ellipseTurn, normalizeEllipsePhase } from "./ellipse-chart.ts";
-import { ellipseContactAngle, ellipseContactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, type EllipseContactCell } from "./ellipse-contacts.ts";
+import { contactLinearSign, ellipseContactAngle, ellipseContactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
 import { ellipseStationPhase, nearestEllipseStation } from "./ellipse-projection.ts";
 import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
-import { quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
-import { samePoint } from "./geometry.ts";
+import { enclosedDegreeDirections, quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
+import { arcEndpoints, samePoint } from "./geometry.ts";
 import { boundaryContactSupport, finiteBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
 
 type Endpoint = "start" | "end";
@@ -55,21 +55,9 @@ function targetContact(
     if (!exact) return;
     if (!rationalContactFidelity({ x: lattice(point.x), y: lattice(point.y), w: 1n }, cell.patch,
       { x: lattice(target.center.x), y: lattice(target.center.y) })) return;
-    return { phase, point, pick: exact, cell };
+    return { phase, point, pick: exact, cell, contact: cell.patch };
   }
   return null;
-}
-
-function sameContact(a: EllipseContactCell, b: EllipseContactCell): boolean {
-  if (a.cardinal !== undefined && b.cardinal !== undefined) return a.cardinal === b.cardinal;
-  if (a.quarter !== b.quarter) return false;
-  const [a0, a1] = a.bounds;
-  const [b0, b1] = b.bounds;
-  if (compareFraction(a0, a1) === 0n && compareFraction(b0, b1) === 0n) return compareFraction(a0, b0) === 0n;
-  const low = compareFraction(a0, b0) >= 0n ? a0 : b0;
-  const high = compareFraction(a1, b1) <= 0n ? a1 : b1;
-  if (compareFraction(a1, b0) <= 0n || compareFraction(b1, a0) <= 0n) return false;
-  return commonBernsteinRoot(a.polynomial, b.polynomial, low, high);
 }
 
 function ellipseCuts(target: Ellipse, inputs: readonly Shape[], mode: "trim" | "extend"): readonly EllipseCut[] {
@@ -88,7 +76,7 @@ function ellipseCuts(target: Ellipse, inputs: readonly Shape[], mode: "trim" | "
   for (const cut of cuts) {
     const prior = unique.at(-1);
     if (prior && (prior.phase === cut.phase || samePoint(prior.point, cut.point))) {
-      if (!sameContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+      if (!sameConicContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
       continue;
     }
     unique.push(cut);
@@ -147,15 +135,32 @@ export function extendEllipse(target: Ellipse, inputs: readonly Shape[], endpoin
 }
 
 
+export type CircularEllipseCut = Readonly<{ progress: number; angle: number; cell: EllipseContactCell }>;
+
+export function validateCircularEllipseContacts(
+  arc: Extract<Shape, { kind: "arc" }>, first?: CircularEllipseCut, last?: CircularEllipseCut,
+): void {
+  const endpoints = arcEndpoints(arc);
+  const center = { x: lattice(arc.center.x), y: lattice(arc.center.y) };
+  if (samePoint(...endpoints)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+  for (const [i, cut] of [first, last].entries()) {
+    if (!cut) continue;
+    const point = endpoints[i];
+    if (!rationalContactFidelity({ x: lattice(point.x), y: lattice(point.y), w: 1n }, cut.cell.patch, center)) {
+      throw new GeometryDomainError(ellipseIntersectionPrecision);
+    }
+  }
+}
+
 export function circularEllipseCuts(
   target: Extract<Shape, { kind: "arc" | "circle" }>, inputs: readonly Shape[], mode: "trim" | "extend",
-): readonly number[] {
+): readonly CircularEllipseCut[] {
   const support: Ellipse = { kind: "ellipse", center: target.center, majorAxis: { x: target.radius, y: 0 },
     ratio: 1, startParameter: 0, sweepParameter: fullTurn };
   const turn = lattice(360);
   const start = target.kind === "arc" ? lattice(target.startAngle) : 0n;
   const sweep = target.kind === "arc" ? lattice(target.sweepAngle) : turn;
-  const cuts: { position: bigint; cell: EllipseContactCell }[] = [];
+  const cuts: { position: bigint; angle: number; cell: EllipseContactCell }[] = [];
   for (const boundary of finiteBoundaries(inputs)) {
     const contacts = ellipseSupportContacts(support, boundaryContactSupport(boundary), cell => {
       const inside = finiteContactAdmission(boundary, cell);
@@ -171,11 +176,19 @@ export function circularEllipseCuts(
       const position = (lowPhase - start + turn) % turn;
       const onEndpoint = position === 0n || position === sweep;
       if (target.kind === "arc" && onEndpoint) {
-        if (cell.cardinal === undefined) throw new GeometryDomainError(ellipseIntersectionPrecision);
+        const { cos, sin } = enclosedDegreeDirections(lowPhase, unit);
+        if (cos[0] !== cos[1] || sin[0] !== sin[1]) throw new GeometryDomainError(ellipseIntersectionPrecision);
+        const cx = lattice(target.center.x);
+        const cy = lattice(target.center.y);
+        const sign = contactLinearSign(cell, p => cos[0] * (p.y - cy * p.w) - sin[0] * (p.x - cx * p.w));
+        if (sign !== 0) throw new GeometryDomainError(ellipseIntersectionPrecision);
         return null;
       }
       if (target.kind === "arc" && (mode === "trim" ? position >= sweep : position <= sweep)) return null;
-      return { position, cell };
+      // Require a small enough contact enclosure to verify the emitted
+      // native ARC endpoints after the retained interval is chosen.
+      if (!ellipseContactPoint(cell)) return;
+      return { position, angle: roundLatticeRatio(lowPhase, 1n), cell };
     });
     if (contacts === "coincident") {
       const arc = target.kind === "arc" ? target : { ...target, kind: "arc" as const, startAngle: 0, sweepAngle: 360 };
@@ -187,9 +200,9 @@ export function circularEllipseCuts(
     const prior = cuts[i - 1];
     const progress = roundLatticeRatio(cut.position, 1n);
     if (prior && progress === roundLatticeRatio(prior.position, 1n)) {
-      if (!sameContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+      if (!sameConicContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
       return [];
     }
-    return [progress];
+    return [{ progress, angle: cut.angle, cell: cut.cell }];
   });
 }

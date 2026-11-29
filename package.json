@@ -13,7 +13,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.ts src/polyline-conversion.test.ts src/polyline-conversion.acceptance.test.ts src/polyline-width.test.ts src/polyline-width.acceptance.test.ts src/spline.test.ts src/spline.acceptance.test.ts src/spline-edit.acceptance.test.ts src/spline-fit-edit.acceptance.test.ts src/spline-form.acceptance.test.ts src/spline-break.acceptance.test.ts src/spline-join.acceptance.test.ts src/ellipse-break.acceptance.test.ts acceptance/polyline-radius-angle.pending.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts src/polyline-conversion.test.ts src/polyline-conversion.acceptance.test.ts src/polyline-width.test.ts src/polyline-width.acceptance.test.ts src/spline.test.ts src/spline.acceptance.test.ts src/spline-edit.acceptance.test.ts src/spline-fit-edit.acceptance.test.ts src/spline-form.acceptance.test.ts src/spline-break.acceptance.test.ts src/spline-join.acceptance.test.ts src/ellipse-break.acceptance.test.ts src/ellipse-trim-extend.acceptance.test.ts acceptance/polyline-radius-angle.pending.ts",
     "test:exchange": "node --experimental-strip-types --test src/polyline-width.exchange.test.ts",
     "test:spline-exchange": "node --experimental-strip-types --test src/spline.exchange.test.ts",
     "desktop": "electron .",

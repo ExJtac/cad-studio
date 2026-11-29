@@ -3,7 +3,7 @@ import { createFitSpline } from "./spline-fit.ts";
 import { drawingUnitCodes as units, indexedLayerColors as palette, usesDxfTextCodes } from "./exchange-facts.ts";
 import { signedBasis } from "./orientation.ts";
 import { propagateBlockOmissions } from "./block-graph.ts";
-import { ellipseEndParameter, fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
+import { ellipseEndParameter, ellipseParameterDifference, fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
 import { blockNameKey } from "./blocks.ts";
 import { createDocument, validateDocument, type BlockDefinition, type BlockInstance, type CadDocument, type Entity, type Layer, type Point, type PrimitiveEntity, type Shape, type Unit } from "./cad.ts";
 
@@ -139,7 +139,7 @@ function readEllipse(groups: Pair[]): Ellipse {
   }
   return { kind: "ellipse", center: coordinate(groups, 10, 20), majorAxis: coordinate(groups, 11, 21),
     ratio: value(text(groups, 40), 40), startParameter: delta === fullTurn ? 0 : normalizeEllipseParameter(start),
-    sweepParameter: delta === fullTurn ? fullTurn : normalizeEllipseParameter(delta) };
+    sweepParameter: delta === fullTurn ? fullTurn : ellipseParameterDifference(end, start) };
 }
 
 function splinePoints(groups: readonly Pair[], xCode: number): Point[] {
