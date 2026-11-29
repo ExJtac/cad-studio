@@ -3116,5 +3116,35 @@
     },
     "commit": "defa4f8999c150c512f75ab9f6f4c433a4e157bc",
     "temporaryCleanup": "Removed only task-created M54 external workspace after public main checkpoint and validating39 evidence digests plus exact ASAR. All owned runtimes ended.20 historical fixtures and reproducible verifiers retained; pre-existing checkout outputs preserved."
+  },
+  "m55": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source and numerical",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m55-acceptance.log",
+        "details": "721 combined tests passed; 12/12 independent mixed spline/ellipse Join controls. Root independent numerical oracle 23/23 and six spline regression verifiers passed."
+      },
+      {
+        "area": "browser and native IPC",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m55-chrome-final.log",
+        "details": "Chrome/Firefox actual source and group Join, width loss, ellipse gap/Close and Undo; macOS native19 packaged IPC save/reopen passed with OS dialog stubbed. ASAR 125402cfacab107386ba14491e06dfa89464b43adca26f157eb3bfc91c56541c; 401 payload files plus manifest parity."
+      },
+      {
+        "area": "exchange and plots",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m55-ezdxf.log",
+        "details": "Independent ezdxf checked joined rational spline/line and extended ELLIPSE; bounded SVG/PDF ink and void samples passed."
+      }
+    ],
+    "verificationNotes": [
+      "Preliminary Firefox selection missed after a fractional filled-outline perimeter pick; a bounded interior hit with selected-state assertion passed. This does not establish the cause of older gesture observations.",
+      "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
+      "Full 288-chain Join-width regression timed out at 60 seconds without a geometry failure; bounded 3-chain/18-check subset passed.",
+      "External evidence remains until coordinator records digests and cleans task-owned workspace."
+    ],
+    "unverified": [
+      "Linux, Windows and current WebKit.",
+      "Full proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }

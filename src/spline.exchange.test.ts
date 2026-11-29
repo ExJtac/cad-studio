@@ -69,3 +69,10 @@ test('spline Break exports retained rational pieces in original parameter domain
  h.breakEntity('source',splinePoint(shape,.25),splinePoint(shape,.75),()=> 'piece');
  writeFileSync(join(dir,'m54-break.dxf'),writeDxf(h.document).source);
 });
+test('mixed spline and ellipse source Join export editable native DXF geometry',()=>{
+ const h=new History();const q=createControlSpline([p(1,0),p(1,1),p(0,1)],2,{weights:[1,Math.SQRT1_2,1]});
+ h.execute({type:'add-many',entities:[{...q,id:'s',layerId:'0'},{kind:'line',id:'line',layerId:'0',start:p(0,1),end:p(-1,1)},
+  {kind:'ellipse',id:'ellipse',layerId:'0',center:p(20,0),majorAxis:p(4,0),ratio:.5,startParameter:0,sweepParameter:Math.PI/2},
+  {kind:'ellipse',id:'other',layerId:'0',center:p(20,0),majorAxis:p(-4,0),ratio:.5,startParameter:0,sweepParameter:Math.PI/2}]});
+ h.joinEntities('s',['line']);h.joinEntities('ellipse',['other']);writeFileSync(join(dir,'m55-joined.dxf'),writeDxf(h.document).source);
+});

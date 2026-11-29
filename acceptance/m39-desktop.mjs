@@ -32,7 +32,12 @@ try {
   const m52 = process.env.CAD_M52 === '1';
   const m53 = process.env.CAD_M53 === '1';
   const m54 = process.env.CAD_M54 === '1';
-  if (m54) {
+  const m55 = process.env.CAD_M55 === '1';
+  if (m55) {
+    await command('spline cv 2 1,0 1,1 0,1 weights 1 0.7071067811865476 1');
+    await command('line 0,1 -1,1');await command('join entity-1 entity-2');
+    await command('ellipticalarc 20,0 24,0 2 0 90');await command('join entity-3 close');
+  } else if (m54) {
     await command('spline cv 2 1,0 1,1 0,1 weights 1 0.7071067811865476 1');
     await command('break entity-1 0.9238795325112867,0.3826834323650898 0.3826834323650898,0.9238795325112867');
     await command('spline fit uniform 20,0 30,0');
@@ -94,9 +99,9 @@ try {
     await command('arc continue @5,5');
     await command('polyline mixed 30,0 arc center-chord @-10,0 -14.142135623730951 cw');
   }
-  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54) && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
+  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54 || m55) && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
   const target = resolve(process.env.CAD_SAVE_PATH || 'verification/m39-desktop-save.cadstudio');
-  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54) && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
+  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54 || m55) && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
   await app.evaluate(({ dialog }, target) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: target });
   }, target);
@@ -106,8 +111,10 @@ try {
   const expectedVersionText = process.env.CAD_EXPECT_NATIVE_VERSION ?? '19';
   if (!/^[1-9]\d*$/.test(expectedVersionText) || !Number.isSafeInteger(Number(expectedVersionText))) throw new Error('CAD_EXPECT_NATIVE_VERSION must be a positive safe integer.');
   assert.equal(saved.version, Number(expectedVersionText));
-  const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,(m49 || m50 || m51 || m53 || m54) ? 0 : (m41 || m42 || m44 || m46 || m48 || m52) ? 1 : 2);
-  if (m54) {
+  const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,(m49 || m50 || m51 || m53 || m54 || m55) ? 0 : (m41 || m42 || m44 || m46 || m48 || m52) ? 1 : 2);
+  if (m55) {
+    const spline=saved.entities.find(e=>e.id==='entity-1'),ellipse=saved.entities.find(e=>e.id==='entity-3');assert.equal(spline.kind,'spline');assert.equal(spline.degree,2);assert.equal(ellipse.kind,'ellipse');assert.ok(Math.abs(ellipse.sweepParameter-2*Math.PI)<1e-10);
+  } else if (m54) {
     const splines=saved.entities.filter(e=>e.kind==='spline');assert.equal(splines.length,4);assert.ok(splines.every(e=>e.fit===undefined));assert.equal(splines[0].id,'entity-1');assert.equal(splines[0].degree,2);assert.ok(splines[0].knots.length>0);
   } else if (m53) {
     const splines=saved.entities.filter(e=>e.kind==='spline');assert.equal(splines.length,1);assert.equal(splines[0].form,'open');assert.equal(splines[0].degree,3);assert.equal(splines[0].knots.at(-1),2.5);assert.equal(splines[0].fit,undefined);
@@ -161,7 +168,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   assert.deepEqual(JSON.parse(await readFile(target, 'utf8')), saved);
-  console.log(`PASS packaged ${m54 ? 'rational and fit spline Break' : m53 ? 'raw control spline form edit' : m52 ? 'converted rational spline' : m51 ? 'kinked periodic fit spline' : m50 ? 'refined and elevated spline' : m49 ? 'rational and fit spline' : m48 ? 'Through erase/current-layer Offset' : m47 ? 'multi-mode width Offset' : m46 ? 'width-preserving Extend' : m45 ? 'width-preserving Trim' : m44 ? 'width-preserving Join' : m43 ? 'width-preserving Break' : m42 ? 'curved taper' : m41 ? 'tapered widths' : m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, native IPC save/reopen (OS save dialog stubbed)`);
+  console.log(`PASS packaged ${m55 ? 'mixed spline Join and ellipse Close' : m54 ? 'rational and fit spline Break' : m53 ? 'raw control spline form edit' : m52 ? 'converted rational spline' : m51 ? 'kinked periodic fit spline' : m50 ? 'refined and elevated spline' : m49 ? 'rational and fit spline' : m48 ? 'Through erase/current-layer Offset' : m47 ? 'multi-mode width Offset' : m46 ? 'width-preserving Extend' : m45 ? 'width-preserving Trim' : m44 ? 'width-preserving Join' : m43 ? 'width-preserving Break' : m42 ? 'curved taper' : m41 ? 'tapered widths' : m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, native IPC save/reopen (OS save dialog stubbed)`);
 } finally {
   await app.close();
 }

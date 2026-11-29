@@ -106,6 +106,16 @@ if '--check' in sys.argv:
                 a=mapped(original,start+(end-start)*fraction);b=mapped(piece,fraction)
                 assert (a-b).magnitude<1e-9,(fraction,a,b)
         print('PASS original-domain rational Break pieces via ezdxf')
+    if '--m55' in sys.argv:
+        spline,ellipse=list(ezdxf.readfile(out / 'm55-joined.dxf').modelspace())
+        assert spline.dxftype()=='SPLINE' and ellipse.dxftype()=='ELLIPSE'
+        curve=spline.construction_tool(); knots=list(curve.knots()); degree=spline.dxf.degree
+        a,b=knots[degree],knots[-degree-1]
+        q=curve.point(a+(b-a)*.25);r=curve.point(a+(b-a)*.75)
+        assert math.hypot(q.x-math.sqrt(.5),q.y-math.sqrt(.5))<1e-9
+        assert math.hypot(r.x+.5,r.y-1)<1e-9
+        assert abs(ellipse.dxf.start_param)<1e-12 and abs(ellipse.dxf.end_param-1.5*math.pi)<1e-12
+        print('PASS joined rational/line spline and extended ellipse via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')
