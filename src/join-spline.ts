@@ -1,11 +1,12 @@
 import { coordinateStep, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { angleComponents } from "./angles.ts";
+import { sameExactBezierPoint } from "./bernstein.ts";
 import type { Entity, Point } from "./cad.ts";
 import { ellipsePointAt, ellipseRelativePointAt, type Ellipse } from "./ellipse.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
 import { polylineArcPoint, polylineSegments, standaloneArcBulge, type CurvedPolylineSegment, type Polyline } from "./polyline.ts";
 import { hasSplineFitData, planSplineEdit } from "./spline-edit.ts";
-import { createControlSpline, exactSplineBezierPatch, sameExactBezierPoint, splineAffineFrame, splineDomain,
+import { createControlSpline, exactSplineBezierPatch, splineAffineFrame, splineDomain,
   splineSpans, splineSubcurve, type Spline } from "./spline.ts";
 
 export type SplineJoinMember = Readonly<{

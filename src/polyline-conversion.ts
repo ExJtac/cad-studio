@@ -1,10 +1,10 @@
-import { bernsteinRow } from "./bernstein.ts";
+import { bernsteinRow, sameExactBezierPoint, splitExactBezier, type ExactBezierPole } from "./bernstein.ts";
 import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 import { arcEndpoints, samePoint } from "./geometry.ts";
 import { bulgeThroughArms } from "./polyline-draft.ts";
 import { polylineArcFromBulge, standaloneArcBulge, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
-import { exactSplineBezierPatch, sameExactBezierPoint, splineSpans, splitExactBezier, type ExactBezierPole, type Spline } from "./spline.ts";
+import { exactSplineBezierPatch, splineSpans, type Spline } from "./spline.ts";
 
 export type PolylineConversionSource = Extract<Shape, { kind: "spline" | "line" | "arc" }>;
 export type PolylineConversionOptions = Readonly<{ mode?: "line" | "arc"; precision?: number; tolerance?: number }>;

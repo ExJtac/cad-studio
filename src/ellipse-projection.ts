@@ -1,10 +1,9 @@
-import { bernsteinProduct, bernsteinVariations, compareFraction, distanceBounds, integerGcd,
-  rationalCutFidelity, splitBernstein, squarefreeBernstein, type DistanceBounds, type Fraction } from "./bernstein.ts";
+import { bernsteinProduct, bernsteinVariations, commonBernsteinRoot, compareFraction, distanceBounds, integerGcd,
+  rationalCutFidelity, splitBernstein, splitExactBezier, squarefreeBernstein, type ExactBezierPole, type DistanceBounds, type Fraction } from "./bernstein.ts";
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { enclosedQuarterAngle, enclosedSinCos, negateFixed, scaledRatioBounds, trigScale, type Fixed } from "./fixed-trig.ts";
-import { splitExactBezier, type ExactBezierPole } from "./spline.ts";
 
 type Vector = Readonly<{ x: bigint; y: bigint }>;
 type Patch = readonly ExactBezierPole[];
@@ -29,6 +28,8 @@ const cardinals = [0, Math.PI / 2, Math.PI, 1.5 * Math.PI, fullTurn].map(lattice
 const zero = { n: 0n, d: 1n };
 const one = { n: 1n, d: 1n };
 const ambiguous = "Break has multiple equally near elliptical stations. Pick nearer the intended branch.";
+const uncertain = "The nearest elliptical station is ambiguous at available precision. Pick nearer the intended branch.";
+const resource = "Break could not certify the nearest elliptical station within its search budget. Pick nearer the intended branch.";
 const precision = "Break cannot retain a faithful elliptical station at available precision. Choose a distinguishable cut or move the ellipse nearer the origin.";
 const limit = 1152;
 const workLimit = 8192;
@@ -127,23 +128,31 @@ export function ellipseStationPhase(station: EllipseStation): bigint {
   return witnesses.get(station)!.phase;
 }
 
-export function identicalEllipseStations(a: EllipseStation, b: EllipseStation): boolean {
-  if (a === b) return true;
-  const first = witnesses.get(a)!;
-  const second = witnesses.get(b)!;
-  if (first.phase !== second.phase) return false;
-  if (a.location !== "interior" || b.location !== "interior") return a.location === b.location;
-  if (first.angular[0] === first.angular[1] && second.angular[0] === second.angular[1]) return first.angular[0] === second.angular[0];
+export function compareCoincidentEllipseStations(a: EllipseStation, b: EllipseStation): "same" | "distinct" | "unknown" {
+  if (a === b) return "same";
+  const first = witnesses.get(a);
+  const second = witnesses.get(b);
+  if (!first || !second) return "unknown";
+  if (first.angular[1] < second.angular[0] || second.angular[1] < first.angular[0]) return "distinct";
+  if (a.location !== "interior" || b.location !== "interior") {
+    return a.location === b.location ? "same" : "distinct";
+  }
+  if (first.angular[0] === first.angular[1] && second.angular[0] === second.angular[1]) return "same";
   const p = first.chart;
   const q = second.chart;
   const left = first.bracket;
   const right = second.bracket;
-  if (!p || !q || !left || !right || p.quarter !== q.quarter || p.lap !== q.lap) return false;
-  if (compareFraction(left[0], left[1]) === 0n && compareFraction(right[0], right[1]) === 0n) {
-    return compareFraction(left[0], right[0]) === 0n;
-  }
-  return compareFraction(left[1], right[0]) > 0n && compareFraction(right[1], left[0]) > 0n &&
-    p.polynomial.length === q.polynomial.length && p.polynomial.every((value, i) => value === q.polynomial[i]);
+  if (!p || !q || !left || !right || p.quarter !== q.quarter || p.lap !== q.lap) return "unknown";
+  const ab = compareFraction(left[1], right[0]);
+  const ba = compareFraction(right[1], left[0]);
+  if (ab < 0n || ba < 0n) return "distinct";
+  if (compareFraction(left[0], left[1]) === 0n && compareFraction(right[0], right[1]) === 0n) return "same";
+  const lower = compareFraction(left[0], right[0]) >= 0n ? left[0] : right[0];
+  const upper = compareFraction(left[1], right[1]) <= 0n ? left[1] : right[1];
+  // A shared endpoint of open isolation brackets cannot identify their
+  // interior roots. A singleton strictly inside the other bracket can.
+  if (ab > 0n && ba > 0n && commonBernsteinRoot(p.polynomial, q.polynomial, lower, upper)) return "same";
+  return "unknown";
 }
 
 function station(ellipse: Ellipse, candidate: Candidate, x: bigint, y: bigint): EllipseStation | undefined {
@@ -237,13 +246,13 @@ function findNearest(ellipse: Ellipse, pick: Point): EllipseStation {
       if (candidates[0].kind === "point") throw new GeometryDomainError(precision);
     }
     if (candidates.every(candidate => candidate.kind === "point")) {
-      throw new GeometryDomainError(candidates.every(candidate => candidate.inside) ? ambiguous : precision);
+      const exactTies = candidates.every(candidate => candidate.inside && compareFraction(candidate.lower, candidate.upper) === 0n);
+      throw new GeometryDomainError(exactTies ? ambiguous : candidates.every(candidate => candidate.inside) ? uncertain : precision);
     }
     candidates = candidates.flatMap(candidate => {
       if (candidate.kind === "point") return [candidate];
-      if (++work > workLimit || candidate.depth >= limit) {
-        throw new GeometryDomainError(candidates.length > 1 && candidates.every(item => item.inside) ? ambiguous : precision);
-      }
+      if (++work > workLimit) throw new GeometryDomainError(resource);
+      if (candidate.depth >= limit) throw new GeometryDomainError(candidates.length > 1 ? uncertain : precision);
       const [left, right] = splitExactBezier(candidate.patch);
       const [lp, rp] = splitBernstein(candidate.polynomial, (a, b) => a + b, (value, bits) => value << bits);
       const depth = candidate.depth + 1;

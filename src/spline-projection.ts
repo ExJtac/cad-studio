@@ -1,7 +1,7 @@
-import { bernsteinProduct, bernsteinVariations, componentBounds, compareFraction as compare, distanceBounds, exactDistance, rationalCutFidelity, integerGcd, splitBernstein, squarefreeBernstein, type DistanceBounds as Bounds, type Fraction } from "./bernstein.ts";
+import { bernsteinProduct, bernsteinVariations, componentBounds, compareFraction as compare, distanceBounds, exactDistance, rationalCutFidelity, integerGcd, sameExactBezierPoint, splitBernstein, splitExactBezier, squarefreeBernstein, type ExactBezierPole, type DistanceBounds as Bounds, type Fraction } from "./bernstein.ts";
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
-import { exactSplineBezierPatch, sameExactBezierPoint, splineSpans, splitExactBezier, type ExactBezierPole, type Spline, type SplineSpan } from "./spline.ts";
+import { exactSplineBezierPatch, splineSpans, type Spline, type SplineSpan } from "./spline.ts";
 
 export type SplineStation = Readonly<{
   parameter: number;

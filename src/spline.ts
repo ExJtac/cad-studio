@@ -1,4 +1,4 @@
-import { integerGcd, splitBernstein } from "./bernstein.ts";
+import { integerGcd, sameExactBezierPoint, type ExactBezierPole } from "./bernstein.ts";
 import { GeometryDomainError, coordinateStep, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 
@@ -295,17 +295,6 @@ function spanControl(spline: Spline, index: number, first: bigint, last: bigint,
 /** Homogeneous coordinates expressed on the exact binary64 lattice.
  * All controls in a patch share a common homogeneous denominator.
  */
-export type ExactBezierPole = Readonly<{ x: bigint; y: bigint; w: bigint }>;
-export function sameExactBezierPoint(a: ExactBezierPole, b: ExactBezierPole): boolean {
-  return a.x * b.w === b.x * a.w && a.y * b.w === b.y * a.w;
-}
-
-export function splitExactBezier(patch: readonly ExactBezierPole[]): readonly [readonly ExactBezierPole[], readonly ExactBezierPole[]] {
-  return splitBernstein(patch,
-    (a, b) => ({ x: a.x + b.x, y: a.y + b.y, w: a.w + b.w }),
-    ({ x, y, w }, bits) => ({ x: x << bits, y: y << bits, w: w << bits }));
-}
-
 type RationalBezierPole = ExactBezierPole & Readonly<{ d: bigint }>;
 
 function exactPole(pole: RationalBezierPole): RationalBezierPole {

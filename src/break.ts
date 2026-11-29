@@ -5,11 +5,11 @@ import type { Point, Shape } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { compareCoincidentSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
-import { exactSplineBezierPatch, sameExactBezierPoint, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
+import { exactSplineBezierPatch, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
 import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
-import { rationalCutFidelity } from "./bernstein.ts";
+import { rationalCutFidelity, sameExactBezierPoint } from "./bernstein.ts";
 import { ellipsePointAt, fullTurn, isFullEllipse, validateEllipse, type Ellipse } from "./ellipse.ts";
-import { ellipseStationPhase, identicalEllipseStations, nearestEllipseStation, type EllipseStation } from "./ellipse-projection.ts";
+import { compareCoincidentEllipseStations, ellipseStationPhase, nearestEllipseStation, type EllipseStation } from "./ellipse-projection.ts";
 import { polylineSegments } from "./polyline.ts";
 
 const curvePrecision = Math.sqrt(Number.EPSILON);
@@ -161,7 +161,7 @@ export function breakEllipseGeometry(ellipse: Ellipse, first: Point, second?: Po
   const start = boundary(0);
   const end = boundary(1);
   const same = x.phase === y.phase;
-  if (same && !identicalEllipseStations(a, b) || !same && samePoint(x.point, y.point)) {
+  if ((same && compareCoincidentEllipseStations(a, b) !== "same") || (!same && samePoint(x.point, y.point))) {
     throw new GeometryDomainError("The projected elliptical cuts cannot be distinguished at available parameter precision. Choose more widely spaced cuts.");
   }
   if (closed && same) throw new Error("Choose two different projected points to break a closed path.");

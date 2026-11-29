@@ -82,6 +82,37 @@ function powerRemainder(numerator: bigint[], denominator: bigint[]): bigint[] {
   return remainder;
 }
 
+function powerToBernstein(polynomial: readonly bigint[]): readonly bigint[] {
+  const degree = polynomial.length - 1;
+  const row = bernsteinRow(degree);
+  const common = row.reduce((lcm, value) => lcm / integerGcd(lcm, value) * value, 1n);
+  return row.map((_, k) => bernsteinRow(k).reduce((sum, coefficient, i) =>
+    sum + coefficient * polynomial[i] * (common / row[i]), 0n));
+}
+
+function powerValue(polynomial: readonly bigint[], { n, d }: Fraction): bigint {
+  let value = polynomial.at(-1)!;
+  let scale = d;
+  for (let i = polynomial.length - 2; i >= 0; i--) {
+    value = value * n + scale * polynomial[i];
+    scale *= d;
+  }
+  return value;
+}
+
+/** Caller has isolated one open root of each polynomial in the requested interval. */
+export function commonBernsteinRoot(a: readonly bigint[], b: readonly bigint[], lower: Fraction, upper: Fraction): boolean {
+  let p = primitivePower([...powerCoefficients(a)]);
+  let q = primitivePower([...powerCoefficients(b)]);
+  while (q.length > 1) [p, q] = [q, powerRemainder(p, q)];
+  if (q.length || p.length <= 1) return false;
+  if (compareFraction(lower, upper) === 0n) return powerValue(p, lower) === 0n;
+  const distinctRoots = powerCoefficients(squarefreeBernstein(powerToBernstein(p)));
+  const lo = powerValue(distinctRoots, lower);
+  const hi = powerValue(distinctRoots, upper);
+  return lo * hi < 0n;
+}
+
 export function squarefreeBernstein(values: readonly bigint[]): readonly bigint[] {
   const polynomial = primitivePower([...powerCoefficients(values)]);
   let a = polynomial;
@@ -100,17 +131,24 @@ export function squarefreeBernstein(values: readonly bigint[]): readonly bigint[
     remainder = remainder.map((value, i) => value * lead - last * (a[i - shift] ?? 0n));
     while (remainder.length && remainder.at(-1) === 0n) remainder.pop();
   }
-  const degree = quotient.length - 1;
-  const row = bernsteinRow(degree);
-  const common = row.reduce((lcm, value) => lcm / integerGcd(lcm, value) * value, 1n);
-  return row.map((_, k) => bernsteinRow(k).reduce((sum, coefficient, i) =>
-    sum + coefficient * quotient[i] * (common / row[i]), 0n));
+  return powerToBernstein(quotient);
 }
 
 
 export type Fraction = Readonly<{ n: bigint; d: bigint }>;
 export type DistanceBounds = Readonly<{ lower: Fraction; upper: Fraction }>;
-type ExactBezierPole = Readonly<{ x: bigint; y: bigint; w: bigint }>;
+export type ExactBezierPole = Readonly<{ x: bigint; y: bigint; w: bigint }>;
+
+export function sameExactBezierPoint(a: ExactBezierPole, b: ExactBezierPole): boolean {
+  return a.x * b.w === b.x * a.w && a.y * b.w === b.y * a.w;
+}
+
+export function splitExactBezier(patch: readonly ExactBezierPole[]): readonly [readonly ExactBezierPole[], readonly ExactBezierPole[]] {
+  return splitBernstein(patch,
+    (a, b) => ({ x: a.x + b.x, y: a.y + b.y, w: a.w + b.w }),
+    ({ x, y, w }, bits) => ({ x: x << bits, y: y << bits, w: w << bits }));
+}
+
 type Patch = readonly ExactBezierPole[];
 export const compareFraction = (a: Fraction, b: Fraction): bigint => a.n * b.d - b.n * a.d;
 const square = (f: Fraction): Fraction => ({ n: f.n * f.n, d: f.d * f.d });
@@ -162,7 +200,9 @@ export function rationalCutFidelity(realized: ExactBezierPole, witness: Patch, x
     // displacement, never a full-span length or the other coordinate's ULP.
     const cell = { n: 4n * lattice(coordinateStep(roundLatticeRatio(value.n, value.d))), d: 1n };
     const allowed = fractionSum(cell, { n: local.n, d: local.d << 26n });
-    return bounds.every(bound =>
-      (compareFraction(bound, value) < 0n ? -compareFraction(bound, value) : compareFraction(bound, value)) * allowed.d <= allowed.n * bound.d * value.d);
+    return bounds.every(bound => {
+      const delta = compareFraction(bound, value);
+      return (delta < 0n ? -delta : delta) * allowed.d <= allowed.n * bound.d * value.d;
+    });
   });
 }
