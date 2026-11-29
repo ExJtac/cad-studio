@@ -3546,8 +3546,7 @@
     },
     "limitations": [
       "Full ellipse CCW removal and open single-point split are declared CAD Studio policies, not claims of complete proprietary parity.",
-      "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved.",
-      "Evidence remains in the task-created external workspace pending coordinator checkpoint and cleanup."
+      "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved."
     ],
     "status": "targeted-verification-passed",
     "independentNumerics": {
@@ -3934,14 +3933,16 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
-    "temporaryEvidenceStatus": "External task-owned artifacts retained pending public-main verification and cleanup.",
+    "temporaryEvidenceStatus": "Removed only task-created M56 external workspace after public main checkpoint and validating30 evidence digests plus exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved.",
     "evidenceInterpretation": [
       "Initial36-case baseline failed all36 because elliptical Break was unsupported. Final40-case original-space oracle passes after implementation/review.",
       "Initial expanded39-case harness filtered tiny positive retained intervals using an arbitrary1e-25 threshold; corrected oracle now checks all positive intervals and local y precision. This was an oracle defect, not a producer failure.",
       "Different normal-ray picks sharing exact non-dyadic station required common-polynomial-root proof before source freeze; final controls distinguish genuine aliases from same-station splits.",
       "Initial combined729/730 had an obsolete unsupported-Break expectation; migrated assertion preserves unsupported Trim/Offset/full-source Join and Explode controls; final730/730 passes.",
       "Initial package manifest raw-byte check was replaced by comparison against official packager sanitation. Final402 matches comprise397 renderer,2 desktop and3 named documents; manifest verified separately.",
-      "Root reviewed rasterized retained elliptical arcs and gap; bounded254dpi probes and original-space DXF/locus checks provide quantitative evidence."
-    ]
+      "Root reviewed rasterized retained elliptical arcs and gap; bounded254dpi probes and original-space DXF/locus checks provide quantitative evidence.",
+      "External logs/builds/generated outputs removed after verified publication; committed verifiers,30 evidence digests and fixture/package hashes retain the reproducible checkpoint."
+    ],
+    "publicCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c"
   }
 }
