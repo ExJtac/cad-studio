@@ -187,6 +187,9 @@ test("inserting before a closed fit seam preserves it while deleting it clears i
   assert.match(splineEditNotice(inserted, removed)!, /closure tangent was cleared/);
   const opened = planSplineEdit(source, { kind: "open-fit" }).spline;
   assert.match(splineEditNotice(source, opened)!, /closure tangent was cleared.*Kink markers/);
+  const closed = createFitSpline({ points, parameterization: "uniform", tolerance: 0, startTangent: seamTangent }, "closed");
+  assert.match(splineEditNotice(closed, planSplineEdit(closed, { kind: "open-fit" }).spline)!, /Endpoint tangents were cleared/);
+
 
 });
 

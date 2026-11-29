@@ -120,7 +120,8 @@ export function splineEditNotice(before: Spline, after: Spline): string | undefi
   if (!before.fit && after.fit) notes.push("Converted to a cubic fit with zero tolerance. The shape may have changed.");
   if ((before.fit && !after.fit) || (hasSplineFitData(before) && !hasSplineFitData(after))) notes.push("Fit data was removed.");
   if (before.fit && after.fit) {
-    if (before.form === "open" && after.form !== "open" && (before.fit.startTangent || before.fit.endTangent)) {
+    if (before.form !== after.form && ((before.fit.startTangent && !after.fit.startTangent) ||
+        (before.fit.endTangent && !after.fit.endTangent))) {
       notes.push("Endpoint tangents were cleared.");
     }
     if (before.fit.seamTangent && !after.fit.seamTangent && (before.form !== after.form ||
