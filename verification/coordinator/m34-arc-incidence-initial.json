@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Decimal120 reconstruction of actual native arc definitions.\nChecks endpoints, midpoint, source-ray incidence, requested chord and three-point circle incidence.\nAngles are interpreted from stored binary64 degrees; trig uses a Decimal Taylor series.\n",
+  "passed": {
+    "constructions": 2960,
+    "endpointAndMidpointChecks": 8880,
+    "threePointIncidences": 5040,
+    "rayChecks": 560,
+    "chordChecks": 320
+  },
+  "failed": 0,
+  "failures": [],
+  "maxNormalizedErrors": {
+    "point": "1.01967441749632988575395015311016709991011558768260033653759890836060283663887293006044450771323255689976694724428078338E-8",
+    "incidence": "1.77635683940025722609228052993071908448462274464266585619827419899907885386297621862590152385757777604989298253256211733E-16",
+    "ray": "1.44997356541140172989881417686744889130240285721696837949361900751813645034344398109896187968358658989190612650858260284E-14",
+    "chord": "7.14192820099422834481053636058407567230823726311848240633784320918196779616778865267830040287512226924502E-16"
+  },
+  "input": "verification/coordinator/m34-arc-actuals-initial.log",
+  "inputSha256": "3897b7267fcb44dc410a59c24664ef19d99c9886eec4bc3fbd3a6e661eb27987"
+}

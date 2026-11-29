@@ -87,6 +87,19 @@ export function floorSquareRoot(value: bigint): bigint {
   }
 }
 
+// Round sqrt(numerator / denominator) in lattice units directly, without
+// rounding the squared length first. Shallow constructions can make one ulp matter.
+export function roundedLatticeLength(numerator: bigint, denominator: bigint): number {
+  const root = floorSquareRoot(numerator / denominator);
+  const step = 1n << BigInt(Math.max(0, root.toString(2).length - 53));
+  const lower = root / step;
+  const midpoint = (2n * lower + 1n) * step;
+  const comparison = 4n * numerator - denominator * midpoint * midpoint;
+  const roundUp = comparison > 0n || (comparison === 0n && lower % 2n !== 0n);
+  const radius = roundLatticeRatio((lower + BigInt(roundUp)) * step, 1n);
+  return radius;
+}
+
 export function latticeLength(numerator: bigint, denominator: bigint): number {
   if (numerator === 0n) return 0;
   const top = (value: bigint) => {

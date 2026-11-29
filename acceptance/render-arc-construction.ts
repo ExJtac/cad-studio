@@ -1,0 +1,14 @@
+import { writeFileSync } from 'node:fs';
+import { History } from '../src/cad.ts';
+import { arcConstruction } from '../src/arc-construction.ts';
+import { writeDxf } from '../src/dxf.ts';
+import { plotPdf,plotSvg } from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const h=new History();
+const major=arcConstruction({kind:'3p',start:p(10,0),through:p(-10,0),end:p(0,10)}).arc;
+h.execute({type:'add',entity:{...major,id:'major',layerId:'0'}});
+writeFileSync('verification/m34-arc.svg',plotSvg(h.document,1));writeFileSync('verification/m34-arc.pdf',await plotPdf(h.document,1));
+writeFileSync('verification/m34-arc-samples.json',JSON.stringify({first:p(100,200),middle:p(200,300),last:p(300,200),fakeChord:p(200+100/Math.sqrt(2),200-100/Math.sqrt(2))}));
+const clockwise=arcConstruction({kind:'angle',center:p(20,0),start:p(30,0),angle:-90}).arc;
+h.execute({type:'add',entity:{...clockwise,id:'clockwise',layerId:'0'}});
+writeFileSync('verification/m34-arc.dxf',writeDxf(h.document).source);

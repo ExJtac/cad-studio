@@ -105,6 +105,19 @@
       <div id="offset-settings" hidden>
         <div class="setting"><label for="offset-distance">Offset distance</label><input id="offset-distance" data-testid="offset-distance" value="10" inputmode="decimal" title="Positive distance in drawing units"></div>
       </div>
+      <div id="arc-settings" hidden>
+        <div class="setting"><label for="arc-mode">Arc mode</label><select id="arc-mode" data-testid="arc-mode">
+          <option value="center">Center, Start, End Direction</option>
+          <option value="3p">Three Points</option>
+          <option value="angle">Included Angle</option>
+          <option value="chord">Chord Length</option>
+        </select></div>
+        <div class="setting"><label for="arc-clockwise">Clockwise</label><input id="arc-clockwise" data-testid="arc-clockwise" type="checkbox"></div>
+        <div id="arc-numeric-settings" hidden>
+          <div class="setting"><label id="arc-value-label" for="arc-value">Included angle (degrees)</label><input id="arc-value" data-testid="arc-value" value="90" inputmode="decimal"></div>
+          <div class="setting"><button id="arc-create" data-testid="arc-create" type="button" disabled>Create arc</button></div>
+        </div>
+      </div>
       <div id="rectangle-settings" hidden>
         <div class="setting"><label for="rectangle-mode">Rectangle mode</label><select id="rectangle-mode" data-testid="rectangle-mode">
           <option value="corners">Corners</option><option value="dimensions">Dimensions</option><option value="area">Area</option>

@@ -5,6 +5,7 @@ import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportRe
 import { readDwgFile } from "./dwg-open.ts";
 import { GeometryDomainError } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
+import { arcConstruction } from "./arc-construction.ts";
 import { rectangleConstruction, rectanglePlacementQuadrant, type RectangleCorner, type RectangleDefinition,
   type RectangleOptions, type RectangleQuadrant } from "./rectangle.ts";
 import { threeTangentCircle } from "./three-tangent-circle.ts";
@@ -79,6 +80,13 @@ const rectangleKnownSide = html<HTMLSelectElement>("rectangle-known-side");
 const rectangleRadius = html<HTMLInputElement>("rectangle-radius");
 const rectangleChamferX = html<HTMLInputElement>("rectangle-chamfer-x");
 const rectangleChamferY = html<HTMLInputElement>("rectangle-chamfer-y");
+type ArcMode = "center" | "3p" | "angle" | "chord";
+const arcModeInput = html<HTMLSelectElement>("arc-mode");
+const arcClockwise = html<HTMLInputElement>("arc-clockwise");
+const arcValue = html<HTMLInputElement>("arc-value");
+const arcCreate = html<HTMLButtonElement>("arc-create");
+const arcMode = () => arcModeInput.value as ArcMode;
+const numericArcMode = () => arcMode() === "angle" || arcMode() === "chord";
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const seriesEndpoint = html<HTMLSelectElement>("dimension-series-endpoint");
 const seriesProperties = html<HTMLSelectElement>("dimension-series-properties");
@@ -155,6 +163,7 @@ let selected = new Set<string>();
 let points: Point[] = [];
 let circleDraftRevision: number | undefined;
 let rectangleDraftRevision: number | undefined;
+let arcDraftRevision: number | undefined;
 type TangentOperand = Readonly<{ id: string; pick: Point }>;
 let tangentPicks: readonly TangentOperand[] = [];
 let tangentTriplePreview: ReturnType<typeof threeTangentCircle> | undefined;
@@ -281,7 +290,7 @@ function instructions() {
       : count ? "Line · Specify the first endpoint." : "Line · Specify start point.",
     ellipse: ellipseInstructions("Ellipse", count),
     ellipticalarc: ellipseInstructions("Elliptical Arc", count),
-    arc: count === 2 ? "Arc · Specify end direction. The arc sweeps counterclockwise." : count ? "Arc · Specify start point." : "Arc · Specify center.",
+    arc: arcInstructions(count),
     rectangle: !count ? "Rectangle · Specify first corner." : rectangleMode.value === "corners"
       ? "Rectangle · Specify the opposite corner." : "Rectangle · Pick a placement quadrant away from the local axes.",
     text: "Text · Specify the left end of the baseline.",
@@ -359,10 +368,20 @@ function circleInstructions(count: number): string {
   }
 }
 
+function arcInstructions(count: number) {
+  const mode = arcMode();
+  if (mode === "3p") return ["Arc · Specify start point.", "Arc · Specify a point on the arc.", "Arc · Specify end point."][count];
+  if (!count) return "Arc · Specify center.";
+  if (count === 1) return "Arc · Specify start point.";
+  if (numericArcMode()) return `Arc · Enter a signed ${mode === "angle" ? "included angle" : "chord length"}, then choose Create arc.`;
+  return `Arc · Specify end direction. The arc sweeps ${arcClockwise.checked ? "clockwise" : "counterclockwise"}.`;
+}
+
 function resetDraft() {
   points = [];
   circleDraftRevision = undefined;
   rectangleDraftRevision = undefined;
+  arcDraftRevision = undefined;
   tangentPicks = [];
   tangentTriplePreview = undefined;
   dimensionPointDraftRevision = undefined;
@@ -386,6 +405,7 @@ function setTool(next: Tool, announce = true) {
   html("chamfer-settings").hidden = tool !== "chamfer";
   html("circle-settings").hidden = tool !== "circle";
   updateRectangleControls();
+  updateArcControls();
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
   html("mirror-settings").hidden = tool !== "mirror";
   if (tool === "mirror") mirrorErase.checked = false;
@@ -410,6 +430,9 @@ function setTool(next: Tool, announce = true) {
 function updateCoordinatePlaceholder() {
   const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
   if (tool === "circle" && circleSizeMode()) toolInput.circle = `${circleMode()} or point`;
+  if (tool === "arc" && numericArcMode() && points.length === 2) {
+    toolInput.arc = arcMode() === "angle" ? "signed included angle" : "signed chord length";
+  }
   if (tangentMode()) {
     coordinateInput.placeholder = tangentPicks.length < tangentOperandCount() ? "pick a line or circle"
       : circleMode() === "ttr" ? "tangent radius" : "use Create circle";
@@ -595,10 +618,8 @@ function renderPreview() {
         // The cursor or an in-progress settings edit can be invalid.
       }
     }
-    if (tool === "arc" && !samePoint(first, cursor)) {
-      const start = points[1];
-      draft = start ? arcFromAngles(first, distance(first, start), direction(first, start), direction(first, cursor))
-        : { kind: "line", start: first, end: cursor };
+    if (tool === "arc" && !points[1] && !samePoint(first, cursor)) {
+      draft = { kind: "line", start: first, end: cursor };
     }
     if (tool === "circle") {
       try {
@@ -619,6 +640,25 @@ function renderPreview() {
       }
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
+  }
+  if (tool === "arc") {
+    arcCreate.disabled = points.length !== 2;
+    for (const [index, pick] of points.entries()) {
+      const marker = toScreen(pick);
+      if (Number.isFinite(marker.x) && Number.isFinite(marker.y)) {
+        preview.append(svg("circle", { cx: marker.x, cy: marker.y, r: 5, class: "break-indicator",
+          "data-testid": "arc-pick-marker", "data-arc-pick": index + 1 }));
+      }
+    }
+    if (first && points[1]) {
+      try {
+        if (numericArcMode()) draft = arcAtValue(numericDraftField(arcValue)).arc;
+        else if (cursor) draft = arcAtPoint(cursor).arc;
+      } catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+        // A partially entered value or provisional point need not define an arc.
+      }
+    }
   }
   if (tool === "rectangle" && first) {
     const marker = toScreen(first);
@@ -758,6 +798,7 @@ function renderPreview() {
       node.setAttribute("class", "preview-geometry");
       if (tool === "circle") node.setAttribute("data-testid", "circle-preview");
       if (tool === "rectangle") node.setAttribute("data-testid", "rectangle-preview");
+      if (tool === "arc") node.setAttribute("data-testid", draft.kind === "arc" ? "arc-preview" : "arc-guide");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
       preview.append(node);
     }
@@ -927,6 +968,12 @@ function render() {
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
+  const staleArc = arcDraftRevision !== undefined && arcDraftRevision !== history.revision;
+  if (staleArc) {
+    points = [];
+    arcDraftRevision = undefined;
+    updateCoordinatePlaceholder();
+  }
   const staleRectangle = rectangleDraftRevision !== undefined && rectangleDraftRevision !== history.revision;
   if (staleRectangle) {
     points = [];
@@ -961,7 +1008,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
+  if ((staleArc && tool === "arc") || (staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -1451,15 +1498,15 @@ function pointInput(position: Point) {
     if (first && samePoint(first, position)) throw new Error("Ellipse major axis endpoint must differ from the center.");
     points.push(position);
   } else if (tool === "arc") {
-    const firstArcPoint = points[1];
-    if (first && firstArcPoint) {
-      appendShape(arcFromAngles(first, distance(first, firstArcPoint), direction(first, firstArcPoint), direction(first, position)));
-      points = [];
-      renderViewport();
-      message("Arc created.");
+    if (first && points[1]) {
+      if (numericArcMode()) throw new Error(arcInstructions(points.length));
+      finishArc(arcAtPoint(position));
       return;
     }
-    if (first && samePoint(first, position)) throw new Error("Arc start must differ from its center.");
+    if (first && samePoint(first, position)) {
+      throw new Error(arcMode() === "3p" ? "Choose distinct points on the arc." : "Arc start must differ from its center.");
+    }
+    arcDraftRevision = history.revision;
     points.push(position);
   } else if (tool === "circle") {
     if (!first || (circleMode() === "3p" && !points[1])) {
@@ -1810,6 +1857,55 @@ function retainedEndpoint(source: string): CornerEnd {
   return endpoint;
 }
 
+function updateArcControls() {
+  html("arc-settings").hidden = tool !== "arc";
+  html("arc-numeric-settings").hidden = !numericArcMode();
+  arcClockwise.parentElement!.hidden = arcMode() !== "center";
+  html("arc-value-label").textContent = arcMode() === "angle" ? "Included angle (degrees)" : "Signed chord length";
+}
+
+function arcAtPoint(point: Point) {
+  const [a, b] = points;
+  return arcMode() === "3p" ? arcConstruction({ kind: "3p", start: a, through: b, end: point }) :
+    arcConstruction({ kind: "center", center: a, start: b, endDirection: point, clockwise: arcClockwise.checked });
+}
+
+function arcAtValue(value: number) {
+  const [center, start] = points;
+  if (!center || !start) throw new Error("Pick the arc center and start point first.");
+  return arcMode() === "angle" ? arcConstruction({ kind: "angle", center, start, angle: value }) :
+    arcConstruction({ kind: "chord", center, start, chord: value });
+}
+
+function finishArc(construction: ReturnType<typeof arcConstruction>) {
+  appendShape(construction.arc);
+  message("Arc created.");
+}
+
+function arcFromCommand(args: readonly string[], reference: Point | undefined) {
+  const mode = args[0]?.toLowerCase();
+  if (mode === "3p" && args.length === 4) {
+    const [start, through, end] = resolvePoints(args.slice(1), reference);
+    return arcConstruction({ kind: "3p", start, through, end }).arc;
+  }
+  if (mode === "center" && (args.length === 4 || args.length === 5)) {
+    const side = args[4]?.toLowerCase();
+    if (side !== undefined && side !== "cw" && side !== "ccw") throw new Error("Use ccw or cw for arc direction.");
+    const [center, start, endDirection] = resolvePoints(args.slice(1, 4), reference);
+    return arcConstruction({ kind: "center", center, start, endDirection, clockwise: side === "cw" }).arc;
+  }
+  if ((mode === "angle" || mode === "chord") && args.length === 4) {
+    const [center, start] = resolvePoints(args.slice(1, 3), reference);
+    const value = scalar(args[3]);
+    return arcConstruction(mode === "angle" ? { kind: "angle", center, start, angle: value } :
+      { kind: "chord", center, start, chord: value }).arc;
+  }
+  if (args.length === 4 && isPointToken(args[0])) {
+    return arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3]));
+  }
+  throw new Error("Use arc C R START END, arc 3p P1 P2 P3, arc center C S D [ccw|cw], arc angle C S INCLUDED or arc chord C S LENGTH.");
+}
+
 function updateRectangleControls() {
   html("rectangle-settings").hidden = tool !== "rectangle";
   const dimensions = rectangleMode.value === "dimensions";
@@ -1823,7 +1919,7 @@ function updateRectangleControls() {
   rectangleChamferY.parentElement!.hidden = rectangleCorner.value !== "chamfer";
 }
 
-function rectangleField(input: HTMLInputElement): number {
+function numericDraftField(input: HTMLInputElement): number {
   try { return scalar(input.value.trim()); }
   catch (error) {
     if (!(error instanceof Error)) throw error;
@@ -1832,16 +1928,16 @@ function rectangleField(input: HTMLInputElement): number {
 }
 
 function rectangleAtPoint(first: Point, pick: Point) {
-  const rotation = rectangleField(rectangleRotation);
-  const corner: RectangleCorner = rectangleCorner.value === "fillet" ? { kind: "fillet", radius: rectangleField(rectangleRadius) }
-    : rectangleCorner.value === "chamfer" ? { kind: "chamfer", dx: rectangleField(rectangleChamferX), dy: rectangleField(rectangleChamferY) }
+  const rotation = numericDraftField(rectangleRotation);
+  const corner: RectangleCorner = rectangleCorner.value === "fillet" ? { kind: "fillet", radius: numericDraftField(rectangleRadius) }
+    : rectangleCorner.value === "chamfer" ? { kind: "chamfer", dx: numericDraftField(rectangleChamferX), dy: numericDraftField(rectangleChamferY) }
     : { kind: "sharp" };
   if (rectangleMode.value === "corners") return rectangleConstruction(first, { kind: "corners", opposite: pick }, { rotation, corner });
   const quadrant = rectanglePlacementQuadrant(first, pick, rotation);
   const knownSide = rectangleKnownSide.value === "width" ? "width" : "length";
   const definition: RectangleDefinition = rectangleMode.value === "area"
-    ? { kind: "area", area: rectangleField(rectangleArea), knownSide, size: rectangleField(knownSide === "length" ? rectangleLength : rectangleWidth) }
-    : { kind: "dimensions", length: rectangleField(rectangleLength), width: rectangleField(rectangleWidth) };
+    ? { kind: "area", area: numericDraftField(rectangleArea), knownSide, size: numericDraftField(knownSide === "length" ? rectangleLength : rectangleWidth) }
+    : { kind: "dimensions", length: numericDraftField(rectangleLength), width: numericDraftField(rectangleWidth) };
   return rectangleConstruction(first, definition, { rotation, corner, quadrant });
 }
 
@@ -1988,6 +2084,8 @@ function coordinate(source: string) {
   } else if (tool === "circle" && points.length && circleSizeMode() && !isPointToken(source)) {
     const construct = circleMode() === "diameter" ? circleFromDiameter : circleFromRadius;
     finishCircle(construct(points[0], scalar(source)));
+  } else if (tool === "arc" && numericArcMode() && points.length === 2 && !isPointToken(source)) {
+    finishArc(arcAtValue(scalar(source)));
   } else if (isEllipseTool(tool) && points.length === 2 && !isPointToken(source)) {
     finishEllipse(scalar(source));
   } else if (tool === "rotate" && points.length && !isPointToken(source)) {
@@ -2305,8 +2403,8 @@ function command(source: string) {
   } else if (keyword === "dimension" && args.length === 5) {
     const [start, end, place] = resolvePoints(args.slice(1, 4), reference);
     appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, start, end, place, scalar(args[4])));
-  } else if (keyword === "arc" && args.length === 4) {
-    appendShape(arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3])));
+  } else if (keyword === "arc") {
+    appendShape(arcFromCommand(args, reference));
   } else if (keyword === "circle") {
     const mode = args[0].toLowerCase();
     if (mode === "ttt" && args.length === 7) {
@@ -2445,6 +2543,29 @@ seriesProperties.addEventListener("change",renderViewport);
 seriesUndo.addEventListener("click",() => run(undoDimensionSeriesRow));
 seriesReselect.addEventListener("click",reselectDimensionSeries);
 html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
+
+arcModeInput.addEventListener("change", () => {
+  resetDraft();
+  arcValue.value = arcMode() === "angle" ? "90" : "1";
+  updateArcControls();
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message(instructions());
+});
+arcClockwise.addEventListener("change", () => {
+  renderPreview();
+  message(instructions());
+});
+arcValue.addEventListener("input", renderPreview);
+function finishNumericArc() {
+  finishArc(arcAtValue(numericDraftField(arcValue)));
+}
+arcCreate.addEventListener("click", () => run(finishNumericArc));
+arcValue.addEventListener("keydown", event => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  run(finishNumericArc);
+});
 
 rectangleMode.addEventListener("change", () => {
   resetDraft();

@@ -1,0 +1,14 @@
+{
+  "milestone": "M34",
+  "checkedAt": "2026-11-29T02:23:45.748267+00:00",
+  "files": 733,
+  "mismatches": [],
+  "hold": "verification/programmer/m34-source-hold.log",
+  "holdSha256": "509b3d318c324f02d9d31cb5a618018950fe970ee6a2d36c3c313ebbdb13f75e",
+  "historicalNativeFixtures": 18,
+  "changedHistoricalNativeFixtures": [],
+  "finalNumericControlHashesMatch": true,
+  "numericCorpusStartEndHashesStable": true,
+  "packagedAsarSha256": "ad8c117ea41b3f2dcb414714d69ce5585cce8751b1e14a4b84a8f3df489847bd",
+  "note": "All held production, acceptance, coordinator evidence and final metadata independently compared. Only this hold-review record and the checkpoint were created afterward. A transient disk-full condition prevented the first checkpoint attempt; free space recovered to14GiB without cleanup before this successful capture."
+}

@@ -1268,5 +1268,30 @@
       "Width, elevation, UCS, persistent rectangle constraints and AutoCAD unequal-chamfer/runtime equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m34": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "arc geometry and history",
+        "evidence": "verification/m34-regression.log, verification/m34-focused-final2.log, verification/programmer/m34-macos-combined-tests.log",
+        "details": "465 combined tests (107 producer and 358 independent), including six 3P permutations and throughpoint branch, off-rim ray, \u00b190/270 included angles and signed minor/major chord semantics, original-input chord feasibility, native precision, translated 3P and edit/mirror/undo/native."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m34-ezdxf.log, verification/m34-arc-svg.log, verification/m34-arc-pdf.log",
+        "details": "Independent ezdxf verifies canonical major and clockwise-input ARC endpoints; SVG/Poppler PDF 254dpi show the major locus and empty excluded minor quadrant."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m34-chrome-final.log, verification/m34-firefox-final.log, verification/m34-desktop.log",
+        "details": "Chrome/Firefox actual 3P and center/end-direction clicks, signed field preview/retry, strict sequential-relative commands, draft lifecycle and locked-layer recovery. Packaged Mac v16 IPC save/reopen with OS save dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Linux M34 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "Endpoint radius/angle/direction modes, tangent continuation, UCS and AutoCAD Ctrl-modifier/runtime interaction equivalence remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

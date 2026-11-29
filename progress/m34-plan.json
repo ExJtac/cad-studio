@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M34",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "scope": "Three-point and center-based end-direction, signed-angle and signed-chord arc construction with faithful native canonical geometry.",
   "nativeVersion": 16,
   "contract": [

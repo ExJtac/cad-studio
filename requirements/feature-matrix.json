@@ -207,10 +207,12 @@
       ],
       "acceptanceEvidence": [
         "verification/status.json",
-        "progress/m2-checkpoint.json"
+        "progress/m2-checkpoint.json",
+        "progress/m34-checkpoint.json",
+        "progress/m34-review.json"
       ],
-      "implementedScope": "Center/radius/start/end CCW arcs; zero crossing and major sweep, precise bounds and snaps, SVG/PDF and DXF ARC. Three-point, clockwise and tangent construction remain pending.",
-      "implementationStatus": "M34_three_point_and_center_modes_approved",
+      "implementedScope": "Legacy center/radius/angles plus three-point, center/start/end-ray CCW or CW, signed included-angle and signed chord-length construction. Ordinary nativeCCW arc preserves requested geometric locus; minor/major branches, precision recovery, Properties/transform/native and DXF/SVG/PDF verified. Endpoint-based radius/angle/direction, tangent continuation, prompt permutations and3D/UCS remain unfinished; Linux/WebKit unavailable.",
+      "implementationStatus": "three_point_center_end_direction_signed_angle_and_chord_verified",
       "plan": "progress/m34-plan.json",
       "reviewedSubcases": {
         "threePoints": "Throughpoint selects the requested geometric branch, clockwise or counterclockwise.",
@@ -3365,5 +3367,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T02:09:31.429119+00:00"
+  "reviewedAt": "2026-11-29T02:21:01.674056+00:00"
 }

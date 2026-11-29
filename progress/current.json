@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T02:09:31.429119+00:00",
+  "updatedAt": "2026-11-29T02:21:01.674056+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M34 arc construction implementation",
+  "currentMilestone": "M34 verified; endpoint-based arc construction under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -189,7 +189,11 @@
     "M33 rectangle Corners/Dimensions/Area with rotated quadrants and sharp/fillet/axis-bound chamfer closed polylines, including capsule/circle/diamond meeting setbacks",
     "Review fixed isotropic precision refusal by shared exact local-axis feature budgets, and rounded-axis pointer ambiguity without weakening exact opposite-corner construction",
     "454 combined tests106+348 and1920 independent root constructions pass; Decimal150 validates1920 areas,11328 edges and2304 arc radii, plus17 extreme controls and3 exact-stored-area controls",
-    "Final Chrome/Firefox pointer/numeric/retry/draft controls, macOS package real IPC, independent DXF and254dpi SVG/PDF pass;402 packaged files match;18 historical nativefixtures unchanged; M33 Linux/WebKit unverified"
+    "Final Chrome/Firefox pointer/numeric/retry/draft controls, macOS package real IPC, independent DXF and254dpi SVG/PDF pass;402 packaged files match;18 historical nativefixtures unchanged; M33 Linux/WebKit unverified",
+    "M34 three-point and center/end-ray, signed included-angle and signed chord arc construction, with explicit logical/canonical endpoints and ordinary nativev16 ARC output",
+    "Shared exact circumcircle and correctly rounded radius owners reused; review retained faithful near-semicircle rounding after exact chord-fit classification",
+    "465 combined tests107+358 and2960 independent root arc constructions pass; Decimal120checks8880endpoint/midpoint,5040circle-incidence,560ray and320chord facts, plus15precision controls,4shallow witnesses and598circle sibling controls",
+    "Final Chrome/Firefox actual points/fields/relative/strict inputs/recovery, public edit/reflection/native and macOSpackage IPC pass; independentDXF and254dpi SVG/PDF pass;402 packagedfiles match; M34Linux/WebKit unverified"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -222,7 +226,7 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Implement and independently verify M34 arc construction",
+    "Review endpoint-based arc construction contract",
     "Continue versioned feature and component inventory"
   ],
   "resumeInstructions": [
@@ -235,7 +239,7 @@
   "lastCheckpoint": "4731a36",
   "activeSlice": {
     "id": "M34",
-    "sourceStatus": "approved_for_implementation",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Three-point and center-based end-direction, signed-angle and signed-chord arc construction with faithful native canonical geometry."
     ],
@@ -264,7 +268,6 @@
       "Exact AutoCAD Ctrl-modifier and runtime interaction parity"
     ],
     "pendingReview": [
-      "Implementation and independent gates",
       "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
@@ -369,6 +372,11 @@
       "milestone": "M33",
       "scope": "Linux/WebKit and Linux package rectangle construction",
       "record": "progress/m33-checkpoint.json"
+    },
+    {
+      "milestone": "M34",
+      "scope": "Linux/WebKit and Linux package arc construction",
+      "record": "progress/m34-checkpoint.json"
     }
   ]
 }

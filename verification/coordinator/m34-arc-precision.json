@@ -1,0 +1,518 @@
+{
+  "passed": 15,
+  "failed": 0,
+  "failures": [],
+  "reports": [
+    {
+      "id": "shallow-dyadic-4",
+      "admit": true,
+      "definition": {
+        "kind": "3p",
+        "start": {
+          "x": -1,
+          "y": 0
+        },
+        "through": {
+          "x": 0,
+          "y": 0.0625
+        },
+        "end": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "height": 0.0625,
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": -7.96875
+          },
+          "radius": 8.03125,
+          "startAngle": 82.8473312500053,
+          "sweepAngle": 14.305337499989404
+        },
+        "logicalStart": {
+          "x": -1,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 1,
+          "y": 0
+        },
+        "signedSweep": -14.305337499989404
+      }
+    },
+    {
+      "id": "shallow-dyadic-10",
+      "admit": true,
+      "definition": {
+        "kind": "3p",
+        "start": {
+          "x": -1,
+          "y": 0
+        },
+        "through": {
+          "x": 0,
+          "y": 0.0009765625
+        },
+        "end": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "height": 0.0009765625,
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": -511.99951171875
+          },
+          "radius": 512.00048828125,
+          "startAngle": 89.8880942162124,
+          "sweepAngle": 0.22381156757521467
+        },
+        "logicalStart": {
+          "x": -1,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 1,
+          "y": 0
+        },
+        "signedSweep": -0.22381156757521467
+      }
+    },
+    {
+      "id": "shallow-dyadic-16",
+      "admit": true,
+      "definition": {
+        "kind": "3p",
+        "start": {
+          "x": -1,
+          "y": 0
+        },
+        "through": {
+          "x": 0,
+          "y": 0.0000152587890625
+        },
+        "end": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "height": 0.0000152587890625,
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": -32767.999992370605
+          },
+          "radius": 32768.000007629395,
+          "startAngle": 89.99825147157262,
+          "sweepAngle": 0.003497056854775121
+        },
+        "logicalStart": {
+          "x": -1,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 1,
+          "y": 0
+        },
+        "signedSweep": -0.003497056854775121
+      }
+    },
+    {
+      "id": "shallow-dyadic-20",
+      "admit": true,
+      "definition": {
+        "kind": "3p",
+        "start": {
+          "x": -1,
+          "y": 0
+        },
+        "through": {
+          "x": 0,
+          "y": 9.5367431640625e-7
+        },
+        "end": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "height": 9.5367431640625e-7,
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": -524287.99999952316
+          },
+          "radius": 524288.0000004768,
+          "startAngle": 89.99989071697328,
+          "sweepAngle": 0.00021856605344034176
+        },
+        "logicalStart": {
+          "x": -1,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 1,
+          "y": 0
+        },
+        "signedSweep": -0.00021856605344034176
+      }
+    },
+    {
+      "id": "shallow-dyadic-24",
+      "admit": false,
+      "definition": {
+        "kind": "3p",
+        "start": {
+          "x": -1,
+          "y": 0
+        },
+        "through": {
+          "x": 0,
+          "y": 5.960464477539063e-8
+        },
+        "end": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "height": 5.960464477539063e-8,
+      "status": "expected_refusal"
+    },
+    {
+      "id": "shallow-dyadic-28",
+      "admit": false,
+      "definition": {
+        "kind": "3p",
+        "start": {
+          "x": -1,
+          "y": 0
+        },
+        "through": {
+          "x": 0,
+          "y": 3.725290298461914e-9
+        },
+        "end": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "height": 3.725290298461914e-9,
+      "status": "expected_refusal"
+    },
+    {
+      "id": "small-angle-working",
+      "admit": true,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 10,
+          "y": 0
+        },
+        "angle": 0.01
+      },
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 10,
+          "startAngle": 0,
+          "sweepAngle": 0.01
+        },
+        "logicalStart": {
+          "x": 10,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 9.99999984769129,
+          "y": 0.0017453292431333681
+        },
+        "signedSweep": 0.01
+      }
+    },
+    {
+      "id": "small-angle-unrepresentable",
+      "admit": false,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 10,
+          "y": 0
+        },
+        "angle": 0.0001
+      },
+      "status": "expected_refusal"
+    },
+    {
+      "id": "near-full-working",
+      "admit": true,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 10,
+          "y": 0
+        },
+        "angle": 359.9999
+      },
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 10,
+          "startAngle": 0,
+          "sweepAngle": 359.9999
+        },
+        "logicalStart": {
+          "x": 10,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 9.99999999998477,
+          "y": -0.000017453292520339833
+        },
+        "signedSweep": 359.9999
+      }
+    },
+    {
+      "id": "near-full-clockwise-working",
+      "admit": true,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 10,
+          "y": 0
+        },
+        "angle": -359.9999
+      },
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 10,
+          "startAngle": 0.00009999999997489795,
+          "sweepAngle": 359.9999
+        },
+        "logicalStart": {
+          "x": 10,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 9.99999999998477,
+          "y": 0.000017453292520339833
+        },
+        "signedSweep": -359.9999
+      }
+    },
+    {
+      "id": "large-radius-working",
+      "admit": true,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 8e+307,
+          "y": 0
+        },
+        "angle": 30
+      },
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 8e+307,
+          "startAngle": 0,
+          "sweepAngle": 30
+        },
+        "logicalStart": {
+          "x": 8e+307,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 6.92820323027551e+307,
+          "y": 3.9999999999999994e+307
+        },
+        "signedSweep": 30
+      }
+    },
+    {
+      "id": "small-radius-working",
+      "admit": true,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 9.332636185032189e-302,
+          "y": 0
+        },
+        "angle": 90
+      },
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 9.332636185032189e-302,
+          "startAngle": 0,
+          "sweepAngle": 90
+        },
+        "logicalStart": {
+          "x": 9.332636185032189e-302,
+          "y": 0
+        },
+        "logicalEnd": {
+          "x": 0,
+          "y": 9.332636185032189e-302
+        },
+        "signedSweep": 90
+      }
+    },
+    {
+      "id": "subnormal-curvature-refusal",
+      "admit": false,
+      "definition": {
+        "kind": "angle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 8.095e-320,
+          "y": 0
+        },
+        "angle": 90
+      },
+      "status": "expected_refusal"
+    },
+    {
+      "id": "exact-radius-oversize",
+      "admit": false,
+      "definition": {
+        "kind": "chord",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": 1,
+          "y": 1
+        },
+        "chord": 2.8284271247461903
+      },
+      "status": "expected_refusal"
+    },
+    {
+      "id": "near-semicircle-native-rounding",
+      "admit": true,
+      "definition": {
+        "kind": "chord",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "start": {
+          "x": -5,
+          "y": -4.440892098500626e-16
+        },
+        "chord": 10
+      },
+      "status": "accepted",
+      "actual": {
+        "arc": {
+          "kind": "arc",
+          "center": {
+            "x": 0,
+            "y": 0
+          },
+          "radius": 5,
+          "startAngle": 180,
+          "sweepAngle": 180
+        },
+        "logicalStart": {
+          "x": -5,
+          "y": -4.440892098500626e-16
+        },
+        "logicalEnd": {
+          "x": 5,
+          "y": 4.440892098500626e-16
+        },
+        "signedSweep": 180
+      }
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "2ba168a65458dfb831ebd6eaf2987a3118232526ddb378a8c47c211db07c3c06"
+    },
+    {
+      "path": "src/circle.ts",
+      "sha256": "6439acf79ee58ce7a6ba18f30a322f51fbda1b8ceb5d428f1fdd5a8850c1c338"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "05bd63b8ad5cdd9a9c3aa81b2e94ffcf1f47b10f5ce5ff8909169a42571e4dbc"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "f22df493f6eb62816019572b7f1856da866cb3cf4249b428abeeef4ad6ba59f5"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    }
+  ]
+}

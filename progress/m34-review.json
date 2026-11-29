@@ -1,0 +1,88 @@
+{
+  "milestone": "M34",
+  "reviewedAt": "2026-11-29T02:21:01.674056+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Three-point and center-based end-direction, signed included-angle and signed chord-length arcs, preserving clockwise/minor/major geometric paths in native-v16 canonical CCW arcs.",
+  "sourceReview": {
+    "owners": [
+      "src/arc-construction.ts",
+      "src/circle.ts",
+      "src/analytic.ts",
+      "src/app.ts"
+    ],
+    "findings": [
+      "One constructor returns canonical arc and distinct authored logical endpoints/signed sweep. Native storage does not imply authored traversal or future continuation authority.",
+      "Exact circumcircle facts now own ideal radial numerators, validated rounded circle and local-altitude budget. Existing circleThroughPoints remains the circle-only API; duplicated radius rounding was extracted into the existing analytic owner and reused without changing circle semantics.",
+      "Original exact orientation and radial dot/cross select3P and center-ray branches. Chord fit compares original squared distance before any derived-radius rounding; stable half-angle construction distinguishes true infeasibility from native representability.",
+      "Native reconstructed endpoints, chord vector, normal sagitta and3P throughpoint witness are checked against local construction geometry. No radius-only budget silently erases shallow curvature or near-full gaps.",
+      "Signed included angle and signed chord have different semantics; numeric input grammar is strict and independent of toolbar controls. UI stages actual points, numeric preview/Create/Enter and revision-owned draft invalidation through shared producer.",
+      "Legacy angle command/import and all native fixtures retain their meaning. Ordinary Properties, transforms/reflection, plotting/exchange and save/reopen consume canonical ARC geometry."
+    ]
+  },
+  "validation": {
+    "combinedTests": {
+      "passed": 465,
+      "producer": 107,
+      "independent": 358,
+      "failed": 0,
+      "log": "verification/programmer/m34-macos-combined-tests.log"
+    },
+    "independentCoordinator": {
+      "constructions": 2960,
+      "threePoint": 1680,
+      "centerRay": 560,
+      "signedAngle": 400,
+      "signedChord": 320,
+      "decimalPrecision": 120,
+      "endpointAndMidpointChecks": 8880,
+      "threePointIncidences": 5040,
+      "rayChecks": 560,
+      "chordChecks": 320,
+      "precisionControls": 15,
+      "shallowDecimalConstructions": 4,
+      "shallowDecimalPoints": 12,
+      "circleSiblingControls": 598,
+      "circleSiblingProbes": 2,
+      "sourceStable": true,
+      "reports": [
+        "verification/coordinator/m34-arc-controls-final.json",
+        "verification/coordinator/m34-arc-incidence-final.json",
+        "verification/coordinator/m34-arc-precision.json",
+        "verification/coordinator/m34-arc-shallow-decimal.json",
+        "verification/coordinator/m34-circle-sibling.json"
+      ]
+    },
+    "browser": [
+      "verification/m34-chrome-final.log",
+      "verification/m34-firefox-final.log"
+    ],
+    "desktop": {
+      "log": "verification/m34-desktop.log",
+      "scope": "Real filesystem IPC save/reopen of v16 negative-angle and negative-chord major arcs; OS save dialog stubbed."
+    },
+    "packageParity": "verification/programmer/m34-macos-package-parity.log",
+    "exchange": "verification/m34-ezdxf.log",
+    "scaledOutput": [
+      "verification/m34-arc-svg.log",
+      "verification/m34-arc-pdf.log"
+    ],
+    "visualReview": "Coordinator inspected Poppler major-arc image: continuous270degree curved stroke with intended missing quadrant and no closing chord."
+  },
+  "reviewFixes": [
+    {
+      "id": "native-near-semicircle-realization",
+      "rootCause": "Strictly fitting original chord data can produce a computed angle that rounds to180degrees; refusing all such rounding incorrectly rejected a faithful valid native semicircle. Four independent corpus cases exposed the boundary.",
+      "structuralFix": "Exact positive chord-fit remainder remains authoritative; a computed180degree native arc is allowed and must still pass actual endpoint, chord and sagitta checks. No angle is biased to a neighboring value and a true oversized chord still refuses before construction.",
+      "verification": "All2960cases including four oblique near-semicircle cases pass, with independent native reconstruction and an explicit exact-radius oversize control. Producer regression and independent acceptance pin this distinction."
+    }
+  ],
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Start/end radius, start/end included-angle, start/end tangent-direction and tangent continuation remain unfinished.",
+    "Start-first prompt permutations,3D/UCS and associative constraints remain unfinished.",
+    "Native canonical ARC retains geometric locus, not authored clockwise traversal or logical last-point history; continuation must not infer that history from native endpoint order.",
+    "Main corpus angular/midpoint expectations are nominal Python-libm values; exact Fraction center/radius/branch facts and separate Decimal120 actual-native reconstruction are distinguished.",
+    "Native coordinate and angle storage cannot retain every very shallow or near-full arc; explicit precision refusals have working controls. Full supporting-circle numeric extent admission remains existing native policy."
+  ],
+  "remainingCleanup": "No known directly related production cleanup remains after exact circumcircle/radius ownership reuse. Remaining construction and platform scope is explicit."
+}

@@ -1,4 +1,4 @@
-import { checkRadialExtent, exactDelta, finite, floorSquareRoot, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { checkRadialExtent, exactDelta, finite, floorSquareRoot, GeometryDomainError, lattice, roundedLatticeLength, roundLatticeRatio } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 
 type Circle = Extract<Shape, { kind: "circle" }>;
@@ -23,20 +23,6 @@ export function circleFromDiameter(center: Point, diameter: number): Circle {
   return circleFromRadius(center, radius);
 }
 
-// Round sqrt(numerator / denominator) in lattice units directly, without
-// rounding the squared radius first. Shallow triangles can make one ulp matter.
-function roundedRadius(numerator: bigint, denominator: bigint): number {
-  const root = floorSquareRoot(numerator / denominator);
-  const step = 1n << BigInt(Math.max(0, root.toString(2).length - 53));
-  const lower = root / step;
-  const midpoint = (2n * lower + 1n) * step;
-  const comparison = 4n * numerator - denominator * midpoint * midpoint;
-  const roundUp = comparison > 0n || (comparison === 0n && lower % 2n !== 0n);
-  const radius = roundLatticeRatio((lower + BigInt(roundUp)) * step, 1n);
-  if (!radius) throw new GeometryDomainError(precisionMessage);
-  return radius;
-}
-
 function validatePicks(center: Point, radius: number, picks: readonly Point[], budget: bigint): Circle {
   const circle = circleFromRadius(center, radius);
   const reference = lattice(radius);
@@ -59,14 +45,15 @@ export function circleFromDiameterEndpoints(first: Point, second: Point): Circle
   const sumX = lattice(first.x) + lattice(second.x);
   const sumY = lattice(first.y) + lattice(second.y);
   const center = { x: roundLatticeRatio(sumX, 2n), y: roundLatticeRatio(sumY, 2n) };
-  const radius = roundedRadius(squared, 4n);
+  const radius = roundedLatticeLength(squared, 4n);
+  if (!radius) throw new GeometryDomainError(precisionMessage);
   const budget = floorSquareRoot(squared / fidelitySquaredDivisor);
   const twiceShift = { x: 2n * lattice(center.x) - sumX, y: 2n * lattice(center.y) - sumY };
   if (squareLength(twiceShift) > (2n * budget) ** 2n) throw new GeometryDomainError(precisionMessage);
   return validatePicks(center, radius, [first, second], budget);
 }
 
-export function circleThroughPoints(first: Point, second: Point, third: Point): Circle {
+export function circumcircleFacts(first: Point, second: Point, third: Point) {
   const points = [first, second, third];
   for (const pick of points) {
     finite(pick.x);
@@ -90,10 +77,21 @@ export function circleThroughPoints(first: Point, second: Point, third: Point): 
     x: roundLatticeRatio(lattice(a.x) * divisor + x, divisor),
     y: roundLatticeRatio(lattice(a.y) * divisor + y, divisor),
   };
-  const radius = roundedRadius(x * x + y * y, divisor * divisor);
+  const radius = roundedLatticeLength(x * x + y * y, divisor * divisor);
+  if (!radius) throw new GeometryDomainError(precisionMessage);
   const longest = [abSquared, acSquared, bcSquared].reduce((a, b) => a > b ? a : b);
   // Measure accepted incidence error against the altitude, not the potentially
   // enormous radius. Squared lattice distances retain errors hidden by hypot.
   const budget = floorSquareRoot(cross * cross / (longest * fidelitySquaredDivisor));
-  return validatePicks(center, radius, points, budget);
+  const circle = validatePicks(center, radius, points, budget);
+  const radial = (point: Point) => {
+    const delta = exactDelta(point, a);
+    const sign = divisor > 0n ? 1n : -1n;
+    return { x: sign * (delta.x * divisor - x), y: sign * (delta.y * divisor - y) };
+  };
+  return { circle, budget, radial };
+}
+
+export function circleThroughPoints(first: Point, second: Point, third: Point): Circle {
+  return circumcircleFacts(first, second, third).circle;
 }
