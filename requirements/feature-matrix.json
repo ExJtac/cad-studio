@@ -2346,13 +2346,16 @@
         "src/polyline-width.browser.mjs",
         "src/polyline-width.measure.py",
         "verification/status.json#m42",
-        "src/polyline-width-curve.numeric.py"
+        "src/polyline-width-curve.numeric.py",
+        "src/join-width.numeric.py",
+        "verification/status.json#m43",
+        "verification/status.json#m44"
       ],
-      "implementationStatus": "M42_targeted_verification",
+      "implementationStatus": "M44_targeted_verification",
       "plan": "progress/current.json#activeSlice",
-      "reviewedAt": "2026-11-29T05:20:47.085199+00:00",
-      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified.",
-      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break and complete reference join/linetype exceptions remain unfinished."
+      "reviewedAt": "2026-11-29T05:43:25.465623+00:00",
+      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified. Break preserves widths in M43; Join in M44. Exact reference-runtime width/terminal policies remain unverified.",
+      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break and Join and complete reference join/linetype exceptions remain unfinished."
     },
     {
       "id": "appearance.polyline-pattern",
@@ -2534,9 +2537,13 @@
         "verification/join-browser.log",
         "verification/join-mixed-browser.log",
         "verification/m13-desktop.log",
-        "verification/m13-linux-desktop.log"
+        "verification/m13-linux-desktop.log",
+        "src/join-width.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m44"
       ],
-      "implementedScope": "Explicit-source collinear lines join over gaps and overlaps using original extreme endpoints; source direction/ID/layer retained. Incompatible candidates reported; participating locked/hidden layers refuse atomically. Source-less mode also available; see edit.join-multiple."
+      "implementedScope": "Explicit-source collinear lines join over gaps and overlaps using original extreme endpoints; source direction/ID/layer retained. Incompatible candidates reported; participating locked/hidden layers refuse atomically. Source-less mode also available; see edit.join-multiple. M44 skips width-bearing incompatible candidates under source-kind rules without blocking compatible native joins or reporting dormant loss for skipped objects.",
+      "reviewedAt": "2026-11-29T05:43:25.465623+00:00"
     },
     {
       "id": "edit.join-arcs",
@@ -2562,9 +2569,13 @@
         "verification/join-browser.log",
         "verification/join-mixed-browser.log",
         "verification/m13-desktop.log",
-        "verification/m13-linux-desktop.log"
+        "verification/m13-linux-desktop.log",
+        "src/join-width.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m44"
       ],
-      "implementedScope": "Explicit-source same-center/radius arcs extend counterclockwise from original start while result stays sub360. Explicit Close yields same-ID circle. Candidates requiring fullturn retained/reported with recovery; anchored overlap priority is declared CAD Studio policy, not reference-runtime verified. Source-less automatic coverage completion available; see edit.join-multiple."
+      "implementedScope": "Explicit-source same-center/radius arcs extend counterclockwise from original start while result stays sub360. Explicit Close yields same-ID circle. Candidates requiring fullturn retained/reported with recovery; anchored overlap priority is declared CAD Studio policy, not reference-runtime verified. Source-less automatic coverage completion available; see edit.join-multiple. M44 skips width-bearing incompatible candidates under source-kind rules without blocking compatible native joins or reporting dormant loss for skipped objects.",
+      "reviewedAt": "2026-11-29T05:43:25.465623+00:00"
     },
     {
       "id": "edit.join-polylines",
@@ -2585,9 +2596,14 @@
         "verification/join-browser.log",
         "verification/join-mixed-browser.log",
         "verification/m13-desktop.log",
-        "verification/m13-linux-desktop.log"
+        "verification/m13-linux-desktop.log",
+        "src/join-width.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m44",
+        "src/join-width.browser.mjs"
       ],
-      "implementedScope": "Open source joins unique connected line/arc/open-polyline paths and cycles, preserving source traversal/ID/layer, signed bulges and retained terminal facts. Lost dormant facts reported. Authored endpoints exact; projected ARC endpoints use bounded rounding admission and reconstructed radius/center/midpoint checks. Branches/ambiguity abort. Source-less grouping available; see edit.join-multiple."
+      "implementedScope": "Open source joins unique connected line/arc/open-polyline paths and cycles, preserving source traversal/ID/layer, signed bulges and retained terminal facts. Lost dormant facts reported. Authored endpoints exact; projected ARC endpoints use bounded rounding admission and reconstructed radius/center/midpoint checks. Branches/ambiguity abort. Source-less grouping available; see edit.join-multiple. M44 preserves outgoing widths through forward/reversed straight and circular segments, swaps reversed taper endpoints, retains surviving open terminal fields and reports displaced dormant width pairs. New adjacency uses declared bevel policy. Exact center-crossing rail-frame recovery preserves representable ink under reversal. Native17, actual selection/bounds and browser output verified; macOS package verification recorded in verification/status.json#m44.",
+      "reviewedAt": "2026-11-29T05:43:25.465623+00:00"
     },
     {
       "id": "edit.join-multiple",
@@ -2613,9 +2629,14 @@
         "verification/join-multiple-browser.log",
         "verification/m14-linux-webkit.log",
         "verification/m14-desktop.log",
-        "verification/m14-linux-desktop.log"
+        "verification/m14-linux-desktop.log",
+        "src/join-width.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m44",
+        "src/join-width.browser.mjs"
       ],
-      "implementedScope": "Source-less selection joins current LINE/ARC/open-polyline components into multiple independent outputs. Connected mixed paths/cycles remain separate before homogeneous support gap merging. First drawing-order member owns ID/layer; exact full same-circle coverage yields circle, otherwise largest uncovered gap stays open with smallest start-angle tie rule. Ambiguous groups retained/reported; participating locks abort all. Broader spline/ellipse/3D types and exact reference-runtime priority remain pending."
+      "implementedScope": "Source-less selection joins current LINE/ARC/open-polyline components into multiple independent outputs. Connected mixed paths/cycles remain separate before homogeneous support gap merging. First drawing-order member owns ID/layer; exact full same-circle coverage yields circle, otherwise largest uncovered gap stays open with smallest start-angle tie rule. Ambiguous groups retained/reported; participating locks abort all. Broader spline/ellipse/3D types and exact reference-runtime priority remain pending. M44 preserves outgoing widths through forward/reversed straight and circular segments, swaps reversed taper endpoints, retains surviving open terminal fields and reports displaced dormant width pairs. New adjacency uses declared bevel policy. Exact center-crossing rail-frame recovery preserves representable ink under reversal. Native17, actual selection/bounds and browser output verified; macOS package verification recorded in verification/status.json#m44.",
+      "reviewedAt": "2026-11-29T05:43:25.465623+00:00"
     },
     {
       "id": "edit.break",

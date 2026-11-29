@@ -95,7 +95,6 @@ test('width-sensitive editing refuses atomically with retained redo', () => {
   for(const operation of [
     ()=>history.explodeEntities(['wide'],()=> 'part'),
     ()=>history.execute({type:'offset',targetId:'wide',newId:'offset',distance:1,side:p(0,2)}),
-    ()=>history.joinEntities('wide',[]),
   ]) {
     assert.throws(operation,/width/i); assert.equal(history.document,before); assert.equal(history.revision,revision); assert.equal(history.canRedo,true);
   }
@@ -237,4 +236,67 @@ test('translated cut that loses a cap direction refuses atomically while represe
   assert.throws(()=>h.breakEntity('translated',p(1e16,1),undefined,()=> 'part'),/precision|represent|nearer/i);
   assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
   h.breakEntity('translated',p(1e16+50,50),undefined,()=> 'part');assert.equal(h.document.entities.length,2);
+});
+
+test('Join reverses outgoing taper and reports displaced dormant widths without activating them', () => {
+  const h=new History();
+  h.execute([{type:'add',entity:{id:'seed',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,2,6),{point:p(10,0),bulge:.25,width:{start:7,end:9}}]}},
+    {type:'add',entity:{id:'reverse',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(20,0,8,4),{point:p(10,0),bulge:.5,width:{start:11,end:13}}]}}]);
+  const before=h.document,report=h.joinEntities('seed',['reverse']);assert.equal(report.changed,true);assert.deepEqual(report.consumedIds,['reverse']);
+  const out=h.document.entities[0];assert.equal(out.kind,'polyline');if(out.kind!=='polyline')throw new Error('expected polyline');
+  assert.deepEqual(out.vertices.map(v=>v.point),[p(0,0),p(10,0),p(20,0)]);
+  assert.deepEqual(out.vertices[0].width,{start:2,end:6});assert.deepEqual(out.vertices[1].width,{start:4,end:8});assert.equal(out.vertices[2].width,undefined);assert.equal(out.vertices[1].bulge,0);
+  assert.deepEqual(new Set(report.lostDormantWidths.map(x=>x.id)),new Set(['seed','reverse']));
+  const after=h.document;h.undo();assert.deepEqual(h.document,before);h.redo();assert.deepEqual(h.document,after);
+});
+
+test('Join reverses signed major curved width, preserving actual centerline and visible ink', async () => {
+  const {selectInRegion}=await import('./selection.ts');const h=new History();
+  h.execute([{type:'add',entity:{id:'seed',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(-5,0,2,2),vertex(0,0)]}},
+    {type:'add',entity:{id:'major',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(10,0),bulge:-2,width:{start:16,end:12}},{point:p(0,0),bulge:0}]}}]);
+  const before=selectInRegion(h.document,p(4.9,-10.1),p(5.1,-9.9),'crossing');assert.ok(before.includes('major'));
+  h.joinEntities('seed',['major']);const out=h.document.entities[0];assert.equal(out.kind,'polyline');if(out.kind!=='polyline')throw new Error('expected polyline');
+  assert.equal(out.vertices[1].bulge,2);assert.deepEqual(out.vertices[1].width,{start:12,end:16});
+  assert.deepEqual(selectInRegion(h.document,p(4.9,-10.1),p(5.1,-9.9),'crossing'),['seed']);
+});
+
+test('source line joins compatible line while retaining incompatible wide candidate; no-op does not report dormant loss', () => {
+  const h=new History();h.execute([{type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(0,0),end:p(10,0)}},
+    {type:'add',entity:{id:'extension',layerId:'0',kind:'line',start:p(12,0),end:p(20,0)}},
+    {type:'add',entity:{id:'wide',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(10,0,2,4),{point:p(10,10),bulge:0,width:{start:3,end:5}}]}}]);
+  const report=h.joinEntities('line',['extension','wide']);assert.equal(report.changed,true);assert.deepEqual(report.consumedIds,['extension']);assert.ok(report.skipped.some(item=>item.id==='wide'));
+  assert.deepEqual(report.lostDormantWidths,[]);assert.ok(h.document.entities.some(item=>item.id==='wide'));
+  h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+  const noop=h.joinEntities('line',['wide']);assert.equal(noop.changed,false);assert.deepEqual(noop.lostDormantWidths,[]);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+});
+
+test('multiple Join retains unrelated branch and commits independent wide chain in one undo', () => {
+  const h=new History();h.execute([{type:'add',entity:{id:'wide',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,2,4),vertex(10,0)]}},
+    {type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(10,0),end:p(20,0)}},
+    {type:'add',entity:{id:'branch-a',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(100,0),vertex(110,0)]}},
+    {type:'add',entity:{id:'branch-b',layerId:'0',kind:'line',start:p(110,0),end:p(120,0)}},
+    {type:'add',entity:{id:'branch-c',layerId:'0',kind:'line',start:p(110,0),end:p(110,10)}}]);
+  const before=h.document,report=h.joinMultiple(['wide','line','branch-a','branch-b','branch-c']);assert.equal(report.changed,true);
+  assert.ok(report.groups.some(group=>group.outputId==='wide'));assert.ok(report.skipped.some(item=>item.id.startsWith('branch')));
+  assert.ok(h.document.entities.some(item=>item.id==='branch-a'));assert.ok(!h.document.entities.some(item=>item.id==='line'));h.undo();assert.deepEqual(h.document,before);
+});
+
+test('Join mixed closed cycle preserves actual seam widths and reports displaced dormant pair', () => {
+  const h=new History();h.execute([{type:'add',entity:{id:'seed',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,2,6),{point:p(10,0),bulge:0,width:{start:7,end:9}}]}},
+    {type:'add',entity:{id:'a',layerId:'0',kind:'line',start:p(10,0),end:p(10,10)}},
+    {type:'add',entity:{id:'b',layerId:'0',kind:'line',start:p(10,10),end:p(0,10)}},
+    {type:'add',entity:{id:'c',layerId:'0',kind:'line',start:p(0,10),end:p(0,0)}}]);
+  const r=h.joinEntities('seed',['a','b','c']);assert.equal(r.changed,true);const out=h.document.entities[0];assert.equal(out.kind,'polyline');if(out.kind!=='polyline')throw new Error('expected polyline');
+  assert.equal(out.closed,true);assert.equal(out.vertices.length,4);assert.deepEqual(out.vertices[0].width,{start:2,end:6});assert.equal(out.vertices[1].width,undefined);
+  assert.deepEqual(r.lostDormantWidths,[{id:'seed',width:{start:7,end:9}}]);
+});
+
+test('Join exact endpoint gap and locked connected candidate preserve document and redo', () => {
+  const h=new History();h.execute({type:'put-layer',layer:{id:'locked',name:'Locked',color:'#ffffff',visible:true,locked:false}});
+  h.execute([{type:'add',entity:{id:'seed',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,2,6),vertex(10,0)]}},
+    {type:'add',entity:{id:'gap',layerId:'0',kind:'line',start:p(10+1e-12,0),end:p(20,0)}},
+    {type:'add',entity:{id:'locked-line',layerId:'locked',kind:'line',start:p(10,0),end:p(10,10)}}]);
+  h.execute({type:'put-layer',layer:{id:'locked',name:'Locked',color:'#ffffff',visible:true,locked:true}});h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+  const no=h.joinEntities('seed',['gap']);assert.equal(no.changed,false);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+  assert.throws(()=>h.joinEntities('seed',['locked-line']),/lock/i);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
 });

@@ -45,3 +45,7 @@ const broken=new History();broken.execute({type:'add',entity:{id:'break-taper',l
 writeFileSync(join(dir,'m43-break.svg'),plotSvg(broken.document,1));writeFileSync(join(dir,'m43-break.pdf'),await plotPdf(broken.document,1));
 const rb=bounds(broken.document.entities)!;const rp=(x:number,y:number)=>p((x-rb.minX+10)*10,(rb.maxY-y+10)*10);
 writeFileSync(join(dir,'m43-break-samples.json'),JSON.stringify({inside:rp(1,.8),endInside:rp(9,2.5),outside:rp(5,0),endOutside:rp(9,4)}));
+const joined=new History();joined.execute([{type:'add',entity:{id:'seed',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:6}},{point:p(10,0),bulge:0}]}},{type:'add',entity:{id:'reverse',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(20,0),bulge:-1,width:{start:8,end:4}},{point:p(10,0),bulge:0}]}}]);joined.joinEntities('seed',['reverse']);
+writeFileSync(join(dir,'m44-join.svg'),plotSvg(joined.document,1));writeFileSync(join(dir,'m44-join.pdf'),await plotPdf(joined.document,1));
+const jb=bounds(joined.document.entities)!;const jp=(x:number,y:number)=>p((x-jb.minX+10)*10,(jb.maxY-y+10)*10);
+writeFileSync(join(dir,'m44-join-samples.json'),JSON.stringify({inside:jp(5,1),endInside:jp(15,-5),outside:jp(15,5),endOutside:jp(15,-10)}));

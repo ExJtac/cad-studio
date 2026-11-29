@@ -6,6 +6,17 @@ import ezdxf
 out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+if '--check-join' in sys.argv:
+    import math
+    items=list(ezdxf.readfile(out / 'm44-joined.dxf').modelspace())
+    assert len(items)==1 and items[0].dxftype()=='LWPOLYLINE'
+    rows=list(items[0].get_points('xyseb'))
+    assert len(rows)==3
+    assert tuple(rows[0][2:4])==(2,6)
+    assert tuple(rows[1][2:4])==(4,8)
+    assert math.isclose(rows[1][4],1,abs_tol=1e-12)
+    print('PASS ezdxf joined reversed curved width and signed bulge')
+    sys.exit()
 if '--check-break' in sys.argv:
     import math
     items=list(ezdxf.readfile(out / 'm43-fragments.dxf').modelspace())

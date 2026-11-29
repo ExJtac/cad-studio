@@ -4740,11 +4740,10 @@
       "inputs": {
         "operations": [
           "Explode",
-          "Offset",
-          "Join"
+          "Offset"
         ]
       },
-      "oracle": "Unsupported width reconstruction refuses before mutation and preserves document identity, revision and redo. Curved widths became supported in M42; dormant fields remain valid. Break became width-preserving in M43.",
+      "oracle": "Unsupported width reconstruction refuses before mutation and preserves document identity, revision and redo. Curved widths became supported in M42; dormant fields remain valid. Break became width-preserving in M43. Join became width-preserving in M44.",
       "status": "bounded_acceptance_passed",
       "evidence": [
         "verification/status.json#m41",
@@ -4961,6 +4960,85 @@
         "verification/status.json#m43",
         "src/break-width.numeric.py",
         "src/polyline-width.acceptance.test.ts"
+      ]
+    },
+    {
+      "id": "join-width.outgoing-channels",
+      "feature": "edit.join-polylines",
+      "basis": "Authored outgoing channel ownership and declared CAD Studio taper policy, not proprietary runtime equivalence",
+      "inputs": {
+        "sourceWidth": [
+          2,
+          6
+        ],
+        "reversedCandidateWidth": [
+          8,
+          4
+        ],
+        "sourceDormantWidth": [
+          9,
+          10
+        ],
+        "candidateDormantWidth": [
+          11,
+          12
+        ]
+      },
+      "oracle": "Joined active channels are 2\u21926 then 4\u21928. Reverse the original predecessor bulge and width endpoints; never activate terminal fields. Report both displaced dormant pairs. A surviving final forward terminal remains exact.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/join-width.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m44"
+      ]
+    },
+    {
+      "id": "join-width.center-crossing-reversal",
+      "feature": "edit.join-polylines",
+      "basis": "Observed representable reversed semicircle with interior crossing station rounded to one",
+      "inputs": {
+        "start": [
+          -5,
+          0
+        ],
+        "end": [
+          5,
+          0
+        ],
+        "bulge": 1,
+        "widthStart": "10 - 2^-49",
+        "widthEnd": 100
+      },
+      "oracle": "Both traversals retain the same analytic band; use the representable complementary station in the owning rail frame without clamping or changing authored channel facts. Reflected/scaled blocks retain correct section direction and sides. Exact h=R endpoint remains distinct from interior crossing.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "tests/join.test.ts",
+        "src/polyline-width-curve.numeric.py",
+        "verification/status.json#m44"
+      ]
+    },
+    {
+      "id": "join-width.group-and-atomicity",
+      "feature": "edit.join-multiple",
+      "basis": "Existing source-specific JOIN and exact component grouping policies",
+      "inputs": {
+        "groups": [
+          "valid connected wide path",
+          "ambiguous branch",
+          "exact authored gap"
+        ],
+        "mode": [
+          "source selected",
+          "multiple"
+        ]
+      },
+      "oracle": "Valid multiple group commits while ambiguous group remains reported; locked participating geometry and invalid resulting shape fail atomically with redo intact. Incompatible wide candidates do not block line/arc source-compatible joins. Closed seam uses active channels and reports lost dormant pairs.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-width.acceptance.test.ts",
+        "tests/join.test.ts",
+        "src/join-width.browser.mjs",
+        "verification/status.json#m44"
       ]
     }
   ]

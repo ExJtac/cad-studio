@@ -33,3 +33,10 @@ test('Break exports sliced straight and bulged taper widths as genuine DXF facts
  const a=Math.PI/8,b=3*Math.PI/8;h.breakEntity('arc',{x:5*Math.cos(a),y:20+5*Math.sin(a)},{x:5*Math.cos(b),y:20+5*Math.sin(b)},()=> 'arc-second');
  writeFileSync(join(dir,'m43-fragments.dxf'),writeDxf(h.document).source);
 });
+
+test('Join exports reversed taper and curved widths with correct outgoing channels', async()=>{
+ const {History}=await import('./cad.ts');const h=new History();
+ h.execute([{type:'add',entity:{kind:'polyline',id:'seed',layerId:'0',closed:false,vertices:[{point:{x:0,y:0},bulge:0,width:{start:2,end:6}},{point:{x:10,y:0},bulge:0}]}},
+  {type:'add',entity:{kind:'polyline',id:'reverse',layerId:'0',closed:false,vertices:[{point:{x:20,y:0},bulge:-1,width:{start:8,end:4}},{point:{x:10,y:0},bulge:0}]}}]);
+ h.joinEntities('seed',['reverse']);writeFileSync(join(dir,'m44-joined.dxf'),writeDxf(h.document).source);
+});

@@ -1596,5 +1596,39 @@
       "Native OS picker and production readiness."
     ],
     "temporaryEvidence": "Cleaned after public checkpoint 6d0b69f264eb7935cd275561bba5a2e9f8429629. Source, summaries and inspected log/package digests retained in progress/current.json and Git history; paths in evidence identify prior runs, not retained artifacts."
+  },
+  "m44": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "Join geometry and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-width-closure.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-width-groups.log",
+        "details": "Forward/reversed straight and major curved widths, actual ink, dormant loss report, mixed closed seam, exact gap, locked source, source-policy skips, independent group behavior and atomic Undo/Redo."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-exchange.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-ezdxf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-svg.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-pdf.log",
+        "details": "Independent ezdxf verifies reversed curved bulge and width pairs; SVG/PDF show actual joined straight/curve ink and empty wrong locus."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-chrome-expanded-region.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-firefox-expanded.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m44-desktop.log",
+        "details": "Chrome/Firefox actual filled-hit anchored Join and Window-selected Multiple Join, dormant report, saved widths and Undo. External packaged v17 real IPC save/reopen/session reset, OS save dialog stubbed."
+      },
+      {
+        "area": "combined and fixtures",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/",
+        "details": "556 combined tests passed; all19 previous native fixture hashes match. Package parity402 including389 decoder assets."
+      }
+    ],
+    "verificationNotes": [
+      "External temporary output is inspected and digests recorded by coordinator before cleanup.",
+      "M39 separate correct-hit to Window-selection observation remains unresolved; M44 does not claim it fixed."
+    ],
+    "unverified": [
+      "Linux/Windows/current WebKit M44 unverified.",
+      "Other width-preserving edge edits and full proprietary runtime equivalence remain outside slice.",
+      "Native OS picker and production readiness."
+    ]
   }
 }
