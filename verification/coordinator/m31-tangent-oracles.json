@@ -1,0 +1,8788 @@
+{
+  "schemaVersion": 1,
+  "oracle": "Decimal300 from exact binary64 inputs; independent locus enumeration/contact-distance ranking; no app imports",
+  "cases": [
+    {
+      "id": "perpendicular-0",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 0.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": -2.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 2.0,
+          "y": -2.0
+        },
+        "contacts": [
+          {
+            "x": 2.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": -2.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-1",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -2.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 0.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": -2.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -2.0,
+          "y": -2.0
+        },
+        "contacts": [
+          {
+            "x": -2.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": -2.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-2",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 0.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 2.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 2.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": 2.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 2.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-3",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -2.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 0.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 2.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -2.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": -2.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 2.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-0",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -15.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 15.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": -0.6,
+          "y": -0.8
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 1.0,
+          "y": -2.0
+        },
+        "contacts": [
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": -0.6,
+            "y": -0.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-1",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -4.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -15.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 15.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": -2.4,
+          "y": -3.2
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -4.0,
+          "y": -2.0
+        },
+        "contacts": [
+          {
+            "x": -4.0,
+            "y": 0.0
+          },
+          {
+            "x": -2.4,
+            "y": -3.2
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-2",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 4.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -15.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 15.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": 2.4,
+          "y": 3.2
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 4.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": 4.0,
+            "y": 0.0
+          },
+          {
+            "x": 2.4,
+            "y": 3.2
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-3",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -15.0,
+            "y": -20.0
+          },
+          "end": {
+            "x": 15.0,
+            "y": 20.0
+          }
+        },
+        "pick": {
+          "x": 0.6,
+          "y": 0.8
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -1.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": -1.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.6,
+            "y": 0.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-double-0",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 5.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 4.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 4.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "line-circle-branches-0",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -5.916079783099616,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 5.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": -1.9720265943665387,
+          "y": 4.666666666666667
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": -5.916079783099616,
+          "y": 4.0
+        },
+        "contacts": [
+          {
+            "x": -5.916079783099616,
+            "y": 0.0
+          },
+          {
+            "x": -1.9720265943665387,
+            "y": 4.666666666666667
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-1",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 5.916079783099616,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 5.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 1.9720265943665387,
+          "y": 4.666666666666667
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 5.916079783099616,
+          "y": 4.0
+        },
+        "contacts": [
+          {
+            "x": 5.916079783099616,
+            "y": 0.0
+          },
+          {
+            "x": 1.9720265943665387,
+            "y": 4.666666666666667
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-2",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.7320508075688772,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 5.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 1.7320508075688772,
+          "y": 6.0
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": -1.7320508075688772,
+          "y": 4.0
+        },
+        "contacts": [
+          {
+            "x": -1.7320508075688772,
+            "y": 0.0
+          },
+          {
+            "x": 1.7320508075688772,
+            "y": 6.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-3",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.7320508075688772,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 5.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": -1.7320508075688772,
+          "y": 6.0
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 1.7320508075688772,
+          "y": 4.0
+        },
+        "contacts": [
+          {
+            "x": 1.7320508075688772,
+            "y": 0.0
+          },
+          {
+            "x": -1.7320508075688772,
+            "y": 6.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-0",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -2.6457513110645907,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": -1.3228756555322954,
+          "y": -0.5
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -2.6457513110645907,
+          "y": -2.0
+        },
+        "contacts": [
+          {
+            "x": -2.6457513110645907,
+            "y": 0.0
+          },
+          {
+            "x": -1.3228756555322954,
+            "y": -0.5
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-1",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.6457513110645907,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 1.3228756555322954,
+          "y": -0.5
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 2.6457513110645907,
+          "y": -2.0
+        },
+        "contacts": [
+          {
+            "x": 2.6457513110645907,
+            "y": 0.0
+          },
+          {
+            "x": 1.3228756555322954,
+            "y": -0.5
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-2",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -3.872983346207417,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": -1.9364916731037085,
+          "y": 1.5
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -3.872983346207417,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": -3.872983346207417,
+            "y": 0.0
+          },
+          {
+            "x": -1.9364916731037085,
+            "y": 1.5
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-3",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -20.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 20.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 3.872983346207417,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 1.9364916731037085,
+          "y": 1.5
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 3.872983346207417,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": 3.872983346207417,
+            "y": 0.0
+          },
+          {
+            "x": 1.9364916731037085,
+            "y": 1.5
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-seven-0",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -2.4,
+          "y": 0.8
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 2.4,
+          "y": 0.8
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 4.0
+        },
+        "contacts": [
+          {
+            "x": -2.4,
+            "y": 0.8
+          },
+          {
+            "x": 2.4,
+            "y": 0.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-1",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -2.4,
+          "y": -0.8
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 2.4,
+          "y": -0.8
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": -4.0
+        },
+        "contacts": [
+          {
+            "x": -2.4,
+            "y": -0.8
+          },
+          {
+            "x": 2.4,
+            "y": -0.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-2",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -2.1333333333333333,
+          "y": 0.49888765156985887
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 3.5555555555555554,
+          "y": -0.8314794192830981
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 1.3333333333333333,
+          "y": 2.494438257849294
+        },
+        "contacts": [
+          {
+            "x": -2.1333333333333333,
+            "y": 0.49888765156985887
+          },
+          {
+            "x": 3.5555555555555554,
+            "y": -0.8314794192830981
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-3",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -2.1333333333333333,
+          "y": -0.49888765156985887
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 3.5555555555555554,
+          "y": 0.8314794192830981
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 1.3333333333333333,
+          "y": -2.494438257849294
+        },
+        "contacts": [
+          {
+            "x": -2.1333333333333333,
+            "y": -0.49888765156985887
+          },
+          {
+            "x": 3.5555555555555554,
+            "y": 0.8314794192830981
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-4",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -3.5555555555555554,
+          "y": -0.8314794192830981
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 2.1333333333333333,
+          "y": 0.49888765156985887
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": -1.3333333333333333,
+          "y": 2.494438257849294
+        },
+        "contacts": [
+          {
+            "x": -3.5555555555555554,
+            "y": -0.8314794192830981
+          },
+          {
+            "x": 2.1333333333333333,
+            "y": 0.49888765156985887
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-5",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -3.5555555555555554,
+          "y": 0.8314794192830981
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 2.1333333333333333,
+          "y": -0.49888765156985887
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": -1.3333333333333333,
+          "y": -2.494438257849294
+        },
+        "contacts": [
+          {
+            "x": -3.5555555555555554,
+            "y": 0.8314794192830981
+          },
+          {
+            "x": 2.1333333333333333,
+            "y": -0.49888765156985887
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-6",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -4.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 4.0,
+          "y": 0.0
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "contacts": [
+          {
+            "x": -4.0,
+            "y": 0.0
+          },
+          {
+            "x": 4.0,
+            "y": 0.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-unequal-0",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 5.0
+        },
+        "pick": {
+          "x": 4.027777777777778,
+          "y": 2.9626012510696587
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 10.0,
+            "y": 0.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 9.083333333333334,
+          "y": 1.7775607506417952
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 7.25,
+          "y": 5.332682251925386
+        },
+        "contacts": [
+          {
+            "x": 4.027777777777778,
+            "y": 2.9626012510696587
+          },
+          {
+            "x": 9.083333333333334,
+            "y": 1.7775607506417952
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-1",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 5.0
+        },
+        "pick": {
+          "x": 4.027777777777778,
+          "y": -2.9626012510696587
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 10.0,
+            "y": 0.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 9.083333333333334,
+          "y": -1.7775607506417952
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 7.25,
+          "y": -5.332682251925386
+        },
+        "contacts": [
+          {
+            "x": 4.027777777777778,
+            "y": -2.9626012510696587
+          },
+          {
+            "x": 9.083333333333334,
+            "y": -1.7775607506417952
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-2",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 5.0
+        },
+        "pick": {
+          "x": 4.916666666666667,
+          "y": 0.9090593428863095
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 10.0,
+            "y": 0.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 11.15,
+          "y": -1.6363068171953572
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 8.85,
+          "y": 1.6363068171953572
+        },
+        "contacts": [
+          {
+            "x": 4.916666666666667,
+            "y": 0.9090593428863095
+          },
+          {
+            "x": 11.15,
+            "y": -1.6363068171953572
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-3",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 5.0
+        },
+        "pick": {
+          "x": 4.916666666666667,
+          "y": -0.9090593428863095
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 10.0,
+            "y": 0.0
+          },
+          "radius": 2.0
+        },
+        "pick": {
+          "x": 11.15,
+          "y": 1.6363068171953572
+        }
+      },
+      "radius": 4.0,
+      "expected": {
+        "center": {
+          "x": 8.85,
+          "y": -1.6363068171953572
+        },
+        "contacts": [
+          {
+            "x": 4.916666666666667,
+            "y": -0.9090593428863095
+          },
+          {
+            "x": 11.15,
+            "y": 1.6363068171953572
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "parallel",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -10.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 10.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -10.0,
+            "y": 4.0
+          },
+          "end": {
+            "x": 10.0,
+            "y": 4.0
+          }
+        },
+        "pick": {
+          "x": 8.0,
+          "y": 4.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 5.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": 5.0,
+            "y": 0.0
+          },
+          {
+            "x": 5.0,
+            "y": 4.0
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "parallel-off-support",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -10.0,
+            "y": 0.0
+          },
+          "end": {
+            "x": 10.0,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -6.0,
+          "y": 1.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -10.0,
+            "y": 4.0
+          },
+          "end": {
+            "x": 10.0,
+            "y": 4.0
+          }
+        },
+        "pick": {
+          "x": 2.0,
+          "y": 8.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -2.0,
+          "y": 2.0
+        },
+        "contacts": [
+          {
+            "x": -2.0,
+            "y": 0.0
+          },
+          {
+            "x": -2.0,
+            "y": 4.0
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-internal",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": -1.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.0
+        },
+        "pick": {
+          "x": 3.0,
+          "y": 0.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 1.0,
+          "y": 0.0
+        },
+        "contacts": [
+          {
+            "x": -1.0,
+            "y": 0.0
+          },
+          {
+            "x": 3.0,
+            "y": 0.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-between",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 1.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 5.0
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 5.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 3.0
+        },
+        "contacts": [
+          {
+            "x": 0.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 5.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-off-support",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.0
+        },
+        "pick": {
+          "x": 2.0,
+          "y": 1.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 5.0
+        },
+        "pick": {
+          "x": -1.0,
+          "y": 2.0
+        }
+      },
+      "radius": 2.0,
+      "expected": {
+        "center": {
+          "x": -0.7893522173763263,
+          "y": 2.8942914637131962
+        },
+        "contacts": [
+          {
+            "x": -0.26311740579210874,
+            "y": 0.9647638212377322
+          },
+          {
+            "x": -1.3155870289605438,
+            "y": 4.823819106188661
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "perpendicular-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.25,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000.0,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000000.0,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -1000000.25
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.25,
+          "y": -1000000.25
+        },
+        "contacts": [
+          {
+            "x": 1000000.25,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.0,
+            "y": -1000000.25
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-1-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.75,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000.0,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000000.0,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -1000000.25
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.75,
+          "y": -1000000.25
+        },
+        "contacts": [
+          {
+            "x": 999999.75,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.0,
+            "y": -1000000.25
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-2-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.25,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000.0,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000000.0,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -999999.75
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.25,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 1000000.25,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.0,
+            "y": -999999.75
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-3-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.75,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000.0,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000000.0,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -999999.75
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.75,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 999999.75,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.0,
+            "y": -999999.75
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.125,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.125,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000001.875,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 999999.925,
+          "y": -1000000.1
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.125,
+          "y": -1000000.25
+        },
+        "contacts": [
+          {
+            "x": 1000000.125,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.925,
+            "y": -1000000.1
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-1-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.5,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.125,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000001.875,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 999999.7,
+          "y": -1000000.4
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.5,
+          "y": -1000000.25
+        },
+        "contacts": [
+          {
+            "x": 999999.5,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.7,
+            "y": -1000000.4
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-2-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.5,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.125,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000001.875,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 1000000.3,
+          "y": -999999.6
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.5,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 1000000.5,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.3,
+            "y": -999999.6
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-3-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.875,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.125,
+            "y": -1000002.5
+          },
+          "end": {
+            "x": 1000001.875,
+            "y": -999997.5
+          }
+        },
+        "pick": {
+          "x": 1000000.075,
+          "y": -999999.9
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.875,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 999999.875,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.075,
+            "y": -999999.9
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-double-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.375
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -999999.5
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.0,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.0,
+            "y": -999999.5
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "line-circle-branches-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.2604900271,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.375
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 999999.7534966758,
+          "y": -999999.4166666666
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 999999.2604900271,
+          "y": -999999.5
+        },
+        "contacts": [
+          {
+            "x": 999999.2604900271,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.7534966758,
+            "y": -999999.4166666666
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-1-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.7395099729,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.375
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000000.2465033242,
+          "y": -999999.4166666666
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.7395099729,
+          "y": -999999.5
+        },
+        "contacts": [
+          {
+            "x": 1000000.7395099729,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.2465033242,
+            "y": -999999.4166666666
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-2-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.7834936491,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.375
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000000.2165063509,
+          "y": -999999.25
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 999999.7834936491,
+          "y": -999999.5
+        },
+        "contacts": [
+          {
+            "x": 999999.7834936491,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.2165063509,
+            "y": -999999.25
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-3-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.2165063509,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.375
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 999999.7834936491,
+          "y": -999999.25
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.2165063509,
+          "y": -999999.5
+        },
+        "contacts": [
+          {
+            "x": 1000000.2165063509,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.7834936491,
+            "y": -999999.25
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.6692810861,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.875
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 999999.8346405431,
+          "y": -1000000.0625
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.6692810861,
+          "y": -1000000.25
+        },
+        "contacts": [
+          {
+            "x": 999999.6692810861,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.8346405431,
+            "y": -1000000.0625
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-1-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.3307189139,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.875
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000000.1653594569,
+          "y": -1000000.0625
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.3307189139,
+          "y": -1000000.25
+        },
+        "contacts": [
+          {
+            "x": 1000000.3307189139,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.1653594569,
+            "y": -1000000.0625
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-2-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.5158770818,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.875
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 999999.7579385409,
+          "y": -999999.8125
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.5158770818,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 999999.5158770818,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.7579385409,
+            "y": -999999.8125
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-3-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999997.5,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000002.5,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.4841229182,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -999999.875
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000000.2420614591,
+          "y": -999999.8125
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.4841229182,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 1000000.4841229182,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.2420614591,
+            "y": -999999.8125
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-seven-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.7,
+          "y": -999999.9
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.3,
+          "y": -999999.9
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.0,
+          "y": -999999.5
+        },
+        "contacts": [
+          {
+            "x": 999999.7,
+            "y": -999999.9
+          },
+          {
+            "x": 1000000.3,
+            "y": -999999.9
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-1-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.7,
+          "y": -1000000.1
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.3,
+          "y": -1000000.1
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.0,
+          "y": -1000000.5
+        },
+        "contacts": [
+          {
+            "x": 999999.7,
+            "y": -1000000.1
+          },
+          {
+            "x": 1000000.3,
+            "y": -1000000.1
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-2-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.7333333333,
+          "y": -999999.9376390436
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.4444444445,
+          "y": -1000000.1039349274
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.1666666666,
+          "y": -999999.6881952178
+        },
+        "contacts": [
+          {
+            "x": 999999.7333333333,
+            "y": -999999.9376390436
+          },
+          {
+            "x": 1000000.4444444445,
+            "y": -1000000.1039349274
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-3-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.7333333333,
+          "y": -1000000.0623609564
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.4444444445,
+          "y": -999999.8960650726
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.1666666666,
+          "y": -1000000.3118047822
+        },
+        "contacts": [
+          {
+            "x": 999999.7333333333,
+            "y": -1000000.0623609564
+          },
+          {
+            "x": 1000000.4444444445,
+            "y": -999999.8960650726
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-4-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.5555555555,
+          "y": -1000000.1039349274
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.2666666667,
+          "y": -999999.9376390436
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 999999.8333333334,
+          "y": -999999.6881952178
+        },
+        "contacts": [
+          {
+            "x": 999999.5555555555,
+            "y": -1000000.1039349274
+          },
+          {
+            "x": 1000000.2666666667,
+            "y": -999999.9376390436
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-5-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.5555555555,
+          "y": -999999.8960650726
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.2666666667,
+          "y": -1000000.0623609564
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 999999.8333333334,
+          "y": -1000000.3118047822
+        },
+        "contacts": [
+          {
+            "x": 999999.5555555555,
+            "y": -999999.8960650726
+          },
+          {
+            "x": 1000000.2666666667,
+            "y": -1000000.0623609564
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-6-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999999.625,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.5,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.375,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.5,
+          "y": -1000000.0
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.0,
+          "y": -1000000.0
+        },
+        "contacts": [
+          {
+            "x": 999999.5,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.5,
+            "y": -1000000.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-unequal-0-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.625
+        },
+        "pick": {
+          "x": 1000000.5034722222,
+          "y": -999999.6296748436
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000001.25,
+            "y": -1000000.0
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000001.1354166666,
+          "y": -999999.7778049061
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.90625,
+          "y": -999999.3334147185
+        },
+        "contacts": [
+          {
+            "x": 1000000.5034722222,
+            "y": -999999.6296748436
+          },
+          {
+            "x": 1000001.1354166666,
+            "y": -999999.7778049061
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-1-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.625
+        },
+        "pick": {
+          "x": 1000000.5034722222,
+          "y": -1000000.3703251564
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000001.25,
+            "y": -1000000.0
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000001.1354166666,
+          "y": -1000000.2221950939
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000000.90625,
+          "y": -1000000.6665852815
+        },
+        "contacts": [
+          {
+            "x": 1000000.5034722222,
+            "y": -1000000.3703251564
+          },
+          {
+            "x": 1000001.1354166666,
+            "y": -1000000.2221950939
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-2-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.625
+        },
+        "pick": {
+          "x": 1000000.6145833334,
+          "y": -999999.8863675821
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000001.25,
+            "y": -1000000.0
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000001.39375,
+          "y": -1000000.2045383522
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000001.10625,
+          "y": -999999.7954616478
+        },
+        "contacts": [
+          {
+            "x": 1000000.6145833334,
+            "y": -999999.8863675821
+          },
+          {
+            "x": 1000001.39375,
+            "y": -1000000.2045383522
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-3-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.625
+        },
+        "pick": {
+          "x": 1000000.6145833334,
+          "y": -1000000.1136324179
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000001.25,
+            "y": -1000000.0
+          },
+          "radius": 0.25
+        },
+        "pick": {
+          "x": 1000001.39375,
+          "y": -999999.7954616478
+        }
+      },
+      "radius": 0.5,
+      "expected": {
+        "center": {
+          "x": 1000001.10625,
+          "y": -1000000.2045383522
+        },
+        "contacts": [
+          {
+            "x": 1000000.6145833334,
+            "y": -1000000.1136324179
+          },
+          {
+            "x": 1000001.39375,
+            "y": -999999.7954616478
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "parallel-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.75,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000001.25,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000.25,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.75,
+            "y": -999999.5
+          },
+          "end": {
+            "x": 1000001.25,
+            "y": -999999.5
+          }
+        },
+        "pick": {
+          "x": 1000001.0,
+          "y": -999999.5
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.625,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 1000000.625,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.625,
+            "y": -999999.5
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "parallel-off-support-small-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.75,
+            "y": -1000000.0
+          },
+          "end": {
+            "x": 1000001.25,
+            "y": -1000000.0
+          }
+        },
+        "pick": {
+          "x": 999999.25,
+          "y": -999999.875
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999998.75,
+            "y": -999999.5
+          },
+          "end": {
+            "x": 1000001.25,
+            "y": -999999.5
+          }
+        },
+        "pick": {
+          "x": 1000000.25,
+          "y": -999999.0
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.75,
+          "y": -999999.75
+        },
+        "contacts": [
+          {
+            "x": 999999.75,
+            "y": -1000000.0
+          },
+          {
+            "x": 999999.75,
+            "y": -999999.5
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-internal-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 999999.875,
+          "y": -1000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.375
+        },
+        "pick": {
+          "x": 1000000.375,
+          "y": -1000000.0
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.125,
+          "y": -1000000.0
+        },
+        "contacts": [
+          {
+            "x": 999999.875,
+            "y": -1000000.0
+          },
+          {
+            "x": 1000000.375,
+            "y": -1000000.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-between-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -999999.875
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.625
+        },
+        "pick": {
+          "x": 1000000.0,
+          "y": -999999.375
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 1000000.0,
+          "y": -999999.625
+        },
+        "contacts": [
+          {
+            "x": 1000000.0,
+            "y": -999999.875
+          },
+          {
+            "x": 1000000.0,
+            "y": -999999.375
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-off-support-small-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.125
+        },
+        "pick": {
+          "x": 1000000.25,
+          "y": -999999.875
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000.0,
+            "y": -1000000.0
+          },
+          "radius": 0.625
+        },
+        "pick": {
+          "x": 999999.875,
+          "y": -999999.75
+        }
+      },
+      "radius": 0.25,
+      "expected": {
+        "center": {
+          "x": 999999.9013309728,
+          "y": -999999.6382135671
+        },
+        "contacts": [
+          {
+            "x": 999999.9671103243,
+            "y": -999999.8794045224
+          },
+          {
+            "x": 999999.8355516214,
+            "y": -999999.3970226117
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "perpendicular-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000002048.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000000.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000000000.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -1000002048.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000002048.0,
+          "y": -1000002048.0
+        },
+        "contacts": [
+          {
+            "x": 1000002048.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000000000.0,
+            "y": -1000002048.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-1-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999997952.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000000.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000000000.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -1000002048.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999997952.0,
+          "y": -1000002048.0
+        },
+        "contacts": [
+          {
+            "x": 999997952.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000000000.0,
+            "y": -1000002048.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-2-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000002048.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000000.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000000000.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -999997952.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000002048.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 1000002048.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000000000.0,
+            "y": -999997952.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-3-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999997952.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 1000000000.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000000000.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -999997952.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999997952.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 999997952.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000000000.0,
+            "y": -999997952.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000001024.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999984640.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000015360.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 999999385.6,
+          "y": -1000000819.2
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000001024.0,
+          "y": -1000002048.0
+        },
+        "contacts": [
+          {
+            "x": 1000001024.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999999385.6,
+            "y": -1000000819.2
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-1-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999995904.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999984640.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000015360.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 999997542.4,
+          "y": -1000003276.8
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999995904.0,
+          "y": -1000002048.0
+        },
+        "contacts": [
+          {
+            "x": 999995904.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999997542.4,
+            "y": -1000003276.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-2-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000004096.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999984640.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000015360.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 1000002457.6,
+          "y": -999996723.2
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000004096.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 1000004096.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000002457.6,
+            "y": -999996723.2
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-3-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999998976.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999984640.0,
+            "y": -1000020480.0
+          },
+          "end": {
+            "x": 1000015360.0,
+            "y": -999979520.0
+          }
+        },
+        "pick": {
+          "x": 1000000614.4,
+          "y": -999999180.8
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999998976.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 999998976.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000000614.4,
+            "y": -999999180.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-double-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999994880.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -999995904.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000000000.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000000000.0,
+            "y": -999995904.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "line-circle-branches-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999993941.9343021,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999994880.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 999997980.6447674,
+          "y": -999995221.3333334
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 999993941.9343021,
+          "y": -999995904.0
+        },
+        "contacts": [
+          {
+            "x": 999993941.9343021,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999997980.6447674,
+            "y": -999995221.3333334
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-1-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000006058.0656979,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999994880.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000002019.3552326,
+          "y": -999995221.3333334
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000006058.0656979,
+          "y": -999995904.0
+        },
+        "contacts": [
+          {
+            "x": 1000006058.0656979,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000002019.3552326,
+            "y": -999995221.3333334
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-2-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999998226.379973,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999994880.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000001773.620027,
+          "y": -999993856.0
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 999998226.379973,
+          "y": -999995904.0
+        },
+        "contacts": [
+          {
+            "x": 999998226.379973,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000001773.620027,
+            "y": -999993856.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-3-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000001773.620027,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999994880.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 999998226.379973,
+          "y": -999993856.0
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000001773.620027,
+          "y": -999995904.0
+        },
+        "contacts": [
+          {
+            "x": 1000001773.620027,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999998226.379973,
+            "y": -999993856.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999997290.7506574,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999998976.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 999998645.3753288,
+          "y": -1000000512.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999997290.7506574,
+          "y": -1000002048.0
+        },
+        "contacts": [
+          {
+            "x": 999997290.7506574,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999998645.3753288,
+            "y": -1000000512.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-1-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000002709.2493426,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999998976.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000001354.6246712,
+          "y": -1000000512.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000002709.2493426,
+          "y": -1000002048.0
+        },
+        "contacts": [
+          {
+            "x": 1000002709.2493426,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000001354.6246712,
+            "y": -1000000512.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-2-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999996034.0650535,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999998976.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 999998017.0325267,
+          "y": -999998464.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999996034.0650535,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 999996034.0650535,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999998017.0325267,
+            "y": -999998464.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-3-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999979520.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000020480.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000003965.9349465,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -999998976.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000001982.9674733,
+          "y": -999998464.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000003965.9349465,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 1000003965.9349465,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000001982.9674733,
+            "y": -999998464.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-seven-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999997542.4,
+          "y": -999999180.8
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000002457.6,
+          "y": -999999180.8
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000000000.0,
+          "y": -999995904.0
+        },
+        "contacts": [
+          {
+            "x": 999997542.4,
+            "y": -999999180.8
+          },
+          {
+            "x": 1000002457.6,
+            "y": -999999180.8
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-1-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999997542.4,
+          "y": -1000000819.2
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000002457.6,
+          "y": -1000000819.2
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000000000.0,
+          "y": -1000004096.0
+        },
+        "contacts": [
+          {
+            "x": 999997542.4,
+            "y": -1000000819.2
+          },
+          {
+            "x": 1000002457.6,
+            "y": -1000000819.2
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-2-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999997815.4666667,
+          "y": -999999489.1390448
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000003640.8888888,
+          "y": -1000000851.4349253
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000001365.3333334,
+          "y": -999997445.6952239
+        },
+        "contacts": [
+          {
+            "x": 999997815.4666667,
+            "y": -999999489.1390448
+          },
+          {
+            "x": 1000003640.8888888,
+            "y": -1000000851.4349253
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-3-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999997815.4666667,
+          "y": -1000000510.8609552
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000003640.8888888,
+          "y": -999999148.5650747
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000001365.3333334,
+          "y": -1000002554.3047761
+        },
+        "contacts": [
+          {
+            "x": 999997815.4666667,
+            "y": -1000000510.8609552
+          },
+          {
+            "x": 1000003640.8888888,
+            "y": -999999148.5650747
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-4-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999996359.1111112,
+          "y": -1000000851.4349253
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000002184.5333333,
+          "y": -999999489.1390448
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 999998634.6666666,
+          "y": -999997445.6952239
+        },
+        "contacts": [
+          {
+            "x": 999996359.1111112,
+            "y": -1000000851.4349253
+          },
+          {
+            "x": 1000002184.5333333,
+            "y": -999999489.1390448
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-5-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999996359.1111112,
+          "y": -999999148.5650747
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000002184.5333333,
+          "y": -1000000510.8609552
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 999998634.6666666,
+          "y": -1000002554.3047761
+        },
+        "contacts": [
+          {
+            "x": 999996359.1111112,
+            "y": -999999148.5650747
+          },
+          {
+            "x": 1000002184.5333333,
+            "y": -1000000510.8609552
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-6-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 999996928.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999995904.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000004096.0,
+          "y": -1000000000.0
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000000000.0,
+          "y": -1000000000.0
+        },
+        "contacts": [
+          {
+            "x": 999995904.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000004096.0,
+            "y": -1000000000.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-unequal-0-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 5120.0
+        },
+        "pick": {
+          "x": 1000004124.4444444,
+          "y": -999996966.2963189
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000010240.0,
+            "y": -1000000000.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000009301.3333334,
+          "y": -999998179.7777914
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000007424.0,
+          "y": -999994539.333374
+        },
+        "contacts": [
+          {
+            "x": 1000004124.4444444,
+            "y": -999996966.2963189
+          },
+          {
+            "x": 1000009301.3333334,
+            "y": -999998179.7777914
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-1-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 5120.0
+        },
+        "pick": {
+          "x": 1000004124.4444444,
+          "y": -1000003033.7036811
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000010240.0,
+            "y": -1000000000.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000009301.3333334,
+          "y": -1000001820.2222086
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000007424.0,
+          "y": -1000005460.666626
+        },
+        "contacts": [
+          {
+            "x": 1000004124.4444444,
+            "y": -1000003033.7036811
+          },
+          {
+            "x": 1000009301.3333334,
+            "y": -1000001820.2222086
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-2-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 5120.0
+        },
+        "pick": {
+          "x": 1000005034.6666666,
+          "y": -999999069.1232328
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000010240.0,
+            "y": -1000000000.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000011417.6,
+          "y": -1000001675.5781808
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000009062.4,
+          "y": -999998324.4218192
+        },
+        "contacts": [
+          {
+            "x": 1000005034.6666666,
+            "y": -999999069.1232328
+          },
+          {
+            "x": 1000011417.6,
+            "y": -1000001675.5781808
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-3-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 5120.0
+        },
+        "pick": {
+          "x": 1000005034.6666666,
+          "y": -1000000930.8767672
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000010240.0,
+            "y": -1000000000.0
+          },
+          "radius": 2048.0
+        },
+        "pick": {
+          "x": 1000011417.6,
+          "y": -999998324.4218192
+        }
+      },
+      "radius": 4096.0,
+      "expected": {
+        "center": {
+          "x": 1000009062.4,
+          "y": -1000001675.5781808
+        },
+        "contacts": [
+          {
+            "x": 1000005034.6666666,
+            "y": -1000000930.8767672
+          },
+          {
+            "x": 1000011417.6,
+            "y": -999998324.4218192
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "parallel-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999989760.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000010240.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 1000002048.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999989760.0,
+            "y": -999995904.0
+          },
+          "end": {
+            "x": 1000010240.0,
+            "y": -999995904.0
+          }
+        },
+        "pick": {
+          "x": 1000008192.0,
+          "y": -999995904.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000005120.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 1000005120.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000005120.0,
+            "y": -999995904.0
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "parallel-off-support-large-translated",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999989760.0,
+            "y": -1000000000.0
+          },
+          "end": {
+            "x": 1000010240.0,
+            "y": -1000000000.0
+          }
+        },
+        "pick": {
+          "x": 999993856.0,
+          "y": -999998976.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 999989760.0,
+            "y": -999995904.0
+          },
+          "end": {
+            "x": 1000010240.0,
+            "y": -999995904.0
+          }
+        },
+        "pick": {
+          "x": 1000002048.0,
+          "y": -999991808.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999997952.0,
+          "y": -999997952.0
+        },
+        "contacts": [
+          {
+            "x": 999997952.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 999997952.0,
+            "y": -999995904.0
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-internal-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 999998976.0,
+          "y": -1000000000.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 3072.0
+        },
+        "pick": {
+          "x": 1000003072.0,
+          "y": -1000000000.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000001024.0,
+          "y": -1000000000.0
+        },
+        "contacts": [
+          {
+            "x": 999998976.0,
+            "y": -1000000000.0
+          },
+          {
+            "x": 1000003072.0,
+            "y": -1000000000.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-between-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -999998976.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 5120.0
+        },
+        "pick": {
+          "x": 1000000000.0,
+          "y": -999994880.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 1000000000.0,
+          "y": -999996928.0
+        },
+        "contacts": [
+          {
+            "x": 1000000000.0,
+            "y": -999998976.0
+          },
+          {
+            "x": 1000000000.0,
+            "y": -999994880.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-off-support-large-translated",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 1024.0
+        },
+        "pick": {
+          "x": 1000002048.0,
+          "y": -999998976.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1000000000.0,
+            "y": -1000000000.0
+          },
+          "radius": 5120.0
+        },
+        "pick": {
+          "x": 999998976.0,
+          "y": -999997952.0
+        }
+      },
+      "radius": 2048.0,
+      "expected": {
+        "center": {
+          "x": 999999191.7033294,
+          "y": -999997036.2455412
+        },
+        "contacts": [
+          {
+            "x": 999999730.5677764,
+            "y": -999999012.0818471
+          },
+          {
+            "x": 999998652.8388823,
+            "y": -999995060.4092352
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "perpendicular-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 3.2138760885179806e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 0.0,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": -3.2138760885179806e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 3.2138760885179806e+60,
+          "y": -3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 3.2138760885179806e+60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": -3.2138760885179806e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-1-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -3.2138760885179806e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 0.0,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": -3.2138760885179806e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -3.2138760885179806e+60,
+          "y": -3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -3.2138760885179806e+60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": -3.2138760885179806e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-2-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 3.2138760885179806e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 0.0,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 3.2138760885179806e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 3.2138760885179806e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 3.2138760885179806e+60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 3.2138760885179806e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-3-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -3.2138760885179806e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 0.0,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 3.2138760885179806e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -3.2138760885179806e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -3.2138760885179806e+60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 3.2138760885179806e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.6069380442589903e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -2.4104070663884854e+61,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 2.4104070663884854e+61,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": -9.641628265553941e+59,
+          "y": -1.2855504354071923e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 1.6069380442589903e+60,
+          "y": -3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 1.6069380442589903e+60,
+            "y": 0.0
+          },
+          {
+            "x": -9.641628265553941e+59,
+            "y": -1.2855504354071923e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-1-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -6.427752177035961e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -2.4104070663884854e+61,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 2.4104070663884854e+61,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": -3.8566513062215765e+60,
+          "y": -5.142201741628769e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -6.427752177035961e+60,
+          "y": -3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -6.427752177035961e+60,
+            "y": 0.0
+          },
+          {
+            "x": -3.8566513062215765e+60,
+            "y": -5.142201741628769e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-2-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 6.427752177035961e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -2.4104070663884854e+61,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 2.4104070663884854e+61,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": 3.8566513062215765e+60,
+          "y": 5.142201741628769e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 6.427752177035961e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 6.427752177035961e+60,
+            "y": 0.0
+          },
+          {
+            "x": 3.8566513062215765e+60,
+            "y": 5.142201741628769e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-3-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.6069380442589903e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -2.4104070663884854e+61,
+            "y": -3.2138760885179806e+61
+          },
+          "end": {
+            "x": 2.4104070663884854e+61,
+            "y": 3.2138760885179806e+61
+          }
+        },
+        "pick": {
+          "x": 9.641628265553941e+59,
+          "y": 1.2855504354071923e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -1.6069380442589903e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -1.6069380442589903e+60,
+            "y": 0.0
+          },
+          {
+            "x": 9.641628265553941e+59,
+            "y": 1.2855504354071923e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-double-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 8.034690221294951e+60
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 6.427752177035961e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 6.427752177035961e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "line-circle-branches-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -9.506773676334249e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 8.034690221294951e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": -3.168924558778083e+60,
+          "y": 7.499044206541955e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": -9.506773676334249e+60,
+          "y": 6.427752177035961e+60
+        },
+        "contacts": [
+          {
+            "x": -9.506773676334249e+60,
+            "y": 0.0
+          },
+          {
+            "x": -3.168924558778083e+60,
+            "y": 7.499044206541955e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-1-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 9.506773676334249e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 8.034690221294951e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 3.168924558778083e+60,
+          "y": 7.499044206541955e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 9.506773676334249e+60,
+          "y": 6.427752177035961e+60
+        },
+        "contacts": [
+          {
+            "x": 9.506773676334249e+60,
+            "y": 0.0
+          },
+          {
+            "x": 3.168924558778083e+60,
+            "y": 7.499044206541955e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-2-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -2.7832983372719362e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 8.034690221294951e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 2.7832983372719362e+60,
+          "y": 9.641628265553942e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": -2.7832983372719362e+60,
+          "y": 6.427752177035961e+60
+        },
+        "contacts": [
+          {
+            "x": -2.7832983372719362e+60,
+            "y": 0.0
+          },
+          {
+            "x": 2.7832983372719362e+60,
+            "y": 9.641628265553942e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-3-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.7832983372719362e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 8.034690221294951e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": -2.7832983372719362e+60,
+          "y": 9.641628265553942e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 2.7832983372719362e+60,
+          "y": 6.427752177035961e+60
+        },
+        "contacts": [
+          {
+            "x": 2.7832983372719362e+60,
+            "y": 0.0
+          },
+          {
+            "x": -2.7832983372719362e+60,
+            "y": 9.641628265553942e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -4.251558437397793e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.6069380442589903e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": -2.1257792186988964e+60,
+          "y": -8.034690221294951e+59
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -4.251558437397793e+60,
+          "y": -3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -4.251558437397793e+60,
+            "y": 0.0
+          },
+          {
+            "x": -2.1257792186988964e+60,
+            "y": -8.034690221294951e+59
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-1-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 4.251558437397793e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.6069380442589903e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 2.1257792186988964e+60,
+          "y": -8.034690221294951e+59
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 4.251558437397793e+60,
+          "y": -3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 4.251558437397793e+60,
+            "y": 0.0
+          },
+          {
+            "x": 2.1257792186988964e+60,
+            "y": -8.034690221294951e+59
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-2-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -6.2236442838021866e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.6069380442589903e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": -3.1118221419010933e+60,
+          "y": 2.4104070663884854e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -6.2236442838021866e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -6.2236442838021866e+60,
+            "y": 0.0
+          },
+          {
+            "x": -3.1118221419010933e+60,
+            "y": 2.4104070663884854e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-3-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -3.2138760885179806e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 3.2138760885179806e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 6.2236442838021866e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 1.6069380442589903e+60
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 3.1118221419010933e+60,
+          "y": 2.4104070663884854e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 6.2236442838021866e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 6.2236442838021866e+60,
+            "y": 0.0
+          },
+          {
+            "x": 3.1118221419010933e+60,
+            "y": 2.4104070663884854e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-seven-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -3.8566513062215765e+60,
+          "y": 1.2855504354071923e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 3.8566513062215765e+60,
+          "y": 1.2855504354071923e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 6.427752177035961e+60
+        },
+        "contacts": [
+          {
+            "x": -3.8566513062215765e+60,
+            "y": 1.2855504354071923e+60
+          },
+          {
+            "x": 3.8566513062215765e+60,
+            "y": 1.2855504354071923e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-1-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -3.8566513062215765e+60,
+          "y": -1.2855504354071923e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 3.8566513062215765e+60,
+          "y": -1.2855504354071923e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": -6.427752177035961e+60
+        },
+        "contacts": [
+          {
+            "x": -3.8566513062215765e+60,
+            "y": -1.2855504354071923e+60
+          },
+          {
+            "x": 3.8566513062215765e+60,
+            "y": -1.2855504354071923e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-2-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -3.428134494419179e+60,
+          "y": 8.016815471186296e+59
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 5.713557490698632e+60,
+          "y": -1.3361359118643826e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 2.142584059011987e+60,
+          "y": 4.0084077355931475e+60
+        },
+        "contacts": [
+          {
+            "x": -3.428134494419179e+60,
+            "y": 8.016815471186296e+59
+          },
+          {
+            "x": 5.713557490698632e+60,
+            "y": -1.3361359118643826e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-3-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -3.428134494419179e+60,
+          "y": -8.016815471186296e+59
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 5.713557490698632e+60,
+          "y": 1.3361359118643826e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 2.142584059011987e+60,
+          "y": -4.0084077355931475e+60
+        },
+        "contacts": [
+          {
+            "x": -3.428134494419179e+60,
+            "y": -8.016815471186296e+59
+          },
+          {
+            "x": 5.713557490698632e+60,
+            "y": 1.3361359118643826e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-4-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -5.713557490698632e+60,
+          "y": -1.3361359118643826e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 3.428134494419179e+60,
+          "y": 8.016815471186296e+59
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": -2.142584059011987e+60,
+          "y": 4.0084077355931475e+60
+        },
+        "contacts": [
+          {
+            "x": -5.713557490698632e+60,
+            "y": -1.3361359118643826e+60
+          },
+          {
+            "x": 3.428134494419179e+60,
+            "y": 8.016815471186296e+59
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-5-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -5.713557490698632e+60,
+          "y": 1.3361359118643826e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 3.428134494419179e+60,
+          "y": -8.016815471186296e+59
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": -2.142584059011987e+60,
+          "y": -4.0084077355931475e+60
+        },
+        "contacts": [
+          {
+            "x": -5.713557490698632e+60,
+            "y": 1.3361359118643826e+60
+          },
+          {
+            "x": 3.428134494419179e+60,
+            "y": -8.016815471186296e+59
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-6-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -6.427752177035961e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 6.427752177035961e+60,
+          "y": 0.0
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "contacts": [
+          {
+            "x": -6.427752177035961e+60,
+            "y": 0.0
+          },
+          {
+            "x": 6.427752177035961e+60,
+            "y": 0.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-unequal-0-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 8.034690221294951e+60
+        },
+        "pick": {
+          "x": 6.472389344932044e+60,
+          "y": 4.760716660313115e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.6069380442589903e+61,
+            "y": 0.0
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 1.4596353902019163e+61,
+          "y": 2.856429996187869e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 1.165030082087768e+61,
+          "y": 8.569289988563607e+60
+        },
+        "contacts": [
+          {
+            "x": 6.472389344932044e+60,
+            "y": 4.760716660313115e+60
+          },
+          {
+            "x": 1.4596353902019163e+61,
+            "y": 2.856429996187869e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-1-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 8.034690221294951e+60
+        },
+        "pick": {
+          "x": 6.472389344932044e+60,
+          "y": -4.760716660313115e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.6069380442589903e+61,
+            "y": 0.0
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 1.4596353902019163e+61,
+          "y": -2.856429996187869e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 1.165030082087768e+61,
+          "y": -8.569289988563607e+60
+        },
+        "contacts": [
+          {
+            "x": 6.472389344932044e+60,
+            "y": -4.760716660313115e+60
+          },
+          {
+            "x": 1.4596353902019163e+61,
+            "y": -2.856429996187869e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-2-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 8.034690221294951e+60
+        },
+        "pick": {
+          "x": 7.900778717606703e+60,
+          "y": 1.460802042573089e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.6069380442589903e+61,
+            "y": 0.0
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 1.7917359193487742e+61,
+          "y": -2.6294436766315604e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 1.4221401691692063e+61,
+          "y": 2.6294436766315604e+60
+        },
+        "contacts": [
+          {
+            "x": 7.900778717606703e+60,
+            "y": 1.460802042573089e+60
+          },
+          {
+            "x": 1.7917359193487742e+61,
+            "y": -2.6294436766315604e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-3-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 8.034690221294951e+60
+        },
+        "pick": {
+          "x": 7.900778717606703e+60,
+          "y": -1.460802042573089e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.6069380442589903e+61,
+            "y": 0.0
+          },
+          "radius": 3.2138760885179806e+60
+        },
+        "pick": {
+          "x": 1.7917359193487742e+61,
+          "y": 2.6294436766315604e+60
+        }
+      },
+      "radius": 6.427752177035961e+60,
+      "expected": {
+        "center": {
+          "x": 1.4221401691692063e+61,
+          "y": -2.6294436766315604e+60
+        },
+        "contacts": [
+          {
+            "x": 7.900778717606703e+60,
+            "y": -1.460802042573089e+60
+          },
+          {
+            "x": 1.7917359193487742e+61,
+            "y": 2.6294436766315604e+60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "parallel-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.6069380442589903e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.6069380442589903e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 3.2138760885179806e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.6069380442589903e+61,
+            "y": 6.427752177035961e+60
+          },
+          "end": {
+            "x": 1.6069380442589903e+61,
+            "y": 6.427752177035961e+60
+          }
+        },
+        "pick": {
+          "x": 1.2855504354071922e+61,
+          "y": 6.427752177035961e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 8.034690221294951e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": 8.034690221294951e+60,
+            "y": 0.0
+          },
+          {
+            "x": 8.034690221294951e+60,
+            "y": 6.427752177035961e+60
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "parallel-off-support-large-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.6069380442589903e+61,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.6069380442589903e+61,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -9.641628265553942e+60,
+          "y": 1.6069380442589903e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.6069380442589903e+61,
+            "y": 6.427752177035961e+60
+          },
+          "end": {
+            "x": 1.6069380442589903e+61,
+            "y": 6.427752177035961e+60
+          }
+        },
+        "pick": {
+          "x": 3.2138760885179806e+60,
+          "y": 1.2855504354071922e+61
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -3.2138760885179806e+60,
+          "y": 3.2138760885179806e+60
+        },
+        "contacts": [
+          {
+            "x": -3.2138760885179806e+60,
+            "y": 0.0
+          },
+          {
+            "x": -3.2138760885179806e+60,
+            "y": 6.427752177035961e+60
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-internal-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": -1.6069380442589903e+60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 4.820814132776971e+60
+        },
+        "pick": {
+          "x": 4.820814132776971e+60,
+          "y": 0.0
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 1.6069380442589903e+60,
+          "y": 0.0
+        },
+        "contacts": [
+          {
+            "x": -1.6069380442589903e+60,
+            "y": 0.0
+          },
+          {
+            "x": 4.820814132776971e+60,
+            "y": 0.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-between-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 1.6069380442589903e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 8.034690221294951e+60
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 8.034690221294951e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 4.820814132776971e+60
+        },
+        "contacts": [
+          {
+            "x": 0.0,
+            "y": 1.6069380442589903e+60
+          },
+          {
+            "x": 0.0,
+            "y": 8.034690221294951e+60
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-off-support-large-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.6069380442589903e+60
+        },
+        "pick": {
+          "x": 3.2138760885179806e+60,
+          "y": 1.6069380442589903e+60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 8.034690221294951e+60
+        },
+        "pick": {
+          "x": -1.6069380442589903e+60,
+          "y": 3.2138760885179806e+60
+        }
+      },
+      "radius": 3.2138760885179806e+60,
+      "expected": {
+        "center": {
+          "x": -1.2684401084222112e+60,
+          "y": 4.650947064214774e+60
+        },
+        "contacts": [
+          {
+            "x": -4.228133694740703e+59,
+            "y": 1.5503156880715915e+60
+          },
+          {
+            "x": -2.114066847370352e+60,
+            "y": 7.751578440357957e+60
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "perpendicular-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.2446030555722283e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 0.0,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": -1.2446030555722283e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 1.2446030555722283e-60,
+          "y": -1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 1.2446030555722283e-60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": -1.2446030555722283e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-1-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.2446030555722283e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 0.0,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": -1.2446030555722283e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -1.2446030555722283e-60,
+          "y": -1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -1.2446030555722283e-60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": -1.2446030555722283e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-2-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.2446030555722283e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 0.0,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 1.2446030555722283e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 1.2446030555722283e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 1.2446030555722283e-60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.2446030555722283e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "perpendicular-3-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.2446030555722283e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": 0.0,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 0.0,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 1.2446030555722283e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -1.2446030555722283e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -1.2446030555722283e-60,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.2446030555722283e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 6.223015277861142e-61,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -9.334522916791713e-60,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 9.334522916791713e-60,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": -3.733809166716685e-61,
+          "y": -4.9784122222889136e-61
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 6.223015277861142e-61,
+          "y": -1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 6.223015277861142e-61,
+            "y": 0.0
+          },
+          {
+            "x": -3.733809166716685e-61,
+            "y": -4.9784122222889136e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-1-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -2.4892061111444567e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -9.334522916791713e-60,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 9.334522916791713e-60,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": -1.493523666686674e-60,
+          "y": -1.9913648889155655e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -2.4892061111444567e-60,
+          "y": -1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -2.4892061111444567e-60,
+            "y": 0.0
+          },
+          {
+            "x": -1.493523666686674e-60,
+            "y": -1.9913648889155655e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-2-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.4892061111444567e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -9.334522916791713e-60,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 9.334522916791713e-60,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": 1.493523666686674e-60,
+          "y": 1.9913648889155655e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 2.4892061111444567e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 2.4892061111444567e-60,
+            "y": 0.0
+          },
+          {
+            "x": 1.493523666686674e-60,
+            "y": 1.9913648889155655e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "oblique-3-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -6.223015277861142e-61,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -9.334522916791713e-60,
+            "y": -1.2446030555722283e-59
+          },
+          "end": {
+            "x": 9.334522916791713e-60,
+            "y": 1.2446030555722283e-59
+          }
+        },
+        "pick": {
+          "x": 3.733809166716685e-61,
+          "y": 4.9784122222889136e-61
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -6.223015277861142e-61,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -6.223015277861142e-61,
+            "y": 0.0
+          },
+          {
+            "x": 3.733809166716685e-61,
+            "y": 4.9784122222889136e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-double-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 3.111507638930571e-60
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 2.4892061111444567e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.0,
+            "y": 2.4892061111444567e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "line-circle-branches-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -3.681585487527434e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 3.111507638930571e-60
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": -1.2271951625091447e-60,
+          "y": 2.9040737963351996e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": -3.681585487527434e-60,
+          "y": 2.4892061111444567e-60
+        },
+        "contacts": [
+          {
+            "x": -3.681585487527434e-60,
+            "y": 0.0
+          },
+          {
+            "x": -1.2271951625091447e-60,
+            "y": 2.9040737963351996e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-1-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 3.681585487527434e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 3.111507638930571e-60
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 1.2271951625091447e-60,
+          "y": 2.9040737963351996e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 3.681585487527434e-60,
+          "y": 2.4892061111444567e-60
+        },
+        "contacts": [
+          {
+            "x": 3.681585487527434e-60,
+            "y": 0.0
+          },
+          {
+            "x": 1.2271951625091447e-60,
+            "y": 2.9040737963351996e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-2-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.0778578637532851e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 3.111507638930571e-60
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 1.0778578637532851e-60,
+          "y": 3.733809166716685e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": -1.0778578637532851e-60,
+          "y": 2.4892061111444567e-60
+        },
+        "contacts": [
+          {
+            "x": -1.0778578637532851e-60,
+            "y": 0.0
+          },
+          {
+            "x": 1.0778578637532851e-60,
+            "y": 3.733809166716685e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-branches-3-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.0778578637532851e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 3.111507638930571e-60
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": -1.0778578637532851e-60,
+          "y": 3.733809166716685e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 1.0778578637532851e-60,
+          "y": 2.4892061111444567e-60
+        },
+        "contacts": [
+          {
+            "x": 1.0778578637532851e-60,
+            "y": 0.0
+          },
+          {
+            "x": -1.0778578637532851e-60,
+            "y": 3.733809166716685e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -1.6464550830176094e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 6.223015277861142e-61
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": -8.232275415088047e-61,
+          "y": -3.111507638930571e-61
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -1.6464550830176094e-60,
+          "y": -1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -1.6464550830176094e-60,
+            "y": 0.0
+          },
+          {
+            "x": -8.232275415088047e-61,
+            "y": -3.111507638930571e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-1-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.6464550830176094e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 6.223015277861142e-61
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 8.232275415088047e-61,
+          "y": -3.111507638930571e-61
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 1.6464550830176094e-60,
+          "y": -1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 1.6464550830176094e-60,
+            "y": 0.0
+          },
+          {
+            "x": 8.232275415088047e-61,
+            "y": -3.111507638930571e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-2-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -2.4101634534350524e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 6.223015277861142e-61
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": -1.2050817267175262e-60,
+          "y": 9.334522916791713e-61
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -2.4101634534350524e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -2.4101634534350524e-60,
+            "y": 0.0
+          },
+          {
+            "x": -1.2050817267175262e-60,
+            "y": 9.334522916791713e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "line-circle-equal-radius-3-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -1.2446030555722283e-59,
+            "y": 0.0
+          },
+          "end": {
+            "x": 1.2446030555722283e-59,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 2.4101634534350524e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 6.223015277861142e-61
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 1.2050817267175262e-60,
+          "y": 9.334522916791713e-61
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 2.4101634534350524e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 2.4101634534350524e-60,
+            "y": 0.0
+          },
+          {
+            "x": 1.2050817267175262e-60,
+            "y": 9.334522916791713e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-seven-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -1.493523666686674e-60,
+          "y": 4.9784122222889136e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 1.493523666686674e-60,
+          "y": 4.9784122222889136e-61
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 2.4892061111444567e-60
+        },
+        "contacts": [
+          {
+            "x": -1.493523666686674e-60,
+            "y": 4.9784122222889136e-61
+          },
+          {
+            "x": 1.493523666686674e-60,
+            "y": 4.9784122222889136e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-1-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -1.493523666686674e-60,
+          "y": -4.9784122222889136e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 1.493523666686674e-60,
+          "y": -4.9784122222889136e-61
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": -2.4892061111444567e-60
+        },
+        "contacts": [
+          {
+            "x": -1.493523666686674e-60,
+            "y": -4.9784122222889136e-61
+          },
+          {
+            "x": 1.493523666686674e-60,
+            "y": -4.9784122222889136e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-2-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -1.327576592610377e-60,
+          "y": 3.1045854776554977e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 2.212627654350628e-60,
+          "y": -5.1743091294258295e-61
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 8.297353703814855e-61,
+          "y": 1.5522927388277487e-60
+        },
+        "contacts": [
+          {
+            "x": -1.327576592610377e-60,
+            "y": 3.1045854776554977e-61
+          },
+          {
+            "x": 2.212627654350628e-60,
+            "y": -5.1743091294258295e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-3-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -1.327576592610377e-60,
+          "y": -3.1045854776554977e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 2.212627654350628e-60,
+          "y": 5.1743091294258295e-61
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 8.297353703814855e-61,
+          "y": -1.5522927388277487e-60
+        },
+        "contacts": [
+          {
+            "x": -1.327576592610377e-60,
+            "y": -3.1045854776554977e-61
+          },
+          {
+            "x": 2.212627654350628e-60,
+            "y": 5.1743091294258295e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-4-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -2.212627654350628e-60,
+          "y": -5.1743091294258295e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 1.327576592610377e-60,
+          "y": 3.1045854776554977e-61
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": -8.297353703814855e-61,
+          "y": 1.5522927388277487e-60
+        },
+        "contacts": [
+          {
+            "x": -2.212627654350628e-60,
+            "y": -5.1743091294258295e-61
+          },
+          {
+            "x": 1.327576592610377e-60,
+            "y": 3.1045854776554977e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-5-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -2.212627654350628e-60,
+          "y": 5.1743091294258295e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 1.327576592610377e-60,
+          "y": -3.1045854776554977e-61
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": -8.297353703814855e-61,
+          "y": -1.5522927388277487e-60
+        },
+        "contacts": [
+          {
+            "x": -2.212627654350628e-60,
+            "y": 5.1743091294258295e-61
+          },
+          {
+            "x": 1.327576592610377e-60,
+            "y": -3.1045854776554977e-61
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-seven-6-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": -1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -2.4892061111444567e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 2.4892061111444567e-60,
+          "y": 0.0
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "contacts": [
+          {
+            "x": -2.4892061111444567e-60,
+            "y": 0.0
+          },
+          {
+            "x": 2.4892061111444567e-60,
+            "y": 0.0
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 7
+    },
+    {
+      "id": "circle-circle-unequal-0-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.111507638930571e-60
+        },
+        "pick": {
+          "x": 2.506492264694071e-60,
+          "y": 1.8436312847617018e-60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 6.223015277861142e-60,
+            "y": 0.0
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 5.652572210723871e-60,
+          "y": 1.1061787708570211e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 4.511686076449328e-60,
+          "y": 3.318536312571063e-60
+        },
+        "contacts": [
+          {
+            "x": 2.506492264694071e-60,
+            "y": 1.8436312847617018e-60
+          },
+          {
+            "x": 5.652572210723871e-60,
+            "y": 1.1061787708570211e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-1-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.111507638930571e-60
+        },
+        "pick": {
+          "x": 2.506492264694071e-60,
+          "y": -1.8436312847617018e-60
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 6.223015277861142e-60,
+            "y": 0.0
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 5.652572210723871e-60,
+          "y": -1.1061787708570211e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 4.511686076449328e-60,
+          "y": -3.318536312571063e-60
+        },
+        "contacts": [
+          {
+            "x": 2.506492264694071e-60,
+            "y": -1.8436312847617018e-60
+          },
+          {
+            "x": 5.652572210723871e-60,
+            "y": -1.1061787708570211e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-2-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.111507638930571e-60
+        },
+        "pick": {
+          "x": 3.059649178281728e-60,
+          "y": 5.657090179263914e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 6.223015277861142e-60,
+            "y": 0.0
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 6.938662034815173e-60,
+          "y": -1.0182762322675046e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 5.50736852090711e-60,
+          "y": 1.0182762322675046e-60
+        },
+        "contacts": [
+          {
+            "x": 3.059649178281728e-60,
+            "y": 5.657090179263914e-61
+          },
+          {
+            "x": 6.938662034815173e-60,
+            "y": -1.0182762322675046e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "circle-circle-unequal-3-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.111507638930571e-60
+        },
+        "pick": {
+          "x": 3.059649178281728e-60,
+          "y": -5.657090179263914e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 6.223015277861142e-60,
+            "y": 0.0
+          },
+          "radius": 1.2446030555722283e-60
+        },
+        "pick": {
+          "x": 6.938662034815173e-60,
+          "y": 1.0182762322675046e-60
+        }
+      },
+      "radius": 2.4892061111444567e-60,
+      "expected": {
+        "center": {
+          "x": 5.50736852090711e-60,
+          "y": -1.0182762322675046e-60
+        },
+        "contacts": [
+          {
+            "x": 3.059649178281728e-60,
+            "y": -5.657090179263914e-61
+          },
+          {
+            "x": 6.938662034815173e-60,
+            "y": 1.0182762322675046e-60
+          }
+        ],
+        "locus": "isolated"
+      },
+      "oracleCandidateCount": 4
+    },
+    {
+      "id": "parallel-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -6.223015277861142e-60,
+            "y": 0.0
+          },
+          "end": {
+            "x": 6.223015277861142e-60,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": 1.2446030555722283e-60,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -6.223015277861142e-60,
+            "y": 2.4892061111444567e-60
+          },
+          "end": {
+            "x": 6.223015277861142e-60,
+            "y": 2.4892061111444567e-60
+          }
+        },
+        "pick": {
+          "x": 4.9784122222889134e-60,
+          "y": 2.4892061111444567e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 3.111507638930571e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": 3.111507638930571e-60,
+            "y": 0.0
+          },
+          {
+            "x": 3.111507638930571e-60,
+            "y": 2.4892061111444567e-60
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "parallel-off-support-small-binary",
+      "first": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -6.223015277861142e-60,
+            "y": 0.0
+          },
+          "end": {
+            "x": 6.223015277861142e-60,
+            "y": 0.0
+          }
+        },
+        "pick": {
+          "x": -3.733809166716685e-60,
+          "y": 6.223015277861142e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "line",
+          "start": {
+            "x": -6.223015277861142e-60,
+            "y": 2.4892061111444567e-60
+          },
+          "end": {
+            "x": 6.223015277861142e-60,
+            "y": 2.4892061111444567e-60
+          }
+        },
+        "pick": {
+          "x": 1.2446030555722283e-60,
+          "y": 4.9784122222889134e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -1.2446030555722283e-60,
+          "y": 1.2446030555722283e-60
+        },
+        "contacts": [
+          {
+            "x": -1.2446030555722283e-60,
+            "y": 0.0
+          },
+          {
+            "x": -1.2446030555722283e-60,
+            "y": 2.4892061111444567e-60
+          }
+        ],
+        "locus": "parallel"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-internal-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": -6.223015277861142e-61,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 1.8669045833583425e-60
+        },
+        "pick": {
+          "x": 1.8669045833583425e-60,
+          "y": 0.0
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 6.223015277861142e-61,
+          "y": 0.0
+        },
+        "contacts": [
+          {
+            "x": -6.223015277861142e-61,
+            "y": 0.0
+          },
+          {
+            "x": 1.8669045833583425e-60,
+            "y": 0.0
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-between-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 6.223015277861142e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.111507638930571e-60
+        },
+        "pick": {
+          "x": 0.0,
+          "y": 3.111507638930571e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": 0.0,
+          "y": 1.8669045833583425e-60
+        },
+        "contacts": [
+          {
+            "x": 0.0,
+            "y": 6.223015277861142e-61
+          },
+          {
+            "x": 0.0,
+            "y": 3.111507638930571e-60
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    },
+    {
+      "id": "concentric-off-support-small-binary",
+      "first": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 6.223015277861142e-61
+        },
+        "pick": {
+          "x": 1.2446030555722283e-60,
+          "y": 6.223015277861142e-61
+        }
+      },
+      "second": {
+        "source": {
+          "kind": "circle",
+          "center": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "radius": 3.111507638930571e-60
+        },
+        "pick": {
+          "x": -6.223015277861142e-61,
+          "y": 1.2446030555722283e-60
+        }
+      },
+      "radius": 1.2446030555722283e-60,
+      "expected": {
+        "center": {
+          "x": -4.912150908346448e-61,
+          "y": 1.8011219997270306e-60
+        },
+        "contacts": [
+          {
+            "x": -1.6373836361154823e-61,
+            "y": 6.003739999090103e-61
+          },
+          {
+            "x": -8.186918180577412e-61,
+            "y": 3.0018699995450513e-60
+          }
+        ],
+        "locus": "concentric"
+      },
+      "oracleCandidateCount": 1
+    }
+  ],
+  "degeneracies": [
+    {
+      "id": "parallel-gap-no-solution",
+      "first": {
+        "kind": "line",
+        "start": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "end": {
+          "x": 10.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "kind": "line",
+        "start": {
+          "x": 0.0,
+          "y": 5.0
+        },
+        "end": {
+          "x": 10.0,
+          "y": 5.0
+        }
+      },
+      "radius": 2,
+      "expected": "no_solution"
+    },
+    {
+      "id": "concentric-tie",
+      "first": {
+        "kind": "circle",
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "radius": 1.0
+      },
+      "second": {
+        "kind": "circle",
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "radius": 3.0
+      },
+      "radius": 2,
+      "picks": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 0.0
+        }
+      ],
+      "expected": "ambiguous"
+    },
+    {
+      "id": "perpendicular-tie",
+      "first": {
+        "kind": "line",
+        "start": {
+          "x": -10.0,
+          "y": 0.0
+        },
+        "end": {
+          "x": 10.0,
+          "y": 0.0
+        }
+      },
+      "second": {
+        "kind": "line",
+        "start": {
+          "x": 0.0,
+          "y": -10.0
+        },
+        "end": {
+          "x": 0.0,
+          "y": 10.0
+        }
+      },
+      "radius": 2,
+      "picks": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 0.0
+        }
+      ],
+      "expected": "ambiguous"
+    }
+  ]
+}

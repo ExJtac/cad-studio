@@ -1,0 +1,27 @@
+{
+  "cases": 720,
+  "checks": 5760,
+  "failed": 0,
+  "failures": [],
+  "maximumNormalizedError": "4.492531628826068601512133682263083755970001220703125E-10",
+  "normalizedBudget": "5.9604644775390625E-8",
+  "inputSha256": "7805cab3be0eb61dd2eead7f6c80d2a332bef8dd5f8d2343291ad04e7d62fd72",
+  "sourceHashes": [
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "78d6f46dab5fd2d26f01a7527f7d434828b7243f633406ab2de2c00a81512857"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "src/circle.ts",
+      "sha256": "5c4fa3745cf06046e0fd19a45aa117447c8ddbdb8609faafa7de00089c61609a"
+    },
+    {
+      "path": "verification/coordinator/m31-tangent-oracles.json",
+      "sha256": "53e115f0c16d5dec508ec2cb1e4f27c223e1dbf7193d8950e5b42c988d85b225"
+    }
+  ]
+}

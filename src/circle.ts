@@ -1,4 +1,4 @@
-import { checkRadialExtent, exactDelta, finite, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { checkRadialExtent, exactDelta, finite, floorSquareRoot, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 
 type Circle = Extract<Shape, { kind: "circle" }>;
@@ -21,16 +21,6 @@ export function circleFromDiameter(center: Point, diameter: number): Circle {
   const radius = diameter / 2;
   if (radius * 2 !== diameter) throw new GeometryDomainError(precisionMessage);
   return circleFromRadius(center, radius);
-}
-
-function floorSquareRoot(value: bigint): bigint {
-  if (value < 2n) return value;
-  let root = 1n << BigInt(Math.ceil(value.toString(2).length / 2));
-  for (;;) {
-    const next = (root + value / root) / 2n;
-    if (next >= root) return root;
-    root = next;
-  }
 }
 
 // Round sqrt(numerator / denominator) in lattice units directly, without

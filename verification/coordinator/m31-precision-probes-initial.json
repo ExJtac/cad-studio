@@ -1,0 +1,86 @@
+[
+  {
+    "id": "shallow-0",
+    "result": {
+      "circle": {
+        "kind": "circle",
+        "center": {
+          "x": 5e-10,
+          "y": -1
+        },
+        "radius": 1
+      },
+      "contacts": [
+        {
+          "x": 5e-10,
+          "y": 0
+        },
+        {
+          "x": -5e-10,
+          "y": -5e-19
+        }
+      ],
+      "locus": "isolated"
+    }
+  },
+  {
+    "id": "shallow-1",
+    "error": "Error: Tangent circle cannot retain its center or contacts at available coordinate precision. Try a different radius or move the geometry nearer the origin."
+  },
+  {
+    "id": "shallow-2",
+    "error": "Error: Tangent circle cannot retain its center or contacts at available coordinate precision. Try a different radius or move the geometry nearer the origin."
+  },
+  {
+    "id": "shallow-3",
+    "result": {
+      "circle": {
+        "kind": "circle",
+        "center": {
+          "x": -5e-10,
+          "y": 1
+        },
+        "radius": 1
+      },
+      "contacts": [
+        {
+          "x": -5e-10,
+          "y": 0
+        },
+        {
+          "x": 5e-10,
+          "y": 5e-19
+        }
+      ],
+      "locus": "isolated"
+    }
+  },
+  {
+    "id": "translated-1",
+    "error": "Error: Tangent circle cannot retain its center or contacts at available coordinate precision. Try a different radius or move the geometry nearer the origin."
+  },
+  {
+    "id": "translated-4",
+    "result": {
+      "circle": {
+        "kind": "circle",
+        "center": {
+          "x": 10000000000000004,
+          "y": 4
+        },
+        "radius": 4
+      },
+      "contacts": [
+        {
+          "x": 10000000000000004,
+          "y": 0
+        },
+        {
+          "x": 10000000000000000,
+          "y": 4
+        }
+      ],
+      "locus": "isolated"
+    }
+  }
+]

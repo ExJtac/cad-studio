@@ -1,0 +1,109 @@
+{
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "id": "shallow-0",
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": 5e-10,
+            "y": -1
+          },
+          "radius": 1
+        },
+        "contacts": [
+          {
+            "x": 5e-10,
+            "y": 0
+          },
+          {
+            "x": -5e-10,
+            "y": -5e-19
+          }
+        ],
+        "locus": "isolated"
+      }
+    },
+    {
+      "id": "shallow-1",
+      "error": "Error: Tangent circle cannot retain its center or contacts at available coordinate precision. Try a different radius or move the geometry nearer the origin."
+    },
+    {
+      "id": "shallow-2",
+      "error": "Error: Tangent circle cannot retain its center or contacts at available coordinate precision. Try a different radius or move the geometry nearer the origin."
+    },
+    {
+      "id": "shallow-3",
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": -5e-10,
+            "y": 1
+          },
+          "radius": 1
+        },
+        "contacts": [
+          {
+            "x": -5e-10,
+            "y": 0
+          },
+          {
+            "x": 5e-10,
+            "y": 5e-19
+          }
+        ],
+        "locus": "isolated"
+      }
+    },
+    {
+      "id": "translated-1",
+      "error": "Error: Tangent circle cannot retain its center or contacts at available coordinate precision. Try a different radius or move the geometry nearer the origin."
+    },
+    {
+      "id": "translated-4",
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": 10000000000000004,
+            "y": 4
+          },
+          "radius": 4
+        },
+        "contacts": [
+          {
+            "x": 10000000000000004,
+            "y": 0
+          },
+          {
+            "x": 10000000000000000,
+            "y": 4
+          }
+        ],
+        "locus": "isolated"
+      }
+    }
+  ],
+  "failures": [],
+  "sourceFiles": [
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "78d6f46dab5fd2d26f01a7527f7d434828b7243f633406ab2de2c00a81512857"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "src/circle.ts",
+      "sha256": "5c4fa3745cf06046e0fd19a45aa117447c8ddbdb8609faafa7de00089c61609a"
+    },
+    {
+      "path": "verification/coordinator/m31-shallow-oracles.json",
+      "sha256": "618f95d36b203d88659f485cd5746bff7556401535e9d01e2e491ca27bae19c5"
+    }
+  ]
+}

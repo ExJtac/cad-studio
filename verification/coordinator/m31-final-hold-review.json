@@ -1,0 +1,18 @@
+{
+  "milestone": "M31",
+  "checkedAt": "2026-11-29T01:26:16.831037+00:00",
+  "files": 649,
+  "mismatches": [],
+  "hold": "verification/programmer/m31-source-hold.log",
+  "holdSha256": "6a000d6658848341a2dc3baf116b0df0267777cab046cac2b00f166d207d25f3",
+  "metadataRefresh": {
+    "previousHoldSha256": "4380d00bac7b6d53488fbc00af2a3d4203675605886a68a2e363f0c0e82f44e2",
+    "path": "progress/m31-review.json",
+    "reason": "Coordinator finalized verified status and hold record link after programmer refresh. Only this known metadata entry was updated, then all649 hashes independently compared."
+  },
+  "historicalNativeFixtures": 18,
+  "changedHistoricalNativeFixtures": [],
+  "numericControlHashesMatch": true,
+  "packagedAsarSha256": "1092f60ca8c73d25bf2b0872656836e8f36b50702c5c17eb05ddda4dc08290d4",
+  "note": "Comparison preceded subsequent coordinator plan/current/feature metadata updates; application, tests, package and fixtures unchanged."
+}

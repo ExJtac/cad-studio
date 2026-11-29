@@ -1,0 +1,24 @@
+{
+  "passed": 720,
+  "refusals": 3,
+  "failed": 0,
+  "failures": [],
+  "sourceFiles": [
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "59d0737c9198cbc7ef141a105443579b8bde4475027d7928cb6660ce3ab51d21"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "src/circle.ts",
+      "sha256": "5c4fa3745cf06046e0fd19a45aa117447c8ddbdb8609faafa7de00089c61609a"
+    },
+    {
+      "path": "verification/coordinator/m31-tangent-oracles.json",
+      "sha256": "53e115f0c16d5dec508ec2cb1e4f27c223e1dbf7193d8950e5b42c988d85b225"
+    }
+  ]
+}

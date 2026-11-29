@@ -77,6 +77,16 @@ export function roundLatticeRatio(numerator: bigint, denominator: bigint): numbe
   return finite(negative ? -rounded : rounded) || 0;
 }
 
+export function floorSquareRoot(value: bigint): bigint {
+  if (value < 2n) return value;
+  let root = 1n << BigInt(Math.ceil(value.toString(2).length / 2));
+  for (;;) {
+    const next = (root + value / root) / 2n;
+    if (next >= root) return root;
+    root = next;
+  }
+}
+
 export function latticeLength(numerator: bigint, denominator: bigint): number {
   if (numerator === 0n) return 0;
   const top = (value: bigint) => {

@@ -1172,5 +1172,37 @@
       "Tangent and 3D/UCS circle construction, associativity and full AutoCAD runtime equivalence remain deferred",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m31": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "TTR geometry and history",
+        "evidence": "verification/m31-regression.log, verification/m31-focused-fourth.log, verification/programmer/m31-macos-combined-tests.log",
+        "details": "424 combined tests (103 producer and 321 independent), including isolated and mixed internal/external branches, parallel/concentric continua, repeated roots, score ties, source reversal, scaled/translated controls, supporting-line extensions and History persistence."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m31-ezdxf.log, verification/m31-tangent-svg.log, verification/m31-tangent-pdf.log",
+        "details": "Independent ezdxf verifies C(2,2), R2; SVG and Poppler PDF 254dpi show the expected physical circle with empty center."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m31-chrome-final3.log, verification/m31-firefox-final3.log, verification/m31-desktop-initial.log",
+        "details": "Chrome/Firefox actual line/line and line/circle picks, positioned contact preview, invalid input recovery, relative command, visibility/locked-source rules and draft invalidation. Packaged Mac v16 IPC save/reopen with OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "contact preview lifecycle",
+        "evidence": "verification/m31-chrome-debug.log, verification/m31-chrome-final3.log",
+        "details": "Preview reset previously erased newly added contact markers; owner now clears the preview before adding markers."
+      }
+    ],
+    "unverified": [
+      "Linux M31 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "ARC/polyline/block/ellipse/spline tangent operands, associativity, 3D and AutoCAD candidate/tie runtime equivalence remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

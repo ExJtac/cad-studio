@@ -1,0 +1,64 @@
+{
+  "milestone": "M31",
+  "reviewedAt": "2026-11-29T01:24:59.839938+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "TTR from standalone line/circle supports; declared nearest-contact least-squares choice including parallel and distinct-concentric families.",
+  "sourceReview": {
+    "producer": "src/tangent-circle.ts",
+    "observations": [
+      "Original dyadic topology predicates distinguish exact lineparallelism, line/circle radical signs andcircle/circle double roots.",
+      "Outward-rounded sublattice intervals enclose ideal centers, contacts and scores. Strict disjoint scorebounds identify unique winner. Losing unrepresentable candidates participate before winner realization; no nearestbranch fallback.",
+      "Local per-axis center/contact realization budget is requestedradius2^-27. Shared radial extent validates result.",
+      "Shared floorSquareRoot moved from circle.ts toanalytic.ts withoutalgorithm change; currentcircle constructors consume same owner.",
+      "UI uses rawmodelspace actualstroke picks, visible standalone operands and one preview/commit producer; History remains the mutationowner."
+    ],
+    "remainingReview": [
+      "Linux/WebKit and other unverified platform gates remain outside this checkpoint"
+    ]
+  },
+  "findings": [
+    {
+      "id": "preview-marker-clear-order",
+      "rootCause": "New tangentcontact markers were appended before the existing shared preview clear, so the final circle survived but both contacts disappeared.",
+      "resolution": "Move preview clearing to the beginning of renderPreview, before all marker/draft construction.",
+      "discoveredBy": "Independent Terra actualbrowser workflow",
+      "verification": "Exact final3 Chrome/Firefox actual pointer workflow checks both contact screen positions and saved circle. Shared preview owner is cleared before any markers are appended."
+    }
+  ],
+  "resourceGate": "Disk recovered without cleanup; freshmacOSpackage completed after immediatecapacitycheck, withsmoke and402fileparity passing.",
+  "limitations": [
+    "This verified slice does not establish full AutoCAD replacement readiness.",
+    "Linux/WebKit unavailable; Windows,otherarchitectures andnativeOSdialogUIunverified.",
+    "ARC/polyline/block/ellipse/spline operands,threeobject tangency,associativity andfullAutoCADruntimeequivalence unfinished."
+  ],
+  "finalControls": {
+    "constructedCases": 720,
+    "degeneracies": 3,
+    "geometryChecks": 5760,
+    "precisionProbes": 6,
+    "failed": 0,
+    "records": [
+      "verification/coordinator/m31-tangent-controls-final.json",
+      "verification/coordinator/m31-tangent-incidence-final.json",
+      "verification/coordinator/m31-precision-probes-final.json"
+    ],
+    "scope": "Decimal300 independentcandidate enumeration andcontactdistance ranking; every branch of seven basicpairs, parallel/concentric continua, reversedsource/lineendpoint order,1e6/1e9translation and2^\u00b1200scale; shallow winners/losers and1e16translated refusal withworkingcontrol."
+  },
+  "validation": {
+    "sourceTests": 424,
+    "producerTests": 103,
+    "independentTests": 321,
+    "browserLogs": [
+      "verification/m31-chrome-final3.log",
+      "verification/m31-firefox-final3.log"
+    ],
+    "macOS": "verification/m31-desktop-initial.log",
+    "outputLogs": [
+      "verification/m31-ezdxf.log",
+      "verification/m31-tangent-svg.log",
+      "verification/m31-tangent-pdf.log"
+    ],
+    "preview": "verification/coordinator/m31-tangent-preview.png",
+    "sourceHold": "verification/coordinator/m31-final-hold-review.json"
+  }
+}

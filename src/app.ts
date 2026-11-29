@@ -5,6 +5,7 @@ import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportRe
 import { readDwgFile } from "./dwg-open.ts";
 import { GeometryDomainError } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
+import { tangentCircle, type TangencyPick } from "./tangent-circle.ts";
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
 import { projectBreakPoint } from "./break.ts";
 import "./style.css";
@@ -57,8 +58,10 @@ const textPosition = html<HTMLInputElement>("text-position");
 const textHeight = html<HTMLInputElement>("text-height");
 const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
-type CircleMode = "radius" | "diameter" | "2p" | "3p";
+type CircleMode = "radius" | "diameter" | "2p" | "3p" | "ttr";
 const circleModeInput = html<HTMLSelectElement>("circle-mode");
+const tangentRadius = html<HTMLInputElement>("circle-tangent-radius");
+const tangentCreate = html<HTMLButtonElement>("circle-tangent-create");
 const circleMode = () => circleModeInput.value as CircleMode;
 const circleSizeMode = () => circleMode() === "radius" || circleMode() === "diameter";
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
@@ -136,6 +139,8 @@ let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
 let circleDraftRevision: number | undefined;
+type TangentOperand = Readonly<{ id: string; pick: Point }>;
+let tangentPicks: readonly TangentOperand[] = [];
 let dimensionPointDraftRevision: number | undefined;
 let dimensionSeries: LinearDimensionSeries | undefined;
 function seriesMode(): DimensionSeriesMode | undefined {
@@ -324,6 +329,9 @@ function circleInstructions(count: number): string {
   switch (circleMode()) {
     case "radius": return count ? "Circle · Specify radius or a point on the circle." : "Circle · Specify center.";
     case "diameter": return count ? "Circle · Specify diameter or a diameter distance point." : "Circle · Specify center.";
+    case "ttr": return tangentPicks.length === 2
+      ? "Tangent Circle · Enter the radius and create, or repick the second source."
+      : `Tangent Circle · Pick the ${tangentPicks.length ? "second" : "first"} line or circle. Lines extend beyond their endpoints.`;
     case "2p": return count ? "Circle · Specify opposite diameter endpoint." : "Circle · Specify first diameter endpoint.";
     case "3p": return ["Circle · Specify first circumference point.", "Circle · Specify second circumference point.",
       "Circle · Specify third circumference point."][count];
@@ -333,6 +341,7 @@ function circleInstructions(count: number): string {
 function resetDraft() {
   points = [];
   circleDraftRevision = undefined;
+  tangentPicks = [];
   dimensionPointDraftRevision = undefined;
   dimensionSeries = undefined;
   curveDimensionDraft = undefined;
@@ -377,6 +386,10 @@ function setTool(next: Tool, announce = true) {
 function updateCoordinatePlaceholder() {
   const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
   if (tool === "circle" && circleSizeMode()) toolInput.circle = `${circleMode()} or point`;
+  if (tool === "circle" && circleMode() === "ttr") {
+    coordinateInput.placeholder = tangentPicks.length === 2 ? "tangent radius" : "pick a line or circle";
+    return;
+  }
   coordinateInput.placeholder = isEllipseTool(tool) && points.length === 2 ? "minor radius or point" :
     points.length || dimensionSeries?.active ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
 }
@@ -472,6 +485,8 @@ function renderViewport() {
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
+    const tangentOperand = tool === "circle" && circleMode() === "ttr" ? tangentPicks.findIndex(pick => pick.id === item.id) : -1;
+    if (tangentOperand >= 0) group.dataset.circleTangentOperand = String(tangentOperand + 1);
     const pendingCurve = tool === "dimension" && curveDimensionDraft?.id === item.id ? curveDimensionDraft.source.kind : undefined;
     if (pendingCurve) group.dataset.dimensionSource = pendingCurve;
     const pendingSeries = dimensionSeries?.active && dimensionSeries.sourceId === item.id;
@@ -489,7 +504,7 @@ function renderViewport() {
       if (!shape) continue;
       const layer = layers.get(member.layerId)!;
       const hit = shape.cloneNode(true) as SVGElement;
-      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || pendingSeries || (pendingCurve && pendingCurve !== "polyline-arc") ? " pending-corner" : ""}`);
+      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || pendingSeries || tangentOperand >= 0 || (pendingCurve && pendingCurve !== "polyline-arc") ? " pending-corner" : ""}`);
       shape.setAttribute("stroke", layer.color);
       shape.style.color = layer.color;
       hit.setAttribute("class", "hit-target");
@@ -542,6 +557,7 @@ function renderViewport() {
 
 function renderPreview() {
   const preview = document.querySelector("#preview")!;
+  preview.replaceChildren();
   const first = points[0];
   let draft: Shape | undefined;
   if (first && cursor) {
@@ -573,6 +589,25 @@ function renderPreview() {
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
+  const tangent = tool === "circle" && circleMode() === "ttr";
+  html("circle-tangent-settings").hidden = !tangent;
+  tangentCreate.disabled = tangentPicks.length !== 2;
+  if (tangent && tangentPicks.length === 2) {
+    try {
+      const construction = solveTangentPicks(tangentRadius.value);
+      draft = construction.circle;
+      for (const contact of construction.contacts) {
+        const p = toScreen(contact);
+        if (Number.isFinite(p.x) && Number.isFinite(p.y)) {
+          preview.append(svg("circle", { cx: p.x, cy: p.y, r: 5, class: "break-indicator",
+            "data-testid": "circle-tangent-contact" }));
+        }
+      }
+    } catch (error) {
+      if (!(error instanceof GeometryDomainError) && !(error instanceof TangentRadiusInputError)) throw error;
+      // Intermediate field values and unsolved radius choices have no preview.
+    }
+  }
   const radial = tool === "dimension" ? curveDimensionDraft : undefined;
   const anchor = tool === "dimension" ? radial?.center ?? angularPickAnchor() : undefined;
   if (anchor && cursor && !samePoint(anchor,cursor)) draft = {kind:"line",start:anchor,end:cursor};
@@ -587,7 +622,6 @@ function renderPreview() {
   seriesUndo.disabled = !dimensionSeries?.canUndo;
   seriesReselect.disabled = !dimensionSeries?.active;
   html("arc-length-settings").hidden = tool !== "dimension" || dimensionMode.value !== "arc-length";
-  preview.replaceChildren();
   if (series && dimensionSeries?.active) {
     const mark = toScreen(dimensionSeries.anchor);
     if (Number.isFinite(mark.x) && Number.isFinite(mark.y)) preview.append(svg("circle",{
@@ -855,6 +889,7 @@ function render() {
   const staleCircle = circleDraftRevision !== undefined && circleDraftRevision !== history.revision;
   if (staleCircle) {
     points = [];
+    tangentPicks = [];
     circleDraftRevision = undefined;
     updateCoordinatePlaceholder();
   }
@@ -1059,14 +1094,14 @@ function defaultCapHeight() {
   return String(Number((2.5 / unitMillimetres[history.document.units]).toPrecision(8)));
 }
 
-function visibleDimensionEntity(id: string | undefined) {
+function visibleModelEntity(id: string | undefined) {
   const drawing = history.document;
   const item = drawing.entities.find(candidate => candidate.id === id);
   return item && drawing.layers.find(layer => layer.id === item.layerId)?.visible ? item : undefined;
 }
 
 function activeAngularCircle(id: string | undefined) {
-  const item = visibleDimensionEntity(id);
+  const item = visibleModelEntity(id);
   if (item?.kind !== "circle") throw new Error("Pick a visible circle for the angular dimension.");
   return item;
 }
@@ -1101,7 +1136,7 @@ function angularCirclePick({center,radius}: Readonly<{center:Point;radius:number
 function curvedDimensionPick(id: string | undefined, segment?: number | Point, allowCircle = true): CurvedDimensionPick {
   const sourceError = allowCircle ? "Pick a visible circle, arc or curved polyline segment for the radial dimension."
     : "Pick a visible arc or curved polyline segment.";
-  const item = visibleDimensionEntity(id);
+  const item = visibleModelEntity(id);
   if (!item) throw new Error(sourceError);
   let source: RadialSource;
   let index: number | undefined;
@@ -1731,6 +1766,40 @@ function activeEllipseParameters() {
   return tool === "ellipticalarc" ? { startDegrees: scalar(ellipseStart.value), endDegrees: scalar(ellipseEnd.value) } : undefined;
 }
 
+function tangentOperand({ id, pick }: TangentOperand): TangencyPick {
+  const item = visibleModelEntity(id);
+  if (!item) throw new Error("Pick an existing visible line or circle.");
+  if (item.kind !== "line" && item.kind !== "circle") throw new Error("Tangent Circle supports standalone lines and circles.");
+  return { source: item, pick };
+}
+
+class TangentRadiusInputError extends Error {}
+
+function solveTangentPicks(input: string) {
+  const [first, second] = tangentPicks;
+  if (!first || !second) throw new Error("Pick two visible lines or circles first.");
+  let radius: number;
+  try { radius = scalar(input.trim()); }
+  catch (error) {
+    if (!(error instanceof Error)) throw error;
+    throw new TangentRadiusInputError(error.message);
+  }
+  return tangentCircle(tangentOperand(first), tangentOperand(second), radius);
+}
+
+function pickTangentOperand(entityId: string | undefined, pick: Point) {
+  if (!entityId) throw new Error("Pick a visible line or circle.");
+  const operand = { id: entityId, pick };
+  tangentOperand(operand);
+  const first = tangentPicks[0];
+  if (first?.id === entityId) throw new Error("Pick a different line or circle for the second source.");
+  tangentPicks = first ? [first, operand] : [operand];
+  circleDraftRevision = history.revision;
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message(instructions());
+}
+
 function circleAtPoint(position: Point) {
   const [first, second] = points;
   switch (circleMode()) {
@@ -1738,6 +1807,7 @@ function circleAtPoint(position: Point) {
     case "diameter": return circleFromDiameter(first, distance(first, position));
     case "2p": return circleFromDiameterEndpoints(first, position);
     case "3p": return circleThroughPoints(first, second, position);
+    case "ttr": throw new Error("Pick two line or circle strokes first.");
   }
 }
 
@@ -1765,6 +1835,8 @@ function coordinate(source: string) {
     if (seriesMode()) undoDimensionSeriesRow();
     else if (tool === "line") undoLineSegment();
     else throw new Error("Choose Line or a dimension series to undo a row.");
+  } else if (tool === "circle" && circleMode() === "ttr") {
+    finishCircle(solveTangentPicks(source).circle);
   } else if (tool === "circle" && points.length && circleSizeMode() && !isPointToken(source)) {
     const construct = circleMode() === "diameter" ? circleFromDiameter : circleFromRadius;
     finishCircle(construct(points[0], scalar(source)));
@@ -1954,7 +2026,7 @@ function command(source: string) {
       if (tokens.length < 5 || tokens.length > 7 || tokens.slice(3).some(token => token.quoted)) {
         throw new Error("Use dimangular lines ID1 ID2 P HEIGHT [SEGMENTS...].");
       }
-      const operands = tokens.slice(1,3).map(token => visibleDimensionEntity(token.value));
+      const operands = tokens.slice(1,3).map(token => visibleModelEntity(token.value));
       const count = operands.filter(item => item?.kind === "polyline").length;
       if (tokens.length !== 5+count) throw new Error("Specify one 1-based segment index for each polyline operand, in operand order.");
       let next = 5;
@@ -2090,7 +2162,12 @@ function command(source: string) {
     appendShape(arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3])));
   } else if (keyword === "circle") {
     const mode = args[0].toLowerCase();
-    if (mode === "diameter" && args.length === 3) {
+    if (mode === "ttr" && args.length === 6) {
+      const [id1, id2] = [args[1], args[3]];
+      if (id1 === id2) throw new Error("Choose two different line or circle IDs.");
+      const [pick1, pick2] = resolvePoints([args[2], args[4]]);
+      appendShape(tangentCircle(tangentOperand({ id: id1, pick: pick1 }), tangentOperand({ id: id2, pick: pick2 }), scalar(args[5])).circle);
+    } else if (mode === "diameter" && args.length === 3) {
       appendShape(circleFromDiameter(resolvePoint(args[1], reference), scalar(args[2])));
     } else if (mode === "2p" && args.length === 3) {
       const [first, second] = resolvePoints(args.slice(1), reference);
@@ -2101,7 +2178,7 @@ function command(source: string) {
     } else if (args.length === 2 && isPointToken(args[0])) {
       appendShape(circleFromRadius(resolvePoint(args[0], reference), scalar(args[1])));
     } else {
-      throw new Error("Use circle C R, circle diameter C D, circle 2p P1 P2 or circle 3p P1 P2 P3.");
+      throw new Error("Use circle C R, circle diameter C D, circle 2p P1 P2, circle 3p P1 P2 P3 or circle ttr ID1 PICK1 ID2 PICK2 R.");
     }
   } else if (args.length === 0 && isPointToken(name) && !coordinateForm.hidden) {
     coordinate(name);
@@ -2221,6 +2298,14 @@ circleModeInput.addEventListener("change", () => {
   message(instructions());
 });
 
+tangentRadius.addEventListener("input", renderPreview);
+tangentRadius.addEventListener("keydown", event => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  run(() => finishCircle(solveTangentPicks(tangentRadius.value).circle));
+});
+tangentCreate.addEventListener("click", () => run(() => finishCircle(solveTangentPicks(tangentRadius.value).circle)));
+
 dimensionMode.addEventListener("change", () => {
   resetDraft();
   if (seriesMode()) seriesEndpoint.value = seriesMode() === "continued" ? "second" : "first";
@@ -2255,6 +2340,10 @@ canvas.addEventListener("pointerdown", event => {
   const position = toModel(event.clientX - rect.x, event.clientY - rect.y);
   if (tool === "select") {
     beginSelectionDrag(event, position);
+    return;
+  }
+  if (tool === "circle" && circleMode() === "ttr") {
+    run(() => pickTangentOperand(entityAt(event), position));
     return;
   }
   if (isEdgeTool(tool)) {
@@ -2308,7 +2397,7 @@ canvas.addEventListener("pointerdown", event => {
   if (tool === "dimension" && dimensionMode.value === "angular-lines" &&
       (angularPickDraft?.kind !== "lines" || !angularPickDraft.pair)) {
     run(() => {
-      const pick = pickedAngularLine(visibleDimensionEntity(entityAt(event)),position);
+      const pick = pickedAngularLine(visibleModelEntity(entityAt(event)),position);
       const draft = angularPickDraft;
       angularPickDraft = draft?.kind === "lines" ? {...draft,pair:angularLinePair(draft.first,pick)}
         : {kind:"lines",revision:history.revision,first:pick};
@@ -2352,7 +2441,8 @@ canvas.addEventListener("pointermove", event => {
   const rect = canvas.getBoundingClientRect();
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
   moveSelectionDrag(event, raw);
-  if (!panStart && tool !== "select" && tool !== "pan" && tool !== "offset" && !isEdgeTool(tool) && !isCornerTool(tool)) {
+  if (!panStart && tool !== "select" && tool !== "pan" && tool !== "offset" && !isEdgeTool(tool) && !isCornerTool(tool)
+      && !(tool === "circle" && circleMode() === "ttr")) {
     cursor = snapped(raw);
     cursorReadout(cursor);
     renderPreview();

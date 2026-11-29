@@ -106,7 +106,7 @@
     },
     {
       "id": "draw.circle-methods",
-      "milestone": "M30",
+      "milestone": "M31",
       "status": "partial",
       "verification": "some_subcases_tested",
       "requirement": "Support diameter, two-point, three-point, and tangent circle construction with ambiguity handling.",
@@ -121,25 +121,26 @@
         "progress/m30-checkpoint.json",
         "progress/m30-review.json",
         "verification/status.json",
-        "verification/coordinator/m30-circle-controls-final.json"
+        "verification/coordinator/m30-circle-controls-final.json",
+        "progress/m31-checkpoint.json",
+        "progress/m31-review.json"
       ],
       "plannedScope": "Center with radius or diameter (numeric or picked); diameter endpoints; three circumference points; tangent to three objects; tangent to two objects with prescribed radius.",
       "reviewedSubcases": {
         "tangentAmbiguity": "2027 CIRCLE chooses a prescribed-radius candidate based on tangent points nearest the selected locations. Exact candidate eligibility, distance aggregation and ties remain unresolved.",
         "twoPoint": "The supplied points are diameter endpoints, not arbitrary circumference constraints.",
         "diameterPointer": "Official2027 illustration shows the selected center-to-second-point distance spanning approximately two drawn radii. Use that distance as diameter, not as radius. This is an inference from the official diagram; separate runtime equivalence remains unverified.",
-        "tangentSelectionPolicy": "M31 planned application policy: line supports and full circles; sum squared contact-to-pick distances; analytic least-squares selection for parallel-line and distinct-concentric-circle continua; genuine ties explicit. Exactreference runtime equivalence unverified."
+        "tangentSelectionPolicy": "Implemented CADStudio policy: line supports/full circles; sum squared contact-to-corresponding-pick distances, including analytic minimizers for parallel-line/distinct-concentric-circle continua. Certified unique winner required; true/unresolved ties explicit. ExactAutoCAD aggregation/ties andeligibility unverified."
       },
-      "verificationScope": "M30:414 source tests; Chrome/Firefox pointer, relative and lifecycle flows; macOS package/IPC; independent ezdxf, scaledSVG/PDF and598 coordinator numeric controls. Tangent methods, Linux and reference-runtime equivalence remain unverified.",
+      "verificationScope": "M30 diameter/2P/3P andM31 TTR standalone infinite line/full circle supports verified in source, Chrome/Firefox andmacOSpackage/IPC, SVG/PDF/DXF. Three-object tangency, curved/compound tangent operands, associativity andreference-runtime equivalence remain incomplete. LinuxM31 unverified.",
       "referenceImage": {
         "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/images/GUID-4DFD8BC3-5653-4D0F-A9BE-C1DE5744788E.gif",
         "reviewer": "coordinator",
         "status": "visually_reviewed",
         "sha256": "efd94fc9e753ac5c5ac443d0404cc0b5f6a9ad72e1ecdd972c8b47c81a31171d"
       },
-      "implementationStatus": "diameter_two_point_three_point_verified",
-      "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope.",
-      "nextSlice": "progress/m31-plan.json"
+      "implementationStatus": "diameter_two_point_three_point_and_line_circle_TTR_verified",
+      "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope."
     },
     {
       "id": "draw.rectangle",
@@ -3342,5 +3343,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T01:07:45.413000+00:00"
+  "reviewedAt": "2026-11-29T01:26:16.831037+00:00"
 }

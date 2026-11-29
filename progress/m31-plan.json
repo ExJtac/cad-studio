@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M31",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "scope": "Tangent-tangent-radius circles from standalone lines and circles, with explicit nearest-contact selection including supported continuous families.",
   "nativeVersion": 16,
   "contract": [

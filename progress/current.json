@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T01:09:36.725250+00:00",
+  "updatedAt": "2026-11-29T01:26:16.831037+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M31 implementation: tangent-tangent-radius circles",
+  "currentMilestone": "M31 verified; three-object tangent-circle contract under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -183,7 +183,8 @@
     "M29 fixed-axis linear baseline/continued sequences with named source offsets and guarded history ownership",
     "408combinedtests(306independent),864coordinatorgeometrycontrols, Chrome/Firefoxsettings/recovery/pointer andfreshMacIPC pass",
     "600heldinputs zero mismatches,402packagedfiles match; nativev16 and18historicalfixtures unchanged",
-    "M30 circle diameter/2P/3P:414 source tests,598 coordinator numeric controls, Chrome/Firefox andmacOSpackage/IPC, ezdxf andscaledSVG/PDF passed; nativev16 preserved."
+    "M30 circle diameter/2P/3P:414 source tests,598 coordinator numeric controls, Chrome/Firefox andmacOSpackage/IPC, ezdxf andscaledSVG/PDF passed; nativev16 preserved.",
+    "M31 TTR standalone line/circle construction:424 combinedtests,720 coordinatorcases plus3degeneracies/6precisioncontrols and5760incidencechecks; Chrome/Firefox,macOSpackage/IPC,ezdxf andscaledSVG/PDF verified; nativev16 unchanged."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -216,8 +217,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Implement and independently verify M31 TTR line/circle construction",
-    "Continue broader CAD feature inventory"
+    "Finalize three-object tangent circle construction contract",
+    "Continue feature and reusable component inventory"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -229,7 +230,7 @@
   "lastCheckpoint": "0d8c270",
   "activeSlice": {
     "id": "M31",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Tangent-tangent-radius circles from standalone lines and circles, with explicit nearest-contact selection including supported continuous families."
     ],
@@ -255,9 +256,7 @@
       "ExactAutoCAD candidate eligibility/aggregation/tie runtime equivalence"
     ],
     "pendingReview": [
-      "Candidate topology, nearest-contact selection and continuous families",
-      "Numerical fidelity and no silent losing-branch omission",
-      "Independent source/browser/output andmacOSpackage verification"
+      "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only; sharedLinuxVM untouched; coordinate resource windows and preserve disk reserve.",
     "plan": "progress/m31-plan.json"
@@ -340,6 +339,11 @@
       "milestone": "M30",
       "scope": "Linux/WebKit and Linux package circle construction",
       "record": "progress/m30-checkpoint.json"
+    },
+    {
+      "milestone": "M31",
+      "scope": "Linux/WebKit and Linux package tangent-circle construction",
+      "record": "progress/m31-checkpoint.json"
     }
   ]
 }
