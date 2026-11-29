@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:19:22.855760+00:00",
+  "updatedAt": "2026-11-29T06:25:43.558019+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -330,6 +330,18 @@
       "outcome": "Neither pinned public offset API satisfies full M47 requirements. Reuse suitable spatial indexing and explicit traversal relations with owned analytic construction/contact/provenance. Do not adopt rounded-only output as sharp mode or lose shallow/surviving geometry.",
       "next": "Sol implementing atomic result sets and labelled analytic parallel/gap edges; Terra preserving independent candidate controls; coordinator reviewing achieved geometry and gap semantics.",
       "widthPolicyEvidence": "Published reference search establishes gap modes but not complete variable-width carry through split/generated edges. Any declared width policy must be explicit; proprietary runtime equivalence remains unverified."
+    },
+    "inProgressEvidence": {
+      "numericVerifier": {
+        "source": "src/offset.numeric.py",
+        "cases": 138,
+        "coverage": "24 line parallels,72 signed/minor/major/shallow circular parallels,36 rotated/reversed sharp/round/chamfer corners,6 square survivor/collapse controls; independent Decimal180 loci and public native/history ownership.",
+        "status": "Syntax checked; full production execution deferred until curved/topology integration. Not a passing milestone gate."
+      },
+      "resultSets": "History.offsetEntity and readonly shape-array geometry introduced in working tree. Existing source/acceptance callers migrated. Full multi-contour/empty topology behavior still pending.",
+      "nativeCurveFinding": "New raw offset retains b1e-9 at distance2 but old polylineArcFromBulge rejects distance5 because rounded world apex loses relative sagitta precision. Endpoints+bulge retain analytic curve. polylineArcPoint/curve-projection also anchor on rounded midpoint. Programmer tasked to establish authoritative chord-relative geometry and trace consumers before changing admission; no arbitrary threshold relaxation or claimed resolution.",
+      "contactReview": "Shared paired-support contacts added in working tree. Root review requested explicit line-only unlimited span semantics and retained root/angle ordering so rounded parameters cannot merge distinct intersections.",
+      "publicState": "Component evidence, independent candidate verifier/caller migrations and independent Decimal oracle source pushed on feat/polyline-offset-topology. Production modifications remain WIP until coherent focused verification and commit."
     }
   },
   "previousSlice": {
