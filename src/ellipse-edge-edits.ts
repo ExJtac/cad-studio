@@ -1,14 +1,15 @@
+import { splineSupportContacts } from "./spline-contacts.ts";
 import { exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { compareFraction, rationalContactFidelity } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { ellipseCardinalPhases, ellipseTurn, normalizeEllipsePhase } from "./ellipse-chart.ts";
-import { circularDegreeSide, ellipseContactAngle, ellipseContactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, refineConicContact, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
+import { circularDegreeSide, ellipseContactAngle, ellipseContactFromOtherChart, contactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, refineConicContact, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
 import { ellipseStationPhase, nearestEllipseStation } from "./ellipse-projection.ts";
 import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
 import { arcEndpoints, samePoint } from "./geometry.ts";
-import { boundaryContactSupport, finiteBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
+import { boundaryContactSupport, checkCoincidentSplineSpan, editingBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
 
 type Endpoint = "start" | "end";
 type ScopedContact = {
@@ -52,8 +53,15 @@ function compareContacts(a: ScopedContact, b: ScopedContact): number {
   if (a.cell.quarter !== b.cell.quarter) return a.cell.quarter - b.cell.quarter;
   for (;;) {
     if (sameConicContact(a.cell, b.cell)) return 0;
-    if (compareFraction(a.cell.bounds[1], b.cell.bounds[0]) <= 0n) return -1;
-    if (compareFraction(b.cell.bounds[1], a.cell.bounds[0]) <= 0n) return 1;
+    if (a.cell.angularFrame || b.cell.angularFrame) {
+      const [a0, a1] = ellipseContactAngle(a.cell);
+      const [b0, b1] = ellipseContactAngle(b.cell);
+      if (a1 < b0) return -1;
+      if (b1 < a0) return 1;
+    } else {
+      if (compareFraction(a.cell.bounds[1], b.cell.bounds[0]) <= 0n) return -1;
+      if (compareFraction(b.cell.bounds[1], a.cell.bounds[0]) <= 0n) return 1;
+    }
     if (!a.cell.isolation && !b.cell.isolation) throw new GeometryDomainError(ellipseIntersectionPrecision);
     if (a.cell.isolation) a.cell = refineConicContact(a.cell);
     if (b.cell.isolation) b.cell = refineConicContact(b.cell);
@@ -74,7 +82,7 @@ function realizedContact(target: Ellipse, contact: ScopedContact): EllipseBounda
         throw new GeometryDomainError(ellipseIntersectionPrecision);
       }
       const point = ellipsePointAtParameter(target, lo);
-      const exact = ellipseContactPoint(cell);
+      const exact = contactPoint(cell);
       if (exact && rationalContactFidelity({ x: lattice(point.x), y: lattice(point.y), w: 1n }, cell.patch,
           { x: lattice(target.center.x), y: lattice(target.center.y) })) {
         return { phase, point, pick: exact, contact: cell.patch };
@@ -86,7 +94,14 @@ function realizedContact(target: Ellipse, contact: ScopedContact): EllipseBounda
 
 function ellipseCuts(target: Ellipse, inputs: readonly Shape[], mode: "trim" | "extend"): readonly ScopedContact[] {
   const cuts: ScopedContact[] = [];
-  for (const boundary of finiteBoundaries(inputs)) {
+  for (const boundary of editingBoundaries(inputs)) {
+    if (boundary.kind === "spline") {
+      cuts.push(...splineSupportContacts(boundary, target, ({ cell }) => {
+        const angular = ellipseContactFromOtherChart(target, cell);
+        return angular ? contactPlacement(target, angular, mode) : undefined;
+      }, (_span, patch) => checkCoincidentSplineSpan(target, patch, mode === "extend")));
+      continue;
+    }
     const contacts = ellipseSupportContacts(target, boundaryContactSupport(boundary), cell => {
       const placement = contactPlacement(target, cell, mode);
       if (placement === null) return null;
@@ -202,11 +217,11 @@ export function circularEllipseCuts(
   const cuts: { position: bigint; angle: number; cell: EllipseContactCell }[] = [];
   const arc = target.kind === "arc" ? target : { ...target, kind: "arc" as const, startAngle: 0, sweepAngle: 360 };
   const round = { kind: "round" as const, arc };
-  for (const boundary of finiteBoundaries(inputs)) {
-    const contacts = ellipseSupportContacts(support, boundaryContactSupport(boundary), cell => {
+  for (const boundary of editingBoundaries(inputs)) {
+    const consume = (cell: EllipseContactCell) => {
       const targetDomain = finiteContactAdmission(round, cell);
       if (mode === "trim" ? targetDomain === "outside" : targetDomain === "inside") return null;
-      const inside = finiteContactAdmission(boundary, cell);
+      const inside = boundary.kind === "spline" ? "inside" : finiteContactAdmission(boundary, cell);
       if (inside === "outside") return null;
       if (inside === "unresolved" || targetDomain === "unresolved") return;
       const [lo, hi] = ellipseContactAngle(cell);
@@ -229,11 +244,19 @@ export function circularEllipseCuts(
       if (target.kind === "arc" && (mode === "trim" ? position >= sweep : position <= sweep)) return null;
       // Require a small enough contact enclosure to verify the emitted
       // native ARC endpoints after the retained interval is chosen.
-      if (!ellipseContactPoint(cell)) return;
+      if (!contactPoint(cell)) return;
       return { position, angle: roundLatticeRatio(lowPhase, 1n), cell };
-    });
-    if (contacts === "coincident") rejectCoincidentOverlap(round, boundary, mode === "extend");
-    else cuts.push(...contacts);
+    };
+    if (boundary.kind === "spline") {
+      cuts.push(...splineSupportContacts(boundary, boundaryContactSupport(round), ({ cell }) => {
+        const angular = ellipseContactFromOtherChart(support, cell);
+        return angular ? consume(angular) : undefined;
+      }, (_span, patch) => checkCoincidentSplineSpan(round, patch, mode === "extend")));
+    } else {
+      const contacts = ellipseSupportContacts(support, boundaryContactSupport(boundary), consume);
+      if (contacts === "coincident") rejectCoincidentOverlap(round, boundary, mode === "extend");
+      else cuts.push(...contacts);
+    }
   }
   cuts.sort((a, b) => a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
   return cuts.flatMap((cut, i) => {

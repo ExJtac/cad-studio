@@ -1,4 +1,4 @@
-import { bernsteinProduct, bernsteinVariations, componentBounds, compareFraction as compare, distanceBounds, exactDistance, rationalCutFidelity, integerGcd, sameExactBezierPoint, splitBernstein, splitExactBezier, squarefreeBernstein, type ExactBezierPole, type DistanceBounds as Bounds, type Fraction } from "./bernstein.ts";
+import { bernsteinProduct, bernsteinVariations, componentBounds, exactBezierPointAt, compareFraction as compare, distanceBounds, exactDistance, rationalCutFidelity, integerGcd, sameExactBezierPoint, splitBernstein, splitExactBezier, squarefreeBernstein, type ExactBezierPole, type DistanceBounds as Bounds, type Fraction } from "./bernstein.ts";
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { exactSplineBezierPatch, splineSpans, type Spline, type SplineSpan } from "./spline.ts";
@@ -19,9 +19,9 @@ type RootCandidate = Bounds & Readonly<{
 }>;
 type Candidate = ExactCandidate | RootCandidate;
 
-const ambiguous = "Break has multiple equally near spline stations. Pick nearer the intended branch.";
+const ambiguous = "The pick has multiple equally near spline stations. Pick nearer the intended branch.";
 const precision = "The nearest spline station cannot be distinguished at available precision. Pick nearer a distinct location or move the drawing nearer the origin.";
-const resource = "Break could not finish certifying the nearest spline station within its search budget. Pick nearer the intended portion of the curve.";
+const resource = "The operation could not finish certifying the nearest spline station within its search budget. Pick nearer the intended portion of the curve.";
 const budget = 131072;
 const maxDepth = 128;
 const absolute = (n: bigint) => n < 0n ? -n : n;
@@ -57,27 +57,20 @@ function originalParameter(frame: SpanFrame, part: bigint, depth: number): Fract
 
 
 
-function evaluatePole(patch: Patch, n: bigint, d: bigint): ExactBezierPole {
-  if (!n) return patch[0];
-  if (n === d) return patch.at(-1)!;
-  const lo = d - n;
-  let row = patch;
-  while (row.length > 1) row = row.slice(1).map(({ x, y, w }, i) => ({
-    x: lo * row[i].x + n * x, y: lo * row[i].y + n * y, w: lo * row[i].w + n * w,
-  }));
-  return row[0];
-}
-
 function roundedPole(pole: ExactBezierPole): Point {
   return { x: roundLatticeRatio(pole.x, pole.w), y: roundLatticeRatio(pole.y, pole.w) };
 }
 
-type StationWitness = Readonly<{ left: Fraction; right: Fraction; polynomial?: readonly bigint[] }>;
-const parameterWitness = new WeakMap<SplineStation, StationWitness>();
+export type SplineStationWitness = Readonly<{ left: Fraction; right: Fraction; polynomial?: readonly bigint[] }>;
+const parameterWitness = new WeakMap<SplineStation, SplineStationWitness>();
 
 function witnessedStation(station: SplineStation, left: Fraction, right = left, polynomial?: readonly bigint[]): SplineStation {
   parameterWitness.set(station, { left, right, polynomial });
   return station;
+}
+
+export function splineStationWitness(station: SplineStation): SplineStationWitness {
+  return parameterWitness.get(station)!;
 }
 
 /** Overlap alone cannot prove two independently projected stations equal. */
@@ -109,7 +102,7 @@ function rootStation(candidate: RootCandidate, x: bigint, y: bigint): SplineStat
   const { span, patch } = candidate.frame;
   if (!(parameter > span.start && parameter < span.end)) throw new GeometryDomainError(precision);
   const a = lattice(span.start);
-  const realized = evaluatePole(patch, lattice(parameter) - a, lattice(span.end) - a);
+  const realized = exactBezierPointAt(patch, lattice(parameter) - a, lattice(span.end) - a);
   if (!rationalCutFidelity(realized, candidate.patch, x, y)) return;
   return witnessedStation({ span, parameter, side: "interior", point: roundedPole(realized) }, left, right, candidate.frame.polynomial);
 }
@@ -120,14 +113,14 @@ function exactInteriorStation(candidate: ExactCandidate, x: bigint, y: bigint): 
   const { span, patch } = candidate.frame;
   if (!(parameter > span.start && parameter < span.end)) return;
   const a = lattice(span.start);
-  const actual = evaluatePole(patch, lattice(parameter) - a, lattice(span.end) - a);
+  const actual = exactBezierPointAt(patch, lattice(parameter) - a, lattice(span.end) - a);
   if (!rationalCutFidelity(actual, [candidate.pole], x, y)) return;
   return witnessedStation({ span, parameter, side: "interior", point: roundedPole(actual) }, original);
 }
 
 /** Globally nearest source station, using exact Bernstein root and distance enclosures. */
 function findNearestSplineStation(spline: Spline, pick: Point): SplineStation {
-  if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new GeometryDomainError("Enter a finite spline break point.");
+  if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new GeometryDomainError("Enter a finite spline pick.");
   const x = lattice(pick.x);
   const y = lattice(pick.y);
   const spans = splineSpans(spline);
@@ -178,7 +171,7 @@ function findNearestSplineStation(spline: Spline, pick: Point): SplineStation {
         if (!station) throw new GeometryDomainError(precision);
         return station;
       }
-      const pole = evaluatePole(patch, lattice(parameter) - first, last - first);
+      const pole = exactBezierPointAt(patch, lattice(parameter) - first, last - first);
       return witnessedStation({ parameter, span, point: roundedPole(pole),
         side: parameter === span.start ? "right" : parameter === span.end ? "left" : "interior" }, { n, d });
     }

@@ -1,3 +1,4 @@
+import { chooseSplineExtendEndpoint, extendSplineGeometry, trimSplineGeometry } from "./spline-edge-edits.ts";
 import { chooseEllipseExtendEndpoint, circularEllipseCuts, extendEllipse, trimEllipse, validateCircularEllipseContacts } from "./ellipse-edge-edits.ts";
 import { trimPolyline } from "./polyline-trim.ts";
 import { choosePolylineExtendEndpoint, extendPolyline } from "./polyline-extend.ts";
@@ -249,13 +250,14 @@ function lineFromPath(path: ReturnType<typeof extendPolyline>): Line {
 }
 
 export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: Point): readonly Shape[] {
+  if (target.kind === "spline") return trimSplineGeometry(target, boundaries, pick).pieces;
   if (target.kind === "ellipse") return trimEllipse(target, boundaries, pick);
   if (target.kind === "polyline") return trimPolyline(target, boundaries, pick);
   if (target.kind !== "line" && target.kind !== "arc" && target.kind !== "circle") {
     throw new Error("Trim targets must be lines, arcs, circles or polylines.");
   }
   if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new Error("Trim pick coordinates must be finite.");
-  const elliptical = boundaries.some(boundary => boundary.kind === "ellipse");
+  const elliptical = boundaries.some(boundary => boundary.kind === "ellipse" || boundary.kind === "spline");
   if (elliptical && target.kind === "line") return trimPolyline(asLinePath(target), boundaries, pick).map(lineFromPath);
   if (elliptical && target.kind !== "line") {
     const angle = direction(target.center, pick);
@@ -297,6 +299,7 @@ export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: 
 }
 
 export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint {
+  if (target.kind === "spline") return chooseSplineExtendEndpoint(target, pick);
   if (target.kind === "ellipse") return chooseEllipseExtendEndpoint(target, pick);
   if (target.kind === "polyline") return choosePolylineExtendEndpoint(target, pick);
   if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
@@ -311,10 +314,11 @@ export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint
 
 export function extendGeometry(target: Shape, boundaries: readonly Shape[], endpoint: ExtendEndpoint): Shape {
   if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the start or end endpoint to extend.");
+  if (target.kind === "spline") return extendSplineGeometry(target, boundaries, endpoint).spline;
   if (target.kind === "ellipse") return extendEllipse(target, boundaries, endpoint);
   if (target.kind === "polyline") return extendPolyline(target, boundaries, endpoint);
   if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
-  const elliptical = boundaries.some(boundary => boundary.kind === "ellipse");
+  const elliptical = boundaries.some(boundary => boundary.kind === "ellipse" || boundary.kind === "spline");
   if (elliptical && target.kind === "line") return lineFromPath(extendPolyline(asLinePath(target), boundaries, endpoint));
   if (elliptical && target.kind === "arc") {
     const hits = circularEllipseCuts(target, boundaries, "extend");

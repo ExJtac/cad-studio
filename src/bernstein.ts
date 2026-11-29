@@ -242,3 +242,14 @@ export function splitBernsteinRootCell(cell: BernsteinRootCell): readonly [Berns
   const part = cell.part * 2n;
   return [{ part, depth, polynomial: lp, patch: left }, { part: part + 1n, depth, polynomial: rp, patch: right }];
 }
+
+export function exactBezierPointAt(patch: Patch, n: bigint, d: bigint): ExactBezierPole {
+  if (!n) return patch[0];
+  if (n === d) return patch.at(-1)!;
+  const lo = d - n;
+  let row = patch;
+  while (row.length > 1) row = row.slice(1).map(({ x, y, w }, i) => ({
+    x: lo * row[i].x + n * x, y: lo * row[i].y + n * y, w: lo * row[i].w + n * w,
+  }));
+  return row[0];
+}

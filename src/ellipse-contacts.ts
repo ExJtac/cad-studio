@@ -1,7 +1,7 @@
-import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { GeometryDomainError, encloseLatticeLength, lattice, roundLatticeRatio } from "./analytic.ts";
 import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBernsteinRoot, compareFraction, componentBounds, integerGcd,
   splitBernsteinRootCell, splitExactBezier, squarefreeBernstein, type BernsteinRootCell, type ExactBezierPole,
-  type Fraction } from "./bernstein.ts";
+  type Fraction, sameExactBezierPoint } from "./bernstein.ts";
 import type { Point } from "./cad.ts";
 import { conicChartPatch, ellipseAngularBounds, ellipseBasis, ellipseCardinalPhases, ellipseConicFrame, ellipseDirections, ellipseTurn,
   type ExactVector, type RationalConicFrame } from "./ellipse-chart.ts";
@@ -14,10 +14,10 @@ export type ExactCircleSupport = Readonly<{ center: ExactVector; denominator: bi
 export type EllipseContactSupport = Line | Ellipse | Readonly<{ kind: "circle-support"; circle: ExactCircleSupport }>;
 
 export type ConicContactCell = Readonly<{
-  bounds: readonly [Fraction, Fraction]; patch: Patch; original: Patch; polynomial: readonly bigint[];
+  bounds: readonly [Fraction, Fraction]; patch: Patch; original: Patch; polynomial: readonly bigint[]; isolation?: BernsteinRootCell;
 }>;
 export type EllipseContactCell = ConicContactCell & Readonly<{
-  quarter: number; cardinal?: bigint; isolation?: BernsteinRootCell;
+  quarter: number; cardinal?: bigint; angularFrame?: Ellipse;
 }>;
 export const ellipseIntersectionPrecision =
   "The elliptical boundary intersection cannot be resolved at available precision. Move the geometry nearer the origin or choose a different boundary.";
@@ -57,12 +57,55 @@ export function contactPolynomial(support: EllipseContactSupport, patch: Patch):
   return primitive(u2.map((value, index) => value * b2 ** 2n + v2[index] * a2 ** 2n - weightSquared[index] * a2 ** 2n * b2 ** 2n));
 }
 
-export function ellipseContactAngle(cell: EllipseContactCell): Fixed {
-  return cell.cardinal === undefined ? ellipseAngularBounds(cell.quarter, 0n, ...cell.bounds)
-    : [cell.cardinal * trigScale / unit, cell.cardinal * trigScale / unit];
+function ellipseChartRay(frame: ReturnType<typeof ellipseBasis>, pole: ExactBezierPole): ExactVector {
+  const a2 = dot(frame.major, frame.major);
+  const b2 = dot(frame.minor, frame.minor);
+  const delta = { x: pole.x - frame.center.x * pole.w, y: pole.y - frame.center.y * pole.w };
+  return { x: dot(delta, frame.major) * b2, y: dot(delta, frame.minor) * a2 };
 }
 
-export function ellipseContactPoint(cell: EllipseContactCell): Point | undefined {
+function directedRay({ x, y }: ExactVector, quarter: number): ExactVector {
+  return quarter === 0 ? { x, y } : quarter === 1 ? { x: y, y: -x }
+    : quarter === 2 ? { x: -x, y: -y } : { x: -y, y: x };
+}
+
+function angularRayHull(ellipse: Ellipse, cell: ConicContactCell, quarter: number): Fixed | undefined {
+  const frame = ellipseBasis(ellipse);
+  const rays = cell.patch.map(pole => directedRay(ellipseChartRay(frame, pole), quarter));
+  if (rays.some(ray => ray.x < 0n || ray.y < 0n || !ray.x && !ray.y)) return;
+  const bounds = rays.map(ray => {
+    const gcd = integerGcd(ray.x, ray.y);
+    const x = ray.x / gcd;
+    const y = ray.y / gcd;
+    const [a, b] = encloseLatticeLength(x * x + y * y, 1n, trigScale);
+    const lo = { n: y * trigScale, d: b + x * trigScale };
+    const hi = { n: y * trigScale, d: a + x * trigScale };
+    return ellipseAngularBounds(quarter, 0n, lo, hi);
+  });
+  return bounds.reduce(([lo, hi], [a, b]) => [a < lo ? a : lo, b > hi ? b : hi]);
+}
+
+/** Supplies an original ellipse station enclosure for a contact parameterized by its cutter. */
+export function ellipseContactFromOtherChart(ellipse: Ellipse, cell: ConicContactCell): EllipseContactCell | undefined {
+  const frame = ellipseBasis(ellipse);
+  const x = contactLinearSign(cell, pole => ellipseChartRay(frame, pole).x);
+  const y = contactLinearSign(cell, pole => ellipseChartRay(frame, pole).y);
+  if (x === undefined || y === undefined || x === 0 && y === 0) return;
+  if (x === 0 || y === 0) {
+    const quarter = y === 0 ? x > 0 ? 0 : 2 : y > 0 ? 1 : 3;
+    return { ...cell, quarter, cardinal: ellipseCardinalPhases[quarter], angularFrame: ellipse };
+  }
+  const quarter = y > 0 ? x > 0 ? 0 : 1 : x < 0 ? 2 : 3;
+  if (angularRayHull(ellipse, cell, quarter)) return { ...cell, quarter, angularFrame: ellipse };
+}
+
+export function ellipseContactAngle(cell: EllipseContactCell): Fixed {
+  if (cell.cardinal !== undefined) return [cell.cardinal * trigScale / unit, cell.cardinal * trigScale / unit];
+  return cell.angularFrame ? angularRayHull(cell.angularFrame, cell, cell.quarter)!
+    : ellipseAngularBounds(cell.quarter, 0n, ...cell.bounds);
+}
+
+export function contactPoint(cell: ConicContactCell): Point | undefined {
   const coordinate = (axis: "x" | "y") => {
     const [a, b] = componentBounds(cell.patch, axis);
     const low = roundLatticeRatio(a.n, a.d);
@@ -75,7 +118,7 @@ export function ellipseContactPoint(cell: EllipseContactCell): Point | undefined
   if (x !== undefined && y !== undefined) return { x, y };
 }
 
-export function ellipseContactMidpoint(cell: EllipseContactCell): ExactBezierPole {
+export function contactMidpoint(cell: ConicContactCell): ExactBezierPole {
   return cell.patch.length === 1 ? cell.patch[0] : splitExactBezier(cell.patch)[0].at(-1)!;
 }
 
@@ -90,48 +133,65 @@ export function conicSupportContacts<T>(
   frame: RationalConicFrame, support: EllipseContactSupport, consume: (cell: EllipseContactCell) => T | null | undefined,
 ): readonly T[] | "coincident" {
   const contacts: T[] = [];
-  let work = 0;
+  const budget = { remaining: 8192 };
   for (let quarter = 0; quarter < 4; quarter++) {
     const patch = conicChartPatch(frame, quarter);
-    const equation = contactPolynomial(support, patch);
-    if (equation.every(value => value === 0n)) return "coincident";
-    const polynomial = squarefreeBernstein(equation);
-    const info = { quarter, original: patch, polynomial };
-    const exact = (pole: ExactBezierPole, at: Fraction, cardinal?: bigint) => {
-      const result = consume({ ...info, bounds: [at, at], patch: [pole], cardinal });
-      if (result === undefined) throw new GeometryDomainError(ellipseIntersectionPrecision);
-      if (result !== null) contacts.push(result);
-    };
-    if (polynomial[0] === 0n) exact(patch[0], { n: 0n, d: 1n }, ellipseCardinalPhases[quarter]);
-    const visit = (cell: BernsteinRootCell) => {
-      const variations = bernsteinVariations(cell.polynomial);
-      if (!variations) return;
-      if (++work > 8192) {
-        throw new GeometryDomainError("The elliptical intersections exceeded the isolation budget. Choose fewer or simpler boundaries.");
-      }
-      if (variations === 1) {
-        const result = consume({ ...info, bounds: bernsteinCellBounds(cell.part, cell.depth), patch: cell.patch, isolation: cell });
-        if (result !== undefined) {
-          if (result !== null) contacts.push(result);
-          return;
-        }
-      }
-      if (cell.depth >= 1152) throw new GeometryDomainError(ellipseIntersectionPrecision);
-      const [left, right] = splitBernsteinRootCell(cell);
-      visit(left);
-      if (left.polynomial.at(-1) === 0n) exact(left.patch.at(-1)!, bernsteinCellBounds(left.part, left.depth)[1]);
-      visit(right);
-    };
-    visit({ part: 0n, depth: 0, polynomial, patch });
+    const result = patchSupportContacts(patch, contactPolynomial(support, patch), (cell, start, end) => end ? null : consume({
+      ...cell, quarter, ...(start ? { cardinal: ellipseCardinalPhases[quarter] } : {}),
+    }), budget);
+    if (result === "coincident") return result;
+    contacts.push(...result);
   }
   return contacts;
 }
 
+export const conicIntersectionPrecision =
+  "The boundary intersection cannot be resolved at available precision. Move the geometry nearer the origin or choose a different boundary.";
+
+export function patchSupportContacts<T>(
+  patch: Patch, equation: readonly bigint[],
+  consume: (cell: ConicContactCell, start: boolean, end: boolean) => T | null | undefined,
+  budget = { remaining: 8192 },
+): readonly T[] | "coincident" {
+  if (equation.every(value => value === 0n)) return "coincident";
+  const polynomial = bernsteinVariations(equation) > 1 ? squarefreeBernstein(equation) : equation;
+  const info = { original: patch, polynomial };
+  const contacts: T[] = [];
+  const exact = (pole: ExactBezierPole, at: Fraction, start = false, end = false) => {
+    const result = consume({ ...info, bounds: [at, at], patch: [pole] }, start, end);
+    if (result === undefined) throw new GeometryDomainError(conicIntersectionPrecision);
+    if (result !== null) contacts.push(result);
+  };
+  if (polynomial[0] === 0n) exact(patch[0], { n: 0n, d: 1n }, true);
+  const visit = (cell: BernsteinRootCell) => {
+    const variations = bernsteinVariations(cell.polynomial);
+    if (!variations) return;
+    if (--budget.remaining < 0) {
+      throw new GeometryDomainError("The boundary intersections exceeded the isolation budget. Choose fewer or simpler boundaries.");
+    }
+    if (variations === 1) {
+      const result = consume({ ...info, bounds: bernsteinCellBounds(cell.part, cell.depth), patch: cell.patch, isolation: cell }, false, false);
+      if (result !== undefined) {
+        if (result !== null) contacts.push(result);
+        return;
+      }
+    }
+    if (cell.depth >= 1152) throw new GeometryDomainError(conicIntersectionPrecision);
+    const [left, right] = splitBernsteinRootCell(cell);
+    visit(left);
+    if (left.polynomial.at(-1) === 0n) exact(left.patch.at(-1)!, bernsteinCellBounds(left.part, left.depth)[1]);
+    visit(right);
+  };
+  visit({ part: 0n, depth: 0, polynomial, patch });
+  if (polynomial.at(-1) === 0n) exact(patch.at(-1)!, { n: 1n, d: 1n }, false, true);
+  return contacts;
+}
+
 /** Refines a known single root without reinterpreting either source boundary. */
-export function refineConicContact(contact: EllipseContactCell): EllipseContactCell {
+export function refineConicContact<T extends ConicContactCell>(contact: T): T {
   const cell = contact.isolation;
   if (!cell) return contact;
-  if (cell.depth >= 1152) throw new GeometryDomainError(ellipseIntersectionPrecision);
+  if (cell.depth >= 1152) throw new GeometryDomainError(conicIntersectionPrecision);
   const [left, right] = splitBernsteinRootCell(cell);
   if (left.polynomial.at(-1) === 0n) {
     const at = bernsteinCellBounds(left.part, left.depth)[1];
@@ -153,7 +213,7 @@ function controlSign(patch: Patch, linear: (pole: ExactBezierPole) => bigint): C
 export function contactLinearSign(cell: ConicContactCell, linear: (pole: ExactBezierPole) => bigint): ContactSide {
   const side = controlSign(cell.patch, linear);
   if (side !== undefined) return side;
-  if (commonBernsteinRoot(cell.polynomial, cell.original.map(linear), ...cell.bounds)) return 0;
+  if (cell.polynomial.length && commonBernsteinRoot(cell.polynomial, cell.original.map(linear), ...cell.bounds)) return 0;
 }
 
 type ComplexControls = Readonly<{ real: readonly bigint[]; imaginary: readonly bigint[] }>;
@@ -207,7 +267,7 @@ export function circularDegreeSide(
     if (exponent & 1n) result = multiplyComplex(result, base);
     if (exponent > 1n) base = multiplyComplex(base, base);
   }
-  if (commonBernsteinRoot(cell.polynomial, result.imaginary, ...cell.bounds)) return 0;
+  if (cell.polynomial.length && commonBernsteinRoot(cell.polynomial, result.imaginary, ...cell.bounds)) return 0;
 }
 
 export function contactWedge(major: boolean, first: ContactSide, last: ContactSide): ContactAdmission {
@@ -309,6 +369,13 @@ export function angularDomainRelation(a: AngularDomain, b: AngularDomain): "over
 export function sameConicContact(a: EllipseContactCell, b: EllipseContactCell): boolean {
   if (a.cardinal !== undefined && b.cardinal !== undefined) return a.cardinal === b.cardinal;
   if (a.quarter !== b.quarter) return false;
+  if (a.angularFrame || b.angularFrame) {
+    return a.patch.length === 1 && b.patch.length === 1 && sameExactBezierPoint(a.patch[0], b.patch[0]);
+  }
+  return sameContactRoot(a, b);
+}
+
+export function sameContactRoot(a: ConicContactCell, b: ConicContactCell): boolean {
   const [a0, a1] = a.bounds;
   const [b0, b1] = b.bounds;
   if (compareFraction(a0, a1) === 0n && compareFraction(b0, b1) === 0n) return compareFraction(a0, b0) === 0n;

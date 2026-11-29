@@ -1,7 +1,7 @@
 import type { Point, Shape } from "./cad.ts";
 import { samePoint } from "./geometry.ts";
 import { compareStations, nearestStation, pathEndpoint, pathStation, slicePolyline, type Station } from "./path-slice.ts";
-import { finiteBoundaries, intersectionPrecision, sameCurveRay, segmentBoundaryCuts } from "./polyline-intersections.ts";
+import { editingBoundaries, intersectionPrecision, sameCurveRay, segmentBoundaryCuts } from "./polyline-intersections.ts";
 import { polylineSegments, type Polyline, type PolylineSegment } from "./polyline.ts";
 
 function isPickedCut(edges: readonly PolylineSegment[], pick: Point, picked: Station, cut: Station): boolean {
@@ -19,7 +19,7 @@ export function trimPolyline(target: Polyline, inputs: readonly Shape[], pick: P
   const edges = polylineSegments(target);
   const path = { edges, closed: target.closed };
   const picked = nearestStation(path, pick, "Trim");
-  const boundaries = finiteBoundaries(inputs);
+  const boundaries = editingBoundaries(inputs);
   const first = pathEndpoint(path, false);
   const last = pathEndpoint(path, true);
   const ordered = edges.flatMap((edge, index) => segmentBoundaryCuts(edge, boundaries, "trim")
