@@ -2271,7 +2271,7 @@
     },
     {
       "id": "edit.offset-options",
-      "milestone": "M3",
+      "milestone": "M48",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Through-point, repeated/chained, source erase and source/current-layer offset options preserve explicit caller choices.",
@@ -2282,7 +2282,9 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "implementationStatus": "in_progress",
+      "plannedScope": "Through, repeated/Multiple chaining with Undo/Exit, successful source erase and source/current-layer policy through one atomic core and session owner. Through proves finite output incidence; split chains require explicit contour choice."
     },
     {
       "id": "edit.offset-joins",
@@ -3681,5 +3683,5 @@
       ]
     }
   ],
-  "reviewedAt": "2026-11-29T06:58:50.488631+00:00"
+  "reviewedAt": "2026-11-29T07:00:14.122173+00:00"
 }
