@@ -990,6 +990,8 @@ export type SplineIntervalMapping = Readonly<{
   output: readonly [number, number];
 }>;
 
+export class SplineIntervalPrecisionError extends GeometryDomainError {}
+
 /** Join already clamped source pieces through a common geometric seam.
  * Full multiplicity retains independently weighted one-sided controls.
  */
@@ -1045,7 +1047,7 @@ export function spliceSplineIntervals(suffix: Spline, prefix: Spline, period: bi
     });
     return { spline, intervals: [{ source: firstDomain, output: splineDomain(first) }, { source: secondDomain, output: splineDomain(second) }] };
   }
-  throw new GeometryDomainError("The wrapped spline knot intervals cannot be retained at available precision. Try cuts on the same side of the seam.");
+  throw new SplineIntervalPrecisionError("The wrapped spline knot intervals cannot be retained at available precision. Try cuts on the same side of the seam.");
 }
 
 /** Reparameterize a clamped frame without changing its rational locus.
@@ -1058,7 +1060,7 @@ export function splineAffineFrame(source: Spline, start: number, end: number, re
   const length = hi - lo;
   const output = lattice(start);
   const scale = lattice(end) - output;
-  if (!(scale > 0n)) throw new GeometryDomainError("Join needs a positive output spline interval.");
+  if (!(scale > 0n)) throw new GeometryDomainError("Spline placement needs a positive output interval.");
   const order = reversed ? source.knots.toReversed() : source.knots;
   const knots = order.map(knot => {
     const part = reversed ? hi - lattice(knot) : lattice(knot) - lo;
@@ -1066,7 +1068,7 @@ export function splineAffineFrame(source: Spline, start: number, end: number, re
   });
   for (let i = 1; i < order.length; i++) {
     if (order[i] !== order[i - 1] && knots[i] === knots[i - 1]) {
-      throw new GeometryDomainError("Join cannot preserve distinct knots on this output interval.");
+      throw new GeometryDomainError("Spline placement cannot preserve distinct knots on this output interval.");
     }
   }
   const result: Spline = { ...source, knots, form: "open",
@@ -1074,7 +1076,7 @@ export function splineAffineFrame(source: Spline, start: number, end: number, re
     weights: reversed ? source.weights.toReversed() : source.weights };
   const sourceSpans = splineSpans(source);
   const resultSpans = splineSpans(result);
-  if (resultSpans.length !== sourceSpans.length) throw new GeometryDomainError("Join cannot retain the original spline spans.");
+  if (resultSpans.length !== sourceSpans.length) throw new GeometryDomainError("Spline placement cannot retain the original spans.");
   for (const [index, target] of resultSpans.entries()) {
     const prior = sourceSpans[reversed ? sourceSpans.length - 1 - index : index];
     const local = splinePoint(source, reversed ? prior.end : prior.start, reversed ? "left" : "right");
@@ -1082,7 +1084,7 @@ export function splineAffineFrame(source: Spline, start: number, end: number, re
     const resultPatch = spanControl(result, target.index, lattice(target.start), lattice(target.end), local);
     const expected = reversed ? patch.toReversed() : patch;
     if (!matchesHomogeneous(expected, resultPatch, patch)) {
-      throw new GeometryDomainError("Join cannot preserve the spline under the output knot mapping.");
+      throw new GeometryDomainError("Spline placement cannot preserve the curve under the output knot mapping.");
     }
   }
   return result;

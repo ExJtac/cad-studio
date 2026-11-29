@@ -17,7 +17,7 @@ export type ConicContactCell = Readonly<{
   bounds: readonly [Fraction, Fraction]; patch: Patch; original: Patch; polynomial: readonly bigint[]; isolation?: BernsteinRootCell;
 }>;
 export type EllipseContactCell = ConicContactCell & Readonly<{
-  quarter: number; cardinal?: bigint; angularFrame?: Ellipse;
+  quarter: number; cardinal?: bigint; angularFrame?: RationalConicFrame; cutterSupport?: EllipseContactSupport;
 }>;
 export const ellipseIntersectionPrecision =
   "The elliptical boundary intersection cannot be resolved at available precision. Move the geometry nearer the origin or choose a different boundary.";
@@ -57,10 +57,10 @@ export function contactPolynomial(support: EllipseContactSupport, patch: Patch):
   return primitive(u2.map((value, index) => value * b2 ** 2n + v2[index] * a2 ** 2n - weightSquared[index] * a2 ** 2n * b2 ** 2n));
 }
 
-function ellipseChartRay(frame: ReturnType<typeof ellipseBasis>, pole: ExactBezierPole): ExactVector {
+function ellipseChartRay(frame: RationalConicFrame, pole: ExactBezierPole): ExactVector {
   const a2 = dot(frame.major, frame.major);
   const b2 = dot(frame.minor, frame.minor);
-  const delta = { x: pole.x - frame.center.x * pole.w, y: pole.y - frame.center.y * pole.w };
+  const delta = { x: pole.x * frame.denominator - frame.center.x * pole.w, y: pole.y * frame.denominator - frame.center.y * pole.w };
   return { x: dot(delta, frame.major) * b2, y: dot(delta, frame.minor) * a2 };
 }
 
@@ -69,8 +69,7 @@ function directedRay({ x, y }: ExactVector, quarter: number): ExactVector {
     : quarter === 2 ? { x: -x, y: -y } : { x: -y, y: x };
 }
 
-function angularRayHull(ellipse: Ellipse, cell: ConicContactCell, quarter: number): Fixed | undefined {
-  const frame = ellipseBasis(ellipse);
+function angularRayHull(frame: RationalConicFrame, cell: ConicContactCell, quarter: number): Fixed | undefined {
   const rays = cell.patch.map(pole => directedRay(ellipseChartRay(frame, pole), quarter));
   if (rays.some(ray => ray.x < 0n || ray.y < 0n || !ray.x && !ray.y)) return;
   const bounds = rays.map(ray => {
@@ -87,16 +86,20 @@ function angularRayHull(ellipse: Ellipse, cell: ConicContactCell, quarter: numbe
 
 /** Supplies an original ellipse station enclosure for a contact parameterized by its cutter. */
 export function ellipseContactFromOtherChart(ellipse: Ellipse, cell: ConicContactCell): EllipseContactCell | undefined {
-  const frame = ellipseBasis(ellipse);
+  return conicContactFromOtherChart(ellipseConicFrame(ellipse), cell);
+}
+
+export function conicContactFromOtherChart(frame: RationalConicFrame, cell: ConicContactCell): EllipseContactCell | undefined {
   const x = contactLinearSign(cell, pole => ellipseChartRay(frame, pole).x);
   const y = contactLinearSign(cell, pole => ellipseChartRay(frame, pole).y);
   if (x === undefined || y === undefined || x === 0 && y === 0) return;
   if (x === 0 || y === 0) {
     const quarter = y === 0 ? x > 0 ? 0 : 2 : y > 0 ? 1 : 3;
-    return { ...cell, quarter, cardinal: ellipseCardinalPhases[quarter], angularFrame: ellipse };
+    return { ...cell, quarter, cardinal: ellipseCardinalPhases[quarter], angularFrame: frame };
   }
   const quarter = y > 0 ? x > 0 ? 0 : 1 : x < 0 ? 2 : 3;
-  if (angularRayHull(ellipse, cell, quarter)) return { ...cell, quarter, angularFrame: ellipse };
+  const rays = cell.patch.map(pole => directedRay(ellipseChartRay(frame, pole), quarter));
+  if (rays.every(ray => ray.x >= 0n && ray.y >= 0n && (ray.x || ray.y))) return { ...cell, quarter, angularFrame: frame };
 }
 
 export function ellipseContactAngle(cell: EllipseContactCell): Fixed {
@@ -137,7 +140,7 @@ export function conicSupportContacts<T>(
   for (let quarter = 0; quarter < 4; quarter++) {
     const patch = conicChartPatch(frame, quarter);
     const result = patchSupportContacts(patch, contactPolynomial(support, patch), (cell, start, end) => end ? null : consume({
-      ...cell, quarter, ...(start ? { cardinal: ellipseCardinalPhases[quarter] } : {}),
+      ...cell, quarter, cutterSupport: support, ...(start ? { cardinal: ellipseCardinalPhases[quarter] } : {}),
     }), budget);
     if (result === "coincident") return result;
     contacts.push(...result);
@@ -359,13 +362,84 @@ export function angularDomainRelation(a: AngularDomain, b: AngularDomain): "over
   return equal(a.start, b.end) || equal(a.end, b.start) ? "touch" : "disjoint";
 }
 
+function matchesExactContact(pole: ExactBezierPole, other: ConicContactCell): boolean {
+  if (other.patch.length === 1) return sameExactBezierPoint(pole, other.patch[0]);
+  return contactLinearSign(other, p => p.x * pole.w - pole.x * p.w) === 0 &&
+    contactLinearSign(other, p => p.y * pole.w - pole.y * p.w) === 0;
+}
+
+function rayAtChartParameter({ n, d }: Fraction): ExactVector {
+  return { x: d * d - n * n, y: 2n * d * n };
+}
+
+function matchesMappedContact(chart: EllipseContactCell, mapped: EllipseContactCell): boolean {
+  if (!chart.cutterSupport) return false;
+  const equation = contactPolynomial(chart.cutterSupport, mapped.original);
+  if (!equation.every(value => value === 0n) &&
+      !commonBernsteinRoot(mapped.polynomial, equation, ...mapped.bounds)) return false;
+  // The mapped source root is on the other cutter and on this target.
+  // Prove its target ray lies strictly inside the other isolated root's
+  // original quarter interval. Overlap of approximate angle hulls is
+  // insufficient to identify two nearby cuts.
+  const frame = mapped.angularFrame!;
+  const [first, last] = chart.bounds.map(rayAtChartParameter);
+  const ray = (p: ExactBezierPole) => directedRay(ellipseChartRay(frame, p), chart.quarter);
+  return contactLinearSign(mapped, p => wedge(first, ray(p))) === 1 &&
+    contactLinearSign(mapped, p => wedge(ray(p), last)) === 1;
+}
+
+function sameHomogeneousChart(a: Patch, b: Patch): boolean {
+  if (a.length !== b.length) return false;
+  const left = a[0].w;
+  const right = b[0].w;
+  return a.every((pole, i) => pole.w * right === b[i].w * left &&
+    pole.x * right === b[i].x * left && pole.y * right === b[i].y * left);
+}
+
+export function sameParameterizedContact(a: ConicContactCell, b: ConicContactCell): boolean {
+  if (sameHomogeneousChart(a.original, b.original)) return sameContactRoot(a, b);
+  if (!sameHomogeneousChart(a.original, b.original.toReversed())) return false;
+  const reverse = ({ n, d }: Fraction): Fraction => ({ n: d - n, d });
+  const [lo, hi] = b.bounds;
+  return sameContactRoot(a, { ...b, bounds: [reverse(hi), reverse(lo)], polynomial: b.polynomial.toReversed() });
+}
+
 export function sameConicContact(a: EllipseContactCell, b: EllipseContactCell): boolean {
   if (a.cardinal !== undefined && b.cardinal !== undefined) return a.cardinal === b.cardinal;
   if (a.quarter !== b.quarter) return false;
   if (a.angularFrame || b.angularFrame) {
-    return a.patch.length === 1 && b.patch.length === 1 && sameExactBezierPoint(a.patch[0], b.patch[0]);
+    if (a.patch.length === 1) return matchesExactContact(a.patch[0], b);
+    if (b.patch.length === 1) return matchesExactContact(b.patch[0], a);
+    if (!a.angularFrame) return matchesMappedContact(a, b);
+    if (!b.angularFrame) return matchesMappedContact(b, a);
+    return sameParameterizedContact(a, b);
   }
   return sameContactRoot(a, b);
+}
+
+export function compareConicContactOrder(first: EllipseContactCell, second: EllipseContactCell): number {
+  let a = first;
+  let b = second;
+  if (a.quarter !== b.quarter) return a.quarter - b.quarter;
+  for (;;) {
+    if (sameConicContact(a, b)) return 0;
+    if (a.angularFrame || b.angularFrame) {
+      const [a0, a1] = ellipseContactAngle(a);
+      const [b0, b1] = ellipseContactAngle(b);
+      if (a1 < b0) return -1;
+      if (b1 < a0) return 1;
+    } else {
+      if (compareFraction(a.bounds[1], b.bounds[0]) <= 0n) return -1;
+      if (compareFraction(b.bounds[1], a.bounds[0]) <= 0n) return 1;
+    }
+    if (!a.isolation && !b.isolation) throw new GeometryDomainError(conicIntersectionPrecision);
+    if (a.isolation) a = refineConicContact(a);
+    if (b.isolation) b = refineConicContact(b);
+    // Narrow a cutter-parameterized enclosure enough to fit strictly in
+    // the other's target-chart bracket when proving contact identity.
+    if (a.angularFrame && !b.angularFrame && a.isolation) a = refineConicContact(a);
+    if (b.angularFrame && !a.angularFrame && b.isolation) b = refineConicContact(b);
+  }
 }
 
 export function sameContactRoot(a: ConicContactCell, b: ConicContactCell): boolean {

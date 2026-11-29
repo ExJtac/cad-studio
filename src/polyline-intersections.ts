@@ -1,12 +1,12 @@
 import { splineSupportContacts } from "./spline-contacts.ts";
 import type { Spline } from "./spline.ts";
-import { compareFraction, exactBezierPointAt, sameExactBezierPoint, splitExactBezier, type ExactBezierPole, type Fraction } from "./bernstein.ts";
-import { angularDomainRelation, circularDegreeSide, coincidentEllipseDomain, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, patchSupportContacts, refineConicContact, resolveContact, contactMidpoint, contactPoint, sameConicContact, sameContactRoot,
-  type ContactAdmission, type ConicContactCell, type EllipseContactCell, type EllipseContactSupport,
+import { commonBernsteinRoot, compareFraction, exactBezierPointAt, sameExactBezierPoint, splitExactBezier, type ExactBezierPole, type Fraction } from "./bernstein.ts";
+import { angularDomainRelation, circularDegreeSide, coincidentEllipseDomain, compareConicContactOrder, conicContactFromOtherChart, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, patchSupportContacts, refineConicContact, resolveContact, contactMidpoint, contactPoint, sameContactRoot, sameParameterizedContact,
+  type ContactAdmission, type ContactSide, type ConicContactCell, type EllipseContactCell, type EllipseContactSupport,
   type AngularDomain, type ExactCircleSupport } from "./ellipse-contacts.ts";
 import { enclosedDegreeDirections } from "./fixed-trig.ts";
 import { isFullEllipse, type Ellipse } from "./ellipse.ts";
-import { ellipseBasis, ellipseDirections } from "./ellipse-chart.ts";
+import { ellipseBasis, ellipseDirections, type RationalConicFrame } from "./ellipse-chart.ts";
 import { encloseLatticeLength, exactDelta, lattice, roundLatticeRatio } from "./analytic.ts";
 import { includesArcAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
@@ -27,7 +27,7 @@ type TargetSpan = "trim" | "start" | "end";
 type AngularOrder = Readonly<{ ray: Vector; lower: Vector; upper: Vector }>;
 type Cut = Readonly<{
   parameter: EdgeParameter; point: Point; advance?: number; angleOrder?: AngularOrder; contact?: EllipseContactCell;
-  lineOrder?: Readonly<{ lower: EdgeParameter; upper: EdgeParameter }>;
+  lineOrder?: Readonly<{ lower: EdgeParameter; upper: EdgeParameter; source?: ConicContactCell; support?: EllipseContactSupport }>;
 }>;
 type LineRoot = Readonly<{ low: bigint; high: bigint; denominator: bigint }>;
 type RootHit = Readonly<{ point: ExactPoint; lower: ExactPoint; upper: ExactPoint }>;
@@ -230,7 +230,7 @@ function lineLineCuts(target: Line, boundary: Line, span: TargetSpan): Cut[] {
   if (!lineContains(support.second, "trim") || !lineContains(support.first, span)) return [];
   const { numerator, denominator } = support.first;
   const parameter = numerator === 0n ? 0 : numerator === denominator ? 1 : support.first;
-  return [lineCut(target, parameter, rounded(support.point))];
+  return [{ ...lineCut(target, parameter, rounded(support.point)), lineOrder: { lower: parameter, upper: parameter, support: boundary } }];
 }
 
 function relativeRay(point: ExactPoint, circle: CircleSupport): Vector {
@@ -467,7 +467,7 @@ function ellipseLineCuts(edge: Line, boundary: Ellipse, span: TargetSpan): reado
     if (finite === "outside") return [];
     if (finite === "unresolved") throw new Error(precision);
     return [{ ...lineCut(edge, rootParameter(root), roundedHit(hit)),
-      lineOrder: { lower: { numerator: lo.n, denominator: lo.d }, upper: { numerator: hi.n, denominator: hi.d } },
+      lineOrder: { lower: { numerator: lo.n, denominator: lo.d }, upper: { numerator: hi.n, denominator: hi.d }, support: boundary },
     }];
   });
 }
@@ -660,8 +660,11 @@ function splineLineCuts(target: Line, spline: Spline, span: TargetSpan): readonl
     }
     const parameterAt = (pole: ExactBezierPole) => ({ numerator: along(pole), denominator: pole.w * length2 });
     const parameters = cell.patch.map(parameterAt).sort(compareParameters);
-    return { ...lineCut(target, parameterAt(contactMidpoint(cell)), point),
-      lineOrder: { lower: parameters[0], upper: parameters.at(-1)! } };
+    const projected = along({ ...exact(point), w: 1n });
+    const exactStation = contactLinearSign(cell, pole => along(pole) - projected * pole.w) === 0;
+    const rootParameter = exactStation ? { numerator: projected, denominator: length2 } : parameterAt(contactMidpoint(cell));
+    return { ...lineCut(target, rootParameter, point),
+      lineOrder: { lower: exactStation ? rootParameter : parameters[0], upper: exactStation ? rootParameter : parameters.at(-1)!, source: cell } };
   };
   return splineSupportContacts(spline, target, ({ cell }) => consume(cell),
     (_span, patch) => coincidentSplineSpanContacts(target, patch, span)
@@ -670,12 +673,14 @@ function splineLineCuts(target: Line, spline: Spline, span: TargetSpan): readonl
 
 function splineBulgeCuts(target: Bulged, spline: Spline, span: TargetSpan): readonly Cut[] {
   const circle = circleSupport(target);
+  const frame = bulgeConicFrame(target, circle);
   const consume = (cell: ConicContactCell) => {
     const state = circularContactAdmission(target, circle, cell);
     if (span === "trim" ? state === "outside" : state === "inside") return null;
     if (state === "unresolved") return;
     const point = contactPoint(cell);
-    if (point) return ellipseBulgeCut(target, circle, cell, span, point);
+    const contact = point && conicContactFromOtherChart(frame, cell);
+    if (point && contact) return { ...ellipseBulgeCut(target, circle, cell, span, point), contact };
   };
   return splineSupportContacts(spline, boundaryContactSupport(target), ({ cell }) => consume(cell),
     (_span, patch) => coincidentSplineSpanContacts(target, patch, span === "trim" ? "trim" : "exterior")
@@ -728,11 +733,15 @@ export function nearestRayContact(origin: ExactBezierPole, direction: Vector, in
   return first;
 }
 
+function bulgeConicFrame(target: Bulged, circle: CircleSupport): RationalConicFrame {
+  const major = relativeRay(exactPoint(target.start), circle);
+  return { center: circle.center, major, minor: { x: -major.y, y: major.x }, denominator: circle.denominator };
+}
+
 function conicBulgeCuts(target: Bulged, boundary: FiniteBoundary, span: TargetSpan): readonly Cut[] {
   const support = boundaryContactSupport(boundary);
   const circle = circleSupport(target);
-  const major = relativeRay(exactPoint(target.start), circle);
-  const frame = { center: circle.center, major, minor: { x: -major.y, y: major.x }, denominator: circle.denominator };
+  const frame = bulgeConicFrame(target, circle);
   const contacts = conicSupportContacts(frame, support, cell => {
     const finite = finiteContactAdmission(boundary, cell);
     const inside = circularContactAdmission(target, circle, cell);
@@ -749,7 +758,44 @@ function conicBulgeCuts(target: Bulged, boundary: FiniteBoundary, span: TargetSp
   return contacts;
 }
 
+function lineStationOrder(edge: Line, first: Cut, second: Cut): number {
+  const { along, length2 } = lineContactForms(edge);
+  const sideAt = (cell: ConicContactCell, boundary: EdgeParameter): ContactSide => {
+    const { numerator, denominator } = typeof boundary === "number"
+      ? { numerator: lattice(boundary), denominator: unit } : boundary;
+    return contactLinearSign(cell, pole => along(pole) * denominator - numerator * length2 * pole.w);
+  };
+  const a = first.lineOrder ?? { lower: first.parameter, upper: first.parameter };
+  const b = second.lineOrder ?? { lower: second.parameter, upper: second.parameter };
+  if (compareParameters(a.upper, b.lower) < 0) return -1;
+  if (compareParameters(b.upper, a.lower) < 0) return 1;
+  const aExact = compareParameters(a.lower, a.upper) === 0;
+  const bExact = compareParameters(b.lower, b.upper) === 0;
+  if (aExact && bExact) return compareParameters(a.lower, b.lower);
+  if (a.source && b.source && sameParameterizedContact(a.source, b.source)) return 0;
+  const agree = (source: NonNullable<Cut["lineOrder"]>, other: NonNullable<Cut["lineOrder"]>, exact: boolean) => {
+    if (!source.source) return false;
+    if (exact) return sideAt(source.source, other.lower) === 0;
+    if (!other.support) return false;
+    const polynomial = contactPolynomial(other.support, source.source.original);
+    return (polynomial.every(value => value === 0n) ||
+      commonBernsteinRoot(source.source.polynomial, polynomial, ...source.source.bounds)) &&
+      sideAt(source.source, other.lower) === 1 && sideAt(source.source, other.upper) === -1;
+  };
+  if (agree(a, b, bExact) || agree(b, a, aExact)) return 0;
+  // Exact target-station bounds may meet at a shared enclosure edge without
+  // sharing an interior root. Ordering by a rounded contact would merge it.
+  if (compareParameters(a.upper, b.lower) === 0 && !aExact && !bExact) return -1;
+  if (compareParameters(b.upper, a.lower) === 0 && !aExact && !bExact) return 1;
+  throw new Error(precision);
+}
+
 export function segmentBoundaryCuts(target: PolylineSegment, boundaries: readonly EditingBoundary[], span: TargetSpan): readonly Cut[] {
+  if (target.kind === "line" && boundaries.some(boundary => boundary.kind === "spline")) {
+    const cuts = boundaries.flatMap(boundary => segmentCuts(target, boundary, span));
+    cuts.sort((a, b) => lineStationOrder(target, a, b));
+    return cuts.filter((cut, i) => i === 0 || lineStationOrder(target, cuts[i - 1], cut) !== 0);
+  }
   if (target.kind !== "arc" || !boundaries.some(boundary => boundary.kind === "ellipse" || boundary.kind === "spline")) {
     return boundaries.flatMap(boundary => segmentCuts(target, boundary, span));
   }
@@ -759,7 +805,7 @@ export function segmentBoundaryCuts(target: PolylineSegment, boundaries: readonl
   const result: Cut[] = [];
   for (const cut of cuts) {
     const prior = result.at(-1);
-    if (prior?.contact && cut.contact && sameConicContact(prior.contact, cut.contact)) continue;
+    if (prior?.contact && cut.contact && compareConicContactOrder(prior.contact, cut.contact) === 0) continue;
     if (prior && (samePoint(prior.point, cut.point) || compareParameters(prior.parameter, cut.parameter) === 0)) {
       throw new Error(precision);
     }
@@ -781,11 +827,11 @@ export function segmentCuts(target: PolylineSegment, boundary: EditingBoundary, 
       const hit = rootHit(line, root);
       if (!enclosedAdmission(hit, point => curvedParameter(boundary, circle, point) !== undefined)) return [];
       const cut = lineCut(target, rootParameter(root), roundedHit(hit));
-      if (span === "trim") return [cut];
       return [{
         ...cut, lineOrder: {
           lower: { numerator: root.low, denominator: root.denominator },
           upper: { numerator: root.high, denominator: root.denominator },
+          support: boundaryContactSupport(boundary),
         },
       }];
     });

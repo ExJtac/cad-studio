@@ -6,9 +6,8 @@ import { boundaryContactSupport, coincidentSplineSpanContacts, finiteBoundaries,
 import { compareSplineContacts, compareSplineContactToPick, realizeSplineContact, splineSupportContacts,
   type SplineContact } from "./spline-contacts.ts";
 import { nearestSplineStation } from "./spline-projection.ts";
-import { retainSplineCycle, splineRetainedInterval, splineSeamIsContinuous } from "./spline-slice.ts";
-import { independentFitExchange } from "./spline-edit.ts";
-import { createControlSpline, exactSplineBezierPatch, spliceSplineIntervals, splineDomain, splineSpans, type Spline, type SplineIntervalMapping } from "./spline.ts";
+import { appendSplineTangent, retainSplineCycle, splineRetainedInterval, splineSeamIsContinuous } from "./spline-slice.ts";
+import { createControlSpline, exactSplineBezierPatch, splineDomain, splineSpans, type Spline, type SplineIntervalMapping } from "./spline.ts";
 
 type TrimResult = Readonly<{
   pieces: readonly Spline[];
@@ -142,7 +141,7 @@ export function extendSplineGeometry(source: Spline, boundaries: readonly Shape[
   const base = splineRetainedInterval(source, from, to);
   const spans = splineSpans(source);
   const step = beginning ? lattice(spans[0].end) - lattice(from) : lattice(to) - lattice(spans.at(-1)!.start);
-  let range: readonly [number, number] = [0, 1];
+  let range: readonly [number, number] | undefined;
   try {
     const next = roundLatticeRatio(beginning ? lattice(from) - step : lattice(to) + step, 1n);
     const attach = beginning ? from : to;
@@ -152,13 +151,9 @@ export function extendSplineGeometry(source: Spline, boundaries: readonly Shape[
   }
   const controls = beginning ? [...Array<Point>(source.degree).fill(finish), join]
     : [join, ...Array<Point>(source.degree).fill(finish)];
+  const [a, b] = range ?? [0, 1];
   const extension = createControlSpline(controls, source.degree, {
-    knots: [...Array<number>(source.degree + 1).fill(range[0]), ...Array<number>(source.degree + 1).fill(range[1])],
+    knots: [...Array<number>(source.degree + 1).fill(a), ...Array<number>(source.degree + 1).fill(b)],
   });
-  const stitched = beginning
-    ? spliceSplineIntervals(extension, base, lattice(range[1]) - lattice(from))
-    : spliceSplineIntervals(base, extension, lattice(to) - lattice(range[0]));
-  const retainedIndex = beginning ? 1 : 0;
-  return { spline: { ...stitched.spline, ...independentFitExchange(source) },
-    intervals: [stitched.intervals[retainedIndex]], extension: stitched.intervals[1 - retainedIndex].output };
+  return appendSplineTangent(base, extension, beginning, range !== undefined);
 }

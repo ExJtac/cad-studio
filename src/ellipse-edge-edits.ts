@@ -1,9 +1,9 @@
 import { splineSupportContacts } from "./spline-contacts.ts";
 import { exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
-import { compareFraction, rationalContactFidelity } from "./bernstein.ts";
+import { rationalContactFidelity } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { ellipseCardinalPhases, ellipseTurn, normalizeEllipsePhase } from "./ellipse-chart.ts";
-import { circularDegreeSide, ellipseContactAngle, ellipseContactFromOtherChart, contactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, refineConicContact, resolveContact, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
+import { circularDegreeSide, compareConicContactOrder, ellipseContactAngle, ellipseContactFromOtherChart, contactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, refineConicContact, resolveContact, type EllipseContactCell } from "./ellipse-contacts.ts";
 import { ellipseStationPhase, nearestEllipseStation } from "./ellipse-projection.ts";
 import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
@@ -31,6 +31,7 @@ function contactPlacement(target: Ellipse, cell: EllipseContactCell, mode: "trim
   const start = startPhase(target);
   const end = endPhase(target);
   const active = mode === "trim" ? [start, end] as const : [end, start + ellipseTurn] as const;
+  if (isFullEllipse(target)) return { cell, lap: 0n, limits: active };
   const [lower, upper] = ellipseContactAngle(cell);
   for (const lap of [0n, ellipseTurn]) {
     if (isFullEllipse(target) && lap) break;
@@ -50,22 +51,7 @@ function contactPlacement(target: Ellipse, cell: EllipseContactCell, mode: "trim
 function compareContacts(a: ScopedContact, b: ScopedContact): number {
   if (a === b) return 0;
   if (a.lap !== b.lap) return a.lap < b.lap ? -1 : 1;
-  if (a.cell.quarter !== b.cell.quarter) return a.cell.quarter - b.cell.quarter;
-  for (;;) {
-    if (sameConicContact(a.cell, b.cell)) return 0;
-    if (a.cell.angularFrame || b.cell.angularFrame) {
-      const [a0, a1] = ellipseContactAngle(a.cell);
-      const [b0, b1] = ellipseContactAngle(b.cell);
-      if (a1 < b0) return -1;
-      if (b1 < a0) return 1;
-    } else {
-      if (compareFraction(a.cell.bounds[1], b.cell.bounds[0]) <= 0n) return -1;
-      if (compareFraction(b.cell.bounds[1], a.cell.bounds[0]) <= 0n) return 1;
-    }
-    if (!a.cell.isolation && !b.cell.isolation) throw new GeometryDomainError(ellipseIntersectionPrecision);
-    if (a.cell.isolation) a.cell = refineConicContact(a.cell);
-    if (b.cell.isolation) b.cell = refineConicContact(b.cell);
-  }
+  return compareConicContactOrder(a.cell, b.cell);
 }
 
 function realizedContact(target: Ellipse, contact: ScopedContact): EllipseBoundary {
@@ -269,7 +255,10 @@ export function circularEllipseCuts(
     const prior = cuts[i - 1];
     const progress = roundLatticeRatio(cut.position, 1n);
     if (prior && progress === roundLatticeRatio(prior.position, 1n)) {
-      if (!sameConicContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+      const limits = [0n, ellipseTurn] as const;
+      if (compareContacts({ cell: prior.cell, lap: 0n, limits }, { cell: cut.cell, lap: 0n, limits }) !== 0) {
+        throw new GeometryDomainError(ellipseIntersectionPrecision);
+      }
       return [];
     }
     return [{ progress, angle: cut.angle, cell: cut.cell }];
