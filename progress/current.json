@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:58:05.394089+00:00",
+  "updatedAt": "2026-11-29T10:59:11.968392+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -300,8 +300,7 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Publish the verified M57 checkpoint and remove only its task-created external outputs after digest validation.",
-    "Continue native spline edge operations and full CAD inventory."
+    "Continue native spline edge operations and full CAD inventory; M57 published and external task output removed."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -310,10 +309,10 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c",
+  "lastCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
   "activeSlice": {
     "milestone": "M57",
-    "status": "verified_pending_public_main",
+    "status": "verified_published",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -546,7 +545,9 @@
       "allTrackedFixtures": 34,
       "packageSha256": "83a748c0ee9181a157a46e7e91f5c45e9cdd987293ea00ec44a388bb0ffafafb",
       "evidenceDigestCount": 59
-    }
+    },
+    "publicCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
+    "temporaryEvidenceStatus": "Removed only task-created M57 external workspace after public main publication, validating59 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved."
   },
   "previousSlice": {
     "milestone": "M56",

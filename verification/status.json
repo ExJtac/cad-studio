@@ -3960,9 +3960,9 @@
     "limitations": [
       "Finite planar boundaries only; native spline, Quick/Fence, 3D and boundary extrapolation are outside this slice.",
       "Linux, Windows, current WebKit and complete proprietary runtime parity unverified. Earlier M39/M46 and initial M51 Firefox selection observations remain unresolved.",
-      "Evidence remains in task-created external workspace pending coordinator checkpoint and cleanup."
+      "Temporary logs/builds removed after digest validation; reproducible source verifiers, fixture and package hashes remain committed."
     ],
-    "status": "verified_pending_public_main",
+    "status": "verified_published",
     "independentNumerics": {
       "cases": 64,
       "passed": {
@@ -4191,7 +4191,7 @@
       "acceptance/fixtures/m51-produced-v18.cadstudio": "fbc8c604b726a29fc3c02141ad5669046f1bcba2dbb9f7a1849d02ea18a586a6",
       "acceptance/fixtures/m7-v3.cadstudio": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
     },
-    "temporaryEvidenceStatus": "Final external artifacts retained until checkpoint publication and digest validation; all owned browser, package and verifier runtimes ended.",
+    "temporaryEvidenceStatus": "Removed only task-created M57 external workspace after public main publication, validating59 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved.",
     "evidenceInterpretation": [
       "Initial40 geometry controls exposed three wrapped-phase slice failures and a disjoint same-support misclassification; all corrected in shared producing owners.",
       "Exact finite circular endpoints need algebraic root identity; a proved outside-target root is rejected before cutter admission. The bounded degree probe predates the final nearest-contact ownership change and is not a final performance claim.",
@@ -4496,6 +4496,7 @@
         "bytes": 324,
         "sha256": "51d2253e91cf83fe4f5fe0c03c118a7bb185c88b7ba1f3259999cc1bbf75c36e"
       }
-    ]
+    ],
+    "publicCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813"
   }
 }
