@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M39",
+  "status": "approved_for_implementation",
+  "approvedAt": "2026-11-29T03:48:50.589678+00:00",
+  "scope": "Public centered polyline arc construction by endpoint ray, included angle and chord length, preserving exact accepted vertices and native bulge geometry.",
+  "nativeVersion": 16,
+  "contract": [
+    "Add centered polyline arc modes using existing native-v16 ordered signed bulges. Do not migrate schema, add dependencies or change historical fixtures. Existing accepted segment start S remains exactly stored. A newly derived endpoint E may be rounded only after evaluating the original input constraints; never replace S with a standalone ARC-derived point.",
+    "Center/end-ray uses finite center C distinct from S and finite direction point D distinct from C. New endpoint lies on ray C\u2192D at radius |S\u2212C|; D need not lie on the circle. Choose explicit CCW default or CW. Same positive initial/final radial direction gives zero/full-turn ambiguity and refuses; exact opposite rays give the chosen semicircle. Keep original exact ray facts for directed branch and precision checks.",
+    "Center/angle uses finite C distinct from S and finite nonzero signed angle with absolute value below360. Rotate the original S\u2212C radius through that angle to derive E. Positive angle meansCCW, negativeCW. Angle controls direction; no separate hidden orientation override. Validate actual encoded-bulge included angle and centered circle, not just the ideal endpoint.",
+    "Center/chord uses finite C distinct from S, finite nonzero signed chordL and explicitCCW/CW. PositiveL selects minor; negativeL major; exact diameter yields semicircle. Compare L\u00b2 against4|S\u2212C|\u00b2 exactly before approximate arithmetic. Endpoint derives from the original center/radius and signed branch. Validate realized chord length, actual circle center/radius and selected branch. Do not silently clamp an outside chord or flatten a representable nonzero discriminant.",
+    "Construct endpoints and bulges from original exact delta/radical/trigonometric facts using existing shared numerical primitives. Avoid normalization or squared-double overflow/underflow that discards components, and avoid a canonical ARC intermediate. Round coordinates after combining exact base and displacement terms, where cancellation may matter. Verify actual native chord-relative geometry against original center, radius, endpoint ray/angle/chord and direction. Precision refusals must be actionable and paired with nearby working controls. Existing shallow native curves need not pass standalone ARC conversion.",
+    "Reuse and factor the actual shared geometry/constraint owner where necessary. M38 exact radius fidelity and M37 directed tangent/bulge interpretation must not acquire duplicate inconsistent interpretations. Check sibling constructors after factoring. Do not add a generic speculative framework or retain superseded helpers.",
+    "Extend strict mixed grammar with arc center C ccw|cw D; arc center-angle C DEGREES; arc center-chord C SIGNED_LENGTH ccw|cw. Resolve relative C from current accepted S, and relative D from specified C; following segment anchors to derived accepted E. Active pending center is the inputReference for the first relative token of a separate numeric command. Missing/extra/unknown/zero/nonfinite inputs must leave document, IDs, History, selection and valid draft unchanged.",
+    "Public toolbar modes: Center Arc takes center pick then endpoint-direction pick with a visibly identified pending center; Center/Angle Arc takes signed angle setting then center pick to append; Center/Chord Arc takes signed chord setting and orientation then center pick to append. Preview and commit use the same owning constructor. Reuse relevant angle/orientation controls rather than create competing state. Instructions distinguish direction point from actual projected endpoint and identify which click completes a segment.",
+    "Extend the single tagged pendingPick with center only where the two-pick ray workflow needs it. Mode switches and Undo clear incomplete role/text, accepted segments survive per M37 policy. Keep first-point behavior, one-entity one-transaction Finish/Close, locked/failure recovery, monotonic History invalidation and subsequent M36 continuation from actual terminal unchanged.",
+    "Independent controls: non-on-circle ray projection, same/opposite ray branches, all quadrants/reflections/reversal, signed30/90/180/270/near-full angle, minor/major chord and exact/adjacent diameter cases, derived relative anchors, point duplication/nonfinite inputs, translation/scale/cancellation and shallow native geometry with precision refusal controls. Measure actual center/radius/chord/angle/tangents and sampled finite locus, not just constructor parameters.",
+    "Verify complete source suite/build, Chrome/Firefox real pointer/coordinate/numeric/state workflows, fresh macOS package parity/smoke and real IPC save/reopen, independent DXF centered arc facts and SVG/PDF scaled locus, affected M37/M38 numeric siblings and final source-hash hold. Preserve18 historical fixtures. Coordinate expensive gates and package disk reserve; no shared LinuxVM modification, and unavailable platforms/dialog UI remain explicitly unverified."
+  ],
+  "deferred": [
+    "Radius/angle/chord-direction nested mode and first-prompt session endpoint reuse",
+    "Width/halfwidth/tapered joins and PLINEGEN",
+    "3D/UCS and exact proprietary runtime prompt/lifecycle equivalence"
+  ],
+  "reference": "verification/research/m39-centered-polyline-reference.json",
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

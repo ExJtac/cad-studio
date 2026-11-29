@@ -2310,7 +2310,8 @@
       ],
       "plan": "progress/m38-plan.json",
       "implementationStatus": "bounded_mixed_direction_radius_authoring_verified",
-      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius mixed drafts, inherited tangent length, local segment Undo and straight/tangent closure; pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Centered/nested modes, widths, PLINEGEN and first-prompt session reuse remain unfinished."
+      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius mixed drafts, inherited tangent length, local segment Undo and straight/tangent closure; pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Centered/nested modes, widths, PLINEGEN and first-prompt session reuse remain unfinished.",
+      "nextPlan": "progress/m39-plan.json"
     },
     {
       "id": "draw.polyline-widths",
@@ -3431,5 +3432,5 @@
       "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; public signed-bulge authored terminal continuation verified in M37/M38; Linux/WebKit unverified."
     }
   ],
-  "reviewedAt": "2026-11-29T03:46:14.979464+00:00"
+  "reviewedAt": "2026-11-29T03:48:50.589678+00:00"
 }

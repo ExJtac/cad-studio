@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T03:46:14.979464+00:00",
+  "updatedAt": "2026-11-29T03:48:50.589678+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M38 explicit-direction and endpoint-radius polyline arcs verified; centered construction modes under review",
+  "currentMilestone": "M39 centered polyline arc construction",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -244,7 +244,7 @@
     "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Public authored curved-polyline continuation is verified in M37."
   ],
   "next": [
-    "Research and specify remaining centered and nested polyline arc construction modes, then implement and independently verify the next bounded release",
+    "Implement and independently verify M39 centered polyline arc ray/angle/chord modes",
     "Continue feature inventory and bounded releases; full parity remains unproven"
   ],
   "resumeInstructions": [
@@ -254,8 +254,14 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "2c292ee",
+  "lastCheckpoint": "74c5f28",
   "activeSlice": {
+    "milestone": "M39",
+    "status": "implementation_and_verification",
+    "plan": "progress/m39-plan.json",
+    "nativeVersion": 16
+  },
+  "previousSlice": {
     "milestone": "M38",
     "status": "verified_browser_macos_linux_pending",
     "plan": "progress/m38-plan.json",
@@ -263,15 +269,6 @@
     "review": "progress/m38-review.json",
     "checkpoint": "progress/m38-checkpoint.json",
     "combinedTests": 498
-  },
-  "previousSlice": {
-    "milestone": "M37",
-    "status": "verified_browser_macos_linux_pending",
-    "plan": "progress/m37-plan.json",
-    "nativeVersion": 16,
-    "review": "progress/m37-review.json",
-    "checkpoint": "progress/m37-checkpoint.json",
-    "combinedTests": 490
   },
   "pendingPlatformGates": [
     {
