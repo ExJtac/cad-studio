@@ -1664,6 +1664,7 @@
       "Linux/Windows/current WebKit M45 unverified.",
       "Polyline Extend, Trim Quick/Fence/Crossing/projected modes and full proprietary runtime equivalence remain outside slice.",
       "Native OS picker and production readiness."
-    ]
+    ],
+    "temporaryEvidence": "Cleaned after public checkpoint ac99f19ed879161149b748e7fb0433d1a50982e6. Source, summaries and inspected digests remain in progress/current.json and Git history; earlier paths identify prior runs, not retained artifacts."
   }
 }
