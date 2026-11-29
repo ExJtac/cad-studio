@@ -3,6 +3,13 @@ import json,math,os,re,sys
 from pathlib import Path
 p=Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if p==Path.cwd() or Path.cwd() in p.parents: raise ValueError('External output directory required')
+if '--m52' in sys.argv:
+    head,pixels=(p/'m52-converted.pgm').read_bytes().split(b'\n255\n',1)
+    width,height=map(int,head.split()[-2:]);samples=json.loads((p/'m52-converted-samples.json').read_text())
+    def sample(q):
+        x,y=round(q['x']),round(q['y']);return min(pixels[(y+j)*width+x+i] for j in range(-2,3) for i in range(-2,3))
+    on,outside=sample(samples['on']),sample(samples['outside']);assert on<128 and outside>230,(on,outside)
+    print('PASS converted spline PDF ink/void',on,outside);sys.exit()
 if '--m51' in sys.argv:
     head,pixels=(p/'m51-kink.pgm').read_bytes().split(b'\n255\n',1)
     width,height=map(int,head.split()[-2:]);samples=json.loads((p/'m51-kink-samples.json').read_text())

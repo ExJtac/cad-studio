@@ -66,6 +66,26 @@ if '--check' in sys.argv:
                 parameter=float(sites[span]+local*(sites[span+1]-sites[span]));actual=tool.derivative(parameter,1)[1]
                 x,y=expected(span,local,1);assert math.hypot(actual.x-x,actual.y-y)<1e-7
         print('PASS edited kink fit interior and one-sided derivatives via ezdxf and Decimal')
+    if '--m52' in sys.argv:
+        item = next(iter(ezdxf.readfile(out / 'm52-converted.dxf').modelspace()))
+        assert item.dxftype() == 'LWPOLYLINE'
+        points = list(item.get_points('xyb'))
+        assert len(points) >= 2 and any(abs(point[2]) > 0 for point in points)
+        assert math.hypot(points[0][0]-1,points[0][1]) < 1e-9
+        assert math.hypot(points[-1][0],points[-1][1]-1) < 1e-9
+        for a,b in zip(points,points[1:]):
+            dx,dy=b[0]-a[0],b[1]-a[1];length=math.hypot(dx,dy);bulge=a[2]
+            if not bulge:
+                for t in [.25,.5,.75]:
+                    assert abs(math.hypot(a[0]+t*dx,a[1]+t*dy)-1)<.0011
+                continue
+            offset=length*(1-bulge*bulge)/(4*bulge)
+            cx=(a[0]+b[0])/2-dy/length*offset;cy=(a[1]+b[1])/2+dx/length*offset
+            radius=math.hypot(a[0]-cx,a[1]-cy);start=math.atan2(a[1]-cy,a[0]-cx);sweep=4*math.atan(bulge)
+            for t in [.25,.5,.75]:
+                x=cx+radius*math.cos(start+t*sweep);y=cy+radius*math.sin(start+t*sweep)
+                assert abs(math.hypot(x,y)-1)<.0011 and x>=-1e-9 and y>=-1e-9
+        print('PASS converted spline exports editable bulged polyline with quarter-circle locus')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

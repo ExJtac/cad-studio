@@ -52,3 +52,9 @@ test('edited fit kink exports resolved geometry while reporting native metadata 
  const output=writeDxf(h.document);assert.ok(output.warnings.some(w=>/omits native fit kink/i.test(w)));
  writeFileSync(join(dir,'m51-edited.dxf'),output.source);
 });
+test('converted rational spline exports editable bulged polylines',async()=>{
+ const h=new History();const shape=createControlSpline([p(1,0),p(1,1),p(0,1)],2,{weights:[1,Math.SQRT1_2,1]});
+ h.execute({type:'add',entity:{...shape,id:'source',layerId:'0'}});h.convertToPolyline('source',{mode:'arc',tolerance:.001,source:'replace'},()=> 'unused');
+ const result=h.document.entities[0];assert.equal(result.kind,'polyline');if(result.kind!=='polyline')throw Error('Expected polyline');assert.ok(result.vertices.some(v=>v.bulge!==0));
+ writeFileSync(join(dir,'m52-converted.dxf'),writeDxf(h.document).source);
+});
