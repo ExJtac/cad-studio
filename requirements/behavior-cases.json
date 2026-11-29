@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T03:46:14.979464+00:00",
+  "reviewedAt": "2026-11-29T04:10:36.703819+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4419,6 +4419,123 @@
         "progress/m38-review.json",
         "acceptance/polyline-direction-radius.test.ts",
         "acceptance/polyline-direction-radius-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-centered.off-circle-ray",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m39-centered-polyline-reference.json",
+      "inputs": {
+        "start": [
+          10,
+          0
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          5
+        ],
+        "clockwise": false
+      },
+      "oracle": "Endpoint projects to0,10 at radius10. Pick0,5 is a direction witness. Subsequent relative input anchors to derived0,10.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m39-review.json",
+        "acceptance/polyline-centered.test.ts",
+        "acceptance/polyline-centered-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-centered.center-angle",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m39-centered-polyline-reference.json",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "center": [
+          0,
+          -549755813888
+        ],
+        "anglePolicy": "small signed angle"
+      },
+      "oracle": "Original accepted start remains exact; signed local endpoint displacement survives base cancellation. Actual native center/radius and included angle satisfy source constraints.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m39-review.json",
+        "acceptance/polyline-centered.test.ts",
+        "acceptance/polyline-centered-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-centered.center-chord",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m39-centered-polyline-reference.json",
+      "inputs": {
+        "start": [
+          1,
+          9.313225746154785e-10
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "chords": [
+          2,
+          -2
+        ]
+      },
+      "oracle": "Original radius squared is1+2^-60 despite rounded hypot1. Chord2 strictly fits and preserves distinct minor/major branch; nextUp2 refuses.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m39-review.json",
+        "acceptance/polyline-centered.test.ts",
+        "acceptance/polyline-centered-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-centered.pending-center",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m39-centered-polyline-reference.json",
+      "inputs": {
+        "actions": [
+          "pick center",
+          "same-ray failure",
+          "relative legacy/mixed first input",
+          "mode switch",
+          "Undo",
+          "New",
+          "Open"
+        ]
+      },
+      "oracle": "One center pending role supplies inputReference, survives invalid/no-op input, clears on explicit role/History lifecycle boundaries, and becomes no persisted source metadata.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m39-review.json",
+        "acceptance/polyline-centered.test.ts",
+        "acceptance/polyline-centered-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-centered.shared-numeric-owners",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m39-centered-polyline-reference.json",
+      "inputs": {
+        "siblings": [
+          "M37 direct tangent/3P/angle",
+          "M38 direction/radius"
+        ]
+      },
+      "oracle": "Factored half-angle enclosure and radius proof preserve prior original source facts, branches, shallow controls and exact diameter classification.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m39-review.json",
+        "acceptance/polyline-centered.test.ts",
+        "acceptance/polyline-centered-browser.mjs"
       ]
     }
   ]

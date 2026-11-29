@@ -73,11 +73,20 @@ try {
     await mouse('mousePressed', position, 1, modifiers);
     await mouse('mouseReleased', position, 0, modifiers);
   };
+  let viewportReady = false;
   for (let attempt = 0; attempt < 80; attempt++) {
-    const ready = await evaluate('!!document.querySelector("[data-testid=tool-line]")');
-    if (ready) break;
+    viewportReady = await evaluate(`(() => {
+      const canvas = document.querySelector('#drawing');
+      if (!canvas || !document.querySelector('[data-testid=tool-line]')) return false;
+      const { width, height } = canvas.getBoundingClientRect();
+      const axes = [...canvas.querySelectorAll('#axes line')];
+      const matches = (attribute, extent) => axes.some(axis => Math.abs(Number(axis.getAttribute(attribute)) - extent) < 0.5);
+      return width > 0 && height > 0 && matches('x2', width) && matches('y2', height);
+    })()`);
+    if (viewportReady) break;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
+  assert.ok(viewportReady, 'packaged canvas renders its measured viewport before pointer actions');
   const result = await evaluate(`(() => {
     const command = document.querySelector('#command-input');
     command.value = 'line -2.5,-4 16,12';
@@ -100,9 +109,25 @@ try {
     const path = document.querySelector('[data-kind=arc] .geometry');
     const local = path.getPointAtLength(path.getTotalLength() / 2);
     const point = new DOMPoint(local.x, local.y).matrixTransform(path.getScreenCTM());
-    return { x: point.x, y: point.y };
+    const target = document.elementFromPoint(point.x, point.y)?.closest('[data-entity-id]');
+    const events = [];
+    const capture = new AbortController();
+    const record = event => {
+      if (events.length === 12) events.shift();
+      events.push({
+        type: event.type, x: event.clientX, y: event.clientY, buttons: event.buttons,
+        pointerId: event.pointerId, trusted: event.isTrusted, time: event.timeStamp,
+        entity: event.target.closest('[data-entity-id]')?.dataset.entityId,
+      });
+    };
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'lostpointercapture']) {
+      document.addEventListener(type, record, { capture: true, signal: capture.signal });
+    }
+    window.smokeArcInput = { events, capture };
+    return { x: point.x, y: point.y, hitId: target?.dataset.entityId, arcId: path.closest('[data-entity-id]').dataset.entityId };
   })()`);
-  await click(arcPosition);
+  assert.equal(arcPosition.hitId, arcPosition.arcId, 'projected ARC point hits the committed entity');
+  await click({ x: arcPosition.x, y: arcPosition.y });
 
   const transforms = await evaluate(`(() => {
     const command = document.querySelector('#command-input');
@@ -111,8 +136,19 @@ try {
       command.form.requestSubmit();
     };
     const arc = document.querySelector('[data-kind=arc]');
+    const edit = document.querySelector('#edit-start-angle');
+    const diagnostic = window.smokeArcInput;
+    diagnostic.capture.abort();
+    delete window.smokeArcInput;
+    if (!edit) {
+      throw new Error('ARC pointer did not select its hit target. ' + JSON.stringify({
+        status: document.querySelector('#status').textContent,
+        viewport: document.querySelector('#drawing').getBoundingClientRect().toJSON(),
+        events: diagnostic.events,
+      }));
+    }
     const angle = () => document.querySelector('#edit-start-angle').value;
-    const before = angle();
+    const before = edit.value;
     submit('rotate 0,0 90');
     const rotated = angle();
     document.querySelector('#undo').click();

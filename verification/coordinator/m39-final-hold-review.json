@@ -1,0 +1,14 @@
+{
+  "milestone": "M39",
+  "checkedAt": "2026-11-29T04:11:42.910695+00:00",
+  "files": 874,
+  "mismatches": [],
+  "hold": "verification/programmer/m39-source-hold.log",
+  "holdSha256": "4b6c2cc0ad2b9f5a93f3fe99722d226aca562ffa892b1f0331635102f13e66a8",
+  "historicalNativeFixtures": 18,
+  "changedHistoricalNativeFixtures": [],
+  "finalNumericControlHashesMatch": true,
+  "numericCorpusStartEndHashesStable": true,
+  "packagedAsarSha256": "ab311dc326c7d2551d90b8f2dc38376e6fa0bfa8ff375adbd203ac4d5c6d28fa",
+  "note": "All held production, acceptance, coordinator evidence and final metadata independently compared. Only this hold-review record and the checkpoint were created afterward. Separate unclassified earlier input observation retained in review/checkpoint limitations."
+}

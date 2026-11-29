@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent original-input Fraction/Decimal120 endpoint, centered circle, signed bulge and directed branch expectations; actual native consumer samples.",
+  "passed": {
+    "constructions": 1008,
+    "ray": 368,
+    "angle": 288,
+    "chord": 352,
+    "consumerPoints": 5040
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/curve-projection.ts",
+      "sha256": "4f223812574202c8416103faef0c5b6b336b8f65eb98f1972527b148ea27c386"
+    },
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "ffdbb855d468fbc0df7cd31819c29116c42b6de7af5f5e2b74903435f71a8077"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m39-centered-oracles.json",
+      "sha256": "7007ea581514254ddbf512b79f9bceb3ad14476ce115f4cb4d975fc4893ab6fe"
+    }
+  ],
+  "sourceFilesAfter": [
+    {
+      "path": "src/curve-projection.ts",
+      "sha256": "4f223812574202c8416103faef0c5b6b336b8f65eb98f1972527b148ea27c386"
+    },
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "ffdbb855d468fbc0df7cd31819c29116c42b6de7af5f5e2b74903435f71a8077"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m39-centered-oracles.json",
+      "sha256": "7007ea581514254ddbf512b79f9bceb3ad14476ce115f4cb4d975fc4893ab6fe"
+    }
+  ]
+}

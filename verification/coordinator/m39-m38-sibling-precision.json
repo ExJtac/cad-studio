@@ -1,0 +1,541 @@
+{
+  "method": "Adjacent binary64 exact-diameter classification with rounded-hypot counterexamples; original endpoints and strict native branches; shallow direct bulges with lost-sagitta refusal and finite boundary controls.",
+  "passed": 59,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "diameter_normal_5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_normal_5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_normal_5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_normal_5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_normal_5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_normal_5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_normal_-5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_normal_-5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_normal_-5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_normal_-5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_normal_-5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_normal_-5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reflection_5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reflection_5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reflection_5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reflection_5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reflection_5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reflection_5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reflection_-5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reflection_-5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reflection_-5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reflection_-5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reflection_-5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reflection_-5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_rotation_5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_rotation_5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_rotation_5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_rotation_5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_rotation_5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_rotation_5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_rotation_-5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_rotation_-5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_rotation_-5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_rotation_-5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_rotation_-5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_rotation_-5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reversal_5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reversal_5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reversal_5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reversal_5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -0.9999999880790711,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reversal_5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reversal_5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reversal_-5_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reversal_-5_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reversal_-5_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "diameter_reversal_-5_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -1.0000000119209291,
+        "classification": "strict selected branch"
+      }
+    },
+    {
+      "id": "diameter_reversal_-5_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "classification": "exact semicircle"
+      }
+    },
+    {
+      "id": "diameter_reversal_-5_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "hidden-diameter-excess_5_-1",
+      "passed": true,
+      "result": {
+        "refused": {
+          "x": 10,
+          "y": -9.313225746154785e-10
+        },
+        "working": {
+          "x": 9.999999999999998,
+          "y": -9.313225746154785e-10
+        },
+        "bulge": 0.9999999811515866
+      }
+    },
+    {
+      "id": "hidden-diameter-excess_5_1",
+      "passed": true,
+      "result": {
+        "refused": {
+          "x": 10,
+          "y": 9.313225746154785e-10
+        },
+        "working": {
+          "x": 9.999999999999998,
+          "y": 9.313225746154785e-10
+        },
+        "bulge": 0.9999999811515866
+      }
+    },
+    {
+      "id": "hidden-diameter-excess_-5_-1",
+      "passed": true,
+      "result": {
+        "refused": {
+          "x": 10,
+          "y": -9.313225746154785e-10
+        },
+        "working": {
+          "x": 9.999999999999998,
+          "y": -9.313225746154785e-10
+        },
+        "bulge": 1.0000000188484137
+      }
+    },
+    {
+      "id": "hidden-diameter-excess_-5_1",
+      "passed": true,
+      "result": {
+        "refused": {
+          "x": 10,
+          "y": 9.313225746154785e-10
+        },
+        "working": {
+          "x": 9.999999999999998,
+          "y": 9.313225746154785e-10
+        },
+        "bulge": 1.0000000188484137
+      }
+    },
+    {
+      "id": "adjacent-curved-diameter_5",
+      "passed": true,
+      "result": {
+        "x": 9.999999999999998,
+        "lower": 1.8848643661548967e-7,
+        "upper": 1.884864366154897e-7,
+        "bulge": 0.9999999999999999
+      }
+    },
+    {
+      "id": "adjacent-curved-diameter_-5",
+      "passed": true,
+      "result": {
+        "x": 9.999999999999998,
+        "lower": 1.8848643661548967e-7,
+        "upper": 1.884864366154897e-7,
+        "bulge": 1.0000000000000002
+      }
+    },
+    {
+      "id": "shallow-radius_false",
+      "passed": true,
+      "result": {
+        "bulge": 4.547473508864641e-13,
+        "midpoint": {
+          "x": 0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "translated": "refused lost sagitta",
+        "canonical": "refused while native locus retained"
+      }
+    },
+    {
+      "id": "shallow-radius_true",
+      "passed": true,
+      "result": {
+        "bulge": -4.547473508864641e-13,
+        "midpoint": {
+          "x": 0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "translated": "refused lost sagitta",
+        "canonical": "refused while native locus retained"
+      }
+    },
+    {
+      "id": "shallow-direction_-1",
+      "passed": true,
+      "result": {
+        "bulge": 4.547473508864641e-13,
+        "midpoint": {
+          "x": 0.5,
+          "y": -2.2737367544323206e-13
+        }
+      }
+    },
+    {
+      "id": "shallow-direction_1",
+      "passed": true,
+      "result": {
+        "bulge": -4.547473508864641e-13,
+        "midpoint": {
+          "x": 0.5,
+          "y": 2.2737367544323206e-13
+        }
+      }
+    },
+    {
+      "id": "invalid-finite-boundary",
+      "passed": true,
+      "result": {
+        "refusals": 33
+      }
+    }
+  ],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/curve-projection.ts",
+      "sha256": "4f223812574202c8416103faef0c5b6b336b8f65eb98f1972527b148ea27c386"
+    },
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "2527d29c555068770c6ae0d26c830ebadca71b7c397ced38ee284bc1b7428efe"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "verification/coordinator/m38-boundary-fractions.json",
+      "sha256": "5414e1ef298ea28f4adef01c7311cada6becc437c2afc463e150e34ba976b2a8"
+    }
+  ]
+}

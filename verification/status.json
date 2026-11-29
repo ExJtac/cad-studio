@@ -1420,5 +1420,37 @@
       "Polyline width, UCS and AutoCAD prompt/runtime equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m39": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "centered polyline geometry and History",
+        "evidence": "verification/m39-focused-second.log, verification/programmer/m39-macos-combined-tests.log",
+        "details": "507 combined tests (113 producer and 394 independent): centered ray, signed angle and signed chord, CW/CCW minor and major arcs, exact binary64 diameter bounds, translated and shallow controls, tagged pending center and native History."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m39-ezdxf.log, verification/m39-centered-svg.log, verification/m39-centered-pdf.log",
+        "details": "Independent ezdxf verifies signed bulges and radii; SVG and Poppler PDF at 254 dpi show the intended arc locus and empty chord."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m39-chrome-complete.log, verification/m39-firefox-complete.log, verification/m39-desktop.log",
+        "details": "Chrome/Firefox pointer and numeric centered construction, derived endpoint and continuation, pending-center lifecycle, New/Open, locked retry and strict errors. Packaged Mac v16 actual IPC save/reopen and session reset; OS save dialog stubbed."
+      }
+    ],
+    "verificationNotes": [
+      {
+        "area": "packaged smoke readiness",
+        "evidence": "verification/programmer/m39-macos-smoke-initial.log, verification/programmer/m39-macos-smoke-probe.log, verification/programmer/m39-macos-smoke-harness-1.log, verification/programmer/m39-macos-smoke-pointermoves-3.log",
+        "details": "The verifier now waits for a rendered nonzero viewport and verifies the hit target before clicking; six final instrumented smoke runs passed. A separate observed correct-hit to Window-selection trace lacked intermediate movement capture and remains unresolved. This was a verifier change, not an application fix."
+      }
+    ],
+    "unverified": [
+      "Linux M39 package and WebKit unverified: shared VM I/O failure; earlier Linux evidence is separate",
+      "Polyline width, UCS and AutoCAD prompt/runtime equivalence remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

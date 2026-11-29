@@ -1,0 +1,101 @@
+{
+  "milestone": "M39",
+  "reviewedAt": "2026-11-29T04:10:36.703819+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Public centered mixed polyline arcs by endpoint ray, signed included angle and signed chord length, using original source facts and direct native bulges.",
+  "sourceReview": {
+    "owners": [
+      "src/polyline-draft.ts",
+      "src/app.ts",
+      "src/command-input.ts",
+      "scripts/smoke-desktop.mjs"
+    ],
+    "findings": [
+      "Original exact radial vectors and squared radii classify zero/opposite rays, directed minor/major sweeps and chord diameter before approximate arithmetic. Center/end-ray endpoint projection retains direction-point semantics rather than treating the pick as an endpoint.",
+      "The endpoint owner combines world base and signed displacement before one checked rounding, with error bounded by the resulting chord. Exact radical bounds retain tiny cancellation results. Accepted source start is unchanged.",
+      "Angle displacement uses the same sine/cosine components and stable cos-minus-one for shallow rotations; common diagonal/cardinal identities are retained. Included angle and native branch remain distinct checked facts.",
+      "Actual encoded-bulge center/radius and realized consumer center/radius are checked against original center/radius facts. Chord construction also validates realized endpoint distance. No canonical ARC roundtrip.",
+      "M37/M39 share the exact half-angle tangent enclosure owner; M38/M39 share radius bulge and radius fidelity. Old numerical interpretations were factored rather than duplicated.",
+      "One tagged center pick extends the existing pending owner for ray input only. Center/angle and center/chord append on center pick with explicit instructions. Relevant angle/orientation controls are reused; the misleading endpoint-only adapter name was replaced by polylineSegmentAtPick.",
+      "Mixed command orientation parsing and syntax remain shared. Relative center input anchors to accepted start, ray direction to specified center, and subsequent segment input to the actual derived endpoint.",
+      "The desktop smoke waits for actual rendered viewport extents, fails explicitly on timeout, verifies projected ARC hit identity and records a bounded pointer trace on selection failure. This changes the test owner only, not application selection behavior."
+    ]
+  },
+  "validation": {
+    "independentCoordinator": {
+      "constructions": 1008,
+      "rayArcs": 368,
+      "angleArcs": 288,
+      "chordArcs": 352,
+      "consumerPoints": 5040,
+      "decimalPrecision": 120,
+      "decimalChecks": 9424,
+      "precisionControls": 60,
+      "M38SiblingConstructions": 624,
+      "M38SiblingDecimalChecks": 4080,
+      "M38SiblingPrecisionControls": 59,
+      "M37SiblingConstructions": 1088,
+      "M37SiblingDecimalChecks": 7200,
+      "M37SiblingPrecisionControls": 33,
+      "reports": [
+        "verification/coordinator/m39-centered-controls-final.json",
+        "verification/coordinator/m39-centered-incidence-final.json",
+        "verification/coordinator/m39-centered-precision.json",
+        "verification/coordinator/m39-m38-sibling-controls-final.json",
+        "verification/coordinator/m39-m38-sibling-incidence-final.json",
+        "verification/coordinator/m39-m38-sibling-precision.json",
+        "verification/coordinator/m39-m37-sibling-controls-final.json",
+        "verification/coordinator/m39-m37-sibling-incidence-final.json",
+        "verification/coordinator/m39-m37-sibling-precision.json"
+      ]
+    },
+    "combinedTests": {
+      "passed": 507,
+      "producer": 113,
+      "independent": 394,
+      "failed": 0,
+      "evidence": "verification/programmer/m39-macos-combined-tests.log"
+    },
+    "platformAndOutput": {
+      "browser": [
+        "verification/m39-chrome-complete.log",
+        "verification/m39-firefox-complete.log"
+      ],
+      "macOS": "verification/m39-desktop.log",
+      "packageParity": "verification/programmer/m39-macos-package-parity.log",
+      "smoke": {
+        "finalPasses": 6,
+        "logs": [
+          "verification/programmer/m39-macos-smoke-harness-1.log",
+          "verification/programmer/m39-macos-smoke-harness-2.log",
+          "verification/programmer/m39-macos-smoke-harness-3.log",
+          "verification/programmer/m39-macos-smoke-harness-4.log",
+          "verification/programmer/m39-macos-smoke-harness-5.log",
+          "verification/programmer/m39-macos-smoke-harness-6.log"
+        ],
+        "limitation": "Earlier distinct correctly-hit selection observation remains unclassified; see limitations."
+      },
+      "DXF": "verification/m39-ezdxf.log",
+      "SVG": "verification/m39-centered-svg.log",
+      "PDF": "verification/m39-centered-pdf.log",
+      "visualReview": "Coordinator inspected1400-pixel Poppler rendering: intended first-quadrant circle arc, smooth locus and no chord. Independent physical raster measurements use254dpi. Major chord branch verified separately in numeric/DXF/browser/package workflows.",
+      "dialogLimitation": "Real filesystem IPC verified; native OS save dialog stubbed."
+    }
+  },
+  "reviewFixes": [
+    {
+      "id": "desktop-smoke-rendered-viewport-readiness",
+      "rootCause": "The smoke treated static toolbar markup as application readiness. A captured failure computed ARC screen coordinates while application viewport width/height were still0, before first ResizeObserver. The later canvas dimensions were1114\u00d7715; the stale projected point differed by exactly half those extents and hit the toolbox.",
+      "structuralFix": "Wait within the existing bounded startup loop for rendered positive SVG axis extents to match the current canvas, assert timeout failure, then assert the projected ARC point actually hits its committed entity. Retain a12-event pointer trace if selection fails. No sleeps added to mask behavior, synthetic selection, app gesture suppression or application source change for this verifier fix.",
+      "verification": "Exact M38 package working control passes. Same M39 candidate passed6/6 complete exact final instrumented smokes: verification/programmer/m39-macos-smoke-harness-{1..6}.log. Before failure retained in m39-macos-smoke-initial.log and m39-macos-smoke-pointermoves-3.log. Separate correctly-hit failure is explicitly unresolved below."
+    }
+  ],
+  "remainingCleanup": "No known directly related production cleanup remains after numerical/shared-owner and adapter review. The separate intermittent desktop input observation remains unclassified with retained evidence and failure diagnostics; it is not claimed fixed.",
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Radius/angle/chord-direction nested mode, first-prompt endpoint reuse, width/halfwidth/taper, PLINEGEN and 3D/UCS remain unfinished.",
+    "Centered prompt sequencing, signed chord and explicit orientation follow declared product policy; exact proprietary PLINE runtime interaction equivalence remains unverified.",
+    "Native representability limits remain. Center/radius/angle fidelity is bounded by stated binary64 geometry tolerances; tests do not establish arbitrary numeric-range completeness.",
+    "One prior correctly-hit ARC selection yielded Window0 despite identical down/up coordinates; intermediate movement was not recorded, so its cause remains unclassified. It did not recur in6 exact final instrumented smoke runs. Failure evidence and bounded future pointer diagnostics remain; no application fix for that observation is claimed."
+  ]
+}

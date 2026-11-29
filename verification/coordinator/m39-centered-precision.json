@@ -1,0 +1,876 @@
+{
+  "method": "Original centered constraints survive cancellation and special-angle identities; exact source-radius diameter classification, signed branches and paired lost-span refusals.",
+  "passed": 60,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "cancellation_0_false_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -1,
+          "y": -9.094947017729282e-13
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": -549755813888
+        },
+        "midpoint": {
+          "x": -0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_0_false_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -1,
+          "y": -9.094947017729282e-13
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": -549755813888
+        },
+        "midpoint": {
+          "x": -0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_0_false_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -1,
+          "y": -9.094947017729282e-13
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": -549755813888
+        },
+        "midpoint": {
+          "x": -0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_0_true_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 1,
+          "y": -9.094947017729282e-13
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": -549755813888
+        },
+        "midpoint": {
+          "x": 0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_0_true_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 1,
+          "y": -9.094947017729282e-13
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": -549755813888
+        },
+        "midpoint": {
+          "x": 0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_0_true_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 1,
+          "y": -9.094947017729282e-13
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": -549755813888
+        },
+        "midpoint": {
+          "x": 0.5,
+          "y": -2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_1_false_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 9.094947017729282e-13,
+          "y": -1
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": 2.2737367544323206e-13,
+          "y": -0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_1_false_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 9.094947017729282e-13,
+          "y": -1
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": 2.2737367544323206e-13,
+          "y": -0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_1_false_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 9.094947017729282e-13,
+          "y": -1
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": 2.2737367544323206e-13,
+          "y": -0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_1_true_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 9.094947017729282e-13,
+          "y": 1
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": 2.2737367544323206e-13,
+          "y": 0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_1_true_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 9.094947017729282e-13,
+          "y": 1
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": 2.2737367544323206e-13,
+          "y": 0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_1_true_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 9.094947017729282e-13,
+          "y": 1
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": 2.2737367544323206e-13,
+          "y": 0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_2_false_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 1,
+          "y": 9.094947017729282e-13
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": 549755813888
+        },
+        "midpoint": {
+          "x": 0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_2_false_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 1,
+          "y": 9.094947017729282e-13
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": 549755813888
+        },
+        "midpoint": {
+          "x": 0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_2_false_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 1,
+          "y": 9.094947017729282e-13
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": 549755813888
+        },
+        "midpoint": {
+          "x": 0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_2_true_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -1,
+          "y": 9.094947017729282e-13
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": 549755813888
+        },
+        "midpoint": {
+          "x": -0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_2_true_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -1,
+          "y": 9.094947017729282e-13
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": 549755813888
+        },
+        "midpoint": {
+          "x": -0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_2_true_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -1,
+          "y": 9.094947017729282e-13
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": 0,
+          "y": 549755813888
+        },
+        "midpoint": {
+          "x": -0.5,
+          "y": 2.2737367544323206e-13
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_3_false_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -9.094947017729282e-13,
+          "y": 1
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": -549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": -2.2737367544323206e-13,
+          "y": 0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_3_false_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -9.094947017729282e-13,
+          "y": 1
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": -549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": -2.2737367544323206e-13,
+          "y": 0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_3_false_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -9.094947017729282e-13,
+          "y": 1
+        },
+        "bulge": 4.547473508864641e-13,
+        "center": {
+          "x": -549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": -2.2737367544323206e-13,
+          "y": 0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_3_true_ray",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -9.094947017729282e-13,
+          "y": -1
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": -549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": -2.2737367544323206e-13,
+          "y": -0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_3_true_angle",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -9.094947017729282e-13,
+          "y": -1
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": -549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": -2.2737367544323206e-13,
+          "y": -0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "cancellation_3_true_chord",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -9.094947017729282e-13,
+          "y": -1
+        },
+        "bulge": -4.547473508864641e-13,
+        "center": {
+          "x": -549755813888,
+          "y": 0
+        },
+        "midpoint": {
+          "x": -2.2737367544323206e-13,
+          "y": -0.5
+        },
+        "canonical": "refused, native curve retained"
+      }
+    },
+    {
+      "id": "lost-translated-span_ray",
+      "passed": true,
+      "result": {
+        "classification": "refused lost local chord; origin working controls retained"
+      }
+    },
+    {
+      "id": "lost-translated-span_angle",
+      "passed": true,
+      "result": {
+        "classification": "refused lost local chord; origin working controls retained"
+      }
+    },
+    {
+      "id": "lost-translated-span_chord",
+      "passed": true,
+      "result": {
+        "classification": "refused lost local chord; origin working controls retained"
+      }
+    },
+    {
+      "id": "diagonal_6.223015277861142e-61_0",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 0,
+          "y": 8.800672604806202e-61
+        }
+      }
+    },
+    {
+      "id": "diagonal_6.223015277861142e-61_1",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -8.800672604806202e-61,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "diagonal_6.223015277861142e-61_2",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 0,
+          "y": -8.800672604806202e-61
+        }
+      }
+    },
+    {
+      "id": "diagonal_6.223015277861142e-61_3",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 8.800672604806202e-61,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "diagonal_1.6069380442589903e+60_0",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 0,
+          "y": 2.272553576084361e+60
+        }
+      }
+    },
+    {
+      "id": "diagonal_1.6069380442589903e+60_1",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": -2.272553576084361e+60,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "diagonal_1.6069380442589903e+60_2",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 0,
+          "y": -2.272553576084361e+60
+        }
+      }
+    },
+    {
+      "id": "diagonal_1.6069380442589903e+60_3",
+      "passed": true,
+      "result": {
+        "end": {
+          "x": 2.272553576084361e+60,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_-1_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 1.0000000188486438,
+        "end": {
+          "x": -2.9999998492108486,
+          "y": -4.000000113091859
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_-1_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "end": {
+          "x": -3,
+          "y": -4
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_-1_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "chord-diameter_-1_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -1.0000000188486438,
+        "end": {
+          "x": -3.000000150789147,
+          "y": -3.9999998869081352
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_-1_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "end": {
+          "x": -3,
+          "y": -4
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_-1_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "chord-diameter_1_false_-1",
+      "passed": true,
+      "result": {
+        "bulge": 0.9999999811513565,
+        "end": {
+          "x": -3.000000150789147,
+          "y": -3.9999998869081352
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_1_false_0",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "end": {
+          "x": -3,
+          "y": -4
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_1_false_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "chord-diameter_1_true_-1",
+      "passed": true,
+      "result": {
+        "bulge": -0.9999999811513565,
+        "end": {
+          "x": -2.9999998492108486,
+          "y": -4.000000113091859
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_1_true_0",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "end": {
+          "x": -3,
+          "y": -4
+        }
+      }
+    },
+    {
+      "id": "chord-diameter_1_true_1",
+      "passed": true,
+      "result": {
+        "classification": "outside exact diameter"
+      }
+    },
+    {
+      "id": "original-dyadic-radius_-1_false",
+      "passed": true,
+      "result": {
+        "bulge": 1.0000000009313226,
+        "end": {
+          "x": -1,
+          "y": -2.7939677238464355e-9
+        }
+      }
+    },
+    {
+      "id": "original-dyadic-radius_-1_true",
+      "passed": true,
+      "result": {
+        "bulge": -1.0000000009313226,
+        "end": {
+          "x": -1,
+          "y": 9.313225746154785e-10
+        }
+      }
+    },
+    {
+      "id": "original-dyadic-radius_1_false",
+      "passed": true,
+      "result": {
+        "bulge": 0.9999999990686774,
+        "end": {
+          "x": -1,
+          "y": 9.313225746154785e-10
+        }
+      }
+    },
+    {
+      "id": "original-dyadic-radius_1_true",
+      "passed": true,
+      "result": {
+        "bulge": -0.9999999990686774,
+        "end": {
+          "x": -1,
+          "y": -2.7939677238464355e-9
+        }
+      }
+    },
+    {
+      "id": "angle-semicircle_-1_-1",
+      "passed": true,
+      "result": {
+        "angle": -179.99999999999997,
+        "bulge": -0.9999999999999997,
+        "end": {
+          "x": 4.960524086056721e-16,
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "angle-semicircle_-1_0",
+      "passed": true,
+      "result": {
+        "angle": -180,
+        "bulge": -1,
+        "end": {
+          "x": 0,
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "angle-semicircle_-1_1",
+      "passed": true,
+      "result": {
+        "angle": -180.00000000000003,
+        "bulge": -1.0000000000000002,
+        "end": {
+          "x": -4.960524086056721e-16,
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "angle-semicircle_1_-1",
+      "passed": true,
+      "result": {
+        "angle": 179.99999999999997,
+        "bulge": 0.9999999999999997,
+        "end": {
+          "x": -4.960524086056721e-16,
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "angle-semicircle_1_0",
+      "passed": true,
+      "result": {
+        "angle": 180,
+        "bulge": 1,
+        "end": {
+          "x": 0,
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "angle-semicircle_1_1",
+      "passed": true,
+      "result": {
+        "angle": 180.00000000000003,
+        "bulge": 1.0000000000000002,
+        "end": {
+          "x": 4.960524086056721e-16,
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "ray-same-and-opposite_false",
+      "passed": true,
+      "result": {
+        "bulge": 1,
+        "end": {
+          "x": -3,
+          "y": -4
+        }
+      }
+    },
+    {
+      "id": "ray-same-and-opposite_true",
+      "passed": true,
+      "result": {
+        "bulge": -1,
+        "end": {
+          "x": -3,
+          "y": -4
+        }
+      }
+    },
+    {
+      "id": "invalid-source-boundaries",
+      "passed": true,
+      "result": {
+        "refusals": 50
+      }
+    }
+  ],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/curve-projection.ts",
+      "sha256": "4f223812574202c8416103faef0c5b6b336b8f65eb98f1972527b148ea27c386"
+    },
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "2527d29c555068770c6ae0d26c830ebadca71b7c397ced38ee284bc1b7428efe"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    }
+  ]
+}

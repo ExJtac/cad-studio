@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {polylineArcByDirection,polylineArcByRadius} from '../../src/polyline-draft.ts';
 import {polylineArcPoint,canonicalPolylineArc} from '../../src/polyline.ts';
+const prefix=process.argv.find(value=>value.startsWith('--report-prefix='))?.slice('--report-prefix='.length)??'m38-polyline';
 const paths=['src/curve-projection.ts','src/polyline-draft.ts','src/polyline.ts','src/path-continuation.ts','src/analytic.ts','src/angles.ts','verification/coordinator/m38-boundary-fractions.json'];
 const hashes=()=>paths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}));
 const before=hashes(),checks=[];
@@ -60,4 +61,4 @@ run('invalid-finite-boundary',()=>{
 });
 const stable=JSON.stringify(before)===JSON.stringify(hashes());assert.ok(stable);
 const report={method:'Adjacent binary64 exact-diameter classification with rounded-hypot counterexamples; original endpoints and strict native branches; shallow direct bulges with lost-sagitta refusal and finite boundary controls.',passed:checks.filter(x=>x.passed).length,failed:checks.filter(x=>!x.passed).length,checks,sourceStable:stable,sourceFiles:before};
-writeFileSync('verification/coordinator/m38-polyline-precision.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,failures:checks.filter(x=>!x.passed),sourceStable:stable},null,2));process.exitCode=report.failed?1:0;
+writeFileSync(`verification/coordinator/${prefix}-precision.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,failures:checks.filter(x=>!x.passed),sourceStable:stable},null,2));process.exitCode=report.failed?1:0;

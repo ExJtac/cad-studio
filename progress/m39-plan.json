@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M39",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "approvedAt": "2026-11-29T03:48:50.589678+00:00",
   "scope": "Public centered polyline arc construction by endpoint ray, included angle and chord length, preserving exact accepted vertices and native bulge geometry.",
   "nativeVersion": 16,
@@ -25,5 +25,7 @@
   ],
   "reference": "verification/research/m39-centered-polyline-reference.json",
   "implementationOwner": "gpt-6.2-sol /root/programmer",
-  "verificationOwner": "gpt-6.1-terra /root/tester"
+  "verificationOwner": "gpt-6.1-terra /root/tester",
+  "verifiedAt": "2026-11-29T04:10:36.703819+00:00",
+  "review": "progress/m39-review.json"
 }

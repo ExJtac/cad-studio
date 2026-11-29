@@ -1,0 +1,13 @@
+import {writeFileSync} from 'node:fs';
+import {History,bounds} from '../src/cad.ts';
+import {PolylineDraft} from '../src/polyline-draft.ts';
+import {writeDxf} from '../src/dxf.ts';
+import {plotPdf,plotSvg} from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const d=new PolylineDraft(p(10,0));d.append({kind:'center',center:p(0,0),endDirection:p(0,5),clockwise:false});
+const h=new History();h.execute({type:'add',entity:{...d.finish('open'),id:'ray',layerId:'0'}});
+const box=bounds(h.document.entities)!,pixel=(x:number,y:number)=>p((x-box.minX+10)*10,(box.maxY-y+10)*10);
+writeFileSync('verification/m39-centered.svg',plotSvg(h.document,1));writeFileSync('verification/m39-centered.pdf',await plotPdf(h.document,1));
+writeFileSync('verification/m39-centered-samples.json',JSON.stringify({first:pixel(10,0),middle:pixel(5*Math.SQRT2,5*Math.SQRT2),last:pixel(0,10),fakeChord:pixel(5,5)}));
+const major=new PolylineDraft(p(30,0));major.append({kind:'center-chord',center:p(20,0),chord:-10*Math.SQRT2,clockwise:true});h.execute({type:'add',entity:{...major.finish('open'),id:'major',layerId:'0'}});
+writeFileSync('verification/m39-centered.dxf',writeDxf(h.document).source);

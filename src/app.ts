@@ -86,6 +86,7 @@ type ArcMode = "center" | "3p" | "angle" | "chord" | "radius" | "end-angle" | "t
 const polylineMode = html<HTMLSelectElement>("polyline-mode");
 const polylineAngle = html<HTMLInputElement>("polyline-angle");
 const polylineRadius = html<HTMLInputElement>("polyline-radius");
+const polylineChord = html<HTMLInputElement>("polyline-chord");
 const polylineClockwise = html<HTMLInputElement>("polyline-clockwise");
 const arcModeInput = html<HTMLSelectElement>("arc-mode");
 const arcClockwise = html<HTMLInputElement>("arc-clockwise");
@@ -727,7 +728,7 @@ function renderPreview() {
     if (length !== undefined) candidate = { kind: "length", length };
     else if (cursor && (!parameterField || parameter !== undefined) &&
       (!pendingKind || path.pendingPick?.kind === pendingKind)) {
-      candidate = polylineEndpoint(cursor, path, parameter);
+      candidate = polylineSegmentAtPick(cursor, path, parameter);
     }
     if (candidate) {
       try { draft = path.preview(candidate); }
@@ -1326,12 +1327,16 @@ function polylineInstructions() {
   const path = polylineDraft?.path;
   if (!path) return "Polyline · Specify first vertex.";
   const pendingKind = polylinePendingKind();
+  if (pendingKind === "center") return path.pendingPick?.kind === "center"
+    ? "Polyline · Specify the end direction. The endpoint is projected onto this ray." : "Polyline · Specify the arc center.";
   if (pendingKind) return path.pendingPick?.kind === pendingKind
     ? "Polyline · Specify the arc endpoint." : `Polyline · Specify the arc ${pendingKind} point.`;
   if (polylineMode.value === "tangent") return path.hasSegment
     ? "Polyline · Specify the tangent arc endpoint." : "Polyline · Add a line or another arc to establish a direction.";
   if (polylineMode.value === "angle") return "Polyline · Enter a signed included angle and specify the arc endpoint.";
   if (polylineMode.value === "radius") return "Polyline · Enter a signed radius and specify the arc endpoint.";
+  if (polylineMode.value === "center-angle") return "Polyline · Enter a signed included angle, then pick the center to add the arc.";
+  if (polylineMode.value === "center-chord") return "Polyline · Enter a signed chord length, then pick the center to add the arc.";
   return path.hasSegment ? "Polyline · Specify an endpoint or enter a positive tangent length."
     : "Polyline · Specify the line endpoint.";
 }
@@ -1344,27 +1349,33 @@ function previewPolylineNumber(input: string) {
 function polylinePendingKind(): PolylinePendingPick["kind"] | undefined {
   if (polylineMode.value === "3p") return "through";
   if (polylineMode.value === "direction") return "direction";
+  if (polylineMode.value === "center") return "center";
 }
 
 function polylineParameterField() {
-  if (polylineMode.value === "angle") return polylineAngle;
+  if (polylineMode.value === "angle" || polylineMode.value === "center-angle") return polylineAngle;
   if (polylineMode.value === "radius") return polylineRadius;
+  if (polylineMode.value === "center-chord") return polylineChord;
 }
 
-function polylineEndpoint(end: Point, path: PolylineDraft, parameter?: number): DraftSegment {
+function polylineSegmentAtPick(point: Point, path: PolylineDraft, parameter?: number): DraftSegment {
+  const clockwise = polylineClockwise.checked;
   switch (polylineMode.value) {
-    case "tangent": return { kind: "tangent", end };
-    case "angle": return { kind: "angle", end, angle: parameter ?? scalar(polylineAngle.value.trim()) };
-    case "radius": return {
-      kind: "radius", end, radius: parameter ?? scalar(polylineRadius.value.trim()), clockwise: polylineClockwise.checked,
-    };
+    case "tangent": return { kind: "tangent", end: point };
+    case "angle": return { kind: "angle", end: point, angle: parameter ?? scalar(polylineAngle.value.trim()) };
+    case "radius": return { kind: "radius", end: point, radius: parameter ?? scalar(polylineRadius.value.trim()), clockwise };
+    case "center-angle": return { kind: "center-angle", center: point, angle: parameter ?? scalar(polylineAngle.value.trim()) };
+    case "center-chord": return { kind: "center-chord", center: point, chord: parameter ?? scalar(polylineChord.value.trim()), clockwise };
+    case "center":
+      if (path.pendingPick?.kind === "center") return { kind: "center", center: path.pendingPick.point, endDirection: point, clockwise };
+      throw new GeometryDomainError("Specify the arc center first.");
     case "3p":
-      if (path.pendingPick?.kind === "through") return { kind: "3p", through: path.pendingPick.point, end };
+      if (path.pendingPick?.kind === "through") return { kind: "3p", through: path.pendingPick.point, end: point };
       throw new GeometryDomainError("Specify the arc through point first.");
     case "direction":
-      if (path.pendingPick?.kind === "direction") return { kind: "direction", directionPoint: path.pendingPick.point, end };
+      if (path.pendingPick?.kind === "direction") return { kind: "direction", directionPoint: path.pendingPick.point, end: point };
       throw new GeometryDomainError("Specify the arc direction point first.");
-    default: return { kind: "line", end };
+    default: return { kind: "line", end: point };
   }
 }
 
@@ -1393,6 +1404,11 @@ function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
     if (value === undefined) throw new Error(usage);
     return value;
   };
+  const takeOrientation = () => {
+    const orientation = take().toLowerCase();
+    if (orientation !== "ccw" && orientation !== "cw") throw new Error("Choose ccw or cw for the polyline arc orientation.");
+    return orientation === "cw";
+  };
   while (index < args.length) {
     const anchor = path.endpoint;
     const keyword = take().toLowerCase();
@@ -1415,9 +1431,19 @@ function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
         path.append({ kind: "direction", directionPoint, end: resolvePoint(take(), directionPoint) });
       } else if (mode === "radius") {
         const radius = scalar(take());
-        const orientation = take().toLowerCase();
-        if (orientation !== "ccw" && orientation !== "cw") throw new Error("Choose ccw or cw for the polyline arc orientation.");
-        path.append({ kind: "radius", radius, clockwise: orientation === "cw", end: resolvePoint(take(), anchor) });
+        const clockwise = takeOrientation();
+        path.append({ kind: "radius", radius, clockwise, end: resolvePoint(take(), anchor) });
+      } else if (mode === "center" || mode === "center-angle" || mode === "center-chord") {
+        const center = resolvePoint(take(), anchor);
+        if (mode === "center") {
+          const clockwise = takeOrientation();
+          path.append({ kind: "center", center, endDirection: resolvePoint(take(), center), clockwise });
+        } else if (mode === "center-angle") {
+          path.append({ kind: "center-angle", center, angle: scalar(take()) });
+        } else {
+          const chord = scalar(take());
+          path.append({ kind: "center-chord", center, chord, clockwise: takeOrientation() });
+        }
       } else throw new Error(usage);
     } else throw new Error(usage);
   }
@@ -1725,7 +1751,7 @@ function pointInput(position: Point) {
       const { path } = polylineDraft;
       const pendingKind = polylinePendingKind();
       if (pendingKind && path.pendingPick?.kind !== pendingKind) path.pickPending(pendingKind, position);
-      else path.append(polylineEndpoint(position, path));
+      else path.append(polylineSegmentAtPick(position, path));
     }
   } else if (tool === "mirror") {
     if (!selected.size) throw new Error("Select geometry to mirror.");
@@ -2955,14 +2981,16 @@ coordinateInput.addEventListener("input", () => {
 polylineMode.addEventListener("change", () => {
   polylineDraft?.path.clearIncomplete();
   coordinateInput.value = "";
-  polylineAngle.parentElement!.hidden = polylineMode.value !== "angle";
-  html("polyline-radius-settings").hidden = polylineMode.value !== "radius";
+  const parameterField = polylineParameterField();
+  for (const field of [polylineAngle, polylineRadius, polylineChord]) field.parentElement!.hidden = field !== parameterField;
+  polylineClockwise.parentElement!.hidden = !["radius", "center", "center-chord"].includes(polylineMode.value);
   updateCoordinatePlaceholder();
   renderPreview();
   message(instructions());
 });
 polylineAngle.addEventListener("input", renderPreview);
 polylineRadius.addEventListener("input", renderPreview);
+polylineChord.addEventListener("input", renderPreview);
 polylineClockwise.addEventListener("change", renderPreview);
 html("polyline-finish").addEventListener("click", () => run(() => finishPolyline("open")));
 html("polyline-close-straight").addEventListener("click", () => run(() => finishPolyline("straight")));
