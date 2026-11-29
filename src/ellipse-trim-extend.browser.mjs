@@ -42,7 +42,28 @@ try {
   assert.ok(Math.abs(ellipses[1].startParameter-Math.PI/3)<1e-7);
   await page.locator('#undo').click(); await page.locator('#save-native').click();
   assert.deepEqual(JSON.parse(await page.evaluate(()=>window.testSaved)).entities,doc.entities);
-  assert.deepEqual(errors,[]);
   console.log('PASS actual ellipse target pointer Trim and Undo');
+  for (const ellipseTarget of [true,false]) {
+    const view=await context.newPage(); view.setDefaultTimeout(8000); await view.goto(process.env.CAD_BASE_URL || 'http://127.0.0.1:5179/');
+    const target=ellipseTarget ? {id:'target',layerId:'0',kind:'ellipse',center:p(0,0),majorAxis:p(40,0),ratio:.5,startParameter:0,sweepParameter:Math.PI/2} : {id:'target',layerId:'0',kind:'line',start:p(0,0),end:p(10,0)};
+    const boundary=ellipseTarget ? {id:'boundary',layerId:'0',kind:'line',start:p(-20,-1),end:p(-20,30)} : {id:'boundary',layerId:'0',kind:'ellipse',center:p(20,0),majorAxis:p(4,0),ratio:.5,startParameter:0,sweepParameter:2*Math.PI};
+    const input={...doc,name:'Ellipse extend',entities:[doc.entities[0],target,boundary]};
+    await view.locator('#file-input').setInputFiles({name:'extend.cadstudio',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(input))});
+    await view.getByText('Opened "Ellipse extend".',{exact:true}).waitFor(); await view.locator('#fit').click(); await view.getByTestId('tool-select').click();
+    await view.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const r=await view.getByTestId('entity-reference').locator('.geometry').evaluate(e=>{const a=e.points.getItem(0),b=e.points.getItem(1),m=e.getScreenCTM();return [new DOMPoint(a.x,a.y).matrixTransform(m),new DOMPoint(b.x,b.y).matrixTransform(m)];});
+    const k=(r[1].x-r[0].x)/10,at=(x,y)=>({x:r[0].x+x*k,y:r[0].y-(y+10)*k});
+    const hit=async(id,q)=>{assert.equal(await view.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-entity-id]')?.getAttribute('data-entity-id'),q),id);await view.mouse.click(q.x,q.y);};
+    await hit('boundary',ellipseTarget?at(-20,26):at(20,2)); await view.getByTestId('tool-extend').click();
+    await hit('target',ellipseTarget?at(40*Math.cos(1.4),20*Math.sin(1.4)):at(9,0));
+    await view.locator('#save-native').click(); await view.getByText('Drawing saved.',{exact:true}).waitFor();
+    const result=JSON.parse(await view.evaluate(()=>window.testSaved)).entities.find(e=>e.id==='target');
+    if (ellipseTarget) { assert.equal(result.kind,'ellipse'); assert.ok(Math.abs(result.sweepParameter-2*Math.PI/3)<1e-8); }
+    else { assert.equal(result.kind,'line'); assert.ok(Math.abs(result.end.x-16)<1e-8); }
+    await view.locator('#undo').click(); await view.locator('#save-native').click();
+    assert.deepEqual(JSON.parse(await view.evaluate(()=>window.testSaved)).entities,input.entities);
+    console.log(`PASS actual ${ellipseTarget?'ellipse target':'ellipse boundary'} pointer Extend and Undo`); await view.close();
+  }
+  assert.deepEqual(errors,[]);
   await context.close();
 } finally { await browser.close(); }

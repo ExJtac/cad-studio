@@ -101,3 +101,39 @@ test('locked ellipse target refusal preserves redo and source identity', () => {
   assert.throws(() => history.execute({ type:'trim', targetId:'target', boundaryIds:['boundary'], pick:p(3,1), splitId:'unused' }), /lock/i);
   assert.equal(history.document,before); assert.equal(history.revision,revision); assert.equal(history.canRedo,true);
 });
+
+test('distinct ellipse supports retain the correct full-ellipse complement', () => {
+  const boundary = { ...full, center: p(4, 0) };
+  const pieces = trimGeometry(full, [boundary], p(4, 0));
+  assert.equal(pieces.length, 1); assert.equal(pieces[0].kind, 'ellipse');
+  if (pieces[0].kind !== 'ellipse') throw Error('Expected ellipse');
+  near(pieces[0].startParameter, Math.PI / 3);
+  near(pieces[0].sweepParameter, 4 * Math.PI / 3);
+});
+
+test('wrapped trimmed ellipse mirrors its retained endpoints and survives DXF roundtrip', async () => {
+  const { writeDxf, readDxf } = await import('./dxf.ts');
+  const boundary = { ...full, center: p(4, 0) };
+  const [piece] = trimGeometry(full, [boundary], p(4, 0));
+  assert.equal(piece.kind, 'ellipse');
+  if (piece.kind !== 'ellipse') throw Error('Expected ellipse');
+  const history = new History(); history.execute({ type:'add', entity:{...piece,id:'e',layerId:'0'} });
+  history.execute({type:'mirror',copies:[{id:'e',newId:'mirror'}],axisStart:p(0,-1),axisEnd:p(0,1)});
+  const reflected = history.document.entities.find(entity=>entity.id==='mirror');
+  assert.equal(reflected?.kind,'ellipse');
+  if (reflected?.kind !== 'ellipse') throw Error('Expected ellipse');
+  const start=ellipsePointAt(piece,0), end=ellipsePointAt(piece,1);
+  near(ellipsePointAt(reflected,0).x,-end.x); near(ellipsePointAt(reflected,0).y,end.y);
+  near(ellipsePointAt(reflected,1).x,-start.x); near(ellipsePointAt(reflected,1).y,start.y);
+  const imported = readDxf(writeDxf(history.document).source);
+  const importedEllipses = imported.document.entities.filter(entity=>entity.kind==='ellipse');
+  assert.equal(importedEllipses.length,2);
+  for (let i=0;i<2;i++) {
+    const source = i===0 ? piece : reflected, target=importedEllipses[i];
+    if(target.kind!=='ellipse') throw Error('Expected ellipse');
+    near(ellipsePointAt(target,0).x,ellipsePointAt(source,0).x);
+    near(ellipsePointAt(target,0).y,ellipsePointAt(source,0).y);
+    near(ellipsePointAt(target,1).x,ellipsePointAt(source,1).x);
+    near(ellipsePointAt(target,1).y,ellipsePointAt(source,1).y);
+  }
+});

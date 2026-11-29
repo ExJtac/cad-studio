@@ -82,3 +82,9 @@ test('ellipse Break exports genuine retained ELLIPSE intervals',()=>{
  h.breakEntity('source',p(4*Math.cos(Math.PI/6),2*Math.sin(Math.PI/6)),p(4*Math.cos(Math.PI/3),2*Math.sin(Math.PI/3)),()=> 'second');
  writeFileSync(join(dir,'m56-break.dxf'),writeDxf(h.document).source);
 });
+test('wrapped ellipse Trim exports its analytic retained interval',()=>{
+ const h=new History();const shape={kind:'ellipse' as const,center:p(0,0),majorAxis:p(4,0),ratio:.5,startParameter:0,sweepParameter:2*Math.PI};
+ h.execute({type:'add-many',entities:[{...shape,id:'target',layerId:'0'},{...shape,center:p(4,0),id:'cut',layerId:'0'}]});
+ h.execute({type:'trim',targetId:'target',boundaryIds:['cut'],pick:p(4,0)});
+ writeFileSync(join(dir,'m57-trim.dxf'),writeDxf(h.document).source);
+});

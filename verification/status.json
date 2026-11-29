@@ -3944,5 +3944,23 @@
       "External logs/builds/generated outputs removed after verified publication; committed verifiers,30 evidence digests and fixture/package hashes retain the reproducible checkpoint."
     ],
     "publicCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c"
+  },
+  "m57": {
+    "scope": "Elliptical Trim/Extend targets and finite ellipse boundaries, preserving analytic native intervals and polyline width provenance.",
+    "validation": {
+      "combined": "740/740, zero skips",
+      "independentAcceptance": "9 ellipse target/boundary, rotation, tangent, width, native history, mirror and DXF cases; separate root 63-case numeric oracle",
+      "browsers": "Chrome and Firefox final release: actual ellipse target Trim and Extend plus ellipse boundary line Extend, with Undo",
+      "exchange": "Independent ezdxf original-space wrapped interval and five locus samples; native DXF reimport",
+      "physicalOutput": "SVG and 254 dpi PDF bounded ink on retained segments and white gap",
+      "macOS": "native19 packaged IPC ellipse Trim and Extend, Undo/Redo, save and reopen; OS save dialog stubbed",
+      "asarSha256": "83a748c0ee9181a157a46e7e91f5c45e9cdd987293ea00ec44a388bb0ffafafb",
+      "ipcLog": "m57-ipc.log"
+    },
+    "limitations": [
+      "Finite planar boundaries only; native spline, Quick/Fence, 3D and boundary extrapolation are outside this slice.",
+      "Linux, Windows, current WebKit and complete proprietary runtime parity unverified. Earlier M39/M46 and initial M51 Firefox selection observations remain unresolved.",
+      "Evidence remains in task-created external workspace pending coordinator checkpoint and cleanup."
+    ]
   }
 }

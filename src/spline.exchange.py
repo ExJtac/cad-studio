@@ -128,6 +128,16 @@ if '--check' in sys.argv:
                 point=next(entity.construction_tool().vertices([angle]))
                 assert math.hypot(point.x-4*math.cos(angle),point.y-2*math.sin(angle))<1e-8
         print('PASS retained elliptical DXF intervals via ezdxf')
+    if '--m57' in sys.argv:
+        target, boundary = list(ezdxf.readfile(out / 'm57-trim.dxf').modelspace())
+        assert target.dxftype() == boundary.dxftype() == 'ELLIPSE'
+        assert abs(target.dxf.start_param - math.pi/3) < 1e-8
+        assert abs((target.dxf.end_param - target.dxf.start_param) % (2*math.pi) - 4*math.pi/3) < 1e-8
+        for fraction in [0,.25,.5,.75,1]:
+            angle = math.pi/3 + fraction * 4*math.pi/3
+            point = next(target.construction_tool().vertices([angle]))
+            assert math.hypot(point.x-4*math.cos(angle),point.y-2*math.sin(angle)) < 1e-8
+        print('PASS wrapped ellipse Trim original-space interval via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

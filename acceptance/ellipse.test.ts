@@ -21,10 +21,10 @@ test('extreme aspect near origin and translated moderate ellipse retain analytic
  const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',kind:'ellipse',center:p(0,0),majorAxis:p(10,0),ratio:1e-6,startParameter:0,sweepParameter:tau}});const b=bounds(h.document.entities)!;near(b.minX,-10);near(b.maxX,10);near(b.minY,-1e-5,1e-12);near(b.maxY,1e-5,1e-12);
  const t=new History();t.execute({type:'add',entity:{id:'t',layerId:'0',kind:'ellipse',center:p(1e6,-1e6),majorAxis:p(10,0),ratio:.5,startParameter:0,sweepParameter:tau}});const tb=bounds(t.document.entities)!;near(tb.minX,1e6-10);near(tb.maxX,1e6+10);near(tb.minY,-1e6-5);near(tb.maxY,-1e6+5);
 });
-test('invalid ellipses and unsupported edge edits refuse without mutation',()=>{
+test('invalid ellipses and missing Trim contacts refuse without mutation',()=>{
  const h=new History();h.execute({type:'add',entity:{id:'e',layerId:'0',...ellipse}});const before=h.document,revision=h.revision;
  for(const bad of [{...ellipse,majorAxis:p(0,0)},{...ellipse,ratio:0},{...ellipse,ratio:1.1},{...ellipse,sweepParameter:0},{...ellipse,startParameter:.5,sweepParameter:tau}])assert.throws(()=>h.execute({type:'add',entity:{id:'bad',layerId:'0',...bad}}));
- assert.throws(()=>trimGeometry(ellipse,[{kind:'line',start:p(0,0),end:p(1,1)}],p(1,1)));assert.throws(()=>offsetGeometry(ellipse,1,p(0,0)));assert.equal(h.document,before);assert.equal(h.revision,revision);
+ assert.throws(()=>trimGeometry(ellipse,[{kind:'line',start:p(100,100),end:p(101,101)}],p(8,11)));assert.throws(()=>offsetGeometry(ellipse,1,p(0,0)));assert.equal(h.document,before);assert.equal(h.revision,revision);
 });
 test('DXF ezdxf-generated ELLIPSE preserves relative axis and wrapped parameters',()=>{
  const r=readDxf(readFileSync('acceptance/fixtures/ezdxf-ellipse.dxf','utf8'));const es=r.document.entities;assert.equal(es.length,2);assert.ok(es.every(e=>e.kind==='ellipse'));
@@ -39,9 +39,9 @@ test('translated extreme aspect precision refusal preserves document and redo',(
  const h=new History();h.execute({type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(0,0),end:p(1,1)}});h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
  assert.throws(()=>h.execute({type:'add',entity:{id:'e',layerId:'0',kind:'ellipse',center:p(1e6,-1e6),majorAxis:p(10,0),ratio:1e-6,startParameter:0,sweepParameter:tau}}),/represent|precision/i);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
 });
-test('ellipse Trim, Offset and unsupported Join refuse atomically; Explode reports unsupported',()=>{
- const h=new History();h.execute([{type:'add',entity:{id:'e',layerId:'0',...ellipse}},{type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(0,0),end:p(1,1)}}]);h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
- assert.throws(()=>h.execute({type:'trim',targetId:'e',boundaryIds:['line'],pick:p(2,3),splitId:'new'}));
+test('missing Trim contacts, Offset and unsupported Join refuse atomically; Explode reports unsupported',()=>{
+ const h=new History();h.execute([{type:'add',entity:{id:'e',layerId:'0',...ellipse}},{type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(100,100),end:p(101,101)}}]);h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+ assert.throws(()=>h.execute({type:'trim',targetId:'e',boundaryIds:['line'],pick:p(8,11),splitId:'new'}),/intersect|contact|cut/i);
  assert.throws(()=>h.execute({type:'offset',targetId:'e',newIds:['new'],distance:1,side:p(0,0)}));
  assert.throws(()=>h.joinEntities('e',['line']));
  const r=h.explodeEntities(['e'],()=> 'new');assert.equal(r.changed,false);assert.ok(r.skipped.some(x=>x.id==='e'&&x.kind==='ellipse'));

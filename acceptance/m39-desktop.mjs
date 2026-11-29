@@ -34,7 +34,17 @@ try {
   const m54 = process.env.CAD_M54 === '1';
   const m55 = process.env.CAD_M55 === '1';
   const m56 = process.env.CAD_M56 === '1';
-  if (m56) {
+  const m57 = process.env.CAD_M57 === '1';
+  if (m57) {
+    await command('ellipticalarc 0,0 40,0 20 0 90');
+    await command('line -20,-1 -20,30');
+    await command('extend entity-1 end entity-2');
+    await command('undo'); await command('redo');
+    await command('ellipticalarc 100,0 140,0 20 0 90');
+    await command('line 120,0 120,30');
+    await command('line 134.64101615137756,0 134.64101615137756,30');
+    await command('trim entity-3 128.2842712474619,14.142135623730951 entity-4 entity-5');
+  } else if (m56) {
     await command('ellipticalarc 0,0 40,0 20 0 90');
     await command('break entity-1 34.64101615137755,10 20,17.32050807568877');
     await command('undo');
@@ -105,9 +115,9 @@ try {
     await command('arc continue @5,5');
     await command('polyline mixed 30,0 arc center-chord @-10,0 -14.142135623730951 cw');
   }
-  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54 || m55 || m56) && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
+  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54 || m55 || m56 || m57) && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
   const target = resolve(process.env.CAD_SAVE_PATH || 'verification/m39-desktop-save.cadstudio');
-  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54 || m55 || m56) && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
+  if ((m40 || m41 || m42 || m43 || m44 || m45 || m46 || m47 || m48 || m49 || m50 || m51 || m52 || m53 || m54 || m55 || m56 || m57) && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
   await app.evaluate(({ dialog }, target) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: target });
   }, target);
@@ -117,8 +127,16 @@ try {
   const expectedVersionText = process.env.CAD_EXPECT_NATIVE_VERSION ?? '19';
   if (!/^[1-9]\d*$/.test(expectedVersionText) || !Number.isSafeInteger(Number(expectedVersionText))) throw new Error('CAD_EXPECT_NATIVE_VERSION must be a positive safe integer.');
   assert.equal(saved.version, Number(expectedVersionText));
-  const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,(m49 || m50 || m51 || m53 || m54 || m55 || m56) ? 0 : (m41 || m42 || m44 || m46 || m48 || m52) ? 1 : 2);
-  if (m56) {
+  const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,(m49 || m50 || m51 || m53 || m54 || m55 || m56 || m57) ? 0 : (m41 || m42 || m44 || m46 || m48 || m52) ? 1 : 2);
+  if (m57) {
+    const ellipse = saved.entities.find(e => e.id === 'entity-1');
+    assert.equal(ellipse.kind,'ellipse');
+    assert.ok(Math.abs(ellipse.sweepParameter - 2*Math.PI/3) < 1e-9);
+    const pieces=saved.entities.filter(e=>e.kind==='ellipse' && e.id!=='entity-1');
+    assert.equal(pieces.length,2);
+    assert.ok(Math.abs(pieces[0].sweepParameter-Math.PI/6)<1e-8);
+    assert.ok(Math.abs(pieces[1].startParameter-Math.PI/3)<1e-8);
+  } else if (m56) {
     const ellipses = saved.entities.filter(e => e.kind === 'ellipse');
     assert.equal(ellipses.length, 2);
     assert.equal(ellipses[0].id, 'entity-1');
@@ -182,7 +200,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   assert.deepEqual(JSON.parse(await readFile(target, 'utf8')), saved);
-  console.log(`PASS packaged ${m56 ? 'elliptical arc Break' : m55 ? 'mixed spline Join and ellipse Close' : m54 ? 'rational and fit spline Break' : m53 ? 'raw control spline form edit' : m52 ? 'converted rational spline' : m51 ? 'kinked periodic fit spline' : m50 ? 'refined and elevated spline' : m49 ? 'rational and fit spline' : m48 ? 'Through erase/current-layer Offset' : m47 ? 'multi-mode width Offset' : m46 ? 'width-preserving Extend' : m45 ? 'width-preserving Trim' : m44 ? 'width-preserving Join' : m43 ? 'width-preserving Break' : m42 ? 'curved taper' : m41 ? 'tapered widths' : m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, native IPC save/reopen (OS save dialog stubbed)`);
+  console.log(`PASS packaged ${m57 ? 'elliptical arc Trim and Extend' : m56 ? 'elliptical arc Break' : m55 ? 'mixed spline Join and ellipse Close' : m54 ? 'rational and fit spline Break' : m53 ? 'raw control spline form edit' : m52 ? 'converted rational spline' : m51 ? 'kinked periodic fit spline' : m50 ? 'refined and elevated spline' : m49 ? 'rational and fit spline' : m48 ? 'Through erase/current-layer Offset' : m47 ? 'multi-mode width Offset' : m46 ? 'width-preserving Extend' : m45 ? 'width-preserving Trim' : m44 ? 'width-preserving Join' : m43 ? 'width-preserving Break' : m42 ? 'curved taper' : m41 ? 'tapered widths' : m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, native IPC save/reopen (OS save dialog stubbed)`);
 } finally {
   await app.close();
 }
