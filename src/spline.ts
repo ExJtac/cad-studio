@@ -1,3 +1,4 @@
+import { integerGcd, splitBernstein } from "./bernstein.ts";
 import { GeometryDomainError, coordinateStep, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 
@@ -295,28 +296,33 @@ function spanControl(spline: Spline, index: number, first: bigint, last: bigint,
  * All controls in a patch share a common homogeneous denominator.
  */
 export type ExactBezierPole = Readonly<{ x: bigint; y: bigint; w: bigint }>;
-type RationalBezierPole = ExactBezierPole & Readonly<{ d: bigint }>;
-
-function splineGcd(a: bigint, b: bigint): bigint {
-  while (b !== 0n) [a, b] = [b, a % b];
-  return a < 0n ? -a : a;
+export function sameExactBezierPoint(a: ExactBezierPole, b: ExactBezierPole): boolean {
+  return a.x * b.w === b.x * a.w && a.y * b.w === b.y * a.w;
 }
 
+export function splitExactBezier(patch: readonly ExactBezierPole[]): readonly [readonly ExactBezierPole[], readonly ExactBezierPole[]] {
+  return splitBernstein(patch,
+    (a, b) => ({ x: a.x + b.x, y: a.y + b.y, w: a.w + b.w }),
+    ({ x, y, w }, bits) => ({ x: x << bits, y: y << bits, w: w << bits }));
+}
+
+type RationalBezierPole = ExactBezierPole & Readonly<{ d: bigint }>;
+
 function exactPole(pole: RationalBezierPole): RationalBezierPole {
-  const divisor = splineGcd(splineGcd(splineGcd(pole.d, pole.w), pole.x), pole.y);
+  const divisor = integerGcd(integerGcd(integerGcd(pole.d, pole.w), pole.x), pole.y);
   return { x: pole.x / divisor, y: pole.y / divisor, w: pole.w / divisor, d: pole.d / divisor };
 }
 
 function exactBlendWeights(n: bigint, d: bigint): Readonly<{ n: bigint; d: bigint }> {
   if (!n || n === d) return { n, d };
-  const factor = splineGcd(d, n);
+  const factor = integerGcd(d, n);
   return { n: n / factor, d: d / factor };
 }
 
 function exactBlend(a: RationalBezierPole, b: RationalBezierPole, { n, d }: ReturnType<typeof exactBlendWeights>): RationalBezierPole {
   if (!n) return a;
   if (n === d) return b;
-  const common = splineGcd(a.d, b.d);
+  const common = integerGcd(a.d, b.d);
   const m = (d - n) * (b.d / common);
   const k = n * (a.d / common);
   return exactPole({ x: m * a.x + k * b.x, y: m * a.y + k * b.y, w: m * a.w + k * b.w, d: a.d * b.d / common * d });
@@ -329,21 +335,37 @@ function latticePole(point: Point, weight: bigint): RationalBezierPole {
 export function exactSplineBezierPatch(spline: Spline, span: SplineSpan): readonly ExactBezierPole[] {
   const { poles, knots } = spanPoles(spline, span.index);
   const { degree } = spline;
-  const rows = (u: bigint) => Array.from({ length: degree }, (_, i) =>
-    spanBlendRow(degree, i + 1, knots, u, exactBlendWeights));
+  const rows = (u: bigint) => Array.from({ length: degree }, (_, i) => {
+    const ratios = spanBlendRow(degree, i + 1, knots, u, exactBlendWeights);
+    const scale = ratios.reduce((common, { n, d }) =>
+      !n || n === d ? common : common / integerGcd(common, d) * d, 1n);
+    const coefficients = ratios.map(({ n, d }) => {
+      const b = !n ? 0n : n === d ? scale : n * (scale / d);
+      return { a: scale - b, b };
+    });
+    return { coefficients, scale };
+  });
   const left = rows(lattice(span.start));
   const right = rows(lattice(span.end));
   const weights = poles.map(({ weight }) => lattice(weight));
-  const mass = weights.reduce(splineGcd, 0n);
+  const mass = weights.reduce(integerGcd, 0n);
   const controls = poles.map(({ point }, i) => latticePole(point, weights[i] / mass));
-  const patch = Array.from({ length: degree + 1 }, (_, j) => spanBlossom({ controls },
-    level => (level <= degree - j ? left : right)[level - 1], exactBlend));
-  const denominator = patch.reduce((d, pole) => d / splineGcd(d, pole.d) * pole.d, 1n);
+  const patch = Array.from({ length: degree + 1 }, (_, j) => {
+    const row = (level: number) => (level <= degree - j ? left : right)[level - 1];
+    let denominator = 1n;
+    for (let level = 1; level <= degree; level++) denominator *= row(level).scale;
+    const pole = spanBlossom<ExactBezierPole, { a: bigint; b: bigint }>({ controls }, level => row(level).coefficients,
+      (first, second, { a, b }) => ({
+        x: first.x * a + second.x * b, y: first.y * a + second.y * b, w: first.w * a + second.w * b,
+      }));
+    return exactPole({ ...pole, d: denominator });
+  });
+  const denominator = patch.reduce((d, pole) => d / integerGcd(d, pole.d) * pole.d, 1n);
   const homogeneous = patch.map(({ x, y, w, d }) => {
     const factor = denominator / d;
     return { x: x * factor, y: y * factor, w: w * factor };
   });
-  const divisor = homogeneous.reduce((g, { w, x, y }) => g === 1n ? g : splineGcd(splineGcd(splineGcd(g, w), x), y), 0n);
+  const divisor = homogeneous.reduce((g, { w, x, y }) => g === 1n ? g : integerGcd(integerGcd(integerGcd(g, w), x), y), 0n);
   return homogeneous.map(({ x, y, w }) => ({ x: x / divisor, y: y / divisor, w: w / divisor }));
 }
 
@@ -873,7 +895,7 @@ export function splineSubcurve(spline: Spline, start: number, end: number): Spli
   const { degree, form } = spline;
   const count = spline.controlPoints.length + (form === "periodic" ? degree : 0);
   const rawWeights = spline.weights.map(lattice);
-  const mass = rawWeights.reduce(splineGcd, 0n);
+  const mass = rawWeights.reduce(integerGcd, 0n);
   let poles = Array.from({ length: count }, (_, i) => {
     const index = i % spline.controlPoints.length;
     return latticePole(spline.controlPoints[index], rawWeights[index] / mass);
@@ -972,4 +994,67 @@ export function refineSplineKnot(spline: Spline, parameter: number, knots: reado
       return { point: { x: coordinate("x"), y: coordinate("y") }, weight: first === second ? first : scaledQuotient(result.weight, massOne) };
     });
   return verifyRefinement(spline, { ...spline, controlPoints: updated.map(pole => pole.point), weights: updated.map(pole => pole.weight), knots });
+}
+
+export type SplineIntervalMapping = Readonly<{
+  source: readonly [number, number];
+  output: readonly [number, number];
+}>;
+
+/** Join already clamped source pieces through a common geometric seam.
+ * Full multiplicity retains independently weighted one-sided controls.
+ */
+export function spliceSplineIntervals(suffix: Spline, prefix: Spline, period: bigint): Readonly<{
+  spline: Spline; intervals: readonly SplineIntervalMapping[];
+}> {
+  const { degree } = suffix;
+  const firstDomain = splineDomain(suffix);
+  const secondDomain = splineDomain(prefix);
+  if (prefix.degree !== degree || !samePoint(suffix.controlPoints.at(-1)!, prefix.controlPoints[0])) {
+    throw new GeometryDomainError("The retained spline intervals do not meet at an exactly representable seam.");
+  }
+  const origin = lattice(firstDomain[0]);
+  const length = lattice(secondDomain[1]) + period - origin;
+  const candidates = [
+    { shift: 0n, numerator: 1n, denominator: 1n },
+    { shift: -period, numerator: 1n, denominator: 1n },
+    { shift: -origin, numerator: 1n, denominator: 1n },
+    { shift: -origin, numerator: unit, denominator: length },
+  ];
+  for (const { shift, numerator, denominator } of candidates) {
+    const map = (source: Spline, offset: bigint): Spline | undefined => {
+      let knots: number[];
+      try {
+        knots = source.knots.map(knot => roundLatticeRatio((lattice(knot) + offset) * numerator, denominator));
+      } catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+        return;
+      }
+      for (let i = 1; i < knots.length; i++) {
+        const exact = (lattice(source.knots[i]) - lattice(source.knots[i - 1])) * numerator;
+        const realized = (lattice(knots[i]) - lattice(knots[i - 1])) * denominator;
+        const difference = realized > exact ? realized - exact : exact - realized;
+        if (exact && (!realized || (difference << 26n) > exact)) return;
+      }
+      const result = { ...source, knots };
+      const actualSpans = splineSpans(result);
+      for (const [i, span] of splineSpans(source).entries()) {
+        const actual = actualSpans[i];
+        const local = splinePoint(source, span.start);
+        const before = spanControl(source, span.index, lattice(span.start), lattice(span.end), local);
+        if (!actual || !matchesHomogeneous(before,
+          spanControl(result, actual.index, lattice(actual.start), lattice(actual.end), local), before)) return;
+      }
+      return result;
+    };
+    const first = map(suffix, shift);
+    const second = map(prefix, shift + period);
+    if (!first || !second || splineDomain(first)[1] !== splineDomain(second)[0]) continue;
+    const spline = createControlSpline([...first.controlPoints, ...second.controlPoints], degree, {
+      weights: [...first.weights, ...second.weights],
+      knots: [...first.knots, ...second.knots.slice(degree + 1)],
+    });
+    return { spline, intervals: [{ source: firstDomain, output: splineDomain(first) }, { source: secondDomain, output: splineDomain(second) }] };
+  }
+  throw new GeometryDomainError("The wrapped spline knot intervals cannot be retained at available precision. Try cuts on the same side of the seam.");
 }

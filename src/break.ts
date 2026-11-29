@@ -3,6 +3,10 @@ import type { ProjectableEdge as Edge } from "./curve-projection.ts";
 import { normalizeAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
+import { lattice } from "./analytic.ts";
+import { distinctSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
+import { exactSplineBezierPatch, sameExactBezierPoint, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
+import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
 import { polylineSegments } from "./polyline.ts";
 
 const curvePrecision = Math.sqrt(Number.EPSILON);
@@ -14,11 +18,12 @@ function pathFrom(shape: Shape): Path {
     case "polyline": return { edges: polylineSegments(shape), closed: shape.closed };
     case "arc": return { edges: [{ kind: "round", arc: shape }], closed: false };
     case "circle": return { edges: [{ kind: "round", arc: { ...shape, kind: "arc", startAngle: 0, sweepAngle: 360 } }], closed: true };
-    default: throw new Error("Break requires a line, arc, circle or polyline.");
+    default: throw new Error("Break requires a line, arc, circle, polyline or spline.");
   }
 }
 
 export function projectBreakPoint(shape: Shape, point: Point): Point {
+  if (shape.kind === "spline") return nearestSplineStation(shape, point).point;
   return nearestStation(pathFrom(shape), point, "Break").point;
 }
 
@@ -38,9 +43,78 @@ function slice(path: Path, shape: Shape, from: Station, to: Station): Shape {
   return arc;
 }
 
+type SplineBreakResult = Readonly<{
+  pieces: readonly Spline[];
+  projectedPoints: readonly Point[];
+  stations: readonly SplineStation[];
+  intervals: readonly (readonly SplineIntervalMapping[])[];
+  changed: boolean;
+  removedFitData?: true;
+  removedExchangeTolerances?: true;
+}>;
+
+export function breakSplineGeometry(spline: Spline, first: Point, second?: Point): SplineBreakResult {
+  const closed = spline.form !== "open";
+  if (closed && !second) throw new Error("Break at Point requires an open line, arc, polyline or spline.");
+  const a = nearestSplineStation(spline, first);
+  const b = second ? nearestSplineStation(spline, second) : a;
+  const stations = second ? [a, b] : [a];
+  const projectedPoints = stations.map(item => item.point);
+  const [start, end] = splineDomain(spline);
+  const metadata = independentFitExchange(spline);
+  const trim = (u: number, v: number) => ({ ...splineSubcurve(spline, u, v), ...metadata });
+  const unchanged = (): SplineBreakResult => ({
+    pieces: [spline], projectedPoints, stations, intervals: [[{ source: [start, end], output: [start, end] }]], changed: false,
+  });
+  const committed = (pieces: readonly Spline[], intervals: SplineBreakResult["intervals"]): SplineBreakResult => ({
+    pieces, projectedPoints, stations, intervals, changed: true, ...(hasSplineFitData(spline) ? { removedFitData: true } : {}),
+    ...(spline.exchange?.controlTolerance !== undefined || spline.exchange?.knotTolerance !== undefined ? { removedExchangeTolerances: true } : {}),
+  });
+  const scope = (u: number, v: number): readonly SplineIntervalMapping[] => [{ source: [u, v], output: [u, v] }];
+  if (a.parameter === b.parameter && !samePoint(a.point, b.point)) {
+    throw new Error("The break points are on opposite sides of one discontinuous knot. Choose two distinct parameter locations.");
+  }
+  if (a.parameter === b.parameter && distinctSplineStations(a, b)) {
+    throw new Error("The projected spline cuts cannot be distinguished at available knot precision. Choose more widely spaced cuts.");
+  }
+  if (closed) {
+    if (a.parameter === b.parameter || (a.parameter === start && b.parameter === end) || (a.parameter === end && b.parameter === start)) {
+      throw new Error("Choose two different projected points to break a closed path.");
+    }
+    if (b.parameter < a.parameter) return committed([trim(b.parameter, a.parameter)], [scope(b.parameter, a.parameter)]);
+    if (a.parameter === start) return committed([trim(b.parameter, end)], [scope(b.parameter, end)]);
+    if (b.parameter === end) return committed([trim(start, a.parameter)], [scope(start, a.parameter)]);
+    if (spline.form === "closed") {
+      const spans = splineSpans(spline);
+      const before = exactSplineBezierPatch(spline, spans.at(-1)!).at(-1)!;
+      const after = exactSplineBezierPatch(spline, spans[0])[0];
+      if (!sameExactBezierPoint(before, after)) {
+        throw new Error("The closed spline’s one-sided seam positions differ. Choose a retained interval that does not cross the seam.");
+      }
+    }
+    const wrapped = spliceSplineIntervals(trim(b.parameter, end), trim(start, a.parameter), lattice(end) - lattice(start));
+    return committed([{ ...wrapped.spline, ...metadata }], [wrapped.intervals]);
+  }
+  const from = Math.min(a.parameter, b.parameter);
+  const to = Math.max(a.parameter, b.parameter);
+  if (from === to && (from === start || from === end)) return unchanged();
+  const pieces: Spline[] = [];
+  const intervals: (readonly SplineIntervalMapping[])[] = [];
+  if (start < from) {
+    pieces.push(trim(start, from));
+    intervals.push(scope(start, from));
+  }
+  if (to < end) {
+    pieces.push(trim(to, end));
+    intervals.push(scope(to, end));
+  }
+  return committed(pieces, intervals);
+}
+
 export function breakGeometry(shape: Shape, first: Point, second?: Point) {
+  if (shape.kind === "spline") return breakSplineGeometry(shape, first, second);
   const path = pathFrom(shape);
-  if (path.closed && !second) throw new Error("Break at Point requires an open line, arc or polyline.");
+  if (path.closed && !second) throw new Error("Break at Point requires an open line, arc, polyline or spline.");
   const a = nearestStation(path, first, "Break");
   const b = second ? nearestStation(path, second, "Break") : a;
   const projectedPoints = second ? [a.point, b.point] : [a.point];

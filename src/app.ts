@@ -273,7 +273,7 @@ function radialMode(): RadialMode | undefined {
   return mode === "radius" || mode === "diameter" ? mode : undefined;
 }
 let cornerFirst: CornerOperand | undefined;
-let breakDraft: { id: string; revision: number; first?: { pick: Point; projected: Point }; replaceFirst?: boolean } | undefined;
+let breakDraft: { id: string; serial: number; first?: { pick: Point; projected: Point }; replaceFirst?: boolean } | undefined;
 let lineRevisions: number[] = [];
 type ContinuationTool = "line" | "arc";
 type ContinuationDraft = Readonly<{ tool: ContinuationTool; serial: number; frame: ReturnType<typeof continuationFrame> }>;
@@ -395,7 +395,7 @@ function instructions() {
       ? "Break · Pick the second point, or choose Use new first point."
       : "Break · Pick the object at the first break point. Polyline cuts project to the centerline.",
     breakatpoint: breakDraft ? "Break at Point · Specify the cut point. Polyline cuts project to the centerline."
-      : "Break at Point · Pick an open line, arc or polyline.",
+      : "Break at Point · Pick an open line, arc, polyline or spline.",
     join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
       ? "Join · Pick the source to keep, or choose Join selected groups."
       : "Join · Select the objects to join, then choose Join and pick the source to keep.",
@@ -1225,7 +1225,7 @@ function render() {
     dimensionSeries = undefined;
     updateCoordinatePlaceholder();
   }
-  const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
+  const staleBreak = breakDraft !== undefined && breakDraft.serial !== history.changeSerial;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
   const staleArc = arcDraftRevision !== undefined && arcDraftRevision !== history.revision;
@@ -2440,7 +2440,10 @@ function applyBreak(source: string, first: Point, second?: Point) {
   const summary = !result.changed ? "The break is at an existing endpoint." : result.pieceIds.length
     ? `Break left ${result.pieceIds.length} ${result.pieceIds.length === 1 ? "piece" : "pieces"}.`
     : "Break removed the entire object.";
-  message(`${summary} Projected ${result.projectedPoints.map(formatPoint).join(" → ")}.`);
+  const losses = [result.removedFitData ? "Spline fit data was removed." : "",
+    result.removedExchangeTolerances ? "Imported control or knot tolerance was removed." : ""].filter(Boolean);
+  message([`${summary} Projected ${result.projectedPoints.map(formatPoint).join(" → ")}.`, ...losses,
+    ...(losses.length ? ["Undo restores the original spline data."] : [])].join(" "));
 }
 
 function pickBreak(event: PointerEvent, position: Point) {
@@ -2449,14 +2452,14 @@ function pickBreak(event: PointerEvent, position: Point) {
     const target = history.document.entities.find(item => item.id === targetId);
     if (target?.kind === "insert") throw new Error("Explode the block instance before Break.");
     if (target?.kind === "ellipse") throw new Error("Edit elliptical arc parameters in Properties.");
-    if (!target || !["line", "arc", "circle", "polyline"].includes(target.kind)) {
-      throw new Error("Pick a line, arc, circle or polyline.");
+    if (!target || !["line", "arc", "circle", "polyline", "spline"].includes(target.kind)) {
+      throw new Error("Pick a line, arc, circle, polyline or spline.");
     }
-    if (tool === "breakatpoint" && (target.kind === "circle" || (target.kind === "polyline" && target.closed))) {
-      throw new Error("Break at Point requires an open line, arc or polyline.");
+    if (tool === "breakatpoint" && (target.kind === "circle" || (target.kind === "polyline" && target.closed) || (target.kind === "spline" && target.form !== "open"))) {
+      throw new Error("Break at Point requires an open line, arc, polyline or spline.");
     }
     const first = tool === "break" ? { pick: position, projected: projectBreakPoint(target, position) } : undefined;
-    breakDraft = { id: target.id, revision: history.revision, first };
+    breakDraft = { id: target.id, serial: history.changeSerial, first };
   } else if (breakDraft.replaceFirst) {
     const target = history.document.entities.find(item => item.id === breakDraft!.id);
     if (!target || target.kind === "insert") throw new Error("Choose a primitive Break target.");

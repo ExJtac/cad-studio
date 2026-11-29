@@ -877,6 +877,7 @@ export class History {
 
   breakEntity(id: string, first: Point, second: Point | undefined, createId: () => string) {
     const start = this.#current;
+    const serial = this.changeSerial;
     const source = start.document.entities.find(item => item.id === id);
     if (!source) throw new Error(`Entity "${id}" does not exist.`);
     requireEditableLayer(start.document, source.layerId);
@@ -884,13 +885,16 @@ export class History {
     if (source.kind === "ellipse") throw new Error("Break does not edit ellipses. Edit an elliptical arc’s parameters in Properties.");
     const result = breakGeometry(source, first, second);
     if (!result.changed) return { changed: false, pieceIds: [id], projectedPoints: result.projectedPoints };
-    const pieces = result.pieces.map((shape, index): Entity => ({
-      ...shape, id: index === 0 ? id : createId(), layerId: source.layerId,
-    }));
-    if (start !== this.#current) throw new Error("The drawing changed while preparing the break.");
+    const prepared = result.pieces.map(shape => primitiveEntity({ ...shape, id, layerId: source.layerId }, start.document.version));
+    const pieces = prepared.map((shape, index): Entity => index === 0 ? shape : { ...shape, id: createId() });
+    if (serial !== this.changeSerial) throw new Error("The drawing changed while preparing the break.");
     const entities = start.document.entities.flatMap(item => item === source ? pieces : [item]);
     const changed = this.#commit(validateDocument({ ...start.document, entities }));
-    return { changed, pieceIds: pieces.map(piece => piece.id), projectedPoints: result.projectedPoints };
+    return {
+      changed, pieceIds: pieces.map(piece => piece.id), projectedPoints: result.projectedPoints,
+      ...("removedFitData" in result && result.removedFitData ? { removedFitData: true as const } : {}),
+      ...("removedExchangeTolerances" in result && result.removedExchangeTolerances ? { removedExchangeTolerances: true as const } : {}),
+    };
   }
 
   joinEntities(sourceId: string, candidateIds: readonly string[], close = false) {

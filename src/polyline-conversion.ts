@@ -1,9 +1,10 @@
+import { bernsteinRow } from "./bernstein.ts";
 import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 import { arcEndpoints, samePoint } from "./geometry.ts";
 import { bulgeThroughArms } from "./polyline-draft.ts";
 import { polylineArcFromBulge, standaloneArcBulge, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
-import { exactSplineBezierPatch, splineSpans, type ExactBezierPole, type Spline } from "./spline.ts";
+import { exactSplineBezierPatch, sameExactBezierPoint, splineSpans, splitExactBezier, type ExactBezierPole, type Spline } from "./spline.ts";
 
 export type PolylineConversionSource = Extract<Shape, { kind: "spline" | "line" | "arc" }>;
 export type PolylineConversionOptions = Readonly<{ mode?: "line" | "arc"; precision?: number; tolerance?: number }>;
@@ -52,33 +53,11 @@ function conversionTolerance(spline: Spline, precision: number, tolerance?: numb
   return budget;
 }
 
-const binomial = Array.from({ length: 26 }, (_, degree) => {
-  const coefficients = [1n];
-  for (let i = 1; i <= degree; i++) coefficients.push(coefficients[i - 1] * BigInt(degree + 1 - i) / BigInt(i));
-  return coefficients;
-});
-
 function pointOf({ x, y, w }: ExactBezierPole): Point {
   return { x: roundLatticeRatio(x, w), y: roundLatticeRatio(y, w) };
 }
 
-function samePole(a: ExactBezierPole, b: ExactBezierPole): boolean {
-  return a.x * b.w === b.x * a.w && a.y * b.w === b.y * a.w;
-}
 
-function midpointSubdivision(patch: readonly ExactBezierPole[]): readonly [readonly ExactBezierPole[], readonly ExactBezierPole[]] {
-  const left: ExactBezierPole[] = [];
-  const right: ExactBezierPole[] = [];
-  let row = patch;
-  const degree = patch.length - 1;
-  for (let i = degree; i >= 0; i--) {
-    const scaled = ({ x, y, w }: ExactBezierPole) => ({ x: x << BigInt(i), y: y << BigInt(i), w: w << BigInt(i) });
-    left.push(scaled(row[0]));
-    right.push(scaled(row.at(-1)!));
-    row = row.slice(1).map(({ x, y, w }, j) => ({ x: x + row[j].x, y: y + row[j].y, w: w + row[j].w }));
-  }
-  return [left, right.reverse()];
-}
 
 function outputBezier(start: Point, end: Point, bulge: number): readonly ExactBezierPole[] {
   const a = { x: lattice(start.x), y: lattice(start.y), w: 1n };
@@ -98,6 +77,8 @@ function outputBezier(start: Point, end: Point, bulge: number): readonly ExactBe
 function certificatesMatch(source: readonly ExactBezierPole[], output: readonly ExactBezierPole[], budget: bigint): boolean {
   const p = source.length - 1;
   const q = output.length - 1;
+  const sourceRow = bernsteinRow(p);
+  const outputRow = bernsteinRow(q);
   for (let k = 0; k <= p + q; k++) {
     let x = 0n;
     let y = 0n;
@@ -105,7 +86,7 @@ function certificatesMatch(source: readonly ExactBezierPole[], output: readonly 
     for (let i = Math.max(0, k - q); i <= Math.min(p, k); i++) {
       const s = source[i];
       const o = output[k - i];
-      const coefficient = binomial[p][i] * binomial[q][k - i];
+      const coefficient = sourceRow[i] * outputRow[k - i];
       x += coefficient * (s.x * o.w - o.x * s.w);
       y += coefficient * (s.y * o.w - o.y * s.w);
       w += coefficient * s.w * o.w;
@@ -178,7 +159,7 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
   for (const span of splineSpans(spline)) {
     const patch = exactSplineBezierPatch(spline, span);
     first ??= patch[0];
-    if (last && !samePole(last, patch[0])) {
+    if (last && !sameExactBezierPoint(last, patch[0])) {
       finishPath();
       gapCount++;
     }
@@ -193,12 +174,12 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
       if (!endpointInside(source[0], start, budget) || !endpointInside(source.at(-1)!, end, budget)) {
         throw new GeometryDomainError(precisionFailure);
       }
-      if (source.every(pole => samePole(pole, source[0]))) {
+      if (source.every(pole => sameExactBezierPoint(pole, source[0]))) {
         intervals.push({ ...domain, kind: "constant", pathIndex: paths.length, vertexIndex: path.length });
         assignedVertex ??= "constant";
         continue;
       }
-      const subdivide = ([left, right]: ReturnType<typeof midpointSubdivision>) => {
+      const subdivide = ([left, right]: ReturnType<typeof splitExactBezier>) => {
         if (depth >= 256) throw new GeometryDomainError(budgetFailure);
         pending.push({ patch: right, depth: depth + 1, part: part * 2n + 1n }, { patch: left, depth: depth + 1, part: part * 2n });
       };
@@ -223,7 +204,7 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
             accept(0);
             continue;
           }
-          const children = midpointSubdivision(source);
+          const children = splitExactBezier(source);
           const middle = children[0].at(-1)!;
           const arm = (point: Point) => ({ x: lattice(point.x) * middle.w - middle.x, y: lattice(point.y) * middle.w - middle.y });
           let bulge = 0;
@@ -248,7 +229,7 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
           continue;
         }
       }
-      subdivide(midpointSubdivision(source));
+      subdivide(splitExactBezier(source));
     }
   }
   const lastPathTouchesSeam = path.length > 0 || assignedVertex !== undefined;
@@ -258,7 +239,7 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
     throw new GeometryDomainError(budgetFailure);
   }
   const cyclic = spline.form !== "open";
-  if (cyclic && !samePole(first!, last!)) throw new GeometryDomainError("The declared closed spline has a gap at its evaluated seam.");
+  if (cyclic && !sameExactBezierPoint(first!, last!)) throw new GeometryDomainError("The declared closed spline has a gap at its evaluated seam.");
   if (cyclic && paths.length > 1 && lastPathTouchesSeam && firstPathTouchesSeam) {
     // The active knot-domain seam is not a geometric gap. Wrap the first
     // component through it, keeping each actual disconnected interval separate.

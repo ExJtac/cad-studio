@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { History } from "./cad.ts";
+import { nearestSplineStation } from "./spline-projection.ts";
 import { readDxf, writeDxf } from "./dxf.ts";
 import { planSplineEdit, replaceSplineFrame, splineEditNotice } from "./spline-edit.ts";
 import { checkSplineFit, createFitSpline } from "./spline-fit.ts";
@@ -287,4 +288,44 @@ test("degree-25 compact periodic closure and prefix survive exact boundary inser
       assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < 1e-12);
     }
   }
+});
+
+test("nearest rational station keeps a repeated stationary root and refuses a true tied endpoint", () => {
+  const cubic = (values: readonly number[]) => createControlSpline(values.map(x => ({ x, y: 0 })), 3);
+  const pick = { x: 0, y: 1 };
+  const result = nearestSplineStation(cubic([-1, 2, -4, 8]), pick);
+  assert.equal(result.parameter, 1 / 3);
+  assert.equal(result.side, "interior");
+  assert.ok(Math.abs(result.point.x) < 1e-45);
+  assert.throws(() => nearestSplineStation(cubic([-3, 4, -4, 0]), pick), /equally near/);
+});
+
+test("Break rejects a caller-side History ABA during spline piece ID allocation", () => {
+  const curve = createControlSpline([{ x: 0, y: 0 }, { x: 4, y: 0 }], 1);
+  const history = new History();
+  history.execute({ type: "add", entity: { ...curve, id: "curve", layerId: "0" } });
+  const original = history.document;
+  assert.throws(() => history.breakEntity("curve", { x: 2, y: 1 }, undefined, () => {
+    history.execute({ type: "add", entity: { kind: "line", id: "external", layerId: "0", start: { x: 0, y: 2 }, end: { x: 1, y: 2 } } });
+    history.undo();
+    return "split";
+  }), /drawing changed/);
+  assert.strictEqual(history.document, original);
+  assert.equal(history.redo(), true);
+  assert.deepEqual(history.document.entities.map(entity => entity.id), ["curve", "external"]);
+});
+
+test("Break refuses a finite gap erased by native parameter rounding", () => {
+  const curve = createControlSpline([{ x: 0, y: 0 }, { x: 1e16, y: 0 }], 1);
+  const history = new History();
+  history.execute({ type: "add", entity: { ...curve, id: "curve", layerId: "0" } });
+  const old = history.document;
+  const x = 7000000000000009;
+  assert.throws(() => history.breakEntity("curve", { x, y: 1 }, { x: x + 1, y: 2 },
+    () => assert.fail("an unrepresentable gap must not allocate")), /knot precision/);
+  assert.strictEqual(history.document, old);
+  const result = history.breakEntity("curve", { x, y: 1 }, { x: x + 3, y: 2 }, () => "second");
+  assert.equal(result.changed, true);
+  assert.equal(result.pieceIds.length, 2);
+  assert.ok(result.projectedPoints[0].x < result.projectedPoints[1].x);
 });

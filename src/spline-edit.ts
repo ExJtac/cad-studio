@@ -329,7 +329,7 @@ function conversionSites(spline: Spline): readonly Point[] {
   return points;
 }
 
-function independentFitExchange(spline: Spline): Pick<Spline, "exchange"> {
+export function independentFitExchange(spline: Spline): Pick<Spline, "exchange"> {
   return spline.exchange?.normalZ === undefined ? {} : { exchange: { fitPoints: [], normalZ: spline.exchange.normalZ } };
 }
 
