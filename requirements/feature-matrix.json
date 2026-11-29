@@ -209,17 +209,19 @@
         "verification/status.json",
         "progress/m2-checkpoint.json",
         "progress/m34-checkpoint.json",
-        "progress/m34-review.json"
+        "progress/m34-review.json",
+        "progress/m35-checkpoint.json",
+        "progress/m35-review.json"
       ],
-      "implementedScope": "Legacy center/radius/angles plus three-point, center/start/end-ray CCW or CW, signed included-angle and signed chord-length construction. Ordinary nativeCCW arc preserves requested geometric locus; minor/major branches, precision recovery, Properties/transform/native and DXF/SVG/PDF verified. Endpoint-based radius/angle/direction, tangent continuation, prompt permutations and3D/UCS remain unfinished; Linux/WebKit unavailable.",
-      "implementationStatus": "M34_verified_M35_endpoint_modes_approved",
+      "implementedScope": "Legacy center/radius/angles,3P, center/start/end-ray CCW/CW, signed included angle/chord and endpoint signed-radius/included-angle/directed-tangent constructions. Ordinary nativeCCW geometry preserves requested locus; original fit/precision/recovery, Properties/reflection/native and DXF/SVG/PDF verified. Tangent continuation/logical last-point history, prompt permutations and3D/UCS remain unfinished; Linux/WebKit unavailable.",
+      "implementationStatus": "three_point_center_and_endpoint_construction_modes_verified",
       "plan": "progress/m35-plan.json",
       "reviewedSubcases": {
         "threePoints": "Throughpoint selects the requested geometric branch, clockwise or counterclockwise.",
         "endDirection": "Center-based final point defines a ray; output endpoint need not equal it.",
         "signedAngle": "Negative included angle is clockwise.",
         "signedChord": "Negative chord selects a major counterclockwise arc; signed diameter gives semicircle.",
-        "remaining": "Endpoint-radius/angle/tangent-direction modes and tangent continuation remain unfinished."
+        "remaining": "Tangent continuation/logical last-point history, prompt permutations and3D/UCS remain unfinished."
       }
     },
     {
@@ -3367,5 +3369,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T02:28:39.462763+00:00"
+  "reviewedAt": "2026-11-29T02:42:31.145743+00:00"
 }

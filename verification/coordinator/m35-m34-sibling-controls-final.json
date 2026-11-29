@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Fraction center/radius/branch facts and nominal Python-libm endpoint/midpoint expectations; actual native consumers separately measured.",
+  "passed": {
+    "constructions": 2960,
+    "threePoint": 1680,
+    "center": 560,
+    "angle": 400,
+    "chord": 320,
+    "exactFitRefusals": 0
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "ff18bac968de59c383fc06d95d4f9b83a5787b9f94c0f881e6899078b696db50"
+    },
+    {
+      "path": "src/circle.ts",
+      "sha256": "6439acf79ee58ce7a6ba18f30a322f51fbda1b8ceb5d428f1fdd5a8850c1c338"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "05bd63b8ad5cdd9a9c3aa81b2e94ffcf1f47b10f5ce5ff8909169a42571e4dbc"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m34-arc-oracles.json",
+      "sha256": "b407940435bed6af7ec119747c1a3730a1458112b820b933114234c0cd776b03"
+    }
+  ],
+  "sourceFilesAfter": [
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "ff18bac968de59c383fc06d95d4f9b83a5787b9f94c0f881e6899078b696db50"
+    },
+    {
+      "path": "src/circle.ts",
+      "sha256": "6439acf79ee58ce7a6ba18f30a322f51fbda1b8ceb5d428f1fdd5a8850c1c338"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "05bd63b8ad5cdd9a9c3aa81b2e94ffcf1f47b10f5ce5ff8909169a42571e4dbc"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m34-arc-oracles.json",
+      "sha256": "b407940435bed6af7ec119747c1a3730a1458112b820b933114234c0cd776b03"
+    }
+  ]
+}

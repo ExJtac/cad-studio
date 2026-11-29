@@ -25,7 +25,8 @@ def actual_point(arc,t):
 
 def main():
  suffix=sys.argv[1] if len(sys.argv)>1 else 'initial'
- p=Path(f'verification/coordinator/m34-arc-actuals-{suffix}.log');samples=json.loads(p.read_text());failures=[];counts={'constructions':0,'endpointAndMidpointChecks':0,'threePointIncidences':0,'rayChecks':0,'chordChecks':0};maximum={'point':Decimal(0),'incidence':Decimal(0),'ray':Decimal(0),'chord':Decimal(0)}
+ prefix=sys.argv[2] if len(sys.argv)>2 else 'm34-arc'
+ p=Path(f'verification/coordinator/{prefix}-actuals-{suffix}.log');samples=json.loads(p.read_text());failures=[];counts={'constructions':0,'endpointAndMidpointChecks':0,'threePointIncidences':0,'rayChecks':0,'chordChecks':0};maximum={'point':Decimal(0),'incidence':Decimal(0),'ray':Decimal(0),'chord':Decimal(0)}
  with localcontext() as ctx:
   ctx.prec=120
   for sample in samples:
@@ -46,6 +47,6 @@ def main():
     counts['constructions']+=1
    except Exception as error:failures.append({'id':sample['id'],'error':str(error)})
  report={'schemaVersion':1,'method':__doc__,'passed':counts,'failed':len(failures),'failures':failures,'maxNormalizedErrors':{k:str(v) for k,v in maximum.items()},'input':str(p),'inputSha256':hashlib.sha256(p.read_bytes()).hexdigest()}
- Path(f'verification/coordinator/m34-arc-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({**report,'failures':failures[:20]},indent=2));sys.exit(bool(failures))
+ Path(f'verification/coordinator/{prefix}-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({**report,'failures':failures[:20]},indent=2));sys.exit(bool(failures))
 
 if __name__ == "__main__": main()

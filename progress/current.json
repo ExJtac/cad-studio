@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T02:28:39.462763+00:00",
+  "updatedAt": "2026-11-29T02:42:31.145743+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M35 endpoint-based arc implementation",
+  "currentMilestone": "M35 verified; tangent continuation contract under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -193,7 +193,11 @@
     "M34 three-point and center/end-ray, signed included-angle and signed chord arc construction, with explicit logical/canonical endpoints and ordinary nativev16 ARC output",
     "Shared exact circumcircle and correctly rounded radius owners reused; review retained faithful near-semicircle rounding after exact chord-fit classification",
     "465 combined tests107+358 and2960 independent root arc constructions pass; Decimal120checks8880endpoint/midpoint,5040circle-incidence,560ray and320chord facts, plus15precision controls,4shallow witnesses and598circle sibling controls",
-    "Final Chrome/Firefox actual points/fields/relative/strict inputs/recovery, public edit/reflection/native and macOSpackage IPC pass; independentDXF and254dpi SVG/PDF pass;402 packagedfiles match; M34Linux/WebKit unverified"
+    "Final Chrome/Firefox actual points/fields/relative/strict inputs/recovery, public edit/reflection/native and macOSpackage IPC pass; independentDXF and254dpi SVG/PDF pass;402 packagedfiles match; M34Linux/WebKit unverified",
+    "M35 endpoint arcs by signed radius withCCW/CW, signed included angle and directed initial tangent, with original exact fit predicates and ordinary nativev16 geometry",
+    "Shared signed-quadrant trigonometry preserves tiny negative directions; document-only ID reservation owner prevents failed/no-op additions and specialized callbacks from consuming IDs, without rolling back draft-owned IDs",
+    "474 combined tests108+366 and1104 independent root endpoint arcs pass;34 exactrefusals and2 nativeprecisionprobes,6624Decimal checks,2960M34sibling arcs/14800Decimal checks and598circle siblingcontrols pass",
+    "Final Chrome/Firefox input/draft/ID/layer recovery, bounded huge-line create/Fit, macOS realIPC, independentDXF and254dpi SVG/PDF pass;402packagedfiles match; M35Linux/WebKit unverified"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -226,7 +230,7 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Implement and independently verify M35 endpoint arcs and shared angle-owner fix",
+    "Review tangent continuation and last construction ownership",
     "Continue versioned feature and component inventory"
   ],
   "resumeInstructions": [
@@ -239,7 +243,7 @@
   "lastCheckpoint": "c811471",
   "activeSlice": {
     "id": "M35",
-    "sourceStatus": "approved_for_implementation",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Endpoint-based arcs by signed radius, signed included angle and directed initial tangent, with shared signed-angle component correction."
     ],
@@ -266,7 +270,6 @@
       "General underflow-scale polar displacement representation"
     ],
     "pendingReview": [
-      "Implementation and independent gates",
       "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS; shared Linux VM untouched; volatile disk; preserve verified packages and reserve.",
@@ -378,6 +381,11 @@
       "milestone": "M34",
       "scope": "Linux/WebKit and Linux package arc construction",
       "record": "progress/m34-checkpoint.json"
+    },
+    {
+      "milestone": "M35",
+      "scope": "Linux/WebKit and Linux package endpoint arc construction",
+      "record": "progress/m35-checkpoint.json"
     }
   ]
 }

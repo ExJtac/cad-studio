@@ -1293,5 +1293,38 @@
       "Endpoint radius/angle/direction modes, tangent continuation, UCS and AutoCAD Ctrl-modifier/runtime interaction equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m35": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "endpoint arc geometry and shared input",
+        "evidence": "verification/m35-regression.log, verification/m35-focused-final.log, verification/programmer/m35-macos-combined-tests.log",
+        "details": "474 combined tests (108 producer and 366 independent): signed radius/direction, \u00b190/270 included angles, tangent and reversed endpoints, exact binary64 diameter bounds, tiny signed public polar, translated/rotated controls, native edit/mirror/undo."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m35-ezdxf.log, verification/m35-endpoint-svg.log, verification/m35-endpoint-pdf.log",
+        "details": "Independent ezdxf verifies signed-radius major and directed-tangent canonical facts; SVG/Poppler PDF 254dpi show major arc and empty excluded minor region."
+      },
+      {
+        "area": "browser, ID ownership and packaged macOS",
+        "evidence": "verification/m35-chrome-callback.log, verification/m35-firefox-callback.log, verification/m35-large-line-probe.log, verification/m35-desktop.log",
+        "details": "Chrome/Firefox actual endpoint radius preview, relative commands, tangent guide/retry/draft ownership, locked arc/batch LINE and locked Explode failures plus no-op corner preserve IDs. Bounded huge-line create/DOM/Fit/responsiveness passed. Packaged Mac v16 actual IPC save/reopen with OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "shared entity ID reservation",
+        "evidence": "verification/m35-chrome-callback.log, verification/m35-firefox-callback.log",
+        "details": "Failed locked append/batch and callback-owned Explode, and no-op corner operations preserve subsequent IDs."
+      }
+    ],
+    "unverified": [
+      "Linux M35 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "Tangent continuation, UCS, general underflow-scale polar conversion and AutoCAD runtime interaction equivalence remain deferred or unverified",
+      "The earlier uninstrumented mixed-run browser hang remains inconclusive; bounded isolated huge-line creation and Fit passed",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

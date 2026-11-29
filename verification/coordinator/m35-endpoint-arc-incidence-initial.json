@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Decimal120 reconstruction of stored canonical native arcs: authored endpoints/midpoint, original endpoint-circle incidence, requested radii, signed included angles and directed starting tangent.",
+  "passed": {
+    "constructions": 1104,
+    "endpointAndMidpointChecks": 3312,
+    "sourceEndpointIncidences": 2208,
+    "requestedRadii": 464,
+    "signedAngles": 300,
+    "tangents": 340
+  },
+  "failed": 0,
+  "failures": [],
+  "maxNormalizedErrors": {
+    "point": "8.92580370110557778426405885302001068413320292011333586503020407193332643203004627848326972806383579374543489153030977981E-10",
+    "incidence": "3.74723080965699581191357837729419534553778192674368228672746910331949264698008135763129126767071073014791950722062737506E-10",
+    "tangent": "8.68091715059926161648166625143112567234703445076464413970223654693417587118822487782365681729466285709616625973277037320E-16"
+  },
+  "input": "verification/coordinator/m35-endpoint-arc-actuals-initial.log",
+  "inputSha256": "662f97ad15260df300aba87d56a7171dbc8ced32e4b0e2a78ea4861beeb2e521"
+}

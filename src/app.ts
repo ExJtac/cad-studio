@@ -80,13 +80,22 @@ const rectangleKnownSide = html<HTMLSelectElement>("rectangle-known-side");
 const rectangleRadius = html<HTMLInputElement>("rectangle-radius");
 const rectangleChamferX = html<HTMLInputElement>("rectangle-chamfer-x");
 const rectangleChamferY = html<HTMLInputElement>("rectangle-chamfer-y");
-type ArcMode = "center" | "3p" | "angle" | "chord";
+type ArcMode = "center" | "3p" | "angle" | "chord" | "radius" | "end-angle" | "tangent";
 const arcModeInput = html<HTMLSelectElement>("arc-mode");
 const arcClockwise = html<HTMLInputElement>("arc-clockwise");
 const arcValue = html<HTMLInputElement>("arc-value");
 const arcCreate = html<HTMLButtonElement>("arc-create");
 const arcMode = () => arcModeInput.value as ArcMode;
-const numericArcMode = () => arcMode() === "angle" || arcMode() === "chord";
+const numericArcMode = () => arcMode() !== "center" && arcMode() !== "3p";
+const endpointArcMode = () => arcMode() === "radius" || arcMode() === "end-angle" || arcMode() === "tangent";
+function arcValuePrompt() {
+  switch (arcMode()) {
+    case "radius": return "signed radius";
+    case "chord": return "signed chord length";
+    case "tangent": return "tangent heading";
+    default: return "signed included angle";
+  }
+}
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const seriesEndpoint = html<HTMLSelectElement>("dimension-series-endpoint");
 const seriesProperties = html<HTMLSelectElement>("dimension-series-properties");
@@ -371,9 +380,9 @@ function circleInstructions(count: number): string {
 function arcInstructions(count: number) {
   const mode = arcMode();
   if (mode === "3p") return ["Arc · Specify start point.", "Arc · Specify a point on the arc.", "Arc · Specify end point."][count];
-  if (!count) return "Arc · Specify center.";
-  if (count === 1) return "Arc · Specify start point.";
-  if (numericArcMode()) return `Arc · Enter a signed ${mode === "angle" ? "included angle" : "chord length"}, then choose Create arc.`;
+  if (!count) return endpointArcMode() ? "Arc · Specify start point." : "Arc · Specify center.";
+  if (count === 1) return endpointArcMode() ? "Arc · Specify end point." : "Arc · Specify start point.";
+  if (numericArcMode()) return `Arc · Enter ${arcValuePrompt()}, then choose Create arc.`;
   return `Arc · Specify end direction. The arc sweeps ${arcClockwise.checked ? "clockwise" : "counterclockwise"}.`;
 }
 
@@ -431,7 +440,7 @@ function updateCoordinatePlaceholder() {
   const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
   if (tool === "circle" && circleSizeMode()) toolInput.circle = `${circleMode()} or point`;
   if (tool === "arc" && numericArcMode() && points.length === 2) {
-    toolInput.arc = arcMode() === "angle" ? "signed included angle" : "signed chord length";
+    toolInput.arc = arcValuePrompt();
   }
   if (tangentMode()) {
     coordinateInput.placeholder = tangentPicks.length < tangentOperandCount() ? "pick a line or circle"
@@ -446,12 +455,31 @@ function addShapeCommand(shape: Shape): CadCommand {
   return { type: "add", entity: { ...shape, id: id("entity"), layerId: history.document.activeLayerId } };
 }
 
-function appendShape(shape: Shape) {
-  execute(addShapeCommand(shape));
+type CommandInput = CadCommand | readonly CadCommand[];
+type DocumentCommands = CommandInput | (() => CommandInput);
+
+function reserveDocumentIds<T>(operation: () => T): T {
+  const idCheckpoint = nextId;
+  const serial = history.changeSerial;
+  try {
+    return operation();
+  } finally {
+    // Only a committed drawing change owns its reservations. Draft-local
+    // allocations use their own lifecycle and do not enter this boundary.
+    if (history.changeSerial === serial) nextId = idCheckpoint;
+  }
 }
 
-function execute(command: CadCommand | readonly CadCommand[]): boolean {
-  const changed = history.execute(command);
+function commitCommands(commands: DocumentCommands): boolean {
+  return reserveDocumentIds(() => history.execute(typeof commands === "function" ? commands() : commands));
+}
+
+function appendShape(shape: Shape) {
+  execute(() => addShapeCommand(shape));
+}
+
+function execute(command: DocumentCommands): boolean {
+  const changed = commitCommands(command);
   if (changed) {
     const resetCorner = cornerFirst !== undefined;
     cornerFirst = undefined;
@@ -652,8 +680,11 @@ function renderPreview() {
     }
     if (first && points[1]) {
       try {
-        if (numericArcMode()) draft = arcAtValue(numericDraftField(arcValue)).arc;
-        else if (cursor) draft = arcAtPoint(cursor).arc;
+        if (numericArcMode()) {
+          const construction = arcAtValue(numericDraftField(arcValue));
+          draft = construction.arc;
+          if (arcMode() === "tangent") previewTangentHeading(preview, construction);
+        } else if (cursor) draft = arcAtPoint(cursor).arc;
       } catch (error) {
         if (!(error instanceof GeometryDomainError)) throw error;
         // A partially entered value or provisional point need not define an arc.
@@ -1171,11 +1202,13 @@ function undoLineSegment() {
 
 function createLines(vertices: readonly Point[], closed: boolean) {
   if (vertices.length < (closed ? 3 : 2)) throw new Error(closed ? "Close needs at least two line segments." : "Line needs at least two points.");
-  const commands = vertices.slice(1).map((end, index) => addShapeCommand({ kind: "line", start: vertices[index], end }));
-  if (closed && !samePoint(vertices[0], vertices.at(-1)!)) {
-    commands.push(addShapeCommand({ kind: "line", start: vertices.at(-1)!, end: vertices[0] }));
-  }
-  execute(commands);
+  execute(() => {
+    const commands = vertices.slice(1).map((end, index) => addShapeCommand({ kind: "line", start: vertices[index], end }));
+    if (closed && !samePoint(vertices[0], vertices.at(-1)!)) {
+      commands.push(addShapeCommand({ kind: "line", start: vertices.at(-1)!, end: vertices[0] }));
+    }
+    return commands;
+  });
 }
 
 function finishPolyline(closed: boolean) {
@@ -1354,7 +1387,7 @@ function pointInput(position: Point) {
   if (tool === "line") {
     const last = points.at(-1);
     if (last) {
-      history.execute(addShapeCommand({ kind: "line", start: last, end: position }));
+      commitCommands(() => addShapeCommand({ kind: "line", start: last, end: position }));
       lineRevisions.push(history.revision);
     }
     points.push(position);
@@ -1504,7 +1537,7 @@ function pointInput(position: Point) {
       return;
     }
     if (first && samePoint(first, position)) {
-      throw new Error(arcMode() === "3p" ? "Choose distinct points on the arc." : "Arc start must differ from its center.");
+      throw new Error(arcMode() === "3p" || endpointArcMode() ? "Choose distinct points on the arc." : "Arc start must differ from its center.");
     }
     arcDraftRevision = history.revision;
     points.push(position);
@@ -1542,8 +1575,11 @@ function editSelection(edit: SelectionEdit) {
   if (!selected.size) throw new Error(`Select geometry to ${edit.type}.`);
   const ids = [...selected];
   if (edit.type === "copy") {
-    const copies = ids.map(source => ({ id: source, newId: id("entity") }));
-    execute({ ...edit, copies });
+    let copies: { id: string; newId: string }[] = [];
+    execute(() => {
+      copies = ids.map(source => ({ id: source, newId: id("entity") }));
+      return { ...edit, copies };
+    });
     selected = new Set(copies.map(copy => copy.newId));
     updateSelection();
   } else if (!execute({ ...edit, ids })) {
@@ -1557,14 +1593,18 @@ function editSelection(edit: SelectionEdit) {
 }
 
 function defineBlock(name: string, basePoint: Point, keep: boolean) {
-  const blockId = id("block");
-  const instanceId = keep ? undefined : id("entity");
-  execute({ type: "define-block", blockId, name, basePoint, sourceIds: [...selected], instanceId });
+  let blockId: string | undefined;
+  let instanceId: string | undefined;
+  execute(() => {
+    blockId = id("block");
+    instanceId = keep ? undefined : id("entity");
+    return { type: "define-block", blockId, name, basePoint, sourceIds: [...selected], instanceId };
+  });
   if (instanceId) {
     selected = new Set([instanceId]);
     updateSelection();
   }
-  blockDefinitions.value = blockId;
+  if (blockId) blockDefinitions.value = blockId;
   message(keep ? `Defined block ${name}.` : `Defined block ${name} and inserted its first instance.`);
 }
 
@@ -1586,10 +1626,14 @@ function redefineBlock(block: ReturnType<typeof chosenBlock>, basePoint: Point) 
 }
 
 function insertBlock(block: ReturnType<typeof chosenBlock>, position: Point, rotation: number, scale: number) {
-  const entity: Entity = { kind: "insert", id: id("entity"), layerId: history.document.activeLayerId,
-    blockId: block.id, position, rotation: normalizeAngle(rotation), scale, handedness: 1 };
-  execute({ type: "add", entity });
-  selected = new Set([entity.id]);
+  let instanceId = "";
+  execute(() => {
+    instanceId = id("entity");
+    const entity: Entity = { kind: "insert", id: instanceId, layerId: history.document.activeLayerId,
+      blockId: block.id, position, rotation: normalizeAngle(rotation), scale, handedness: 1 };
+    return { type: "add", entity };
+  });
+  selected = new Set([instanceId]);
   updateSelection();
   message(`Inserted block ${block.name}.`);
 }
@@ -1603,8 +1647,11 @@ mirrorText.addEventListener("change", () => run(() => setMirrorText(mirrorText.c
 
 function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
   if (!selected.size) throw new Error("Select geometry to mirror.");
-  const copies = [...selected].map(source => erase ? { id: source } : { id: source, newId: id("entity") });
-  const changed = execute({ type: "mirror", copies, axisStart, axisEnd, erase });
+  let copies: { id: string; newId?: string }[] = [];
+  const changed = execute(() => {
+    copies = [...selected].map(source => erase ? { id: source } : { id: source, newId: id("entity") });
+    return { type: "mirror", copies, axisStart, axisEnd, erase };
+  });
   if (!erase && changed) {
     selected = new Set(copies.map(copy => copy.newId!));
     updateSelection();
@@ -1620,7 +1667,7 @@ function deleteSelection() {
 }
 
 function applyBreak(source: string, first: Point, second?: Point) {
-  const result = history.breakEntity(source, first, second, () => id("entity"));
+  const result = reserveDocumentIds(() => history.breakEntity(source, first, second, () => id("entity")));
   if (result.changed) {
     selected.delete(source);
     for (const id of result.pieceIds) selected.add(id);
@@ -1699,7 +1746,7 @@ function joinMultipleSelection() {
 function explodeSelection() {
   if (!selected.size) throw new Error("Select one or more polylines to explode.");
   const sourceKinds = new Map(history.document.entities.map(item => [item.id, item.kind]));
-  const result = history.explodeEntities([...selected], () => id("entity"));
+  const result = reserveDocumentIds(() => history.explodeEntities([...selected], () => id("entity")));
   if (result.changed) {
     cornerFirst = undefined;
     selected = new Set([...result.pieceIds, ...result.skipped.map(item => item.id)]);
@@ -1736,7 +1783,7 @@ function editText(content: string) {
 }
 
 function trimTarget(targetId: string, boundaryIds: readonly string[], pick: Point) {
-  execute({ type: "trim", targetId, boundaryIds, pick, splitId: id("entity") });
+  execute(() => ({ type: "trim", targetId, boundaryIds, pick, splitId: id("entity") }));
   message("Target trimmed.");
 }
 
@@ -1761,15 +1808,16 @@ function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, 
 }
 
 function offsetTarget(targetId: string, distance: number, side: Point) {
-  execute({ type: "offset", targetId, newId: id("entity"), distance, side });
+  execute(() => ({ type: "offset", targetId, newId: id("entity"), distance, side }));
   message("Offset created.");
 }
 
 function applyCorner(operation: CornerOperation, first: CornerOperand, second: CornerOperand, trim: boolean) {
-  const facts = { firstId: first.id, secondId: second.id, firstPick: first.pick, secondPick: second.pick, trim, joinId: id("entity") };
-  const changed = history.execute(operation.kind === "fillet"
-    ? { ...facts, type: "fillet", radius: operation.radius }
-    : { ...facts, type: "chamfer", firstDistance: operation.firstDistance, secondDistance: operation.secondDistance });
+  const changed = commitCommands(() => {
+    const facts = { firstId: first.id, secondId: second.id, firstPick: first.pick, secondPick: second.pick, trim, joinId: id("entity") };
+    return operation.kind === "fillet" ? { ...facts, type: "fillet", radius: operation.radius }
+      : { ...facts, type: "chamfer", firstDistance: operation.firstDistance, secondDistance: operation.secondDistance };
+  });
   cornerFirst = undefined;
   if (changed) render();
   else renderViewport();
@@ -1777,7 +1825,7 @@ function applyCorner(operation: CornerOperation, first: CornerOperand, second: C
 }
 
 function applyPolylineCorner(sourceId: string, operation: CornerOperation, selection: PolylineCornerSelection, trim: boolean) {
-  const result = history.applyPolylineCorners(sourceId, operation, selection, trim, () => id("entity"));
+  const result = reserveDocumentIds(() => history.applyPolylineCorners(sourceId, operation, selection, trim, () => id("entity")));
   cornerFirst = undefined;
   if (result.changed) render();
   else renderViewport();
@@ -1860,8 +1908,26 @@ function retainedEndpoint(source: string): CornerEnd {
 function updateArcControls() {
   html("arc-settings").hidden = tool !== "arc";
   html("arc-numeric-settings").hidden = !numericArcMode();
-  arcClockwise.parentElement!.hidden = arcMode() !== "center";
-  html("arc-value-label").textContent = arcMode() === "angle" ? "Included angle (degrees)" : "Signed chord length";
+  arcClockwise.parentElement!.hidden = arcMode() !== "center" && arcMode() !== "radius";
+  const labels = {
+    center: "Arc value", "3p": "Arc value", angle: "Included angle (degrees)", chord: "Signed chord length",
+    radius: "Signed radius", "end-angle": "Included angle (degrees)", tangent: "Tangent heading (degrees from +X)",
+  };
+  html("arc-value-label").textContent = labels[arcMode()];
+}
+
+function previewTangentHeading(preview: Element, construction: ReturnType<typeof arcConstruction>) {
+  const { initialTangent, logicalStart } = construction;
+  if (!initialTangent) return;
+  const { x, y: worldY } = initialTangent;
+  const y = -worldY;
+  const start = toScreen(logicalStart);
+  if (!Number.isFinite(start.x) || !Number.isFinite(start.y)) return;
+  const at = (along: number, across: number) => `${start.x + x * along - y * across},${start.y + y * along + x * across}`;
+  preview.append(svg("path", {
+    d: `M${at(2, 0)} L${at(26, 0)} M${at(19, -4)} L${at(26, 0)} L${at(19, 4)}`,
+    class: "preview-geometry", "data-testid": "arc-tangent-guide",
+  }));
 }
 
 function arcAtPoint(point: Point) {
@@ -1871,10 +1937,15 @@ function arcAtPoint(point: Point) {
 }
 
 function arcAtValue(value: number) {
-  const [center, start] = points;
-  if (!center || !start) throw new Error("Pick the arc center and start point first.");
-  return arcMode() === "angle" ? arcConstruction({ kind: "angle", center, start, angle: value }) :
-    arcConstruction({ kind: "chord", center, start, chord: value });
+  const [a, b] = points;
+  if (!a || !b) throw new Error(endpointArcMode() ? "Pick the arc start and end points first." : "Pick the arc center and start point first.");
+  switch (arcMode()) {
+    case "radius": return arcConstruction({ kind: "radius", start: a, end: b, radius: value, clockwise: arcClockwise.checked });
+    case "end-angle": return arcConstruction({ kind: "end-angle", start: a, end: b, angle: value });
+    case "tangent": return arcConstruction({ kind: "tangent", start: a, end: b, direction: value });
+    case "angle": return arcConstruction({ kind: "angle", center: a, start: b, angle: value });
+    default: return arcConstruction({ kind: "chord", center: a, start: b, chord: value });
+  }
 }
 
 function finishArc(construction: ReturnType<typeof arcConstruction>) {
@@ -1900,10 +1971,22 @@ function arcFromCommand(args: readonly string[], reference: Point | undefined) {
     return arcConstruction(mode === "angle" ? { kind: "angle", center, start, angle: value } :
       { kind: "chord", center, start, chord: value }).arc;
   }
+  if (mode === "radius" && (args.length === 4 || args.length === 5)) {
+    const side = args[4]?.toLowerCase();
+    if (side !== undefined && side !== "cw" && side !== "ccw") throw new Error("Use ccw or cw for arc direction.");
+    const [start, end] = resolvePoints(args.slice(1, 3), reference);
+    return arcConstruction({ kind: "radius", start, end, radius: scalar(args[3]), clockwise: side === "cw" }).arc;
+  }
+  if ((mode === "end-angle" || mode === "tangent") && args.length === 4) {
+    const [start, end] = resolvePoints(args.slice(1, 3), reference);
+    const value = scalar(args[3]);
+    return arcConstruction(mode === "end-angle" ? { kind: "end-angle", start, end, angle: value } :
+      { kind: "tangent", start, end, direction: value }).arc;
+  }
   if (args.length === 4 && isPointToken(args[0])) {
     return arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3]));
   }
-  throw new Error("Use arc C R START END, arc 3p P1 P2 P3, arc center C S D [ccw|cw], arc angle C S INCLUDED or arc chord C S LENGTH.");
+  throw new Error("Use arc C R START END, arc 3p P1 P2 P3, arc center C S D [ccw|cw], arc angle C S INCLUDED, arc chord C S LENGTH, arc radius S E SIGNED_R [ccw|cw], arc end-angle S E INCLUDED or arc tangent S E DIRECTION_DEG.");
 }
 
 function updateRectangleControls() {
@@ -2546,7 +2629,7 @@ html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
 
 arcModeInput.addEventListener("change", () => {
   resetDraft();
-  arcValue.value = arcMode() === "angle" ? "90" : "1";
+  arcValue.value = arcMode() === "chord" ? "1" : arcMode() === "radius" ? "10" : "90";
   updateArcControls();
   updateCoordinatePlaceholder();
   renderViewport();
@@ -2843,12 +2926,15 @@ html("cancel-layer").addEventListener("click", () => { layerForm.hidden = true; 
 layerForm.addEventListener("submit", event => {
   event.preventDefault();
   run(() => {
-    const layer = { id: id("layer"), name: layerName.value.trim(), color: "#e6b98f", visible: true, locked: false };
-    execute([{ type: "put-layer", layer }, { type: "activate-layer", id: layer.id }]);
+    const name = layerName.value.trim();
+    execute(() => {
+      const layer = { id: id("layer"), name, color: "#e6b98f", visible: true, locked: false };
+      return [{ type: "put-layer", layer }, { type: "activate-layer", id: layer.id }];
+    });
     layerName.value = "";
     layerForm.hidden = true;
     html("add-layer").focus();
-    message(`Layer "${layer.name}" created.`);
+    message(`Layer "${name}" created.`);
   });
 });
 

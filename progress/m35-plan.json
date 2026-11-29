@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M35",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "scope": "Endpoint-based arcs by signed radius, signed included angle and directed initial tangent, with shared signed-angle component correction.",
   "nativeVersion": 16,
   "contract": [

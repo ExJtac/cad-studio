@@ -1,0 +1,98 @@
+{
+  "milestone": "M35",
+  "reviewedAt": "2026-11-29T02:42:31.145743+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Endpoint-based arcs by signed radius, signed included angle and directed initial tangent heading, plus shared signed-angle reduction and transactional application ID reservations.",
+  "sourceReview": {
+    "owners": [
+      "src/arc-construction.ts",
+      "src/angles.ts",
+      "src/app.ts"
+    ],
+    "findings": [
+      "Original endpoint/radius dyadic facts determine exact fit and major/minor/clockwise choices. Bounded integer-root enclosures include midpoint and normal offset before final center rounding; exact end-angle/tangent rational facts feed the same native realization owner.",
+      "Logical endpoints and signed traversal remain distinct from canonical CCW native ARC. Actual endpoint/chord/sagitta validation is reused, and directed tangent mode returns an actual named initialTangent fact for its UI guide.",
+      "Shared angleComponents now reduces around the nearest cardinal using signed remainder, retaining exact cardinal/diagonal components and tiny signed directions. normalizeAngle still owns canonical storage. The M34 private abs/sign workaround was removed.",
+      "Command factories allocate IDs inside one synchronous document reservation boundary. History.changeSerial establishes whether reservations became committed; failure/no-op returns them, while post-commit rendering is outside the boundary. Specialized Break/Explode/polyline-corner callbacks use the same owner; dimension draft reservations remain with their separate lifecycle.",
+      "UI stages two authored endpoints, numeric preview/Create/Enter and strict relative commands. Preview and commit reuse one constructor; invalid/layer failures preserve picks and redo; effective edits and explicit cancellation reset drafts.",
+      "Existing native-v16 entities and all historical fixtures/generators remain unchanged. Root reused M34 numeric controls with an optional report prefix so historical result records were preserved."
+    ]
+  },
+  "validation": {
+    "combinedTests": {
+      "passed": 474,
+      "producer": 108,
+      "independent": 366,
+      "failed": 0,
+      "log": "verification/programmer/m35-macos-combined-tests.log"
+    },
+    "independentCoordinator": {
+      "constructions": 1104,
+      "radius": 464,
+      "signedEndpointAngle": 300,
+      "directedTangent": 340,
+      "exactGeometricRefusals": 34,
+      "distinctNativePrecisionProbes": 2,
+      "decimalPrecision": 120,
+      "endpointAndMidpointChecks": 3312,
+      "sourceEndpointIncidences": 2208,
+      "requestedRadiusChecks": 464,
+      "signedAngleChecks": 300,
+      "tangentChecks": 340,
+      "M34SiblingConstructions": 2960,
+      "M34SiblingDecimalChecks": 14800,
+      "circleSiblingControls": 598,
+      "circleSiblingProbes": 2,
+      "sourceStable": true,
+      "reports": [
+        "verification/coordinator/m35-endpoint-arc-controls-final.json",
+        "verification/coordinator/m35-endpoint-arc-incidence-final.json",
+        "verification/coordinator/m35-m34-sibling-controls-final.json",
+        "verification/coordinator/m35-m34-sibling-incidence-final.json",
+        "verification/coordinator/m35-circle-sibling.json"
+      ]
+    },
+    "browser": [
+      "verification/m35-chrome-callback.log",
+      "verification/m35-firefox-callback.log"
+    ],
+    "desktop": {
+      "log": "verification/m35-desktop.log",
+      "scope": "Real filesystem IPC save/reopen of v16 signed-radius major and directed-tangent arcs; OS save dialog stubbed."
+    },
+    "packageParity": "verification/programmer/m35-macos-package-parity.log",
+    "exchange": "verification/m35-ezdxf.log",
+    "scaledOutput": [
+      "verification/m35-endpoint-svg.log",
+      "verification/m35-endpoint-pdf.log"
+    ],
+    "visualReview": "Coordinator inspected Poppler major-radius arc: correct left/bottom/right curve with upper minor gap and no closing chord.",
+    "largeCoordinateProbe": {
+      "log": "verification/m35-large-line-probe.log",
+      "result": "Bounded fresh-page public huge-line creation, entity count, Fit and DOM responsiveness passed; owned processes exited. This is a targeted smoke control, not a performance benchmark."
+    }
+  },
+  "reviewFixes": [
+    {
+      "id": "shared-signed-angle-reduction",
+      "rootCause": "Trigonometric evaluation first normalized a tiny negative angle across360degrees, where rounding erased its sine. This affected public polar displacements and required a private workaround in M34 arcs.",
+      "structuralFix": "Shared quadrant reduction preserves the signed residual before converting to radians and keeps exact cardinal/diagonal cases. The private arc workaround is removed. New tangent mode distinguishes noncardinal unit-basis underflow from true collinearity.",
+      "verification": "Public radius1e20/angle+/-1e-20 controls retain signed Y about+/-0.0174533; cardinal/diagonal and full regressions plus independent M34/M30 siblings pass. Before evidence:verification/coordinator/m35-angle-owner-before.json."
+    },
+    {
+      "id": "document-id-reservation-ownership",
+      "rootCause": "Application IDs were allocated before a History operation could reject a locked layer, fail validation or return no-op. The same pattern existed in batched LINE creation and specialized Explode/corner callbacks.",
+      "structuralFix": "One synchronous document-operation boundary snapshots the allocation cursor and History.changeSerial, returning reservations iff no effective commit occurred. Command factories defer allocation until inside that boundary; callback-based document operations share it. Draft-owned dimension IDs are intentionally outside it.",
+      "verification": "Fresh Chrome/Firefox sequences verify failed locked arc and batch LINE, zero no-trim corner no-op and locked Explode then successful retry with exact subsequent IDs."
+    }
+  ],
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Tangent continuation and authoritative last logical endpoint/tangent history remain unfinished.",
+    "Start-first prompt permutations,3D/UCS and associative constraints remain unfinished.",
+    "General underflow-scale polar displacement representation remains incomplete; this change fixes the observed signed-angle seam and gives tangent-mode precision recovery.",
+    "An initial uninstrumented mixed browser run containing a huge line was stopped after a hang; its stage/cause remains inconclusive and is not attributed to a product defect. A separate bounded instrumented public huge-line creation/Fit/responsiveness control passed.",
+    "Root radius fit predicates and rounded radical centers use exact Fraction/Decimal150 facts; non-rational angle/tangent expectations are independent high-precision approximations. Separate Decimal120 checks reconstruct actual stored native geometry."
+  ],
+  "remainingCleanup": "No known directly related production cleanup remains after shared angle and document-ID ownership fixes. Separate draft lifecycle ownership is preserved; unfinished feature/platform scope is explicit."
+}

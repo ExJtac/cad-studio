@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {arcConstruction} from '../../src/arc-construction.ts';
 import {arcPointAt} from '../../src/geometry.ts';
 const suffix=process.argv.includes('--final')?'final':'initial';
+const prefix=process.argv.find(value=>value.startsWith('--report-prefix='))?.slice('--report-prefix='.length)??'m34-arc';
 const paths=['src/arc-construction.ts','src/circle.ts','src/analytic.ts','src/angles.ts','src/geometry.ts','src/cad.ts','verification/coordinator/m34-arc-oracles.json'];
 const hashes=()=>paths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}));
 const before=hashes(),fixtures=JSON.parse(readFileSync(paths.at(-1),'utf8'));
@@ -39,7 +40,7 @@ for(const sample of fixtures.cases){
 }
 for(const sample of fixtures.expectedRefusals){try{assert.throws(()=>arcConstruction(sample.input),/chord|diameter|radius|solution/i);counts.exactFitRefusals++;}catch(error){failures.push({id:sample.id,error:String(error)});}}
 const after=hashes(),stable=JSON.stringify(before)===JSON.stringify(after);if(!stable)failures.push({id:'source-stability',error:'source changed during control'});
-writeFileSync(`verification/coordinator/m34-arc-actuals-${suffix}.log`,JSON.stringify(actuals));
+writeFileSync(`verification/coordinator/${prefix}-actuals-${suffix}.log`,JSON.stringify(actuals));
 const report={schemaVersion:1,method:'Independent Fraction center/radius/branch facts and nominal Python-libm endpoint/midpoint expectations; actual native consumers separately measured.',passed:counts,failed:failures.length,failures,sourceStable:stable,sourceFiles:before,sourceFilesAfter:after};
-writeFileSync(`verification/coordinator/m34-arc-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');
+writeFileSync(`verification/coordinator/${prefix}-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({passed:counts,failed:failures.length,failures:failures.slice(0,25),sourceStable:stable},null,2));process.exitCode=failures.length?1:0;

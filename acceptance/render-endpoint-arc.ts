@@ -1,0 +1,12 @@
+import {writeFileSync} from 'node:fs';
+import {History} from '../src/cad.ts';
+import {arcConstruction} from '../src/arc-construction.ts';
+import {writeDxf} from '../src/dxf.ts';
+import {plotPdf,plotSvg} from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const h=new History();const major=arcConstruction({kind:'radius',start:p(0,0),end:p(6,0),radius:-5}).arc;
+h.execute({type:'add',entity:{...major,id:'major',layerId:'0'}});
+writeFileSync('verification/m35-endpoint.svg',plotSvg(h.document,1));writeFileSync('verification/m35-endpoint.pdf',await plotPdf(h.document,1));
+writeFileSync('verification/m35-endpoint-samples.json',JSON.stringify({first:p(100,140),middle:p(150,190),last:p(200,140),fakeChord:p(150,90)}));
+const tangent=arcConstruction({kind:'tangent',start:p(20,0),end:p(26,0),direction:45}).arc;
+h.execute({type:'add',entity:{...tangent,id:'tangent',layerId:'0'}});writeFileSync('verification/m35-endpoint.dxf',writeDxf(h.document).source);

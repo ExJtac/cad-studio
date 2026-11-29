@@ -1,4 +1,4 @@
-import { checkRadialExtent, exactDelta, finite, GeometryDomainError, lattice, orientation, roundedLatticeLength, roundLatticeRatio } from "./analytic.ts";
+import { checkRadialExtent, exactDelta, finite, floorSquareRoot, GeometryDomainError, lattice, orientation, roundedLatticeLength, roundLatticeRatio } from "./analytic.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 import { circumcircleFacts } from "./circle.ts";
@@ -8,16 +8,26 @@ export type ArcDefinition =
   | Readonly<{ kind: "3p"; start: Point; through: Point; end: Point }>
   | Readonly<{ kind: "center"; center: Point; start: Point; endDirection: Point; clockwise?: boolean }>
   | Readonly<{ kind: "angle"; center: Point; start: Point; angle: number }>
-  | Readonly<{ kind: "chord"; center: Point; start: Point; chord: number }>;
+  | Readonly<{ kind: "chord"; center: Point; start: Point; chord: number }>
+  | Readonly<{ kind: "radius"; start: Point; end: Point; radius: number; clockwise?: boolean }>
+  | Readonly<{ kind: "end-angle"; start: Point; end: Point; angle: number }>
+  | Readonly<{ kind: "tangent"; start: Point; end: Point; direction: number }>;
 
+type EndpointDefinition = Extract<ArcDefinition, { kind: "radius" | "end-angle" | "tangent" }>;
 type ExactVector = Readonly<{ x: bigint; y: bigint }>;
-type ArcConstruction = Readonly<{ arc: Arc; logicalStart: Point; logicalEnd: Point; signedSweep: number }>;
+type RationalCenter = Readonly<{ numerator: ExactVector; denominator: bigint }>;
+type ArcConstruction = Readonly<{
+  arc: Arc; logicalStart: Point; logicalEnd: Point; signedSweep: number; initialTangent?: Point;
+}>;
 const localFidelity = Math.sqrt(Number.EPSILON);
 const precision = "The native arc cannot preserve this sweep and curvature at available coordinate precision. Move it nearer the origin or use a wider span.";
 const squared = ({ x, y }: ExactVector) => x * x + y * y;
 const exactDot = (a: ExactVector, b: ExactVector) => a.x * b.x + a.y * b.y;
 const exactCross = (a: ExactVector, b: ExactVector) => a.x * b.y - a.y * b.x;
 const radians = Math.PI / 180;
+const latticeUnit = lattice(1);
+const circleCenterScale = 1n << 128n; // Sub-lattice enclosure for a bisector square root.
+const exactPoint = (point: Point): ExactVector => ({ x: lattice(point.x), y: lattice(point.y) });
 
 function checkedPoint(p: Point): Point {
   finite(p.x);
@@ -88,11 +98,8 @@ function fromChord(radiusSquared: bigint, chord: number): number {
 }
 
 function rotate(vector: Point, degrees: number): Point {
-  // Interpret negative small turns directly instead of rounding them across
-  // the absolute-heading seam first.
-  const { x, y } = angleComponents(Math.abs(degrees));
-  const sin = degrees < 0 ? -y : y;
-  return { x: vector.x * x - vector.y * sin, y: vector.y * x + vector.x * sin };
+  const { x, y } = angleComponents(degrees);
+  return { x: vector.x * x - vector.y * y, y: vector.y * x + vector.x * y };
 }
 
 function pointOn(center: Point, radius: number, direction: Point): Point {
@@ -103,7 +110,7 @@ function actualVector(a: Point, b: Point): Point {
   return { x: finite(a.x - b.x), y: finite(a.y - b.y) };
 }
 
-function sameRadiusPoint(a: Point, b: Point, tolerance: number): boolean {
+function withinPointTolerance(a: Point, b: Point, tolerance: number): boolean {
   return Math.hypot(a.x - b.x, a.y - b.y) <= tolerance;
 }
 
@@ -128,8 +135,8 @@ function constructNative(center: Point, radius: number, start: Point, end: Point
   const chord = actualVector(last, first);
   const tolerance = chordLength * localFidelity;
   if (!(chordLength > 0) || (!chord.x && !chord.y) ||
-      !sameRadiusPoint(first, start, tolerance) || !sameRadiusPoint(last, end, tolerance) ||
-      !sameRadiusPoint(chord, { x: along.x * chordLength, y: along.y * chordLength }, tolerance)) {
+      !withinPointTolerance(first, start, tolerance) || !withinPointTolerance(last, end, tolerance) ||
+      !withinPointTolerance(chord, { x: along.x * chordLength, y: along.y * chordLength }, tolerance)) {
     throw new GeometryDomainError(precision);
   }
 
@@ -163,19 +170,122 @@ function fromThreePoints(start: Point, through: Point, end: Point): ArcConstruct
   return result;
 }
 
+function requireIncludedAngle(angle: number): number {
+  if (!Number.isFinite(angle) || !angle || Math.abs(angle) >= 360) {
+    throw new GeometryDomainError("Enter a finite nonzero included angle less than 360° in either direction.");
+  }
+  return angle;
+}
+
+function radialTo(point: ExactVector, center: RationalCenter): ExactVector {
+  const sign = center.denominator < 0n ? -1n : 1n;
+  return {
+    x: sign * (point.x * center.denominator - center.numerator.x),
+    y: sign * (point.y * center.denominator - center.numerator.y),
+  };
+}
+
+function endpointsNative(start: Point, end: Point, idealCenter: RationalCenter, radius: number, signedSweep?: number) {
+  if (!radius) throw new GeometryDomainError(precision);
+  const center = {
+    x: roundLatticeRatio(idealCenter.numerator.x, idealCenter.denominator),
+    y: roundLatticeRatio(idealCenter.numerator.y, idealCenter.denominator),
+  };
+  const first = radialTo(exactPoint(start), idealCenter);
+  const last = radialTo(exactPoint(end), idealCenter);
+  const sweep = signedSweep ?? relativeSweep(first, last, idealCenter.denominator < 0n);
+  return constructNative(center, radius, start, end, first, heading(last), sweep);
+}
+
+function radiusCenter(sum: ExactVector, chord: ExactVector, chordSquared: bigint, remainder: bigint, side: bigint): RationalCenter {
+  const scale = circleCenterScale;
+  const component = (mid: bigint, normal: bigint) => {
+    // Compute each scaled component's radical directly so the enclosure
+    // cannot grow when multiplied by a long chord. Round after adding the
+    // exact midpoint term, which can cancel most of the offset.
+    const radicand = normal * normal * remainder * scale * scale;
+    const lower = floorSquareRoot(radicand / chordSquared);
+    const upper = lower * lower * chordSquared === radicand ? lower : lower + 1n;
+    const direction = normal < 0n ? -side : side;
+    const base = mid * scale;
+    const low = roundLatticeRatio(base + direction * lower, 2n * scale);
+    const high = roundLatticeRatio(base + direction * upper, 2n * scale);
+    if (low !== high) throw new GeometryDomainError(precision);
+    // Keep an ideal sub-lattice representative for heading construction.
+    return 2n * base + direction * (lower + upper);
+  };
+  return { numerator: { x: component(sum.x, -chord.y), y: component(sum.y, chord.x) }, denominator: 4n * scale };
+}
+
+function fromEndpoints(definition: EndpointDefinition, start: Point): ArcConstruction {
+  const end = checkedPoint(definition.end);
+  const chord = exactDelta(end, start);
+  const chordSquared = squared(chord);
+  if (!chordSquared) throw new GeometryDomainError("Choose distinct arc start and end points.");
+  const first = exactPoint(start);
+
+  if (definition.kind === "tangent") {
+    const direction = finite(definition.direction);
+    const basis = angleComponents(direction);
+    if (direction % 90 !== 0 && (!basis.x || !basis.y)) throw new GeometryDomainError(precision);
+    const tangent = exactPoint(basis);
+    const denominator = 2n * exactCross(tangent, chord);
+    if (!denominator) throw new GeometryDomainError("The start tangent is parallel to the chord. No finite arc fits these endpoints.");
+    const idealCenter = {
+      numerator: { x: first.x * denominator - tangent.y * chordSquared, y: first.y * denominator + tangent.x * chordSquared },
+      denominator,
+    };
+    const radius = roundedLatticeLength(chordSquared * chordSquared * squared(tangent), denominator * denominator);
+    const result = endpointsNative(start, end, idealCenter, radius);
+    const clockwise = result.signedSweep < 0;
+    const nativeRay = angleComponents(result.arc.startAngle + (clockwise ? result.arc.sweepAngle : 0));
+    const actualTangent = clockwise ? { x: nativeRay.y, y: -nativeRay.x } : { x: -nativeRay.y, y: nativeRay.x };
+    if (!withinPointTolerance(actualTangent, unit(tangent), localFidelity)) throw new GeometryDomainError(precision);
+    return { ...result, initialTangent: actualTangent };
+  }
+
+  const last = exactPoint(end);
+  const sum = { x: first.x + last.x, y: first.y + last.y };
+  if (definition.kind === "radius") {
+    if (!Number.isFinite(definition.radius) || !definition.radius) throw new GeometryDomainError("Enter a finite nonzero signed arc radius.");
+    const radius = Math.abs(definition.radius);
+    const twice = 2n * lattice(radius);
+    const remainder = twice * twice - chordSquared;
+    if (remainder < 0n) throw new GeometryDomainError("The endpoints are farther apart than the arc diameter. Use a larger radius.");
+    const major = definition.radius < 0;
+    const direction = definition.clockwise ? -1 : 1;
+    const sides = scaledPair(remainder, chordSquared, true);
+    const minor = remainder ? 2 * Math.atan2(sides.y, sides.x) / radians : 180;
+    const sweep = direction * (major ? 360 - minor : minor);
+    const idealCenter = radiusCenter(sum, chord, chordSquared, remainder, BigInt(major ? -direction : direction));
+    return endpointsNative(start, end, idealCenter, radius, sweep);
+  }
+
+  const angle = requireIncludedAngle(definition.angle);
+  const span = Math.abs(angle);
+  const half = angleComponents(Math.min(span, 360 - span) / 2);
+  const sine = lattice(half.y);
+  if (!sine) throw new GeometryDomainError(precision);
+  const cotNumerator = lattice(half.x) * BigInt(Math.sign(angle) * (span > 180 ? -1 : 1));
+  const denominator = 2n * sine;
+  const idealCenter = {
+    numerator: { x: sum.x * sine - chord.y * cotNumerator, y: sum.y * sine + chord.x * cotNumerator },
+    denominator,
+  };
+  const radius = roundedLatticeLength(chordSquared * latticeUnit * latticeUnit, denominator * denominator);
+  return endpointsNative(start, end, idealCenter, radius, angle);
+}
+
 export function arcConstruction(definition: ArcDefinition): ArcConstruction {
   const start = checkedPoint(definition.start);
+  if (definition.kind === "radius" || definition.kind === "end-angle" || definition.kind === "tangent") return fromEndpoints(definition, start);
   if (definition.kind === "3p") return fromThreePoints(start, checkedPoint(definition.through), checkedPoint(definition.end));
   const center = checkedPoint(definition.center);
   const initial = exactDelta(start, center);
   const radiusSquared = squared(initial);
   if (!radiusSquared) throw new GeometryDomainError("Choose a start point different from the arc center.");
   const signedSweep = definition.kind === "chord" ? fromChord(radiusSquared, definition.chord)
-    : definition.kind === "angle" ? definition.angle : undefined;
-  if (signedSweep !== undefined && (!Number.isFinite(signedSweep) || !signedSweep || Math.abs(signedSweep) >= 360)) {
-    if (definition.kind === "chord") throw new GeometryDomainError(precision);
-    throw new GeometryDomainError("Enter a finite nonzero included angle less than 360° in either direction.");
-  }
+    : definition.kind === "angle" ? requireIncludedAngle(definition.angle) : undefined;
   const radius = roundedLatticeLength(radiusSquared, 1n);
   if (!radius) throw new GeometryDomainError(precision);
 
