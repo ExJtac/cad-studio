@@ -1058,3 +1058,43 @@ export function spliceSplineIntervals(suffix: Spline, prefix: Spline, period: bi
   }
   throw new GeometryDomainError("The wrapped spline knot intervals cannot be retained at available precision. Try cuts on the same side of the seam.");
 }
+
+/** Reparameterize a clamped frame without changing its rational locus.
+ * A negative traversal reverses control, weight and original knot order together.
+ */
+export function splineAffineFrame(source: Spline, start: number, end: number, reversed = false): Spline {
+  const [first, last] = splineDomain(source);
+  const lo = lattice(first);
+  const hi = lattice(last);
+  const length = hi - lo;
+  const output = lattice(start);
+  const scale = lattice(end) - output;
+  if (!(scale > 0n)) throw new GeometryDomainError("Join needs a positive output spline interval.");
+  const order = reversed ? source.knots.toReversed() : source.knots;
+  const knots = order.map(knot => {
+    const part = reversed ? hi - lattice(knot) : lattice(knot) - lo;
+    return roundLatticeRatio(output * length + part * scale, length);
+  });
+  for (let i = 1; i < order.length; i++) {
+    if (order[i] !== order[i - 1] && knots[i] === knots[i - 1]) {
+      throw new GeometryDomainError("Join cannot preserve distinct knots on this output interval.");
+    }
+  }
+  const result: Spline = { ...source, knots, form: "open",
+    controlPoints: reversed ? source.controlPoints.toReversed() : source.controlPoints,
+    weights: reversed ? source.weights.toReversed() : source.weights };
+  const sourceSpans = splineSpans(source);
+  const resultSpans = splineSpans(result);
+  if (resultSpans.length !== sourceSpans.length) throw new GeometryDomainError("Join cannot retain the original spline spans.");
+  for (const [index, target] of resultSpans.entries()) {
+    const prior = sourceSpans[reversed ? sourceSpans.length - 1 - index : index];
+    const local = splinePoint(source, reversed ? prior.end : prior.start, reversed ? "left" : "right");
+    const patch = spanControl(source, prior.index, lattice(prior.start), lattice(prior.end), local);
+    const resultPatch = spanControl(result, target.index, lattice(target.start), lattice(target.end), local);
+    const expected = reversed ? patch.toReversed() : patch;
+    if (!matchesHomogeneous(expected, resultPatch, patch)) {
+      throw new GeometryDomainError("Join cannot preserve the spline under the output knot mapping.");
+    }
+  }
+  return result;
+}

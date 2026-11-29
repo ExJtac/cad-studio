@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { History } from "./cad.ts";
+import { joinGeometry } from "./join.ts";
 import { nearestSplineStation } from "./spline-projection.ts";
 import { readDxf, writeDxf } from "./dxf.ts";
 import { planSplineEdit, replaceSplineFrame, splineEditNotice } from "./spline-edit.ts";
@@ -328,4 +329,14 @@ test("Break refuses a finite gap erased by native parameter rounding", () => {
   assert.equal(result.changed, true);
   assert.equal(result.pieceIds.length, 2);
   assert.ok(result.projectedPoints[0].x < result.projectedPoints[1].x);
+});
+
+test("mixed Join does not snap away a representable gap at an exact conic cardinal", () => {
+  const arc = { id: "arc", layerId: "0", kind: "arc" as const, center: { x: 0, y: 0 },
+    radius: 1, startAngle: 0, sweepAngle: 90 };
+  const makeSpline = (x: number) => ({ ...createControlSpline([{ x: 2, y: 0 }, { x, y: 0 }], 1), id: "s", layerId: "0" });
+  assert.deepEqual(joinGeometry(makeSpline(1 + 2 ** -50), [arc]).consumedIds, []);
+  const joined = joinGeometry(makeSpline(1), [arc]);
+  assert.deepEqual(joined.consumedIds, ["arc"]);
+  assert.equal(joined.shape.kind, "spline");
 });

@@ -1,35 +1,58 @@
 import type { PolylineWidth } from "./polyline-width.ts";
-import { lattice, orientation, roundoff } from "./analytic.ts";
+import { coordinateStep, GeometryDomainError, lattice, orientation, roundLatticeRatio, roundoff } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
+import { ellipseMinorAxis, ellipsePointAt, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { arcEndAngle, arcEndpoints, samePoint, type Arc } from "./geometry.ts";
+import { assembleNativeSpline, DisconnectedSplineJoinError, nativeSplineJoinEndpoints, type SplineJoinInterval, type SplineJoinMember } from "./join-spline.ts";
+import type { Spline } from "./spline.ts";
 import { standaloneArcBulge, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 type Line = Extract<Shape, { kind: "line" }>;
-type OpenComponent = Entity & (Line | Arc | Polyline);
+type OpenComponent = SplineJoinMember["source"];
 type Skip = Readonly<{ id: string; reason: string }>;
 type DormantBulge = Readonly<{ id: string; bulge: number }>;
 type DormantWidth = Readonly<{ id: string; width: PolylineWidth }>;
+type ActiveWidth = Readonly<{ id: string; widths: readonly { segment: number; width: PolylineWidth }[] }>;
+type SplineLoss = ReturnType<typeof assembleNativeSpline>["lostSplineData"][number];
+type NormalConflict = ReturnType<typeof assembleNativeSpline>["planeNormalConflict"][number];
 type JoinPlan = Readonly<{
   shape: Shape; consumedIds: readonly string[]; skipped: readonly Skip[];
   lostDormantBulges: readonly DormantBulge[]; lostDormantWidths: readonly DormantWidth[];
+  intervals?: readonly SplineJoinInterval[];
+  lostActiveWidths?: readonly ActiveWidth[];
+  lostSplineData?: readonly SplineLoss[];
+  planeNormalConflict?: readonly NormalConflict[];
 }>;
 const curvePrecision = Math.sqrt(Number.EPSILON);
 
 export function joinGeometry(source: Entity, candidates: readonly Entity[], close = false): JoinPlan {
   if (close) {
-    if (source.kind !== "arc" || candidates.length) throw new Error("Close requires a source arc and no other objects.");
+    if (candidates.length) throw new Error("Close requires one source arc or elliptical arc.");
+    if (source.kind === "ellipse" && !isFullEllipse(source)) {
+      return { shape: { ...source, startParameter: 0, sweepParameter: fullTurn }, consumedIds: [], skipped: [],
+        lostDormantBulges: [], lostDormantWidths: [] };
+    }
+    if (source.kind !== "arc") throw new Error("Close requires one source arc or elliptical arc.");
     return { shape: { kind: "circle", center: source.center, radius: source.radius }, consumedIds: [], skipped: [], lostDormantBulges: [], lostDormantWidths: [] };
+  }
+  if (source.kind === "spline") {
+    if (source.form !== "open") throw new Error("Choose an open source spline.");
+    return joinSpline(source, candidates);
   }
   if (source.kind === "polyline") {
     if (source.closed) throw new Error("Choose an open source polyline.");
     return joinPolyline(source, candidates);
   }
-  if (source.kind !== "line" && source.kind !== "arc") throw new Error("Choose a line, arc or open polyline as the Join source.");
+  if (source.kind === "ellipse" && isFullEllipse(source)) throw new Error("Choose an open elliptical arc as the Join source.");
+  if (source.kind !== "line" && source.kind !== "arc" && source.kind !== "ellipse") {
+    throw new Error("Choose a line, arc, elliptical arc, open polyline or open spline as the Join source.");
+  }
   const consumedIds: string[] = [];
   const skipped: Skip[] = [];
   const shape = source.kind === "line"
     ? joinLines(source, candidates, consumedIds, skipped)
-    : joinArcs(source, candidates, consumedIds, skipped);
+    : source.kind === "arc" ? joinArcs(source, candidates, consumedIds, skipped)
+      : joinEllipticalArcs(source, candidates, consumedIds, skipped);
   return { shape, consumedIds, skipped, lostDormantBulges: [], lostDormantWidths: [] };
 }
 
@@ -73,20 +96,62 @@ function joinArcs(source: Arc, candidates: readonly Entity[], consumed: string[]
   return { kind: "arc", center: source.center, radius: source.radius, startAngle: source.startAngle, sweepAngle };
 }
 
+function ellipseSupportRotation(source: Ellipse, candidate: Ellipse): number | undefined {
+  if (source.ratio !== candidate.ratio || !samePoint(source.center, candidate.center)) return;
+  const a = source.majorAxis;
+  const b = candidate.majorAxis;
+  if (samePoint(a, b)) return 0;
+  if (a.x === -b.x && a.y === -b.y) return Math.PI;
+  if (source.ratio !== 1) return;
+  const x = lattice(a.x), y = lattice(a.y), u = lattice(b.x), v = lattice(b.y);
+  const length = x * x + y * y;
+  if (length !== u * u + v * v) return;
+  const scale = lattice(1);
+  return Math.atan2(roundLatticeRatio((x * v - y * u) * scale, length),
+    roundLatticeRatio((x * u + y * v) * scale, length));
+}
+
+function joinEllipticalArcs(source: Ellipse, candidates: readonly Entity[], consumed: string[], skips: Skip[]): Ellipse {
+  const turn = lattice(fullTurn);
+  const start = lattice(source.startParameter);
+  let sweep = lattice(source.sweepParameter);
+  for (const item of candidates) {
+    const rotation = item.kind === "ellipse" ? ellipseSupportRotation(source, item) : undefined;
+    if (item.kind !== "ellipse" || isFullEllipse(item) || rotation === undefined) {
+      skips.push({ id: item.id, reason: "An elliptical arc source only joins open arcs on the same ellipse axes and center." });
+      continue;
+    }
+    const raw = lattice(item.startParameter) + lattice(rotation) - start;
+    const end = ((raw % turn) + turn) % turn + lattice(item.sweepParameter);
+    if (end >= turn || roundLatticeRatio(end, 1n) >= fullTurn) {
+      skips.push({ id: item.id, reason: "This elliptical arc cannot fit a partial counterclockwise sweep from the source start. Use Join Close for a full ellipse." });
+      continue;
+    }
+    if (end > sweep) sweep = end;
+    consumed.push(item.id);
+  }
+  return { ...source, sweepParameter: roundLatticeRatio(sweep, 1n) };
+}
+
 type End = Readonly<{ component: OpenComponent; side: 0 | 1; point: Point; errorX: number; errorY: number }>;
 type Component = Readonly<{ start: End; end: End }>;
 type Traversal = Readonly<{ entry: End; exit: End }>;
 
 function componentEnds(component: OpenComponent): Component {
   const [start, end] = component.kind === "arc" ? arcEndpoints(component) :
+    component.kind === "ellipse" ? [ellipsePointAt(component, 0), ellipsePointAt(component, 1)] :
     component.kind === "line" ? [component.start, component.end] :
+    component.kind === "spline" ? nativeSplineJoinEndpoints(component) :
       [component.vertices[0].point, component.vertices.at(-1)!.point];
   let errorX = 0;
   let errorY = 0;
-  if (component.kind === "arc") {
+  if (component.kind === "arc" || component.kind === "ellipse") {
     const cap = Math.hypot(end.x - start.x, end.y - start.y) * curvePrecision;
-    errorX = Math.min(cap, roundoff * Math.abs(component.center.x) + roundoff * component.radius);
-    errorY = Math.min(cap, roundoff * Math.abs(component.center.y) + roundoff * component.radius);
+    const minor = component.kind === "ellipse" ? ellipseMinorAxis(component) : undefined;
+    const reachX = component.kind === "arc" ? component.radius : Math.hypot(component.majorAxis.x, minor!.x);
+    const reachY = component.kind === "arc" ? component.radius : Math.hypot(component.majorAxis.y, minor!.y);
+    errorX = Math.min(cap, roundoff * Math.abs(component.center.x) + roundoff * reachX);
+    errorY = Math.min(cap, roundoff * Math.abs(component.center.y) + roundoff * reachY);
   }
   return {
     start: { component, side: 0, point: start, errorX, errorY },
@@ -94,7 +159,7 @@ function componentEnds(component: OpenComponent): Component {
   };
 }
 
-function endpointGraph(components: ReadonlyMap<string, Component>) {
+function endpointGraph(components: ReadonlyMap<string, Component>, mixedSource = false) {
   const parents = new Map([...components.keys()].map(id => [id, id]));
   const root = (id: string): string => {
     let top = id;
@@ -124,8 +189,10 @@ function endpointGraph(components: ReadonlyMap<string, Component>) {
     const a = current.endpoint;
     for (const { endpoint: b } of active) {
       if (a.component === b.component) continue;
-      if (Math.abs(a.point.x - b.point.x) <= a.errorX + b.errorX &&
-          Math.abs(a.point.y - b.point.y) <= a.errorY + b.errorY) {
+      const strict = mixedSource || a.component.kind === "spline" || b.component.kind === "spline" ||
+        a.component.kind === "ellipse" || b.component.kind === "ellipse";
+      if (strict ? preciseSplineJoint(a, b) :
+        Math.abs(a.point.x - b.point.x) <= a.errorX + b.errorX && Math.abs(a.point.y - b.point.y) <= a.errorY + b.errorY) {
         add(a, b);
         add(b, a);
         parents.set(root(b.component.id), root(a.component.id));
@@ -146,6 +213,77 @@ function joinPolyline(source: Entity & Polyline, candidates: readonly Entity[]):
     } else skipped.push({ id: item.id, reason: "A polyline source joins lines, arcs and open polylines." });
   }
   return assemblePath(source, components, endpointGraph(components).links, skipped);
+}
+
+function isOpenComponent(item: Entity): item is OpenComponent {
+  return item.kind === "line" || item.kind === "arc" || (item.kind === "polyline" && !item.closed) ||
+    (item.kind === "ellipse" && !isFullEllipse(item)) || (item.kind === "spline" && item.form === "open");
+}
+
+function admitOpenComponent(item: OpenComponent, components: Map<string, Component>, skipped: Skip[]): void {
+  try {
+    components.set(item.id, componentEnds(item));
+  } catch (error) {
+    if (!(error instanceof DisconnectedSplineJoinError)) throw error;
+    skipped.push({ id: item.id, reason: error.message });
+  }
+}
+
+function joinSpline(source: Entity & Spline, candidates: readonly Entity[]): JoinPlan {
+  const components = new Map([[source.id, componentEnds(source)]]);
+  const skipped: Skip[] = [];
+  for (const item of candidates) {
+    if (isOpenComponent(item)) admitOpenComponent(item, components, skipped);
+    else skipped.push({ id: item.id, reason: "A spline source joins contiguous open planar paths." });
+  }
+  return assemblePath(source, components, endpointGraph(components, true).links, skipped);
+}
+
+function computedConic(end: End): boolean {
+  return end.component.kind === "arc" || end.component.kind === "ellipse";
+}
+
+function preciseSplineJoint(a: End, b: End): boolean {
+  const allowance = (end: End, axis: "x" | "y") => {
+    const { component, point, side } = end;
+    if (component.kind === "arc") {
+      const angle = lattice(component.startAngle) + (side ? lattice(component.sweepAngle) : 0n);
+      if (angle % lattice(90) === 0n) return 0;
+    } else if (component.kind === "ellipse") {
+      const angle = (lattice(component.startParameter) + (side ? lattice(component.sweepParameter) : 0n)) % lattice(fullTurn);
+      if ([0, Math.PI / 2, Math.PI, 1.5 * Math.PI].some(value => angle === lattice(value))) return 0;
+    } else return 0;
+    return Math.min(axis === "x" ? end.errorX : end.errorY, 2 * coordinateStep(point[axis]));
+  };
+  return (["x", "y"] as const).every(axis => Math.abs(a.point[axis] - b.point[axis]) <= allowance(a, axis) + allowance(b, axis));
+}
+
+function splinePath(chain: readonly Traversal[], closed: boolean) {
+  const joints = chain.map(({ exit }, i) => {
+    const entry = chain[i + 1]?.entry ?? (closed ? chain[0].entry : undefined);
+    if (entry && !preciseSplineJoint(exit, entry)) {
+      throw new GeometryDomainError("Join cannot prove contact between the mixed spline members. Choose members with matching endpoints.");
+    }
+    return entry && computedConic(exit) && !computedConic(entry) ? entry.point : exit.point;
+  });
+  const members = chain.map(({ entry, exit }, i) => ({
+    source: entry.component, reversed: entry.side === 1,
+    start: joints[i - 1] ?? (closed ? joints.at(-1)! : entry.point),
+    end: joints[i],
+  }));
+  const lostActiveWidths: ActiveWidth[] = [];
+  const lostDormantBulges: DormantBulge[] = [];
+  const lostDormantWidths: DormantWidth[] = [];
+  for (const { source } of members) {
+    if (source.kind !== "polyline") continue;
+    const widths = source.vertices.slice(0, -1).flatMap((vertex, segment) =>
+      vertex.width ? [{ segment, width: vertex.width }] : []);
+    if (widths.length) lostActiveWidths.push({ id: source.id, widths });
+    const last = source.vertices.at(-1)!;
+    if (last.bulge) lostDormantBulges.push({ id: source.id, bulge: last.bulge });
+    if (last.width) lostDormantWidths.push({ id: source.id, width: last.width });
+  }
+  return { ...assembleNativeSpline(members, closed), lostActiveWidths, lostDormantBulges, lostDormantWidths };
 }
 
 class AmbiguousJoinPathError extends Error {}
@@ -182,6 +320,9 @@ function assemblePath(
   const chain = [...before, { entry: starts.start, exit: starts.end }, ...forward.traversals];
   const consumedIds = chain.map(({ entry }) => entry.component.id).filter(id => id !== source.id);
   if (!consumedIds.length) return { shape: source, consumedIds, skipped, lostDormantBulges: [], lostDormantWidths: [] };
+  if (chain.some(({ entry }) => entry.component.kind === "spline" || entry.component.kind === "ellipse")) {
+    return { ...splinePath(chain, forward.closed), consumedIds, skipped };
+  }
 
   const joints = chain.map(({ exit }, index) => {
     const entry = chain[index + 1]?.entry ?? (forward.closed ? chain[0].entry : undefined);
@@ -192,6 +333,7 @@ function assemblePath(
   const lostDormantWidths: DormantWidth[] = [];
   for (const [index, { entry, exit }] of chain.entries()) {
     const item = entry.component;
+    if (item.kind === "ellipse" || item.kind === "spline") throw new Error("Unsupported polyline Join component.");
     const initial = joints[index - 1] ?? (forward.closed ? joints.at(-1)! : entry.point);
     const final = joints[index];
     const reversed = entry.side === 1;
@@ -299,9 +441,8 @@ export function joinMultipleGeometry(inputs: readonly Entity[]) {
   const skipped: Skip[] = [];
   for (const [index, item] of inputs.entries()) {
     order.set(item.id, index);
-    if (item.kind === "line" || item.kind === "arc" || (item.kind === "polyline" && !item.closed)) {
-      components.set(item.id, componentEnds(item));
-    } else skipped.push({ id: item.id, reason: "Multiple Join requires lines, arcs or open polylines." });
+    if (isOpenComponent(item)) admitOpenComponent(item, components, skipped);
+    else skipped.push({ id: item.id, reason: "Multiple Join requires lines, arcs or open planar paths." });
   }
   const graph = endpointGraph(components);
   const connected = new Map<string, OpenComponent[]>();
@@ -354,5 +495,10 @@ export function joinMultipleGeometry(inputs: readonly Entity[]) {
     plans, skipped,
     lostDormantBulges: plans.flatMap(plan => plan.lostDormantBulges),
     lostDormantWidths: plans.flatMap(plan => plan.lostDormantWidths),
+    ...(plans.some(plan => plan.intervals) ? {
+      lostActiveWidths: plans.flatMap(plan => plan.lostActiveWidths ?? []),
+      lostSplineData: plans.flatMap(plan => plan.lostSplineData ?? []),
+      planeNormalConflict: plans.flatMap(plan => plan.planeNormalConflict ?? []),
+    } : {}),
   };
 }

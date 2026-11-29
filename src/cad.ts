@@ -907,21 +907,22 @@ export class History {
     candidates.delete(sourceId);
     const inputs = document.entities.filter(item => candidates.delete(item.id));
     if (candidates.size) throw new Error(`Entity "${candidates.values().next().value}" does not exist.`);
-    const { shape, consumedIds, skipped, lostDormantBulges, lostDormantWidths } = joinGeometry(source, inputs, close);
-    if (!close && !consumedIds.length) return { changed: false, sourceId, consumedIds, skipped, lostDormantBulges, lostDormantWidths };
+    const { shape, ...report } = joinGeometry(source, inputs, close);
+    if (!close && !report.consumedIds.length) return { changed: false, sourceId, ...report };
 
-    const changed = this.#commitJoinPlans([{ outputId: sourceId, shape, consumedIds }]);
-    return { changed, sourceId, consumedIds, skipped, lostDormantBulges, lostDormantWidths };
+    const changed = this.#commitJoinPlans([{ outputId: sourceId, shape, consumedIds: report.consumedIds }]);
+    return { changed, sourceId, ...report };
   }
 
   joinMultiple(ids: readonly string[]) {
     const requested = new Set(ids);
     const inputs = this.document.entities.filter(item => requested.delete(item.id));
     if (requested.size) throw new Error(`Entity "${requested.values().next().value}" does not exist.`);
-    const { plans, skipped, lostDormantBulges, lostDormantWidths } = joinMultipleGeometry(inputs);
+    const { plans, ...report } = joinMultipleGeometry(inputs);
     const changed = this.#commitJoinPlans(plans);
-    const groups = plans.map(({ outputId, shape, consumedIds }) => ({ outputId, kind: shape.kind, consumedIds }));
-    return { changed, groups, skipped, lostDormantBulges, lostDormantWidths };
+    const groups = plans.map(({ outputId, shape, consumedIds, intervals }) => ({ outputId, kind: shape.kind, consumedIds,
+      ...(intervals ? { intervals } : {}) }));
+    return { changed, groups, ...report };
   }
 
   #commitJoinPlans(plans: readonly { outputId: string; shape: Shape; consumedIds: readonly string[] }[]) {

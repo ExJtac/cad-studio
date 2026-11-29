@@ -396,7 +396,7 @@ function instructions() {
       : "Break · Pick the object at the first break point. Polyline cuts project to the centerline.",
     breakatpoint: breakDraft ? "Break at Point · Specify the cut point. Polyline cuts project to the centerline."
       : "Break at Point · Pick an open line, arc, polyline or spline.",
-    join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
+    join: joinClose.checked ? "Join Close · Pick an arc or elliptical arc to complete its curve." : selected.size
       ? "Join · Pick the source to keep, or choose Join selected groups."
       : "Join · Select the objects to join, then choose Join and pick the source to keep.",
     offset: offsetInstructions(),
@@ -2474,14 +2474,23 @@ function pickBreak(event: PointerEvent, position: Point) {
   message(breakDraft.first ? `First point ${formatPoint(breakDraft.first.projected)}. ${instructions()}` : instructions());
 }
 
-type JoinReport = Pick<ReturnType<History["joinEntities"]>, "skipped" | "lostDormantBulges" | "lostDormantWidths">;
+type JoinReport = Pick<ReturnType<History["joinEntities"]>, "skipped" | "lostDormantBulges" | "lostDormantWidths" | "lostActiveWidths" | "lostSplineData" | "planeNormalConflict">;
 
 function reportJoin(summary: string, result: JoinReport) {
   const skips = result.skipped.map(({ id, reason }) => `Skipped ${id}. ${reason}`);
   const dormant = result.lostDormantBulges.map(({ id, bulge }) => `Dormant terminal bulge ${bulge} on ${id} had no terminal role in the joined path.`);
   const widths = result.lostDormantWidths.map(({ id, width }) =>
     `Dormant terminal widths ${width.start} → ${width.end} on ${id} had no terminal role in the joined path.`);
-  message([summary, ...skips, ...dormant, ...widths].join(" "));
+  const active = (result.lostActiveWidths ?? []).map(({ id, widths: segments }) =>
+    `Join kept only the centerline of ${id}, omitting widths on ${segments.length} ${segments.length === 1 ? "segment" : "segments"}.`);
+  const splineData = (result.lostSplineData ?? []).map(({ id, authoredFit, importedFit, knotTolerance, controlTolerance }) => {
+    const names = [authoredFit ? "authored fit data" : "", importedFit ? "imported fit data" : "",
+      knotTolerance !== undefined ? "knot tolerance" : "", controlTolerance !== undefined ? "control tolerance" : ""].filter(Boolean);
+    return `Join omitted ${names.join(", ")} from ${id}.`;
+  });
+  const normals = result.planeNormalConflict?.length
+    ? [`Join omitted conflicting plane normals from ${result.planeNormalConflict.map(item => item.id).join(", ")}.`] : [];
+  message([summary, ...skips, ...dormant, ...widths, ...active, ...splineData, ...normals].join(" "));
 }
 
 function updateAfterJoin(consumed: ReadonlySet<string>, outputs: readonly string[]) {
@@ -2492,10 +2501,11 @@ function updateAfterJoin(consumed: ReadonlySet<string>, outputs: readonly string
 }
 
 function applyJoin(source: string, candidates: readonly string[], close = false) {
+  const sourceKind = history.document.entities.find(item => item.id === source)?.kind;
   const result = history.joinEntities(source, candidates, close);
   if (result.changed) updateAfterJoin(new Set(result.consumedIds), [source]);
   const count = result.consumedIds.length;
-  const summary = close ? "Source arc closed into a circle." : count
+  const summary = close ? (sourceKind === "ellipse" ? "Source elliptical arc closed into a full ellipse." : "Source arc closed into a circle.") : count
     ? `Joined ${count} ${count === 1 ? "object" : "objects"} to ${source}.`
     : "No compatible objects joined.";
   reportJoin(summary, result);
