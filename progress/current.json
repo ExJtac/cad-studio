@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:22:36.117372+00:00",
+  "updatedAt": "2026-11-29T07:28:07.997199+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -331,6 +331,42 @@
       "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
       "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2",
       "status": "genuine previous producer fixture independently pinned before schema change"
+    },
+    "inProgressEvidence": {
+      "rootNumeric": {
+        "source": "src/spline.numeric.py",
+        "cases": 31,
+        "passed": {
+          "curves": 31,
+          "coordinates": 544,
+          "periodicSeams": 6
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "2d40edefe15c08c8eef2a1155ec8784c4a5147029e68ab2dd5cce3d37addfa03",
+          "src/spline-fit.ts": "4f4f6c60a0fb6e860185610a1eaaa5b8503683d8bd528a8fdda3e25bdeca2d26",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "evidence": {
+          "name": "m49-spline-initial.log",
+          "sha256": "ec7e8cb7942f60d5c1c3e20c4837596385e3e791c989b769c766286deb305b4e"
+        },
+        "scope": "IndependentDecimal220Coxbasis sums versusproducerdeBoor; originalbinary64knots/weights/CVs, degree1/2/3/10/25, rationalquarter, narrow/repeated/wideknots, extremecommonweights andperiodicpositionseams. Initialcoreonly; derivatives, fit, persistence/consumerintegration stillpending."
+      },
+      "findings": [
+        {
+          "status": "fix_pending",
+          "owner": "src/spline-fit.ts fitMatches",
+          "reproduction": "CubicCVs x1e16+[0,2,8,10],all y1; attachuniformfit with endpoints(x1e16,y0),(x1e16+10,y0),tolerance0. checkSplineFit incorrectlyaccepts because combinedXYroundoff fromlargeX masksYerror1.",
+          "requiredFix": "Compare residualagainstper-axisroundingcells plusindependentrequestedfitdistance; retainvalidtranslatedcontrols."
+        },
+        {
+          "status": "architecture_review",
+          "owner": "DXFfitmetadataadapter",
+          "finding": "DXFknownfitpoints/tangents/tolerances do not bythemselves establish chord/centripetal/uniform authoredmethod. Preserve explicitunknown/provenance and resolvedcontrols; neverrefit onimport/read."
+        }
+      ],
+      "independentAcceptance": "Terra verifies rationalquarter,2pointcubic, meaningfulpositive-tolerancechange for3parameterizations; contradictorytranslatedfit case preserved. FullM49notverified."
     }
   },
   "previousSlice": {
