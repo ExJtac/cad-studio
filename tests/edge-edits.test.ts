@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { History, type Point, type Shape } from "../src/cad.ts";
-import { straightPolyline } from "../src/polyline.ts";
+import { canonicalPolylineArc, polylineSegments, straightPolyline } from "../src/polyline.ts";
 import { chooseExtendEndpoint, extendGeometry, trimGeometry } from "../src/edge-edits.ts";
 
 const p = (x: number, y: number): Point => ({ x, y });
@@ -87,4 +87,51 @@ test("History owns target and boundary identity, splitting and rollback", () => 
   assert.equal(history.document, initial);
   history.execute({ type: "put-layer", layer: { ...crossing, visible: false } });
   assert.throws(() => history.execute({ ...cut, splitId: "new piece" }), /hidden layer/);
+});
+
+test("polyline Trim deduplicates irrational cuts from equivalent line supports", () => {
+  const target = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ point: p(-5, 0), bulge: 1, width: { start: 2, end: 6 } }, { point: p(5, 0), bulge: 0 }],
+  };
+  const first = line(-9, -2, 9, -2);
+  const sameSupport = line(-5, -2, 9, -2);
+  const expected = trimGeometry(target, [first], p(0, -5));
+  assert.deepEqual(trimGeometry(target, [first, sameSupport], p(0, -5)), expected);
+  assert.deepEqual(trimGeometry(target, [sameSupport, first], p(0, -5)), expected);
+  const [left, right] = expected;
+  assert.equal(left.kind, "polyline");
+  assert.equal(right.kind, "polyline");
+  assert.deepEqual(left.vertices.at(-1)?.point, p(-Math.sqrt(21), -2));
+  assert.deepEqual(right.vertices[0].point, p(Math.sqrt(21), -2));
+});
+
+test("a pick on a curved cutting ray refuses without absorbing distinct neighboring picks", () => {
+  const target = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ point: p(-5, 0), bulge: 1 }, { point: p(5, 0), bulge: 0 }],
+  };
+  const cutter = line(-9, -3, 9, -3);
+  for (const onCut of [p(-4, -3), p(-8, -6)]) {
+    assert.throws(() => trimGeometry(target, [cutter], onCut), /pick is on a cutting boundary/i);
+  }
+  assert.equal(trimGeometry(target, [cutter], p(-4, -3 - 1e-12)).length, 2);
+  assert.equal(trimGeometry(target, [cutter], p(-4, -3 + 1e-12)).length, 1);
+});
+
+test("translated shallow polyline Trim keeps chord-relative geometry when standalone conversion fails", () => {
+  const bulge = 2 ** -35;
+  const target = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ point: p(-1, 1000), bulge, width: { start: 2, end: 4 } }, { point: p(1, 1000), bulge: 0 }],
+  };
+  const [source] = polylineSegments(target);
+  assert.equal(source.kind, "arc");
+  assert.throws(() => canonicalPolylineArc(source), /cannot preserve the polyline arc endpoints and curvature/);
+  const [retained] = trimGeometry(target, [line(0, 999, 0, 1001)], p(1, 1000));
+  assert.equal(retained.kind, "polyline");
+  assert.deepEqual(retained.vertices, [
+    { point: p(-1, 1000), bulge: bulge / 2, width: { start: 2, end: 3 } },
+    { point: p(0, 1000 - bulge), bulge: 0 },
+  ]);
 });

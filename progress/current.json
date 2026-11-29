@@ -279,7 +279,7 @@
   "lastCheckpoint": "20795fd4cbd3e996c4ebd9bc916392abb9211b1e",
   "activeSlice": {
     "milestone": "M45",
-    "status": "approved_for_implementation",
+    "status": "implemented_verification_in_progress",
     "nativeVersionTarget": 17,
     "scope": "Trim open and closed polyline targets with straight and curved segments, preserving tapered widths and source facts through shared exact path stations and slicing. Existing finite-boundary standard workflow; full Trim modes remain separately tracked.",
     "references": [
@@ -312,7 +312,21 @@
       "Polyline Extend targets and width-preserving Offset/Fillet/Chamfer; Explode semantics",
       "Trim Quick/Fence/Crossing/projected and extrapolated boundary modes beyond current finite-boundary workflow",
       "Full original feature parity and remaining platform verification"
-    ]
+    ],
+    "reviewProgress": {
+      "source": "src/polyline-trim.numeric.py",
+      "rootControls": {
+        "lines": 168,
+        "arcs": 130,
+        "fragments": 402,
+        "widthValues": 804,
+        "inkSelections": 180,
+        "nativeHistory": 298,
+        "precisionRefusals": 2
+      },
+      "sourceReview": "Break and Trim share one exact path station/slicing owner. Polyline intersections retain source rational bulge circle facts, exact determinant/quadratic classifications and enclosed root admission/rounding. Canonical line equations fix observed duplicate irrational-cut identity; exact cut ray recognition fixes on-cut picks without absorbing neighboring picks. Independent Fraction and Decimal controls include tiny retained stations, signed major and shallow curves at 2^-80, translated cuts and atomic precision failures.",
+      "remaining": "Final combined/browser/package gates and M43 shared-owner regression corpus."
+    }
   },
   "previousSlice": {
     "milestone": "M44",

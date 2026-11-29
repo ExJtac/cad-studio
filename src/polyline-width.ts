@@ -43,7 +43,7 @@ export function polylineWidthNumerator(width: PolylineWidth, numerator: bigint, 
   return start * denominator + (lattice(width.end) - start) * numerator;
 }
 
-export function slicePolylineWidth(width: PolylineWidth | undefined, low: number | ExactFraction, high: number | ExactFraction): PolylineWidth | undefined {
+export function slicePolylineWidth(width: PolylineWidth | undefined, low: number | ExactFraction, high: number | ExactFraction, operation: "Break" | "Trim"): PolylineWidth | undefined {
   if (!width || (low === 0 && high === 1)) return width;
   const at = (parameter: number | ExactFraction) => {
     if (parameter === 0) return width.start;
@@ -52,11 +52,11 @@ export function slicePolylineWidth(width: PolylineWidth | undefined, low: number
     const numerator = polylineWidthNumerator(width, fraction.numerator, fraction.denominator);
     const value = roundLatticeRatio(numerator, fraction.denominator);
     if (numerator > 0n && value === 0) {
-      throw new GeometryDomainError("Break cannot represent the positive width at this cut. Choose cuts farther from the zero-width end or increase the source width.");
+      throw new GeometryDomainError(`${operation} cannot represent the positive width at this cut. Choose cuts farther from the zero-width end or increase the source width.`);
     }
     const error = lattice(value) * fraction.denominator - numerator;
     if ((error < 0n ? -error : error) * accuracy > numerator) {
-      throw new GeometryDomainError("Break cannot retain the width at this cut within available precision. Choose a different cut or increase the source width.");
+      throw new GeometryDomainError(`${operation} cannot retain the width at this cut within available precision. Choose a different cut or increase the source width.`);
     }
     return value;
   };

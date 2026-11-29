@@ -355,7 +355,7 @@ function instructions() {
       ? "Mirror · Specify the second point of the axis." : "Mirror · Specify the first point of the axis.",
     rotate: !selected.size ? "Rotate · Select geometry first." : count ? "Rotate · Enter degrees counterclockwise, or pick a direction from +X." : "Rotate · Specify base point.",
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
-    trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove.` : "Trim · Select visible boundaries before choosing Trim.",
+    trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove. Polyline cuts follow the centerline.` : "Trim · Select visible boundaries before choosing Trim.",
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
     break: breakDraft?.replaceFirst ? "Break · Pick a new first point." : breakDraft
       ? "Break · Pick the second point, or choose Use new first point."

@@ -1,3 +1,4 @@
+import { trimPolyline } from "./polyline-trim.ts";
 import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { includesArcAngle, normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, samePoint } from "./geometry.ts";
@@ -238,9 +239,9 @@ function circularTrim(target: Circle, hits: readonly number[], pick: number): re
 }
 
 export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: Point): readonly Shape[] {
-  requireWidthlessPolyline(target, "Trim");
+  if (target.kind === "polyline") return trimPolyline(target, boundaries, pick);
   if (target.kind !== "line" && target.kind !== "arc" && target.kind !== "circle") {
-    throw new Error("Trim targets must be lines, arcs or circles.");
+    throw new Error("Trim targets must be lines, arcs, circles or polylines.");
   }
   if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new Error("Trim pick coordinates must be finite.");
   const edges = boundariesOf(boundaries);

@@ -113,7 +113,7 @@ for bulge in [.25, -.25, .5, -.5, 1., -1., 2., -2.]:
                 expected.append({'kind': 'arc', 'intervals': intervals,
                                  'points': [arc_point(low), arc_point(high)]})
 
-paths = ['src/break.ts', 'src/curve-projection.ts', 'src/polyline-width.ts', 'src/polyline-width-curve.ts',
+paths = ['src/break.ts', 'src/path-slice.ts', 'src/curve-projection.ts', 'src/polyline-width.ts', 'src/polyline-width-curve.ts',
          'src/polyline.ts', 'src/analytic.ts', 'src/cad.ts', 'src/geometry.ts', 'src/selection.ts']
 
 
