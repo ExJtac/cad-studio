@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:08:01.310755+00:00",
+  "updatedAt": "2026-11-29T10:08:48.423487+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -305,10 +305,10 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc",
+  "lastCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1",
   "activeSlice": {
     "milestone": "M55",
-    "status": "verified_pending_public_main",
+    "status": "verified_published",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -382,7 +382,8 @@
       "Full288-chain legacy width numeric rerun did not complete within60second bound; three bounded cases and combined regressions passed.",
       "Current Linux/Windows/WebKit/native Safari, real OS picker and exact proprietary runtime equivalence remain unverified.",
       "Historical M39/M46/M51 gesture observations, remaining spline/ellipse edge operations, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
-    ]
+    ],
+    "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
   },
   "previousSlice": {
     "milestone": "M54",
@@ -592,7 +593,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/mixed-spline-join",
+    "branch": "main",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -604,7 +605,7 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created M54 external workspace after public main checkpoint and validating39 evidence digests plus exact ASAR. All owned runtimes ended.20 historical fixtures and reproducible verifiers retained; pre-existing checkout outputs preserved."
+    "lastTemporaryCleanup": "Removed only task-created M55 external workspace after public main checkpoint and validating28 evidence digests plus exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved."
   },
   "archivedSliceM49": {
     "milestone": "M49",

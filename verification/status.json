@@ -3140,7 +3140,7 @@
       "Preliminary Firefox selection missed after a fractional filled-outline perimeter pick; a bounded interior hit with selected-state assertion passed. This does not establish the cause of older gesture observations.",
       "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
       "Full 288-chain Join-width regression timed out at 60 seconds without a geometry failure; bounded 3-chain/18-check subset passed.",
-      "External evidence remains until coordinator records digests and cleans task-owned workspace."
+      "External raw logs/generated artifacts removed after verified publication; committed verifiers,28 evidence digests and package/fixture hashes remain."
     ],
     "unverified": [
       "Linux, Windows and current WebKit.",
@@ -3522,13 +3522,14 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
-    "temporaryEvidenceStatus": "External task-owned artifacts retained pending public-main verification and cleanup.",
+    "temporaryEvidenceStatus": "Removed only task-created M55 external workspace after public main checkpoint and validating28 evidence digests plus exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved.",
     "evidenceInterpretation": [
       "Final numeric-conic log matches production fingerprints after all edits. Earlier numeric-initial fingerprint omitted the converter and is not final evidence.",
       "Translated analytic ellipse probe originals failed existing native validation, so they do not establish a Join regression. Valid translated bulges provide the admitted/refused controls instead.",
       "Initial bulge-review run treated the demonstrated conversion precision refusal as unexpected; final independent verifier explicitly checks that refusal with three admitted translation controls.",
       "Full288 Join-width rerun hit60second coordinator bound with no reported geometry failure; bounded three-case subset and combined legacy tests passed. No performance claim or exhaustive rerun pass.",
       "Firefox initial perimeter harness hit missed after pixel rounding; interior pick plus selected-state assertion passed. Historical selection observations remain unresolved."
-    ]
+    ],
+    "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
   }
 }
