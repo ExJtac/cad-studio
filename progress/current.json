@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T08:24:01.784218+00:00",
+  "updatedAt": "2026-11-29T08:25:16.784018+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -295,7 +295,7 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f",
+  "lastCheckpoint": "f0c102f407cb626a2c801453f39398c5bc41a53b",
   "activeSlice": {
     "milestone": "M50",
     "status": "verified_bounded_slice",
@@ -673,7 +673,8 @@
       "Mandatory selected M50 DXF/output verifiers fail for missing inputs; analytic parameter values and monotonic coverage prevent radial-only or incomplete-path false passes.",
       "Final notice-only rebuild preserved all application code; full-package byte comparison accounts explicitly for Electron integrity digest/signature changes, and fresh smoke passed.",
       "Public default/override CV operations tested; advanced fit-specific and edge-editing gaps remain in original inventory."
-    ]
+    ],
+    "commit": "f0c102f407cb626a2c801453f39398c5bc41a53b"
   },
   "previousSlice": {
     "milestone": "M49",
@@ -1198,6 +1199,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M49 cad-studio-work after verified public checkpoint a5d692f44a09b2e4e186831a0a2b0c778c85ce5f. All owned runtimes ended;15 inspected evidence digests,19 immutable fixture hashes and reproducible verifiers retained. Pre-existing repository outputs preserved. External temporary home recreated for M50 research and verification."
+    "lastTemporaryCleanup": "Removed only task-created external M50 cad-studio-work after verified public checkpoint f0c102f407cb626a2c801453f39398c5bc41a53b. All owned runtimes ended;23 inspected evidence digests,19 unchanged fixture hashes and reproducible verifiers remain. Pre-existing checkout outputs preserved."
   }
 }

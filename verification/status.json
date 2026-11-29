@@ -1817,7 +1817,7 @@
       }
     ],
     "verificationNotes": [
-      "External temporary evidence is retained until coordinator records digests and cleans task-owned workspace.",
+      "Task-created external M50 outputs/builds cleaned after public checkpoint f0c102f.23 inspected log digests,19 immutable fixture hashes and reusable verifier paths retained in progress/current.json activeSlice.",
       "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved.",
       "Subsequent focused10/10 rerun adds successful explicit Add/Delete knot overrides; no production changes. Final ASAR entry/outer seal comparison details and evidence digests retained in progress/current.json."
     ],
