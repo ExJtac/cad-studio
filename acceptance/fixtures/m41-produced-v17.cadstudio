@@ -1,0 +1,104 @@
+{
+  "format": "cad-studio",
+  "version": 17,
+  "mirrorText": false,
+  "name": "Untitled drawing",
+  "units": "mm",
+  "activeLayerId": "0",
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "color": "#b5d9e8",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "blocks": [
+    {
+      "id": "width-block",
+      "name": "Width block",
+      "basePoint": {
+        "x": 0,
+        "y": 0
+      },
+      "entities": [
+        {
+          "id": "taper",
+          "layerId": "0",
+          "kind": "polyline",
+          "vertices": [
+            {
+              "point": {
+                "x": 0,
+                "y": 0
+              },
+              "bulge": 0,
+              "width": {
+                "start": 2,
+                "end": 6
+              }
+            },
+            {
+              "point": {
+                "x": 10,
+                "y": 0
+              },
+              "bulge": 2,
+              "width": {
+                "start": 4,
+                "end": 8
+              }
+            }
+          ],
+          "closed": false
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "taper",
+      "layerId": "0",
+      "kind": "polyline",
+      "vertices": [
+        {
+          "point": {
+            "x": 0,
+            "y": 0
+          },
+          "bulge": 0,
+          "width": {
+            "start": 2,
+            "end": 6
+          }
+        },
+        {
+          "point": {
+            "x": 10,
+            "y": 0
+          },
+          "bulge": 2,
+          "width": {
+            "start": 4,
+            "end": 8
+          }
+        }
+      ],
+      "closed": false
+    },
+    {
+      "kind": "insert",
+      "id": "instance",
+      "layerId": "0",
+      "blockId": "width-block",
+      "position": {
+        "x": 20,
+        "y": 30
+      },
+      "rotation": 90,
+      "scale": 2,
+      "handedness": 1
+    }
+  ]
+}

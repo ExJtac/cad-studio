@@ -20,3 +20,9 @@ writeFileSync(join(dir,'m41-square-samples.json'),JSON.stringify({strip:sample(5
 const clockwise=new History();clockwise.execute({type:'add',entity:{id:'square-cw',layerId:'0',kind:'polyline',closed:true,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:2}},{point:p(0,10),bulge:0,width:{start:2,end:2}},{point:p(10,10),bulge:0,width:{start:2,end:2}},{point:p(10,0),bulge:0,width:{start:2,end:2}}]}});
 writeFileSync(join(dir,'m41-square-cw.svg'),plotSvg(clockwise.document,1));writeFileSync(join(dir,'m41-square-cw.pdf'),await plotPdf(clockwise.document,1));
 writeFileSync(join(dir,'m41-square-cw-samples.json'),JSON.stringify({strip:sample(5,.5),joinInside:sample(10.25,-.25),bevelVoid:sample(10.8,-.8),interior:sample(5,5)}));
+for(const [name,points] of [['m41-overlap',[p(0,0),p(10,0),p(4,0)]],['m41-overlap-reverse',[p(4,0),p(10,0),p(0,0)]]] as const){
+ const overlap=new History();overlap.execute({type:'add',entity:{id:name,layerId:'0',kind:'polyline',closed:false,vertices:points.map((point,index)=>({point,bulge:0,...(index<2?{width:{start:2,end:2}}:{})}))}});
+ writeFileSync(join(dir,name+'.svg'),plotSvg(overlap.document,1));writeFileSync(join(dir,name+'.pdf'),await plotPdf(overlap.document,1));
+ const extent=bounds(overlap.document.entities)!;const px=(x:number,y:number)=>p((x-extent.minX+10)*10,(extent.maxY-y+10)*10);
+ writeFileSync(join(dir,name+'-samples.json'),JSON.stringify({inside:px(5,.5),endInside:px(6,.5),outside:px(5,2),endOutside:px(6,2)}));
+}

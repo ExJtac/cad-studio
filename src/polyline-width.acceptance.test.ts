@@ -112,3 +112,40 @@ test('scaled and reflected nested block preserves transformed ink, not just scal
   assert.deepEqual(member.vertices[0].width,{start:4,end:12});
   const ink=polylineWidthInk(member).flat();for(const [x,y] of [[98,200],[102,200],[94,220],[106,220]])assert.ok(hasPoint(ink,x,y),`${x},${y}`);
 });
+
+test('acute and reflex bevels and region hits use outside wedge in both traversal directions', async () => {
+  const {selectInRegion}=await import('./selection.ts');
+  const root=Math.SQRT1_2;
+  for(const sign of [1,-1]) for(const dx of [5,-5]) {
+    const end=p(10+dx,5*sign);
+    const forward={kind:'polyline' as const,closed:false,vertices:[vertex(0,0,2,2),vertex(10,0,2,2),{point:end,bulge:0}]};
+    const polygons=polylineWidthInk(forward);assert.equal(polygons.length,3);
+    const wedge=polygons[2], outerY=-sign*Math.sign(dx)*root;
+    assert.ok(hasPoint(wedge,10,0));assert.ok(hasPoint(wedge,10,-sign));assert.ok(hasPoint(wedge,10+root,outerY));
+    const reverse={kind:'polyline' as const,closed:false,vertices:[vertex(end.x,end.y,2,2),vertex(10,0,2,2),vertex(0,0)]};
+    const reversed=polylineWidthInk(reverse);assert.equal(reversed.length,3);
+    assert.deepEqual(new Set(reversed[2].map(q=>`${q.x.toFixed(8)},${q.y.toFixed(8)}`)),new Set(wedge.map(q=>`${q.x.toFixed(8)},${q.y.toFixed(8)}`)));
+    for(const shape of [forward,reverse]) {
+      const h=new History();h.execute({type:'add',entity:{...shape,id:'join',layerId:'0'}});
+      const x=10+root/3,y=(-sign+outerY)/3;
+      assert.deepEqual(selectInRegion(h.document,p(x-.01,y-.01),p(x+.01,y+.01),'crossing'),['join']);
+      assert.deepEqual(selectInRegion(h.document,p(11.2,-sign*1.2),p(11.3,-sign*1.3),'crossing'),[]);
+    }
+  }
+});
+
+test('collinear width steps and exact reversals retain butt caps without added wedges', () => {
+  for(const end of [p(20,0),p(0,0)]) {
+    const shape={kind:'polyline' as const,closed:false,vertices:[vertex(0,0,2,2),vertex(10,0,6,6),{point:end,bulge:0}]};
+    const ink=polylineWidthInk(shape);assert.equal(ink.length,2);assert.ok(hasPoint(ink[0],10,1));assert.ok(hasPoint(ink[1],10,3));
+  }
+});
+
+test('self-overlapping strips remain selectable as filled union in both directions', async () => {
+  const {selectInRegion}=await import('./selection.ts');
+  for(const reverse of [false,true]) {
+    const points=reverse?[p(4,0),p(10,0),p(0,0)]:[p(0,0),p(10,0),p(4,0)];
+    const h=new History();h.execute({type:'add',entity:{id:'overlap',layerId:'0',kind:'polyline',closed:false,vertices:points.map((q,i)=>({point:q,bulge:0,...(i<2?{width:{start:2,end:2}}:{})}))}});
+    assert.deepEqual(selectInRegion(h.document,p(4,.4),p(6,.6),'crossing'),['overlap']);
+  }
+});

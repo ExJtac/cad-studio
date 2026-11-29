@@ -1484,5 +1484,44 @@
       "Native OS picker, Windows/other architectures and production readiness."
     ],
     "temporaryEvidence": "External task workspace cleaned after M40 checkpoint; summaries and inspected digests retained in Git history/progress/current.json. Pre-policy outputs remain local and excluded from new commits."
+  },
+  "m41": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "native geometry, selection and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-width-block.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-root-numeric-compound.log",
+        "details": "Native v17 straight taper/constant width, reversed and oblique caps, closed interior and crossing/window selection, draft carry/Undo, v16 migration, dormant width, precision refusal and reflected scaled block ink. Width-sensitive Break/Explode/Offset/Join refusals preserve document, revision and redo. Acute/reflex signed bevels, collinear steps, reversal and self-overlap controls pass in both traversal directions."
+      },
+      {
+        "area": "independent DXF and output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-exchange-conflict.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-ezdxf-consumer.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-svg-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-pdf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-seam-ccw-sweep.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-seam-cw-sweep.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-overlap-svg.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-overlap-reverse-pdf.log",
+        "details": "Independent ezdxf constant/variable widths, closed seam and curved/conflicting omission, exact export; physical taper SVG/PDF and CW/CCW compound fill seam checks at 1200 pixels. The shared compound fill fixed observed light seams between separately painted polygons. Opposite-traversal overlapping strips remain filled in SVG/PDF."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-chrome-expanded-2.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-firefox-expanded.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m41-desktop.log",
+        "details": "Chrome/Firefox actual filled-ink selection and empty closed interior, pointer width preview/commit, numeric halfwidth and invalid retry, Properties/Undo, width carry and closing pair, curved refusal and locked Finish. External macOS native v17 actual IPC save/reopen and session reset; OS save dialog stubbed."
+      },
+      {
+        "area": "combined and fixtures",
+        "evidence": "m41-combined-checkpoint.log; m41-default-source-expanded.log; inspected digests retained in progress/current.json#previousSlice",
+        "details": "Final combined530 tests (118 producer +412 independent) passed with zero skips, including final \u00b1135-degree join region controls. Default134 passed before last assertion additions; final combined covers amended source. Prior18 historical native fixture SHA256 values unchanged; a genuine M41 v17 producer fixture was captured separately and independently roundtripped. Package parity402 files including389 decoder assets."
+      }
+    ],
+    "verificationNotes": [
+      "Temporary external outputs are retained only until coordinator checkpoint and cleanup; recorded digests identify inspected evidence after cleanup.",
+      "M39 separate correct-hit to Window-selection observation remains unresolved; M41 does not claim it fixed."
+    ],
+    "unverified": [
+      "Linux M41 package and WebKit: shared VM I/O failure remains unresolved.",
+      "Curved widths, width-preserving complex edge operations, full UCS/3D and exact AutoCAD join/prompt equivalence.",
+      "Native OS picker, Windows/other architectures and production readiness."
+    ],
+    "producerFixture": {
+      "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
+      "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2",
+      "provenance": "Real History and serializeDocument output, source revision 49f13b6; src/cad.ts sha256 af7052add2a1f5bf4c11dffbe0aa1309c9852f2cd15b25e7b151bfe3c3daedab; src/polyline-width.ts sha256 d2646f6ee30121a8ee297210125994035af53b0a1e8abdc18f9a2ff21030f93e. Inline producer adds a tapered open polyline with dormant terminal bulge/width, defines a block from it and inserts a rotated, scaled instance. Reopened and asserted through current parser."
+    }
   }
 }

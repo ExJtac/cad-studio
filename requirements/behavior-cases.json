@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T04:29:51.572494+00:00",
+  "reviewedAt": "2026-11-29T05:00:06.605279+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4620,6 +4620,183 @@
         "acceptance/polyline-radius-angle.pending.ts",
         "acceptance/polyline-radius-angle-browser.pending.mjs",
         "verification/coordinator/m40-radius-angle-controls.mjs"
+      ]
+    },
+    {
+      "id": "polyline-width.physical-taper",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          10,
+          0
+        ],
+        "widths": [
+          2,
+          6
+        ]
+      },
+      "oracle": "Flat cap corners are (0,+/-1) and (10,+/-3); midpoint halfwidth2. Reversing endpoints and width pair preserves the same filled ink.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.numeric.py"
+      ]
+    },
+    {
+      "id": "polyline-width.filled-selection",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "region": [
+          4,
+          1.5,
+          6,
+          1.8
+        ],
+        "closedSquare": [
+          0,
+          0,
+          10,
+          10
+        ]
+      },
+      "oracle": "Crossing wholly inside tapered ink selects; Window excluding any visible ink fails. Closed-square center remains empty; actual browser hits use the same compound ink.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.acceptance.test.ts"
+      ]
+    },
+    {
+      "id": "polyline-width.draft-lifecycle",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "actions": [
+          "width2,6",
+          "append",
+          "change4,8",
+          "append",
+          "Undo",
+          "invalid halfwidth",
+          "locked Finish",
+          "retry"
+        ]
+      },
+      "oracle": "Successful append carries ending width; local Undo restores removed authored pair. Failed input and failed Finish preserve valid draft. Finish is one History transaction; effective document edits retain existing invalidation policy.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-width.native-and-exchange",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "native": 17,
+        "dxfGroups": [
+          43,
+          40,
+          41
+        ]
+      },
+      "oracle": "Per-outgoing-vertex pairs preserve dormant last-open values. v1-v16 migrate without invented widths; old wrappers reject new fields. Independent constant/variable DXF roundtrips retain widths; ambiguous or unsupported entities are counted.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.exchange.test.ts"
+      ]
+    },
+    {
+      "id": "polyline-width.component-fidelity",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "controls": [
+          "translated cap loss",
+          "near-axis component",
+          "underflowed normalized direction",
+          "positive scale/reflection"
+        ]
+      },
+      "oracle": "Offsets follow original direction with component-level precision checks. Representable components survive; lost cap or longitudinal span refuses with a working control. Transformed blocks prove actual ink offsets.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.numeric.py"
+      ]
+    },
+    {
+      "id": "polyline-width.atomic-edit-refusal",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "operations": [
+          "Break",
+          "Explode",
+          "Offset",
+          "Join"
+        ]
+      },
+      "oracle": "Unsupported width reconstruction refuses before mutation and preserves document identity, revision and redo. Active curved widths explicitly refuse; dormant fields remain valid.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.acceptance.test.ts"
+      ]
+    },
+    {
+      "id": "polyline-width.compound-seams",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "pixelScale": [
+          1200,
+          1200
+        ],
+        "orientations": [
+          "CW",
+          "CCW"
+        ],
+        "join": "declared bevel"
+      },
+      "oracle": "Render all strips and bevels in one nonzero compound fill with consistent winding. Shared boundaries introduce no gray antialias seams; closed interior stays empty. This is CAD Studio policy, not complete AutoCAD join equivalence.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m41",
+        "src/polyline-width.measure.py"
+      ]
+    },
+    {
+      "id": "polyline-width.join-and-overlap",
+      "feature": "draw.polyline-widths",
+      "reference": "progress/current.json#activeSlice",
+      "inputs": {
+        "turnDegrees": [
+          45,
+          -45,
+          135,
+          -135
+        ],
+        "otherCases": [
+          "collinear width step",
+          "exact reversal",
+          "opposite traversal self-overlap"
+        ]
+      },
+      "oracle": "Both traversal directions preserve outside bevel coordinates and actual inside/outside Crossing selection. Collinear and reversed segments retain butt caps; overlapping strips remain filled in SVG/PDF.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-width.acceptance.test.ts",
+        "src/polyline-width.render.ts",
+        "verification/status.json#m41"
       ]
     }
   ]
