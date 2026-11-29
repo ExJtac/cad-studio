@@ -1,4 +1,4 @@
-import { polylineConversion, type PolylineConversionRequest } from "./polyline-conversion.ts";
+import { planPolylineConversion, type PolylineConversionRequest } from "./polyline-conversion.ts";
 import { planSplineEdit, type SplineEdit } from "./spline-edit.ts";
 import { checkSplineControl, type Spline, type SplineFit, type SplineExchange } from "./spline.ts";
 import { checkSplineFit } from "./spline-fit.ts";
@@ -825,7 +825,7 @@ export class History {
     return { changed, removedFitData: changed && removedFitData };
   }
 
-  convertToPolyline(targetId: string, request: PolylineConversionRequest, createId: () => string): Readonly<{ changed: boolean; ids: readonly string[] }> {
+  preparePolylineConversion(targetId: string, request: PolylineConversionRequest) {
     const original = this.#current;
     const serial = this.changeSerial;
     const target = original.document.entities.find(item => item.id === targetId);
@@ -835,20 +835,29 @@ export class History {
     requireEditableLayer(original.document, target.layerId);
     const policy = request.source ?? "keep";
     if (policy !== "keep" && policy !== "replace") throw new Error("Choose whether to keep or replace the conversion source.");
-    const shapes = polylineConversion(target, request);
-    const ids = shapes.map((_, index) => policy === "replace" && index === 0 ? targetId : createId());
-    if (serial !== this.changeSerial) throw new Error("The drawing changed while preparing the polyline conversion.");
-    const occupied = new Set(original.document.entities.map(item => item.id));
-    const replacementIds = policy === "replace" ? ids.slice(1) : ids;
-    if (new Set(ids).size !== ids.length || replacementIds.some(value => occupied.has(value))) {
-      throw new Error("Polyline conversion output IDs must be new and distinct.");
-    }
-    const results = shapes.map((shape, index) => ({ ...shape, id: ids[index], layerId: target.layerId }));
-    const entities = policy === "replace"
-      ? original.document.entities.flatMap(item => item === target ? results : [item])
-      : [...original.document.entities, ...results];
-    const changed = this.#commit(validateDocument({ ...original.document, entities }));
-    return { changed, ids };
+    const plan = planPolylineConversion(target, request);
+    const shapes = plan.polylines.map(shape => primitiveEntity({ ...shape, id: targetId, layerId: target.layerId }, original.document.version));
+    const commit = (createId: () => string): Readonly<{ changed: boolean; ids: readonly string[] }> => {
+      if (serial !== this.changeSerial) throw new Error("The drawing changed. Preview the conversion again.");
+      const ids = shapes.map((_, index) => policy === "replace" && index === 0 ? targetId : createId());
+      if (serial !== this.changeSerial) throw new Error("The drawing changed while preparing the polyline conversion.");
+      const occupied = new Set(original.document.entities.map(item => item.id));
+      const newIds = policy === "replace" ? ids.slice(1) : ids;
+      if (new Set(ids).size !== ids.length || newIds.some(value => occupied.has(value))) {
+        throw new Error("Polyline conversion output IDs must be new and distinct.");
+      }
+      const results = shapes.map((shape, index) => ({ ...shape, id: ids[index] }));
+      const entities = policy === "replace"
+        ? original.document.entities.flatMap(item => item === target ? results : [item])
+        : [...original.document.entities, ...results];
+      const changed = this.#commit(validateDocument({ ...original.document, entities }));
+      return { changed, ids };
+    };
+    return { plan, commit };
+  }
+
+  convertToPolyline(targetId: string, request: PolylineConversionRequest, createId: () => string) {
+    return this.preparePolylineConversion(targetId, request).commit(createId);
   }
 
   offsetEntity(targetId: string, distance: number, side: Point, createId: () => string, gapMode: OffsetGapMode = 0) {

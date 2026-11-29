@@ -15,8 +15,7 @@ export type SplineConversionInterval = Readonly<{
   part: bigint;
   depth: number;
 }> & (
-  | Readonly<{ kind: "constant" }>
-  | Readonly<{ kind: "vertex"; pathIndex: number; vertexIndex: number }>
+  | Readonly<{ kind: "constant" | "vertex"; pathIndex: number; vertexIndex: number }>
   | Readonly<{ kind: "segment"; pathIndex: number; segmentIndex: number }>
 );
 export type PolylineConversionPlan = Readonly<{
@@ -158,38 +157,46 @@ function lineCertificate(source: readonly ExactBezierPole[], start: Point, end: 
 
 function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, closingSplit = false): PolylineConversionPlan {
   const paths: PolylineVertex[][] = [];
+  const collapsed: ("constant" | "vertex" | undefined)[] = [];
   const intervals: SplineConversionInterval[] = [];
   let path: PolylineVertex[] = [];
+  let first: ExactBezierPole | undefined;
   let last: ExactBezierPole | undefined;
   let count = 0;
-  let assignedVertex = false;
+  let assignedVertex: "constant" | "vertex" | undefined;
+  let firstPathTouchesSeam = false;
+  let gapCount = 0;
   function finishPath() {
-    if (!path.length) {
-      if (assignedVertex) throw new GeometryDomainError("An entire spline path rounds to one vertex. Use coordinates that distinguish the path’s extent.");
-      return;
-    }
+    if (!path.length && !assignedVertex) return;
+    collapsed.push(path.length ? undefined : assignedVertex);
     path.push({ point: pointOf(last!), bulge: 0 });
+    if (!paths.length && !gapCount) firstPathTouchesSeam = true;
     paths.push(path);
     path = [];
-    assignedVertex = false;
+    assignedVertex = undefined;
   }
   for (const span of splineSpans(spline)) {
     const patch = exactSplineBezierPatch(spline, span);
-    if (last && !samePole(last, patch[0])) finishPath();
+    first ??= patch[0];
+    if (last && !samePole(last, patch[0])) {
+      finishPath();
+      gapCount++;
+    }
     last = patch.at(-1)!;
     const pending = [{ patch, depth: 0, part: 0n }];
     while (pending.length) {
       const { patch: source, depth, part } = pending.pop()!;
       const domain = { span: [span.start, span.end] as const, depth, part };
       if (++count > conversionBudget * 2) throw new GeometryDomainError(budgetFailure);
-      if (source.every(pole => samePole(pole, source[0]))) {
-        intervals.push({ ...domain, kind: "constant" });
-        continue;
-      }
       const start = pointOf(source[0]);
       const end = pointOf(source.at(-1)!);
       if (!endpointInside(source[0], start, budget) || !endpointInside(source.at(-1)!, end, budget)) {
         throw new GeometryDomainError(precisionFailure);
+      }
+      if (source.every(pole => samePole(pole, source[0]))) {
+        intervals.push({ ...domain, kind: "constant", pathIndex: paths.length, vertexIndex: path.length });
+        assignedVertex ??= "constant";
+        continue;
       }
       const subdivide = ([left, right]: ReturnType<typeof midpointSubdivision>) => {
         if (depth >= 256) throw new GeometryDomainError(budgetFailure);
@@ -202,7 +209,7 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
       const coincident = samePoint(start, end);
       if (coincident && source.every(pole => endpointInside(pole, start, budget))) {
         intervals.push({ ...domain, kind: "vertex", pathIndex: paths.length, vertexIndex: path.length });
-        assignedVertex = true;
+        assignedVertex = "vertex";
         continue;
       }
       const chord = exactDelta(end, start);
@@ -244,22 +251,46 @@ function splinePolylines(spline: Spline, mode: "line" | "arc", budget: bigint, c
       subdivide(midpointSubdivision(source));
     }
   }
+  const lastPathTouchesSeam = path.length > 0 || assignedVertex !== undefined;
   finishPath();
   if (!paths.length) throw new GeometryDomainError("The spline has no nonconstant interval to convert.");
   if (paths.reduce((total, vertices) => total + vertices.length - 1, 0) > conversionBudget) {
     throw new GeometryDomainError(budgetFailure);
   }
-  if (spline.form === "open" || paths.length !== 1) {
+  const cyclic = spline.form !== "open";
+  if (cyclic && !samePole(first!, last!)) throw new GeometryDomainError("The declared closed spline has a gap at its evaluated seam.");
+  if (cyclic && paths.length > 1 && lastPathTouchesSeam && firstPathTouchesSeam) {
+    // The active knot-domain seam is not a geometric gap. Wrap the first
+    // component through it, keeping each actual disconnected interval separate.
+    const lastPath = paths.pop()!;
+    const seam = lastPath.length - 1;
+    const lastIndex = paths.length;
+    paths[0] = [...lastPath.slice(0, -1), ...paths[0]];
+    const lastCollapse = collapsed.pop();
+    collapsed[0] = paths[0].length > 1 ? undefined
+      : collapsed[0] === "constant" && lastCollapse === "constant" ? "constant" : "vertex";
+    for (const [i, item] of intervals.entries()) {
+      if (item.pathIndex === lastIndex) intervals[i] = { ...item, pathIndex: 0 };
+      else if (item.pathIndex === 0) intervals[i] = item.kind === "segment"
+        ? { ...item, segmentIndex: item.segmentIndex + seam } : { ...item, vertexIndex: item.vertexIndex + seam };
+    }
+  }
+  if (collapsed.includes("constant")) {
+    throw new GeometryDomainError("An isolated constant spline component cannot be represented as a polyline. Keep the spline or convert its nonconstant components separately.");
+  }
+  if (collapsed.includes("vertex")) {
+    throw new GeometryDomainError("An entire spline path rounds to one vertex. Use coordinates that distinguish the path’s extent.");
+  }
+  if (!cyclic || gapCount > 0) {
     return { polylines: paths.map(vertices => ({ kind: "polyline", vertices, closed: false })), toleranceUnits: budget, intervals };
   }
   const vertices = paths[0].slice(0, -1);
-  if (!samePoint(vertices[0].point, paths[0].at(-1)!.point)) throw new GeometryDomainError(precisionFailure);
   if (vertices.length < (vertices.some(vertex => vertex.bulge) ? 2 : 3)) {
     if (!closingSplit) return splinePolylines(spline, mode, budget, true);
     throw new GeometryDomainError("The closed spline cannot be encoded by distinct polyline vertices at these coordinates.");
   }
   return { polylines: [{ kind: "polyline", vertices, closed: true }], toleranceUnits: budget,
-    intervals: intervals.map(item => item.kind === "vertex" && item.vertexIndex === vertices.length ? { ...item, vertexIndex: 0 } : item) };
+    intervals: intervals.map(item => item.kind !== "segment" && item.vertexIndex === vertices.length ? { ...item, vertexIndex: 0 } : item) };
 }
 
 export function planPolylineConversion(source: PolylineConversionSource, options: PolylineConversionOptions = {}): PolylineConversionPlan {

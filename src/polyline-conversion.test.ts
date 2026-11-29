@@ -68,3 +68,50 @@ test("arc mode can certify near-straight legs on a heavily conditioned rational 
   assert.deepEqual(shape.vertices.map(vertex => vertex.point), [point(1), point(1, 1), point(0, 1)]);
   assert.ok(shape.vertices.every(vertex => vertex.bulge === 0));
 });
+
+test("a periodic source with an interior gap wraps the connected output through the true seam", () => {
+  const points = [point(0), point(1), point(1, 1), point(0, 1)];
+  const curve = createControlSpline(points, 1, { form: "periodic", knots: [0, 1, 1, 2, 3] });
+  const result = planPolylineConversion(curve);
+  assert.equal(result.polylines.length, 1);
+  assert.equal(result.polylines[0].closed, false);
+  assert.deepEqual(result.polylines[0].vertices.map(v => v.point), [points[2], points[3], points[0], points[1]]);
+  assert.deepEqual(result.intervals.map(interval => interval.kind === "segment" && interval.segmentIndex), [2, 0, 1]);
+});
+
+test("prepared conversion commits its preview once and cannot cross history changes", () => {
+  const history = new History();
+  history.execute({ type: "add", entity: { kind: "line", start: point(0), end: point(3), id: "line", layerId: "0" } });
+  const stale = history.preparePolylineConversion("line", { source: "keep" });
+  history.execute({ type: "add", entity: { kind: "line", start: point(0), end: point(4), id: "sibling", layerId: "0" } });
+  history.undo();
+  assert.throws(() => stale.commit(() => assert.fail("stale preview allocated an ID")), /drawing changed/i);
+  const prepared = history.preparePolylineConversion("line", { source: "replace" });
+  assert.deepEqual(prepared.commit(() => assert.fail("replace must retain the first ID")), { changed: true, ids: ["line"] });
+  assert.deepEqual(history.document.entities[0], { ...prepared.plan.polylines[0], id: "line", layerId: "0" });
+  assert.throws(() => prepared.commit(() => assert.fail("used preview allocated an ID")), /drawing changed/i);
+});
+
+test("a constant source interval has native vertex coverage or refuses an isolated point", () => {
+  const knots = [0, 0, .5, .5, 1, 1];
+  const join = point(3, 4);
+  const curve = createControlSpline([join, join, join, point(4, 5)], 1, { knots });
+  const plan = planPolylineConversion(curve, { tolerance: .001 });
+  const first = plan.intervals[0];
+  assert.equal(first.kind, "constant");
+  if (first.kind !== "segment") assert.deepEqual(plan.polylines[first.pathIndex].vertices[first.vertexIndex].point, join);
+  const split = createControlSpline([join, join, point(0), point(1)], 1, { knots });
+  assert.throws(() => planPolylineConversion(split, { tolerance: .001 }), /isolated constant spline component/);
+  const periodic = createControlSpline([join, join, point(1, 1), point(0, 1)], 1, {
+    form: "periodic", knots: [0, 1, 1, 2, 3],
+  });
+  const wrapped = planPolylineConversion(periodic);
+  assert.equal(wrapped.polylines.length, 1);
+  const wrappedConstant = wrapped.intervals[0];
+  assert.equal(wrappedConstant.kind, "constant");
+  if (wrappedConstant.kind !== "segment") {
+    assert.equal(wrappedConstant.vertexIndex, wrapped.polylines[0].vertices.length - 1);
+    assert.deepEqual(wrapped.polylines[0].vertices[wrappedConstant.vertexIndex].point, join);
+  }
+
+});
