@@ -16,7 +16,9 @@ export type EllipseContactSupport = Line | Ellipse | Readonly<{ kind: "circle-su
 export type ConicContactCell = Readonly<{
   bounds: readonly [Fraction, Fraction]; patch: Patch; original: Patch; polynomial: readonly bigint[];
 }>;
-export type EllipseContactCell = ConicContactCell & Readonly<{ quarter: number; cardinal?: bigint }>;
+export type EllipseContactCell = ConicContactCell & Readonly<{
+  quarter: number; cardinal?: bigint; isolation?: BernsteinRootCell;
+}>;
 export const ellipseIntersectionPrecision =
   "The elliptical boundary intersection cannot be resolved at available precision. Move the geometry nearer the origin or choose a different boundary.";
 const unit = lattice(1);
@@ -108,7 +110,7 @@ export function conicSupportContacts<T>(
         throw new GeometryDomainError("The elliptical intersections exceeded the isolation budget. Choose fewer or simpler boundaries.");
       }
       if (variations === 1) {
-        const result = consume({ ...info, bounds: bernsteinCellBounds(cell.part, cell.depth), patch: cell.patch });
+        const result = consume({ ...info, bounds: bernsteinCellBounds(cell.part, cell.depth), patch: cell.patch, isolation: cell });
         if (result !== undefined) {
           if (result !== null) contacts.push(result);
           return;
@@ -123,6 +125,20 @@ export function conicSupportContacts<T>(
     visit({ part: 0n, depth: 0, polynomial, patch });
   }
   return contacts;
+}
+
+/** Refines a known single root without reinterpreting either source boundary. */
+export function refineConicContact(contact: EllipseContactCell): EllipseContactCell {
+  const cell = contact.isolation;
+  if (!cell) return contact;
+  if (cell.depth >= 1152) throw new GeometryDomainError(ellipseIntersectionPrecision);
+  const [left, right] = splitBernsteinRootCell(cell);
+  if (left.polynomial.at(-1) === 0n) {
+    const at = bernsteinCellBounds(left.part, left.depth)[1];
+    return { ...contact, isolation: undefined, bounds: [at, at], patch: [left.patch.at(-1)!] };
+  }
+  const next = bernsteinVariations(left.polynomial) === 1 ? left : right;
+  return { ...contact, isolation: next, bounds: bernsteinCellBounds(next.part, next.depth), patch: next.patch };
 }
 
 export type ContactSide = -1 | 0 | 1 | undefined;
