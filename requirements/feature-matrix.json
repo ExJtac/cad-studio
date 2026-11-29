@@ -299,8 +299,8 @@
       "implementationStatus": "bounded_slice_verified",
       "plannedScope": "Native rational degree/knots/weights/control data, Fit/CV authoring, three fit parameterizations, tangents/tolerance, open/closed/periodic semantics, Properties, transforms/blocks/selection, native18 and planarDXF/sharedvectoroutput.",
       "implementedScope": "Native18 planar rational NURBS degree1\u201325, original knots and positive weights; CV authoring degree1\u201310 and cubic Fit with chord/centripetal/uniform, tangent directions, meaningful tolerance and periodic closure. Pointer/numeric creation, Properties, atomic history, transforms/nested blocks, snapping/selection, planar DXF and shared SVG/PDF output verified on Chrome, Firefox and macOS arm64.",
-      "remainingScope": "Spline edge operations, DWG SPLINE mapping,3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified. M50 control, M51 fit editing and M52 polyline conversion verified separately. M53 raw control-form editing is verified separately.",
-      "reviewedAt": "2026-11-29T09:23:41.527056+00:00"
+      "remainingScope": "Spline edge operations, DWG SPLINE mapping,3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified. M50 control, M51 fit editing and M52 polyline conversion verified separately. M53 raw control-form editing is verified separately. M54 spline Break is verified separately.",
+      "reviewedAt": "2026-11-29T09:46:11.131594+00:00"
     },
     {
       "id": "draw.construction",
@@ -764,7 +764,8 @@
         "verification/m13-regression.log",
         "verification/m14-regression.log"
       ],
-      "implementedScope": "Current line/arc/circle/polyline Break and open Break at Point, source-anchored and multiple-group Join are verified bounded subsets. See dedicated edit.break, edit.break-at-point, edit.join-lines, edit.join-arcs, edit.join-polylines and edit.join-multiple requirements; broader geometry and exact reference-runtime equivalence remain pending."
+      "implementedScope": "Current line/arc/circle/polyline Break and open Break at Point, source-anchored and multiple-group Join are verified bounded subsets. See dedicated edit.break, edit.break-at-point, edit.join-lines, edit.join-arcs, edit.join-polylines and edit.join-multiple requirements; broader geometry and exact reference-runtime equivalence remain pending. M54 adds native rational spline Break; spline Join and other geometry remain pending.",
+      "reviewedAt": "2026-11-29T09:46:11.131594+00:00"
     },
     {
       "id": "edit.array",
@@ -2698,9 +2699,9 @@
     },
     {
       "id": "edit.break",
-      "milestone": "M15",
+      "milestone": "M54",
       "status": "partial",
-      "verification": "targeted_subcases_passed",
+      "verification": "bounded_named_platform_subcases_tested",
       "requirement": "Remove the interval between two projected points on supported geometry; allow endpoint removal and preserve remaining orientation. Circles remove the directed counterclockwise interval. Define closed-polyline direction and projection ambiguity explicitly.",
       "referenceCommands": [
         {
@@ -2714,17 +2715,23 @@
         "verification/status.json",
         "verification/external-break.log",
         "verification/status.json#m43",
-        "src/break-width.numeric.py"
+        "src/break-width.numeric.py",
+        "verification/status.json#m54",
+        "src/spline-break.numeric.py",
+        "src/spline-break.acceptance.test.ts",
+        "src/spline-break.browser.mjs"
       ],
-      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically.",
-      "reviewedAt": "2026-11-29T09:28:28.362197+00:00",
-      "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses."
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically. M54 adds rational native spline targets: exact global stationary-distance candidates, original-sided station identity, exact retained open intervals and closed directed complement with explicit affine domain recovery. Native-parameter alias/unknown-equality and unfaithful cuts refuse before mutation. Fit/control tolerance loss is reported.34 independent polynomial/Sturm cases,707 combined tests, Chrome/Firefox, original-domain DXF/physical ink-gap and macOS native19 IPC passed. Open spline Break at Point is a declared extension.",
+      "reviewedAt": "2026-11-29T09:46:11.131594+00:00",
+      "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses.",
+      "implementationStatus": "bounded_slice_verified",
+      "remainingScope": "Elliptical paths and other reference geometry, complete proprietary runtime equivalence and unverified platforms remain outside these tested subsets."
     },
     {
       "id": "edit.break-at-point",
-      "milestone": "M15",
+      "milestone": "M54",
       "status": "partial",
-      "verification": "targeted_subcases_passed",
+      "verification": "bounded_named_platform_subcases_tested",
       "requirement": "Split an open line, arc or polyline at its projected point without removing a gap. Closed objects are not eligible. Preserve source and added identity, atomic history and endpoint no-op behavior.",
       "referenceCommands": [
         {
@@ -2738,11 +2745,17 @@
         "verification/status.json",
         "verification/external-break.log",
         "verification/status.json#m43",
-        "src/break-width.numeric.py"
+        "src/break-width.numeric.py",
+        "verification/status.json#m54",
+        "src/spline-break.numeric.py",
+        "src/spline-break.acceptance.test.ts",
+        "src/spline-break.browser.mjs"
       ],
-      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically.",
-      "reviewedAt": "2026-11-29T09:28:28.362197+00:00",
-      "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses."
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically. M54 adds rational native spline targets: exact global stationary-distance candidates, original-sided station identity, exact retained open intervals and closed directed complement with explicit affine domain recovery. Native-parameter alias/unknown-equality and unfaithful cuts refuse before mutation. Fit/control tolerance loss is reported.34 independent polynomial/Sturm cases,707 combined tests, Chrome/Firefox, original-domain DXF/physical ink-gap and macOS native19 IPC passed. Open spline Break at Point is a declared extension.",
+      "reviewedAt": "2026-11-29T09:46:11.131594+00:00",
+      "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses.",
+      "implementationStatus": "bounded_slice_verified",
+      "remainingScope": "Elliptical paths and other reference geometry, complete proprietary runtime equivalence and unverified platforms remain outside these tested subsets."
     },
     {
       "id": "blocks.redefine",
@@ -3777,5 +3790,5 @@
       "remainingScope": "Exact shape-preserving closed-to-periodic reexpression is distinct from implemented rebuilding; proprietary runtime equivalence and unverified platforms remain outside this bounded requirement."
     }
   ],
-  "reviewedAt": "2026-11-29T09:28:28.362197+00:00"
+  "reviewedAt": "2026-11-29T09:46:11.131594+00:00"
 }

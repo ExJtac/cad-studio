@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T09:43:18.214208+00:00",
+  "updatedAt": "2026-11-29T09:46:11.131594+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -252,7 +252,10 @@
     "M52 exact primitive and bounded rational spline conversion to native line/arc polylines, precision0\u201399/explicit tolerance and keep/replace;680 combined,51 independent conversion cases plus analytic precision99 line gate, actual Chrome/Firefox/DXF/SVG/PDF/macOS IPC. Prepared preview ownership and constant/cyclic geometry coverage fixed.",
     "M53 raw-control Open, periodic rebuild and exact nonperiodic clamp through degree25; shared UI/Properties/numeric workflows with explicit shape/provenance policy.",
     "M53 fixed high-degree periodic extraction using exact homogeneous boundary insertion;94 independent form cases and prior evaluator32/control-edit193/fit63/conversion51+precision99 regressions passed.",
-    "M53 691 combined source/exchange tests, Chrome/Firefox, independent DXF and nonblank identical SVG/PDF controls, actual native19 macOS IPC and401 package file parity passed;20 historical fixtures unchanged."
+    "M53 691 combined source/exchange tests, Chrome/Firefox, independent DXF and nonblank identical SVG/PDF controls, actual native19 macOS IPC and401 package file parity passed;20 historical fixtures unchanged.",
+    "M54 native rational spline Break preserves exact retained intervals and wrapped closed complements; global nearest stationary-root/endpoint proof, sided identity and affine domain recovery remain explicit.",
+    "M54 fixed repeated-root isolation and aliased/unfaithful native cut positions;34 independent Fraction/Sturm and Decimal cases include2 ambiguity and3 demonstrated precision refusals. Prior evaluator32/edit193/fit63/form94/conversion51+precision99 and297 width-Break controls pass.",
+    "M54 final707 combined tests, Chrome/Firefox, independent DXF/physical gap, macOS native19 IPC and401 package parity pass;20 historical fixtures unchanged."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -290,8 +293,8 @@
     "M50 control and M51 fit editing are bounded-verified on Chrome/Firefox/macOS arm64. Raw control Open/Close, polyline conversion, spline edge operations,3D, DWG SPLINE and remaining platforms/runtime parity stay open. Unrepresentable edits refuse atomically; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Complete M54 exact spline Break and independent global projection/retained-curve checks.",
-    "Continue spline edge operations, spline-fit polylines and full CAD inventory."
+    "Publish verified M54 checkpoint and remove task-created external outputs after all owned runtimes end.",
+    "Continue remaining spline edge operations, spline-fit polylines and full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -303,7 +306,7 @@
   "lastCheckpoint": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b",
   "activeSlice": {
     "milestone": "M54",
-    "status": "independent_verification",
+    "status": "verified_pending_public_main",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -345,7 +348,12 @@
       "cases": 34,
       "ambiguityControls": 2,
       "provenPrecisionRefusals": 3,
-      "wideDomainMappedRecovery": true
+      "wideDomainMappedRecovery": true,
+      "projectionCoordinates": 90,
+      "sliceCoordinates": 2512,
+      "sidedDerivativeCoordinates": 5024,
+      "stationaryRoots": 74,
+      "sourceStable": true
     }
   },
   "previousSlice": {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T09:23:41.527056+00:00",
+  "reviewedAt": "2026-11-29T09:46:11.131594+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5558,7 +5558,7 @@
     {
       "id": "spline.break-nearest-and-retained-domain",
       "feature": "edit.break",
-      "status": "independent_verification",
+      "status": "bounded_acceptance_passed",
       "checks": [
         "Globally nearest station across rational spans, endpoints, both knot sides and all stationary roots; repeated roots and equal-distance branch refusal.",
         "Retained open prefix/suffix and closed forward complement across seam preserve source geometry; interval mapping and affine recovery remain explicit.",
