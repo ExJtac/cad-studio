@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T02:03:52.845692+00:00",
+  "updatedAt": "2026-11-29T02:09:31.429119+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M33 verified; next drafting feature contract under review",
+  "currentMilestone": "M34 arc construction implementation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -222,7 +222,7 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review next arc construction feature contract",
+    "Implement and independently verify M34 arc construction",
     "Continue versioned feature and component inventory"
   ],
   "resumeInstructions": [
@@ -232,8 +232,45 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "4f6f934",
+  "lastCheckpoint": "4731a36",
   "activeSlice": {
+    "id": "M34",
+    "sourceStatus": "approved_for_implementation",
+    "scope": [
+      "Three-point and center-based end-direction, signed-angle and signed-chord arc construction with faithful native canonical geometry."
+    ],
+    "contract": [
+      "Extend drawing construction with Three Points, Center/Start/End Direction, Center/Start/Signed Included Angle and Center/Start/Signed Chord Length. Produce existing native-v16 ARC geometry with positive CCW canonical sweep. Preserve legacy arc C R START_DEG END_DEG command and import/migration behavior; no native schema change or persistent construction parameters.",
+      "One arcConstruction owner resolves intended logical start/end, chosen locus, canonical native arc and realization validation. Clockwise input is represented by reversing canonical endpoints, preserving the requested geometric locus; logical construction endpoint facts remain distinct from native CCW storage. Consumers use the resulting ordinary arc.",
+      "Three-point input is logical start, through point and end. Reuse the existing exact original-input circumcircle producer and local-altitude incidence checks. Original exact orientation chooses clockwise/counterclockwise branch; through point must lie strictly inside the chosen sweep. Repeated/collinear points reject. Do not infer the branch from rounded absolute angles or accidentally use the complementary arc.",
+      "Center mode uses center and circumference start to establish positive radius. The third point specifies an endpoint ray and need not lie on the circumference. Default counterclockwise, with explicit clockwise choice. Center=start, direction=center and coincident start/end rays reject with recovery; an opposite ray produces a semicircle. Use exact radial facts for degenerate predicates and stable relative dot/cross angles rather than subtracting rounded absolute headings.",
+      "Included angle is finite, nonzero and strictly between -360 and 360 degrees. Positive is counterclockwise and negative is clockwise. Do not reduce full turns modulo360 into empty or misleading arcs. The signed angle alone determines direction; realize its logical endpoint and preserve minor or major span.",
+      "Chord length is finite and nonzero. Positive requests the minor counterclockwise arc and negative the major counterclockwise arc; it does not mean clockwise. Both signed diameter values produce the same semicircle. Require squared chord <=4 times original exact center-to-start squared distance, before rounding the derived radius. A true larger chord has no solution. Use stable half-angle construction from original radial/chord facts, avoiding subtraction/product overflow and spurious topology from a rounded synthetic radius.",
+      "Reuse or extract existing analytic square-root/angle/radial facts only where needed by real consumers; avoid duplicate arithmetic or a general geometry kernel. Validate actual native reconstructed endpoints, requested radius/angle/chord and throughpoint/mid-curve witness at relevant local chord, gap, altitude and normal sagitta scales. Radius-only error budgets cannot establish faithful shallow arcs. Preserve representable controls and report native angular/coordinate precision limitations explicitly; no silently collapsed/full-circle or wrong-complement result.",
+      "Keep mathematical branch/fit facts separate from native representability. Original finite dyadic inputs own degeneracy and circle/chord feasibility. Outward or local error checks own uncertainty. Do not report a valid but unrepresentable arc as no geometric solution. Preview and commit call the same producer and consume its named logical/canonical facts.",
+      "Arc toolbar modes: Center End Direction (default preserves existing interaction), Three Points, Included Angle and Chord Length. Center/end and3P use three actual picks. Signed angle/chord modes pick center then start, show preview from a numeric field, and commit with Create or Enter in that field; expose equivalent scalar entry through active coordinate input when practical. Pending useful picks have visible markers/guide. Extra pointer input at numeric-final stage must receive clear guidance rather than silently change the requested mode or value.",
+      "Expose arc 3p P1 P2 P3; arc center C S D [ccw|cw]; arc angle C S INCLUDED; arc chord C S LENGTH. Existing arc C R START_DEG END_DEG remains valid. Strict counts/types and no surplus/unsupported options. Resolve relative points sequentially in authored order. Numeric commands do not depend on hidden toolbar settings.",
+      "Invalid final pick/value preserves useful earlier picks for retry and leaves document, selection and redo intact. Escape, mode change, Open, successful unrelated edit and global Undo/Redo clear drafts; failed/no-op edits preserve them. Each success is one entity and one History transaction on a writable destination layer. Locked-layer failure is recoverable without stale draft revival.",
+      "Use native Properties, transforms/reflection, bounds/snaps/selection, DXF ARC, SVG/PDF and save/reopen for output. Explicitly test original logical endpoints against actual reconstructed canonical endpoints in the correct order, major/minor sweep and throughpoint/witness membership. Do not infer future tangent continuation from native ARC end order; continuation authority is deferred.",
+      "Independent verification covers all six3P permutations, clockwise/counterclockwise and major/minor paths, off-rim endpoint rays, signed90/270degree examples, signed chord versus signed angle distinction, exact semicircle and neighboring infeasible chord, repeated/collinear/zero/full-turn failures, scale/rotation/translation, shallow and near-full native precision with working controls, draft/redo/layer recovery and downstream edits. Keep all18 historical native fixtures and generators unchanged.",
+      "Freeze source and acceptance before final combined tests/browser build/macOS package, actual Chrome/Firefox pointer/numeric workflows, real filesystem IPC with clearly labeled OS dialog stub, independent DXF and scaled SVG/PopplerPDF. Root independently reviews numerical cases and final input/package hashes. Coordinate resource windows, preserve disk reserve and keep shared Linux VM untouched; unavailable platforms remain unverified."
+    ],
+    "deferred": [
+      "Start/end signed radius and start/end included-angle modes",
+      "Start/end/tangent-direction construction",
+      "Tangent continuation and authoritative last logical endpoint/tangent history",
+      "Start-first versus center-first prompt permutations",
+      "3D/UCS and associative constraints",
+      "Exact AutoCAD Ctrl-modifier and runtime interaction parity"
+    ],
+    "pendingReview": [
+      "Implementation and independent gates",
+      "Linux/WebKit and Linux package unavailable"
+    ],
+    "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
+    "plan": "progress/m34-plan.json"
+  },
+  "previousSlice": {
     "id": "M33",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -266,40 +303,6 @@
     ],
     "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
     "plan": "progress/m33-plan.json"
-  },
-  "previousSlice": {
-    "id": "M32",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Three-object tangent circles for all standalone line/circle combinations, unknown positive radius, complete signed candidates and explicit ambiguity/nonisolated handling."
-    ],
-    "contract": [
-      "Create a free native circle tangent to three standalone visible LINE/CIRCLE supports in every combination: LLL, LLC, LCC and CCC. Solve for a finite positive radius. Infinite supporting lines and full circle circumferences match the declared M31 policy; sources remain unchanged and native v16 is reused.",
-      "Preserve each source identity, source geometry and corresponding preferred contact pick. Resolve relative inputs in original pick order before canonicalization. Reversing line endpoints or permuting sources with their picks must preserve the winning circle and remap contacts correctly.",
-      "Enumerate signed tangency branches completely. For a line, the signed distance equals the unknown radius. For a circle, |C\u2212O|\u00b2=(R+sS)\u00b2 with s=\u00b11; branch identity owns contact recovery. Zero radius and a result coincident with any source circle are not isolated tangent circles and must be excluded explicitly.",
-      "Use exact original-input topology, rank, polynomial degree, discriminant and admissibility signs. Distinguish absent solutions, repeated roots, linear reductions, positive-dimensional families and insufficient construction precision. No broad epsilon changes a root count or turns unknown into absent. Candidate bounds follow the finite branch equations, at most16 pre-filter algebraic roots, not sampling.",
-      "For mixed cases, subtract circle equations and combine signed line rows to form affine constraints in (x,y,R), then intersect with the remaining circle cone. Rank-two cases reduce to at most a quadratic with a free variable chosen from the actual rank; do not assume R is always free. LLL is linear. Lower-rank feasibility must be classified before reporting a family or no solution.",
-      "Keep the new exact algebra bounded to this observed problem: integer/rational coefficients and at most two independent line-length radicals for mixed branches, with exact sign comparisons. Reuse the shared lattice and outward interval owners rather than duplicating arithmetic or creating a general symbolic engine. Exact predicates and interval construction have distinct responsibilities.",
-      "Score all admissible isolated candidates by sum of squared model-space distances from three ideal tangent contacts to their corresponding original picks. This extends the explicit CAD Studio policy, not a claim of AutoCAD runtime equivalence. Require a certified unique minimum; ties and unresolved competing branches preserve the draft and report actionable ambiguity/precision recovery.",
-      "Do not discard a nearer candidate because its center, radius or contacts cannot be represented and silently choose another. All branches participate before winner realization. A known or unresolved nonisolated family must be reported explicitly unless a sound bound proves it cannot affect selection; M31 continuous-family minimizers do not automatically apply to unknown-radius triples.",
-      "Realize center, radius and contacts with fidelity bounds tied to the solution radius/local construction scale, independent of absolute world coordinates. Validate the actual circle against original supports and shared native radial extent admission. Round once at the owning boundary; preview, commit and consumers use the same result.",
-      "Expose Circle > Tangent, Tangent, Tangent with three actual source picks, source highlights and three contact markers, shared preview and an explicit Create action. The radius is solved, not requested. Invalid third selection or ambiguous construction retains useful prior picks for retry; duplicate/coincident supports receive an explicit error. Escape/mode/Open/effective external edits and global Undo/Redo invalidate pending selections; no-op/failed edits preserve them.",
-      "Expose circle ttt ID1 PICK1 ID2 PICK2 ID3 PICK3 with strict argument counts and supported source checks. PICK2 is relative to PICK1 and PICK3 to PICK2 when prefixed @. Hidden/missing/unsupported sources refuse atomically. Locked visible sources are readable, but the current destination layer must be writable.",
-      "Each accepted circle is one History transaction and uses existing Properties, transforms, native save/reopen and SVG/PDF/DXF consumers. Keep all18 historical native fixtures and their genuine generators unchanged. No migration, tangent constraints or associativity is implied.",
-      "Independently verify all four combinations with analytic known centers/radii/contacts, each source permutation, reversed line endpoints, multiple internal/external and excircle candidates, parallel/concurrent lines, concentric and shared-contact degeneracies, exact ties, near-degenerate precision with working controls, scaling and translation. Cross-check against isolated OCCT where useful without treating its absence/tolerance decisions as the authoritative specification.",
-      "Complete actual browser source clicks and exact numeric/relative commands, marker positions, error recovery and ownership; fresh macOS package, real IPC save/reopen (OS dialog stubbed), independent DXF and scaled SVG/PDF gates. Freeze final source/acceptance before root hash review and checkpoint. Preserve disk reserve and keep the shared Linux VM untouched."
-    ],
-    "deferred": [
-      "ARC/polyline/block/ellipse/spline operands and 3D/UCS",
-      "Full general-curve iterative tangent construction",
-      "Associativity",
-      "Exact AutoCAD candidate eligibility and selection/tie runtime equivalence"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
-    "plan": "progress/m32-plan.json"
   },
   "pendingPlatformGates": [
     {

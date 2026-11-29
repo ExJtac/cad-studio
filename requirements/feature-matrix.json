@@ -202,14 +202,23 @@
         {
           "name": "ARC",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         }
       ],
       "acceptanceEvidence": [
         "verification/status.json",
         "progress/m2-checkpoint.json"
       ],
-      "implementedScope": "Center/radius/start/end CCW arcs; zero crossing and major sweep, precise bounds and snaps, SVG/PDF and DXF ARC. Three-point, clockwise and tangent construction remain pending."
+      "implementedScope": "Center/radius/start/end CCW arcs; zero crossing and major sweep, precise bounds and snaps, SVG/PDF and DXF ARC. Three-point, clockwise and tangent construction remain pending.",
+      "implementationStatus": "M34_three_point_and_center_modes_approved",
+      "plan": "progress/m34-plan.json",
+      "reviewedSubcases": {
+        "threePoints": "Throughpoint selects the requested geometric branch, clockwise or counterclockwise.",
+        "endDirection": "Center-based final point defines a ray; output endpoint need not equal it.",
+        "signedAngle": "Negative included angle is clockwise.",
+        "signedChord": "Negative chord selects a major counterclockwise arc; signed diameter gives semicircle.",
+        "remaining": "Endpoint-radius/angle/tangent-direction modes and tangent continuation remain unfinished."
+      }
     },
     {
       "id": "draw.ellipse",
@@ -3356,5 +3365,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T02:03:52.845692+00:00"
+  "reviewedAt": "2026-11-29T02:09:31.429119+00:00"
 }

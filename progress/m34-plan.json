@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M34",
+  "status": "approved_for_implementation",
+  "scope": "Three-point and center-based end-direction, signed-angle and signed-chord arc construction with faithful native canonical geometry.",
+  "nativeVersion": 16,
+  "contract": [
+    "Extend drawing construction with Three Points, Center/Start/End Direction, Center/Start/Signed Included Angle and Center/Start/Signed Chord Length. Produce existing native-v16 ARC geometry with positive CCW canonical sweep. Preserve legacy arc C R START_DEG END_DEG command and import/migration behavior; no native schema change or persistent construction parameters.",
+    "One arcConstruction owner resolves intended logical start/end, chosen locus, canonical native arc and realization validation. Clockwise input is represented by reversing canonical endpoints, preserving the requested geometric locus; logical construction endpoint facts remain distinct from native CCW storage. Consumers use the resulting ordinary arc.",
+    "Three-point input is logical start, through point and end. Reuse the existing exact original-input circumcircle producer and local-altitude incidence checks. Original exact orientation chooses clockwise/counterclockwise branch; through point must lie strictly inside the chosen sweep. Repeated/collinear points reject. Do not infer the branch from rounded absolute angles or accidentally use the complementary arc.",
+    "Center mode uses center and circumference start to establish positive radius. The third point specifies an endpoint ray and need not lie on the circumference. Default counterclockwise, with explicit clockwise choice. Center=start, direction=center and coincident start/end rays reject with recovery; an opposite ray produces a semicircle. Use exact radial facts for degenerate predicates and stable relative dot/cross angles rather than subtracting rounded absolute headings.",
+    "Included angle is finite, nonzero and strictly between -360 and 360 degrees. Positive is counterclockwise and negative is clockwise. Do not reduce full turns modulo360 into empty or misleading arcs. The signed angle alone determines direction; realize its logical endpoint and preserve minor or major span.",
+    "Chord length is finite and nonzero. Positive requests the minor counterclockwise arc and negative the major counterclockwise arc; it does not mean clockwise. Both signed diameter values produce the same semicircle. Require squared chord <=4 times original exact center-to-start squared distance, before rounding the derived radius. A true larger chord has no solution. Use stable half-angle construction from original radial/chord facts, avoiding subtraction/product overflow and spurious topology from a rounded synthetic radius.",
+    "Reuse or extract existing analytic square-root/angle/radial facts only where needed by real consumers; avoid duplicate arithmetic or a general geometry kernel. Validate actual native reconstructed endpoints, requested radius/angle/chord and throughpoint/mid-curve witness at relevant local chord, gap, altitude and normal sagitta scales. Radius-only error budgets cannot establish faithful shallow arcs. Preserve representable controls and report native angular/coordinate precision limitations explicitly; no silently collapsed/full-circle or wrong-complement result.",
+    "Keep mathematical branch/fit facts separate from native representability. Original finite dyadic inputs own degeneracy and circle/chord feasibility. Outward or local error checks own uncertainty. Do not report a valid but unrepresentable arc as no geometric solution. Preview and commit call the same producer and consume its named logical/canonical facts.",
+    "Arc toolbar modes: Center End Direction (default preserves existing interaction), Three Points, Included Angle and Chord Length. Center/end and3P use three actual picks. Signed angle/chord modes pick center then start, show preview from a numeric field, and commit with Create or Enter in that field; expose equivalent scalar entry through active coordinate input when practical. Pending useful picks have visible markers/guide. Extra pointer input at numeric-final stage must receive clear guidance rather than silently change the requested mode or value.",
+    "Expose arc 3p P1 P2 P3; arc center C S D [ccw|cw]; arc angle C S INCLUDED; arc chord C S LENGTH. Existing arc C R START_DEG END_DEG remains valid. Strict counts/types and no surplus/unsupported options. Resolve relative points sequentially in authored order. Numeric commands do not depend on hidden toolbar settings.",
+    "Invalid final pick/value preserves useful earlier picks for retry and leaves document, selection and redo intact. Escape, mode change, Open, successful unrelated edit and global Undo/Redo clear drafts; failed/no-op edits preserve them. Each success is one entity and one History transaction on a writable destination layer. Locked-layer failure is recoverable without stale draft revival.",
+    "Use native Properties, transforms/reflection, bounds/snaps/selection, DXF ARC, SVG/PDF and save/reopen for output. Explicitly test original logical endpoints against actual reconstructed canonical endpoints in the correct order, major/minor sweep and throughpoint/witness membership. Do not infer future tangent continuation from native ARC end order; continuation authority is deferred.",
+    "Independent verification covers all six3P permutations, clockwise/counterclockwise and major/minor paths, off-rim endpoint rays, signed90/270degree examples, signed chord versus signed angle distinction, exact semicircle and neighboring infeasible chord, repeated/collinear/zero/full-turn failures, scale/rotation/translation, shallow and near-full native precision with working controls, draft/redo/layer recovery and downstream edits. Keep all18 historical native fixtures and generators unchanged.",
+    "Freeze source and acceptance before final combined tests/browser build/macOS package, actual Chrome/Firefox pointer/numeric workflows, real filesystem IPC with clearly labeled OS dialog stub, independent DXF and scaled SVG/PopplerPDF. Root independently reviews numerical cases and final input/package hashes. Coordinate resource windows, preserve disk reserve and keep shared Linux VM untouched; unavailable platforms remain unverified."
+  ],
+  "deferred": [
+    "Start/end signed radius and start/end included-angle modes",
+    "Start/end/tangent-direction construction",
+    "Tangent continuation and authoritative last logical endpoint/tangent history",
+    "Start-first versus center-first prompt permutations",
+    "3D/UCS and associative constraints",
+    "Exact AutoCAD Ctrl-modifier and runtime interaction parity"
+  ],
+  "reference": {
+    "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+    "reviewedAt": "2026-11-29T02:09:31.429119+00:00",
+    "observed": "ARC documents three-point paths, endpoint-direction rays, signed included angles and signed chord selection. Clockwise angle and negative major chord have different meanings. Endpoint-based radius/angle/direction and tangent continuation are separate modes.",
+    "applicationPolicy": "Explicit toolbar direction and typed mode grammar; canonical positive CCW native storage retains geometric locus, not original construction history."
+  },
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}
