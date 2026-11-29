@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:25:43.558019+00:00",
+  "updatedAt": "2026-11-29T06:33:46.775167+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -339,9 +339,109 @@
         "status": "Syntax checked; full production execution deferred until curved/topology integration. Not a passing milestone gate."
       },
       "resultSets": "History.offsetEntity and readonly shape-array geometry introduced in working tree. Existing source/acceptance callers migrated. Full multi-contour/empty topology behavior still pending.",
-      "nativeCurveFinding": "New raw offset retains b1e-9 at distance2 but old polylineArcFromBulge rejects distance5 because rounded world apex loses relative sagitta precision. Endpoints+bulge retain analytic curve. polylineArcPoint/curve-projection also anchor on rounded midpoint. Programmer tasked to establish authoritative chord-relative geometry and trace consumers before changing admission; no arbitrary threshold relaxation or claimed resolution.",
+      "nativeCurveFinding": "Repaired authoritative chord-local geometry instead of relaxing a world-sagitta tolerance. Targeted independent numeric checks pass; remaining Offset topology/UI/output/build/platform integration still pending.",
       "contactReview": "Shared paired-support contacts added in working tree. Root review requested explicit line-only unlimited span semantics and retained root/angle ordering so rounded parameters cannot merge distinct intersections.",
-      "publicState": "Component evidence, independent candidate verifier/caller migrations and independent Decimal oracle source pushed on feat/polyline-offset-topology. Production modifications remain WIP until coherent focused verification and commit."
+      "publicState": "Component evidence, independent candidate verifier/caller migrations and independent Decimal oracle source pushed on feat/polyline-offset-topology. Production modifications remain WIP until coherent focused verification and commit.",
+      "sharedCurveRepair": {
+        "status": "implemented_in_working_tree_targeted_numeric_checks_pass",
+        "owner": "Exact chord/bulge frame owns midpoint, forward point and inverse projection; only final world coordinates round. Standalone ARC midpoint fidelity checks use continuous local error. No provisional fast/exact branching retained.",
+        "verifier": "src/polyline.numeric.py",
+        "scope": "120 signed/shallow/minor/major curves across three scales, origin/translated and axis/oblique chords;1200 point coordinates,360 inverse projections,480 bounds,native and shared snap midpoint. This is not full Offset topology or platform verification.",
+        "evidence": [
+          {
+            "name": "m47-local-curve-final-owner.log",
+            "sha256": "28015e659c2a01e8dbdb1d8ad2c413c9c436fbb1062be9faf3a35e55fa83e7cb",
+            "passed": {
+              "curves": 120,
+              "pointCoordinates": 1200,
+              "inverseProjections": 360,
+              "native": 120,
+              "bounds": 480
+            },
+            "failures": [],
+            "sourceStable": true
+          },
+          {
+            "name": "m47-break-numeric.log",
+            "sha256": "39d3e674b8823bb907d1c02d921c490e5d5a006f13de55484ba64be2b8f791df",
+            "passed": {
+              "lines": 169,
+              "arcs": 128,
+              "widthValues": 1180,
+              "projectionCoordinates": 338,
+              "precisionRefusals": 2,
+              "retainedInkSelections": 256,
+              "nativeHistory": 295,
+              "endpointNoops": 2
+            },
+            "failures": [],
+            "sourceStable": true
+          },
+          {
+            "name": "m47-trim-numeric.log",
+            "sha256": "f792cca763d82b15f517f571e9c24acdff54a6459b50fc31fd2470969b141cf1",
+            "passed": {
+              "lines": 168,
+              "arcs": 130,
+              "fragments": 402,
+              "widthValues": 804,
+              "inkSelections": 180,
+              "nativeHistory": 298,
+              "precisionRefusals": 2
+            },
+            "failures": [],
+            "sourceStable": true
+          },
+          {
+            "name": "m47-extend-numeric.log",
+            "sha256": "4144befb75d52564c86fd0a01b22ff3f49b366fb1d73e7f27030e0843bd4893f",
+            "passed": {
+              "lines": 158,
+              "arcs": 74,
+              "widthValues": 464,
+              "clamps": 83,
+              "extendedInk": 208,
+              "nativeHistory": 232,
+              "precisionRefusals": 2
+            },
+            "failures": [],
+            "sourceStable": true
+          },
+          {
+            "name": "m47-join-numeric.log",
+            "sha256": "2154b3e883022e6f0e06f233008e5e8601653333d49e3e947424d9e417060f4a",
+            "passed": {
+              "chains": 288,
+              "outgoingChannels": 1728,
+              "dormantReports": 576,
+              "inside": 1728,
+              "outside": 1728,
+              "joinedInk": 1728,
+              "witnessBounds": 1728,
+              "nativeHistory": 288
+            },
+            "failures": [
+              {
+                "id": "source-stability",
+                "error": "Source changed during run; repeat after freeze."
+              }
+            ],
+            "sourceStable": false
+          }
+        ],
+        "harnessCorrection": "Two initial local-curve runs incorrectly reported source instability because the verifier shadowed its before-hash variable inside bounds checks. Corrected verifier and final run pass. Join full run all288 cases passed but source fingerprint changed during unrelated concurrent edits; do not treat that run as a stable final gate."
+      },
+      "boundedProfile": {
+        "trigger": "Full Join width numeric run remained CPU-active beyond90seconds, prompting bounded profiling; it completed before attempted owned-process termination, so no process was killed.",
+        "record": "external logs/m47-join-one-profile.json",
+        "sha256": "e385d2939bb49ab4692c21218c163a5a687459febe2795fc17f110cd3d566cda",
+        "observed": {
+          "wallSeconds": 0.5164519159880001,
+          "childCpuSeconds": 0.6231559999999999,
+          "childPeakRssBytesMacOS": 124289024
+        },
+        "scope": "One complete representative case including startup; single observation, no cold/warm separation or process-family RSS claim. CPU sample dominated existing curved-width square-root/coordinate routines, not evidence that new centerline evaluation caused a regression. No speedup or token-cost claim."
+      }
     }
   },
   "previousSlice": {
