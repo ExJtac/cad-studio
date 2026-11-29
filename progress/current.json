@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T05:04:01.842686+00:00",
+  "updatedAt": "2026-11-29T05:08:15.523431+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -272,7 +272,7 @@
   "lastCheckpoint": "48c4071",
   "activeSlice": {
     "milestone": "M42",
-    "status": "approved_for_implementation",
+    "status": "implementation_and_independent_verification",
     "nativeVersionTarget": 17,
     "scope": "Constant and varying widths on authored bulge arcs, including center-crossing and major-arc union topology, with shared analytic geometry and bounded output approximation.",
     "references": [
@@ -280,6 +280,11 @@
         "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
         "reviewedAt": "2026-11-29T05:04:01.842686+00:00",
         "facts": "Width and halfwidth are common line/arc options; public reference describes exceptions to typical joins. It does not specify a complete numeric rail/join algorithm."
+      },
+      {
+        "url": "https://ezdxf.readthedocs.io/en/stable/render/trace.html",
+        "reviewedAt": "2026-11-29T05:08:15.523431+00:00",
+        "facts": "TraceBuilder generates banded line/curve faces from start/end widths and polyline bulges with configurable arc subdivision."
       }
     ],
     "contract": [
@@ -301,7 +306,19 @@
       "Width-preserving general Trim/Break/Offset/Fillet/Join reconstruction",
       "Complete proprietary join/linetype exceptions and reference-runtime equivalence",
       "Full 3D/UCS and broader original AutoCAD parity"
-    ]
+    ],
+    "reviewProgress": {
+      "rootOracle": "src/polyline-width-curve.numeric.py",
+      "baseline": {
+        "curves": 208,
+        "result": "All208 explicitly refused by pre-M42 curved-width boundary; expected red baseline, not a regression or passed gate.",
+        "sourceStable": true,
+        "logSha256": "864ee564ee2a8a7257e5c8b25ab77c74c26673fdfff35927d3544eb014fc0146"
+      },
+      "oracleCoverage": "Independent Fraction/Decimal original-input circle and trig; derivative-root extrema; actual History/bounds/Crossing/Window; both sweep/traversal signs, minor/semicircle/major, taper and center-crossing, exact R5 h=R/h>R, scales2^-80/unit/2^80 and translation. Reference reversal invariance and closed-form semicircle bounds also checked.",
+      "fixtureMigration": "Terra added genuine M41 v17 producer fixture to existing migration coverage; initial focused3/3 passed.",
+      "externalCorroboration": "Official ezdxf TraceBuilder supports banded curves and can provide a separate ordinary-case control. Tessellated output does not prove exact precision or AutoCAD runtime equivalence."
+    }
   },
   "previousSlice": {
     "milestone": "M41",
