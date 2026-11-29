@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T08:32:53.156601+00:00",
+  "updatedAt": "2026-11-29T08:41:54.626697+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -298,7 +298,7 @@
   "lastCheckpoint": "f0c102f407cb626a2c801453f39398c5bc41a53b",
   "activeSlice": {
     "milestone": "M51",
-    "status": "implementation_in_progress",
+    "status": "final_acceptance_in_progress",
     "nativeVersionTarget": 19,
     "scope": "Dedicated fit Add/Delete/Move, parameterization/tolerance/tangent/default/seam editing, authored-fit Open/Close, genuine kink permission with segmented fitting, and explicit control-to-cubic-fit conversion. Preserve exact retained geometry on Open and keep parameter provenance owned.",
     "implementationOwner": "gpt-6.2-sol /root/programmer",
@@ -336,6 +336,98 @@
       "Spline-to-polyline conversion and spline-fit polylines",
       "Spline Join/Trim/Extend/Break/Offset/Fillet and general3D/kernel/surface workflows",
       "DWG SPLINE mapping, unverified platforms and complete original CAD inventory"
+    ],
+    "inProgressEvidence": {
+      "independentNumerics": {
+        "fit": {
+          "source": "src/spline-fit.numeric.py",
+          "result": {
+            "cases": 63,
+            "passed": {
+              "curves": 63,
+              "polynomialCoordinates": 4806,
+              "reverseCoordinates": 11196,
+              "openCoordinates": 3636,
+              "toleranceSites": 45,
+              "reducedCurves": 5,
+              "seamConstraints": 16
+            },
+            "sourceStable": true,
+            "sourceFiles": {
+              "src/spline.ts": "810d54e47f38e986e26571d2a4eedf704c68408862ec7e1e76d6a1deddcb1eda",
+              "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+              "src/spline-edit.ts": "073fa09122c7ac8550b38ee036f90f9cf3283543e93d1daaee49932ecefb5442",
+              "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+            },
+            "failures": []
+          },
+          "log": "m51-fit-numeric.log",
+          "sha256": "68fb7252eab5d778134343ec6bfd1b396f8f8fe930cee47e81b5c422453c47de"
+        },
+        "evaluator": {
+          "source": "src/spline.numeric.py",
+          "result": {
+            "method": "Independent Decimal Cox basis checks for native rational spline geometry.\n\nThe producer uses a homogeneous de Boor recurrence. This verifier instead sums\nindependently constructed Cox basis functions over the original binary64 knots,\nweights and control coordinates. It is bounded evidence, not full CAD parity.\n",
+            "cases": 32,
+            "passed": {
+              "curves": 32,
+              "coordinates": 562,
+              "derivativeCoordinates": 1124,
+              "sidedKnotCoordinates": 24,
+              "periodicSeams": 6
+            },
+            "failures": [],
+            "sourceStable": true,
+            "sourceFiles": {
+              "src/spline.ts": "810d54e47f38e986e26571d2a4eedf704c68408862ec7e1e76d6a1deddcb1eda",
+              "src/spline-fit.ts": "30756cd42de2b30c3dbbb0b64c3b90e79a27e52802be8806003d6cdcbf564708",
+              "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+            }
+          },
+          "log": "m51-evaluator.log",
+          "sha256": "b09d93ff1396ab6ee015c2c9b90100e3137a07a774e1dae0e8d8878fc94699e9"
+        },
+        "refinement": {
+          "source": "src/spline-edit.numeric.py",
+          "result": {
+            "method": "Independent Decimal locus/jet checks for exact native NURBS edits.\n\nBoth the original and returned control definitions are evaluated by the Cox\nbasis oracle, independently of the application's evaluator and edit algorithm.\nCAD_NUMERIC_OPERATIONS may select a subset while implementation is in progress.\n",
+            "cases": 193,
+            "selectedOperations": [
+              "elevate",
+              "insert-knot",
+              "purge-fit",
+              "reverse"
+            ],
+            "passed": {
+              "edits": 187,
+              "coordinates": 14584,
+              "derivativeCoordinates": 29168,
+              "doubleReversals": 39,
+              "precisionRefusals": 6
+            },
+            "independentlyEstablishedPrecisionBoundaries": 2,
+            "failures": [],
+            "sourceStable": true,
+            "sourceFiles": {
+              "src/spline.ts": "810d54e47f38e986e26571d2a4eedf704c68408862ec7e1e76d6a1deddcb1eda",
+              "src/spline-edit.ts": "fa25e7e5ebe8712cfb3ba8809818dcde5b84fa654d2a16b73557372e9bb3c726",
+              "src/spline-fit.ts": "30756cd42de2b30c3dbbb0b64c3b90e79a27e52802be8806003d6cdcbf564708",
+              "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+            }
+          },
+          "log": "m51-refinement.log",
+          "sha256": "a6383106613c9c1f4fa976c6b0056956b0c3c6ec045019ce587fa4e3c2529d59"
+        }
+      },
+      "publicImplementationCommit": "98010e6d753b91bbcf73b9b0aa52017a60bc2fd4",
+      "pending": "Final browser, exchange/physical output, combined test and packaged native19 IPC gates. Source numeric passes do not complete this milestone."
+    },
+    "fixedDuringReview": [
+      "Stored actual authored parameter sites prevent reversed kinks from drifting off knots; legacy files derive missing sites at the edit boundary while native reads retain absence.",
+      "Exact retained-domain Open avoids global refit, including elevated degree25 fits.",
+      "Seam-constrained positive tolerance uses original authored adjacent secants, not the reduced interpolation spine.",
+      "CV-to-fit connectivity is established by actual sided positions; repeated knots alone do not prove a geometric gap.",
+      "Shared before/after spline notice reports removed constraints and imported metadata through both Properties and Edit."
     ]
   },
   "previousSlice": {

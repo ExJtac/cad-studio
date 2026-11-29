@@ -5491,6 +5491,27 @@
         "acceptance/m39-desktop.mjs",
         "verification/status.json#m50"
       ]
+    },
+    {
+      "id": "spline.fit-edit-constraints-and-retained-domain",
+      "feature": "edit.spline-fit-data",
+      "basis": "Independent Decimal dense piecewise polynomial constraints and Cox NURBS evaluation; reviewed SPLINEDIT reference with declared fitting policy",
+      "checks": [
+        "Dedicated Add/Delete/Move retains ordered site identity and remaps kink markers, including closed seam insertion/deletion and atomic history.",
+        "Kink permits C0 without forcing a visible corner. Both sided anchors remain exact; each smooth run satisfies independently solved cubic constraints for all three parameterizations.",
+        "Default periodic C2 and explicit seam C1 remain distinct; seam derivative speed is the minimum original adjacent authored secant magnitude even when positive tolerance reduces the interpolation spine.",
+        "Exact Open preserves original parameter prefix, resolved geometry and degree through25; stored actual fit sites survive reversal, transformation and exact representation changes. Legacy site absence remains unchanged on read and is derived once when needed for editing.",
+        "Control-to-fit conversion is explicitly shape-changing; disconnected spans refuse while equal-position full-multiplicity boundaries remain connected. Shared status reports actual lost constraints and imported metadata in Properties and Edit.",
+        "Final browser, native19 IPC, DXF interior geometry and physical SVG/PDF gates are required before declaring this bounded milestone verified."
+      ],
+      "status": "acceptance_in_progress",
+      "evidence": [
+        "src/spline-fit.numeric.py",
+        "src/spline-fit-edit.acceptance.test.ts",
+        "src/spline-fit-edit.browser.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py"
+      ]
     }
   ]
 }
