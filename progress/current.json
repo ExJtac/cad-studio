@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T09:28:28.362197+00:00",
+  "updatedAt": "2026-11-29T09:43:18.214208+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -303,7 +303,7 @@
   "lastCheckpoint": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b",
   "activeSlice": {
     "milestone": "M54",
-    "status": "implementation_in_progress",
+    "status": "independent_verification",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -332,7 +332,21 @@
       "DWG/3D/kernel/toolsets and full original CAD inventory",
       "Unverified platforms and unresolved M39/M46/M51 gesture observations",
       "Full proprietary runtime equivalence"
-    ]
+    ],
+    "reviewFindings": [
+      "Multiple stationary roots require exact squarefree reduction, not an assumption that sign variation eventually becomes one; Bernstein end coefficients must never be trimmed as if they were power coefficients.",
+      "Distinct exact cuts may round to one native parameter. Carry exact root witnesses, distinguish same/distinct/unknown, and reject unresolved equality; overlapping brackets alone do not prove identity.",
+      "Source-wide error allowances hid a translated cut at x0 being realized at x=-0.444089. Validate realized station against its exact local hull using same-axis coordinate cells and local normal displacement; preserve ordinary on-curve controls."
+    ],
+    "projectionRepresentationPolicy": "All global candidate comparisons use exact rational distance enclosures. Realized native-parameter cut is checked per axis against four coordinate cells plus 2^-26 times the proven local normal displacement. True or unresolved station ties and unrepresentable locations/gaps return explicit recovery; no full proprietary-runtime or exact real-arithmetic output claim.",
+    "independentNumerics": {
+      "verifier": "src/spline-break.numeric.py",
+      "method": "Exact Fraction Cox power polynomials and squarefree Sturm isolation, plus independent Decimal220 original-domain curve/jet checks.",
+      "cases": 34,
+      "ambiguityControls": 2,
+      "provenPrecisionRefusals": 3,
+      "wideDomainMappedRecovery": true
+    }
   },
   "previousSlice": {
     "milestone": "M53",

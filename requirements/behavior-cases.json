@@ -5554,6 +5554,23 @@
         "src/spline.measure.py",
         "verification/status.json#m53"
       ]
+    },
+    {
+      "id": "spline.break-nearest-and-retained-domain",
+      "feature": "edit.break",
+      "status": "independent_verification",
+      "checks": [
+        "Globally nearest station across rational spans, endpoints, both knot sides and all stationary roots; repeated roots and equal-distance branch refusal.",
+        "Retained open prefix/suffix and closed forward complement across seam preserve source geometry; interval mapping and affine recovery remain explicit.",
+        "Native-parameter alias and unfaithful translated projection refuse before mutation or ID allocation. Same/distinct/unknown witness identity is explicit; endpoint/no-op and representable controls pass.",
+        "Shared public numeric/pointer/override/retry/Undo, plane metadata and fit/tolerance-loss reporting; no viewport-derived cuts.",
+        "Independent original-space DXF, physical retained ink/removed gap, final Chrome/Firefox and macOS native19 IPC."
+      ],
+      "evidence": [
+        "src/spline-break.numeric.py",
+        "src/spline-break.acceptance.test.ts",
+        "verification/status.json#m54"
+      ]
     }
   ]
 }
