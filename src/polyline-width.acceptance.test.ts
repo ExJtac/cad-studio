@@ -93,7 +93,6 @@ test('width-sensitive editing refuses atomically with retained redo', () => {
   history.execute({type:'rename',name:'Changed'}); history.undo();
   const before=history.document, revision=history.revision;
   for(const operation of [
-    ()=>history.breakEntity('wide',p(2,0),p(5,0),()=> 'part'),
     ()=>history.explodeEntities(['wide'],()=> 'part'),
     ()=>history.execute({type:'offset',targetId:'wide',newId:'offset',distance:1,side:p(0,2)}),
     ()=>history.joinEntities('wide',[]),
@@ -187,4 +186,55 @@ test('reflected rotated nested curved width preserves actual radial ink and hole
   h.execute({type:'add',entity:{kind:'insert',id:'instance',layerId:'0',blockId:'curved',position:p(100,200),rotation:90,scale:2,handedness:-1}});
   const q=10*Math.SQRT1_2,hit=(x:number,y:number)=>selectInRegion(h.document,p(x-.01,y-.01),p(x+.01,y+.01),'crossing');
   assert.ok(hit(100+q,200+q).includes('instance'));assert.ok(!hit(100,200).includes('instance'));
+});
+
+test('Break and Break at Point interpolate original straight width and preserve dormant terminal', () => {
+  for(const reversed of [false,true]){
+    const h=new History();h.execute({type:'add',entity:{id:'wide',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,2,6),{point:p(10,0),bulge:.5,width:{start:7,end:9}}]}});
+    const before=h.document;h.breakEntity('wide',reversed?p(8,3):p(2,3),reversed?p(2,3):p(8,3),()=> 'second');
+    const [a,b]=h.document.entities;assert.equal(a.id,'wide');assert.equal(b.id,'second');assert.ok(a.kind==='polyline'&&b.kind==='polyline');if(a.kind!=='polyline'||b.kind!=='polyline')throw new Error('expected polylines');
+    near(a.vertices[0].width!.start,2);near(a.vertices[0].width!.end,2.8);near(b.vertices[0].width!.start,5.2);near(b.vertices[0].width!.end,6);
+    assert.deepEqual(b.vertices.at(-1),{point:p(10,0),bulge:.5,width:{start:7,end:9}});assert.equal(a.vertices.at(-1)!.width,undefined);
+    const after=h.document;h.undo();assert.deepEqual(h.document,before);h.redo();assert.deepEqual(h.document,after);
+  }
+  const h=new History();h.execute({type:'add',entity:{id:'wide',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,2,6),vertex(10,0)]}});h.breakEntity('wide',p(5,2),undefined,()=> 'second');
+  for(const e of h.document.entities){assert.equal(e.kind,'polyline');if(e.kind==='polyline')near(e.id==='wide'?e.vertices[0].width!.end:e.vertices[0].width!.start,4);}
+});
+
+test('curved taper slices preserve angular width gradient and actual radial ink', async () => {
+  const {selectInRegion}=await import('./selection.ts');const q=Math.SQRT1_2;
+  const h=new History();h.execute({type:'add',entity:{id:'arc',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:p(0,5),bulge:0}]}});
+  h.breakEntity('arc',p(5*Math.cos(Math.PI/8),5*Math.sin(Math.PI/8)),p(5*Math.cos(3*Math.PI/8),5*Math.sin(3*Math.PI/8)),()=> 'second');
+  const [a,b]=h.document.entities;assert.ok(a.kind==='polyline'&&b.kind==='polyline');if(a.kind!=='polyline'||b.kind!=='polyline')throw new Error('expected polylines');
+  near(a.vertices[0].width!.start,2);near(a.vertices[0].width!.end,2.5);near(b.vertices[0].width!.start,3.5);near(b.vertices[0].width!.end,4);
+  const hit=(r:number)=>selectInRegion(h.document,p(r*q-.002,r*q-.002),p(r*q+.002,r*q+.002),'crossing');assert.deepEqual(hit(5),[]);
+  const angle=Math.PI/16;assert.deepEqual(selectInRegion(h.document,p(5*Math.cos(angle)-.002,5*Math.sin(angle)-.002),p(5*Math.cos(angle)+.002,5*Math.sin(angle)+.002),'crossing'),['arc']);
+});
+
+test('closed same-edge cuts wrap source seam and keep correct width-step channels', () => {
+  const h=new History();h.execute({type:'add',entity:{id:'square',layerId:'0',kind:'polyline',closed:true,vertices:[vertex(0,0,2,6),vertex(10,0,10,10),vertex(10,10,4,4),vertex(0,10,8,8)]}});
+  h.breakEntity('square',p(2,0),p(8,0),()=> 'unused');const e=h.document.entities[0];assert.equal(e.kind,'polyline');if(e.kind!=='polyline')throw new Error('expected polyline');
+  assert.equal(e.closed,false);assert.deepEqual(e.vertices.map(v=>v.point),[p(8,0),p(10,0),p(10,10),p(0,10),p(0,0),p(2,0)]);
+  near(e.vertices[0].width!.start,5.2);near(e.vertices[0].width!.end,6);assert.deepEqual(e.vertices[1].width,{start:10,end:10});
+  near(e.vertices[4].width!.start,2);near(e.vertices[4].width!.end,2.8);assert.equal(e.vertices[5].width,undefined);
+});
+
+test('signed major center-crossing arcs split with interpolated widths in both traversals', () => {
+  for(const sign of [1,-1])for(const reversed of [false,true]){
+    const h=new History();const start=reversed?p(10,0):p(0,0),end=reversed?p(0,0):p(10,0),bulge=sign*(reversed?-2:2);
+    h.execute({type:'add',entity:{id:'major',layerId:'0',kind:'polyline',closed:false,vertices:[{point:start,bulge,width:{start:12,end:16}},{point:end,bulge:0}]}});
+    const middle=p(5,-10*sign);h.breakEntity('major',middle,undefined,()=> 'other');const [first,second]=h.document.entities;
+    assert.ok(first.kind==='polyline'&&second.kind==='polyline');if(first.kind!=='polyline'||second.kind!=='polyline')throw new Error('expected polylines');
+    near(first.vertices[0].width!.start,12);near(first.vertices[0].width!.end,14);near(second.vertices[0].width!.start,14);near(second.vertices[0].width!.end,16);
+    assert.equal(Math.sign(first.vertices[0].bulge),Math.sign(bulge));assert.equal(Math.sign(second.vertices[0].bulge),Math.sign(bulge));
+  }
+});
+
+test('translated cut that loses a cap direction refuses atomically while representable midpoint works', () => {
+  const h=new History(), width=Math.SQRT2*2**34;
+  h.execute({type:'add',entity:{kind:'polyline',id:'translated',layerId:'0',closed:false,vertices:[vertex(1e16,0,width,width),vertex(1e16+100,100)]}});
+  h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+  assert.throws(()=>h.breakEntity('translated',p(1e16,1),undefined,()=> 'part'),/precision|represent|nearer/i);
+  assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+  h.breakEntity('translated',p(1e16+50,50),undefined,()=> 'part');assert.equal(h.document.entities.length,2);
 });

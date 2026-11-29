@@ -359,8 +359,8 @@ function instructions() {
     extend: selected.size ? `Extend · ${selected.size} selected boundaries. Pick near the target endpoint.` : "Extend · Select visible boundaries before choosing Extend.",
     break: breakDraft?.replaceFirst ? "Break · Pick a new first point." : breakDraft
       ? "Break · Pick the second point, or choose Use new first point."
-      : "Break · Pick the object at the first break point.",
-    breakatpoint: breakDraft ? "Break at Point · Specify the cut point."
+      : "Break · Pick the object at the first break point. Polyline cuts project to the centerline.",
+    breakatpoint: breakDraft ? "Break at Point · Specify the cut point. Polyline cuts project to the centerline."
       : "Break at Point · Pick an open line, arc or polyline.",
     join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
       ? "Join · Pick the source to keep, or choose Join selected groups."

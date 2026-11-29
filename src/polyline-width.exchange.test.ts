@@ -24,3 +24,12 @@ test('simultaneous nonzero constant and variable widths are reported, not silent
  assert.equal(result.document.entities.length,1);assert.equal(result.document.entities[0].kind,'line');
  assert.ok(result.warnings.some(w=>/ambiguous|width/i.test(w)));
 });
+
+test('Break exports sliced straight and bulged taper widths as genuine DXF facts', async()=>{
+ const {History}=await import('./cad.ts');const h=new History();
+ h.execute({type:'add',entity:{kind:'polyline',id:'straight',layerId:'0',closed:false,vertices:[{point:{x:0,y:0},bulge:0,width:{start:2,end:6}},{point:{x:10,y:0},bulge:0}]}});
+ h.breakEntity('straight',{x:2,y:0},{x:8,y:0},()=> 'straight-second');
+ h.execute({type:'add',entity:{kind:'polyline',id:'arc',layerId:'0',closed:false,vertices:[{point:{x:5,y:20},bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:{x:0,y:25},bulge:0}]}});
+ const a=Math.PI/8,b=3*Math.PI/8;h.breakEntity('arc',{x:5*Math.cos(a),y:20+5*Math.sin(a)},{x:5*Math.cos(b),y:20+5*Math.sin(b)},()=> 'arc-second');
+ writeFileSync(join(dir,'m43-fragments.dxf'),writeDxf(h.document).source);
+});

@@ -1,4 +1,4 @@
-import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLatticeRatio, type ExactFraction } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
 import { polylineSegments, polylineSegmentTangent, type Polyline } from "./polyline.ts";
 import { curvedWidthPatches, widthRailExtrema, type RadialWidthPatch } from "./polyline-width-curve.ts";
@@ -16,6 +16,7 @@ type WidthGeometry = Readonly<{
 }>;
 const emptyGeometry: WidthGeometry = Object.freeze({ patches: Object.freeze([]), extentPoints: Object.freeze([]), offsets: Object.freeze([]), centerlinePieces: 0, pathCost: 0 });
 const cachedGeometry = new WeakMap<Polyline, WidthGeometry>();
+const unit = lattice(1);
 const sublattice = 1n << 128n;
 const accuracy = 1n << 26n;
 const precision = "The polyline width cannot be represented at these coordinates. Move it nearer the origin or choose a representable width.";
@@ -34,6 +35,32 @@ export function normalizePolylineWidth(start: number, end: number): PolylineWidt
     throw new GeometryDomainError("Polyline start and end widths must be finite and nonnegative.");
   }
   return start || end ? Object.freeze({ start: start || 0, end: end || 0 }) : undefined;
+}
+
+// An exact convex width in coordinate-lattice units over the given denominator.
+export function polylineWidthNumerator(width: PolylineWidth, numerator: bigint, denominator: bigint): bigint {
+  const start = lattice(width.start);
+  return start * denominator + (lattice(width.end) - start) * numerator;
+}
+
+export function slicePolylineWidth(width: PolylineWidth | undefined, low: number | ExactFraction, high: number | ExactFraction): PolylineWidth | undefined {
+  if (!width || (low === 0 && high === 1)) return width;
+  const at = (parameter: number | ExactFraction) => {
+    if (parameter === 0) return width.start;
+    if (parameter === 1) return width.end;
+    const fraction = typeof parameter === "number" ? { numerator: lattice(parameter), denominator: unit } : parameter;
+    const numerator = polylineWidthNumerator(width, fraction.numerator, fraction.denominator);
+    const value = roundLatticeRatio(numerator, fraction.denominator);
+    if (numerator > 0n && value === 0) {
+      throw new GeometryDomainError("Break cannot represent the positive width at this cut. Choose cuts farther from the zero-width end or increase the source width.");
+    }
+    const error = lattice(value) * fraction.denominator - numerator;
+    if ((error < 0n ? -error : error) * accuracy > numerator) {
+      throw new GeometryDomainError("Break cannot retain the width at this cut within available precision. Choose a different cut or increase the source width.");
+    }
+    return value;
+  };
+  return normalizePolylineWidth(at(low), at(high));
 }
 
 export function scalePolylineWidth(width: PolylineWidth, factor: number): PolylineWidth | undefined {

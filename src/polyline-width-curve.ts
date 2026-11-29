@@ -2,7 +2,7 @@ import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLa
 import type { Point } from "./cad.ts";
 import { maximumExpansionCost, vectorPathCommandCost } from "./ink-geometry.ts";
 import type { CurvedPolylineSegment } from "./polyline.ts";
-import type { PolylineWidth } from "./polyline-width.ts";
+import { polylineWidthNumerator, type PolylineWidth } from "./polyline-width.ts";
 
 type Vector = ReturnType<typeof exactDelta>;
 export type WidthCap = Readonly<{ left: Point; right: Point }>;
@@ -34,12 +34,6 @@ function centerPoint(frame: ArcWidthFrame): Point {
   return Object.freeze({ x: roundLatticeRatio(centerNumerator.x, centerDenominator), y: roundLatticeRatio(centerNumerator.y, centerDenominator) });
 }
 
-// Full width, in lattice units with a common denominator of one lattice unit.
-function fullWidth(frame: ArcWidthFrame, t: number): bigint {
-  const first = lattice(frame.widths.start);
-  return first * unit + (lattice(frame.widths.end) - first) * lattice(t);
-}
-
 function radialAt(frame: ArcWidthFrame, t: number): Vector {
   const turn = (t - .5) * frame.sweep;
   const sine = lattice(Math.sin(turn)) * unit;
@@ -61,7 +55,7 @@ function railPoint(frame: ArcWidthFrame, side: WidthRail["side"] | "centerline",
   }
   const radialDirection = radialAt(frame, t);
   const { radiusNumerator, norm } = frame;
-  const width = side === "centerline" ? 0n : fullWidth(frame, t) * (side === "outer" ? 1n : -1n);
+  const width = side === "centerline" ? 0n : polylineWidthNumerator(frame.widths, lattice(t), unit) * (side === "outer" ? 1n : -1n);
   const radiusBase = frame.centerDenominator * trigUnit;
   const widthDenominator = 2n * unit * trigUnit;
   const coordinate = (axis: keyof Point) => {
@@ -209,7 +203,7 @@ export function curvedWidthPatches(arc: CurvedPolylineSegment, widths: PolylineW
     const inner = railPoint(frame, "inner", t);
     const outer = railPoint(frame, "outer", t);
     const achieved = exactDelta(outer, inner);
-    const target = fullWidth(frame, t);
+    const target = polylineWidthNumerator(frame.widths, lattice(t), unit);
     const precisionFactor = 1n << 26n;
     const radial = radialAt(frame, t);
     const denominator = unit * trigUnit;
@@ -256,7 +250,7 @@ export function widthPatchContains(patch: RadialWidthPatch, point: Point): boole
   const [pointLo, pointHi] = encloseLatticeLength(norm, frame.centerDenominator ** 2n, sublattice);
   const [radiusLo, radiusHi] = encloseLatticeLength(frame.norm * frame.radiusNumerator ** 2n, frame.radiusDenominator ** 2n, sublattice);
   const factor = 2n * unit;
-  const width = fullWidth(frame, t) * sublattice;
+  const width = polylineWidthNumerator(frame.widths, lattice(t), unit) * sublattice;
   if (side === "opposite") return (pointLo + radiusLo) * factor <= width;
   if ((pointLo - radiusHi) * factor > width) return false;
   return patch.inner === undefined || (radiusLo - pointHi) * factor <= width;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T05:22:09.256040+00:00",
+  "updatedAt": "2026-11-29T05:31:51.555162+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -227,7 +227,10 @@
     "M41 root300 strips/2174 cap-component checks/1208 bounds/600 region selections/4 precision controls passed; compound fill removes observed PDF seams and preserves opposite-traversal overlap.",
     "M42 native17 curved widths/taper use shared analytic rail patches, center-crossing/major union, source-relative precision and bounded cubic output; complex width-preserving edits remain unfinished.",
     "M42 final537 tests, Chrome/Firefox, independent ezdxf/physical SVG/PDF and macOS package/parity/smoke/real IPC passed; all19 historical native fixtures preserved.",
-    "M42 root218 admitted curves/872bounds/4352rail components/784 region and hole selections plus1atomic precision refusal passed; straight sibling300/2174components/1208bounds/600selections/4precision controls passed."
+    "M42 root218 admitted curves/872bounds/4352rail components/784 region and hole selections plus1atomic precision refusal passed; straight sibling300/2174components/1208bounds/600selections/4precision controls passed.",
+    "M43 Break/Break at Point preserve straight and curved widths/taper, closed seams and dormant terminal facts with one exact convex interpolation owner.",
+    "M43 fixes exact line projection/Station underflow and retained cap direction distortion; final546 source tests plus browser/macOS/exchange/output gates passed.",
+    "M43 root169line+128arc cases,1180width values,338projection coordinates,256retained-ink checks,295nativeHistory controls,2endpointnoops and2atomic precision refusals passed; M42/M41 sibling corpora passed."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -262,7 +265,7 @@
     "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression."
   ],
   "next": [
-    "Implement width-preserving Break on straight/curved/closed polylines using shared interpolation and existing station/History owners",
+    "Implement width-preserving source-anchored and multiple-group Join with correct reversed width channels",
     "Continue broader feature inventory and unresolved platform gates; full parity remains unproven"
   ],
   "resumeInstructions": [
@@ -275,7 +278,7 @@
   "lastCheckpoint": "8dc4944",
   "activeSlice": {
     "milestone": "M43",
-    "status": "approved_for_implementation",
+    "status": "targeted_verification_passed",
     "nativeVersionTarget": 17,
     "scope": "Break and Break at Point preserve straight/curved polyline widths, taper and dormant source facts through finite retained intervals, closed seams and existing atomic History.",
     "references": [
@@ -303,14 +306,58 @@
       "Width-preserving Offset/Trim/Extend/Join/Fillet and separate Explode semantics",
       "Full proprietary runtime equivalence and other original CAD feature requirements",
       "Remaining platform verification"
-    ]
+    ],
+    "reviewProgress": {
+      "source": "src/break-width.numeric.py",
+      "rootControls": {
+        "lines": 169,
+        "arcs": 128,
+        "widthValues": 1180,
+        "projectionCoordinates": 338,
+        "precisionRefusals": 2,
+        "retainedInkSelections": 256,
+        "nativeHistory": 295,
+        "endpointNoops": 2
+      },
+      "curvedSibling": {
+        "curves": 218,
+        "bounds": 872,
+        "railComponents": 4352,
+        "inside": 218,
+        "outside": 218,
+        "hole": 130,
+        "window": 218,
+        "precisionRefusals": 1
+      },
+      "straightSibling": {
+        "regularStrips": 300,
+        "capComponents": 2174,
+        "bounds": 1208,
+        "insideSelections": 300,
+        "outsideSelections": 300,
+        "precision": 4
+      },
+      "review": "One shared exact convex width owner serves rails and Break. Whole outgoing vertices and retained open terminal facts remain owned by source. Exact finite-line projection fixes distant-pick cancellation; exact line Station ratios preserve tiny representable cuts and avoid rounded endpoint identity. Retained line-span validation prevents a translated cut rotating a wide cap. Independent oracles verify source points, widths, native history and actual retained ink.",
+      "gates": "546 combined, Chrome/Firefox, independent ezdxf and SVG/PDF, macOS package parity/smoke/real IPC passed. All19 fixture hashes unchanged.",
+      "visualReview": "Coordinator1200px PDF review confirms two correctly tapered retained strips and empty removed interval."
+    }
   },
   "previousSlice": {
-    "milestone": "M42",
+    "milestone": "M43",
     "status": "verified_browser_macos_linux_pending",
     "nativeVersion": 17,
-    "combinedTests": 537,
+    "combinedTests": 546,
     "rootControls": {
+      "lines": 169,
+      "arcs": 128,
+      "widthValues": 1180,
+      "projectionCoordinates": 338,
+      "precisionRefusals": 2,
+      "retainedInkSelections": 256,
+      "nativeHistory": 295,
+      "endpointNoops": 2
+    },
+    "curvedSibling": {
       "curves": 218,
       "bounds": 872,
       "railComponents": 4352,
@@ -328,123 +375,42 @@
       "outsideSelections": 300,
       "precision": 4
     },
-    "review": "Reused source-relative arc and exact tangent ownership; extended sampledCurveCrosses to honor interval endpoints. Fixed actual pointer quarter-arc refusal with declared curved per-component error relative to local halfwidth; preserved straight component-relative policy and genuine collapse refusals. Final source hash parity checked.",
-    "knownObservation": "M39 correct-hit-to-Window observation remains unclassified; no recurrence in ordinary M42 smoke.",
-    "inspectedTemporaryEvidence": [
-      {
-        "name": "m42-typecheck-final.log",
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "name": "m42-build-final.log",
-        "sha256": "a638fd60ef2b44682e64bfe8c62d1968d68e6867fc4dd109024fd0fd900318d9"
-      },
-      {
-        "name": "m42-combined-final.log",
-        "sha256": "895ab92f94aed2e4ad6eb02c070329a5512297690b4c6417995293d23d578397"
-      },
-      {
-        "name": "m42-root-shallow-final.log",
-        "sha256": "d1d0d128e743044aa3dabf788e608e54740e10e7a3381d1c6810fd4c6f105de5"
-      },
-      {
-        "name": "m42-root-straight-final.log",
-        "sha256": "4cfd38150bf4e01e9ae7ac6af72a8ed2583f562d10926c39e0efa0ba9569dcec"
-      },
-      {
-        "name": "m42-chrome-final-fixed.log",
-        "sha256": "7b2b61c607cee753d5b94e1cfec07702ffe956416eb2ab47868cd78d6fa75508"
-      },
-      {
-        "name": "m42-firefox-final.log",
-        "sha256": "1daa300459cc29d037f952660571639f99ccaf68e56e4f85b0f9ad87da1cca2e"
-      },
-      {
-        "name": "m42-exchange.log",
-        "sha256": "bfd773d4ef437dc1a032aec1ebd07ebac0c428ccfe075bfaeb81271b31a1b4a8"
-      },
-      {
-        "name": "m42-exchange-consumer.log",
-        "sha256": "8b2ec62da02cc857caeed02f7184dc7a20feea133d3f0ef54d34c268af261c23"
-      },
-      {
-        "name": "m42-taper-svg.log",
-        "sha256": "930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8"
-      },
-      {
-        "name": "m42-taper-pdf.log",
-        "sha256": "de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12"
-      },
-      {
-        "name": "m42-taper-area.log",
-        "sha256": "c3dcf4648a774d84562b7971842837298d2b1dac6238ca013e205c9223b3ebbc"
-      },
-      {
-        "name": "m42-center-svg.log",
-        "sha256": "930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8"
-      },
-      {
-        "name": "m42-center-pdf.log",
-        "sha256": "de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12"
-      },
-      {
-        "name": "m42-major-svg-final.log",
-        "sha256": "930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8"
-      },
-      {
-        "name": "m42-major-pdf-final.log",
-        "sha256": "de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12"
-      },
-      {
-        "name": "m42-mixed-svg.log",
-        "sha256": "c2525b8502987e91984efc0bc3f9147d99d7fc4e5d439bc762edfa1431c872ba"
-      },
-      {
-        "name": "m42-mixed-seam.log",
-        "sha256": "1755c316194b7acd157f843425acaa4a7ffc77d3c69c596a26b85312665d043a"
-      },
-      {
-        "name": "m42-straight-seam.log",
-        "sha256": "be6f478ea1c4cc538fc771e8887783d000f93cf1038bd42c8453b6a55a369582"
-      },
-      {
-        "name": "m42-macos-package.log",
-        "sha256": "1e9d319e441987215b63a65c3e9f0eb0a1bacfd433b07dec080ec38bb49809cd"
-      },
-      {
-        "name": "m42-package-parity.log",
-        "sha256": "01f8191723c3c78ed4c70277c63d0d69f918779fea81713574e7a2801c1dbb47"
-      },
-      {
-        "name": "m42-desktop-smoke.log",
-        "sha256": "b466d60531fcbe0cb286b8a14f64907c5ae32adc268f2c7d93eb173356d71bce"
-      },
-      {
-        "name": "m42-desktop.log",
-        "sha256": "d1f24fb7c33d24b43f3f88866f2ecc5882a1a5459d03a9a61bfaf6ed6b99a2db"
-      },
-      {
-        "name": "m42-chrome-append-status.log",
-        "sha256": "a8e10a689cabb7c80082713bcd9831cd32aa39558dded8ec6cbe38ed1a7a3976"
-      },
-      {
-        "name": "m42-chrome-cap.log",
-        "sha256": "e41e88071dae5113411a349975b42e65995f25405ba707370e64e2f8cb568707"
-      }
-    ],
-    "temporaryEvidencePolicy": "Task-created external M42 output home removed after inspection and checkpoint. Digests identify inspected bytes, not retained downloadable artifacts. Pre-policy repository files preserved.",
+    "review": "One shared exact convex width owner serves rails and Break. Whole outgoing vertices and retained open terminal facts remain owned by source. Exact finite-line projection fixes distant-pick cancellation; exact line Station ratios preserve tiny representable cuts and avoid rounded endpoint identity. Retained line-span validation prevents a translated cut rotating a wide cap. Independent oracles verify source points, widths, native history and actual retained ink.",
+    "knownObservation": "M39 correct-hit-to-Window observation remains unclassified; no recurrence in ordinary M43 smoke.",
+    "temporaryEvidencePolicy": "External M43 output pending cleanup after checkpoint; retained digests identify inspected bytes, not permanent downloadable artifacts.",
     "package": {
       "platform": "darwin-arm64",
       "electron": "45.5.0",
-      "testedAsarSha256": "8abbb5cced44382462b22596fba05ba17d2545a431ad31d3f4e031dfa441e4d7",
-      "bytes": 68604905,
-      "parity": "402 entries including389 decoder assets byte matched. Final late changes only independent render/measurement and progress/requirements records.",
-      "osSaveDialog": "stubbed"
+      "testedAsarSha256": "664593f3b0fc9ae9f4ef4628cd31e714b3bd704f34ef05b459110bdd5f902a2b",
+      "bytes": 68607010,
+      "parity": "402 entries including389 decoder assets byte matched; final subsequent changes are root verifier and progress/requirements records.",
+      "osSaveDialog": "stubbed",
+      "provenance": "Packaged renderer is final build/m43-precision from m43-build-precision.log, including retained-line cap-direction guard. All 402 entries compared against that exact dist and current desktop assets; m43-build-final.log predates the guard."
     },
     "sourceFiles": [
       {
+        "path": "src/break.ts",
+        "sha256": "19cd39fead29e5bc8487ce9099baa7de1b35eaf0081d045cfd0b5d53b6d90457"
+      },
+      {
+        "path": "src/curve-projection.ts",
+        "sha256": "bbe0d00d803e787c1dc67b9c2146e486ef968fe01d4e91b16ed4da878391cdb0"
+      },
+      {
+        "path": "src/polyline-width.ts",
+        "sha256": "584e0920407d18e76cba4a510cbd4021f090628f45a3f05c50c14a69613ab3ac"
+      },
+      {
+        "path": "src/polyline-width-curve.ts",
+        "sha256": "5190a6009f8581964ab5b490fb4588fe2854791c70a4f945819a720809d72e6b"
+      },
+      {
+        "path": "src/polyline.ts",
+        "sha256": "f5ae7561cd8c29c9de79a6447d50d81caa7f945ecd905f85e76ae00b3f83ecf3"
+      },
+      {
         "path": "src/analytic.ts",
-        "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+        "sha256": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
       },
       {
         "path": "src/cad.ts",
@@ -453,26 +419,6 @@
       {
         "path": "src/geometry.ts",
         "sha256": "13d1564b1d836b0f09691514fcfebd58f0d2b2745cf0bf1e07446222d5ac4912"
-      },
-      {
-        "path": "src/polyline-corner.ts",
-        "sha256": "7a4bcb224f3f75f231b67d546859802c0662a86d45b106a0d529a5f227279de5"
-      },
-      {
-        "path": "src/polyline-draft.ts",
-        "sha256": "e059fcfbcca4d9310c10fc4e34b47fc01a086a2710e8379b3d2a3eff491626a1"
-      },
-      {
-        "path": "src/polyline-width-curve.ts",
-        "sha256": "876dc60a3a897cc69f4a1112b44449768a8c9dfa783e32b6828c40885fa4c49b"
-      },
-      {
-        "path": "src/polyline-width.ts",
-        "sha256": "791ddfd934810f6f4563e12e104e3290be69f3e0719d1ceffc82b31e3ff435be"
-      },
-      {
-        "path": "src/polyline.ts",
-        "sha256": "f5ae7561cd8c29c9de79a6447d50d81caa7f945ecd905f85e76ae00b3f83ecf3"
       },
       {
         "path": "src/selection.ts",
@@ -557,7 +503,76 @@
         "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2"
       }
     ],
-    "commit": "8dc4944"
+    "inspectedTemporaryEvidence": [
+      {
+        "name": "m43-typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "m43-build-final.log",
+        "sha256": "de5ace2ea0a7b0901c5ef79cef3eb4be52992f956b152f84431996627ad9c25d"
+      },
+      {
+        "name": "m43-build-precision.log",
+        "sha256": "03564afd7be29490bdb6465d1fffd6ece8bdc300ea036a600d6ce1a1bfd486f4"
+      },
+      {
+        "name": "m43-combined-final.log",
+        "sha256": "9f428b3a9dbd4f34354f88926719376e22e043e8988269c19c2000be88d1760d"
+      },
+      {
+        "name": "m43-root-break-final.log",
+        "sha256": "f075ab488ea63cc4aa47b33fb9d545d004dd0416ca11328a72a163631dede588"
+      },
+      {
+        "name": "m43-root-curved-sibling.log",
+        "sha256": "63c9bca0900858e49d451affc9c048c0ee840695687e708a2fc76341eee83236"
+      },
+      {
+        "name": "m43-root-straight-sibling.log",
+        "sha256": "b2915b92fff05d39362dadc80e318fb3ceaa50b6eb4f4d470f458c7434204dce"
+      },
+      {
+        "name": "m43-chrome-precision.log",
+        "sha256": "9c479cfb0c0a5b7fca246012cbfe469756a8b3884acd200232323e1c06b82fae"
+      },
+      {
+        "name": "m43-firefox-precision.log",
+        "sha256": "6928689c7160afbc3b19314adf3741c14d51b7b3f69489c227b05bdf321e0676"
+      },
+      {
+        "name": "m43-exchange.log",
+        "sha256": "f1142719168fc42a5e1343e7660ba6ff69a8ace795886b21bd5ef12b8b4a109b"
+      },
+      {
+        "name": "m43-ezdxf.log",
+        "sha256": "ff09984ee4c1b4cca0d67fe204f01e4f89b4ca1c142640d678f5382aeaa329dd"
+      },
+      {
+        "name": "m43-svg.log",
+        "sha256": "930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8"
+      },
+      {
+        "name": "m43-pdf.log",
+        "sha256": "de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12"
+      },
+      {
+        "name": "m43-macos-package.log",
+        "sha256": "31ac1621f6a918939d9965b79850f4247eeb099a347396b553b013365571ebb7"
+      },
+      {
+        "name": "m43-package-parity.log",
+        "sha256": "79ed4900e1d4bdbb5be68b01ffffacd7c6358a8ba6a80d6de6371620b6337433"
+      },
+      {
+        "name": "m43-desktop-smoke.log",
+        "sha256": "5cbbf09b370d566c66d965377c109c699d12c970fdd5a6814902a81d69b45edc"
+      },
+      {
+        "name": "m43-desktop.log",
+        "sha256": "09ff0006193848f345ab0eea21ee4ffac7791048837b57df77819a722d36aa6f"
+      }
+    ]
   },
   "pendingPlatformGates": [
     {
@@ -669,6 +684,11 @@
       "milestone": "M42",
       "scope": "Linux/WebKit and Linux package curved polyline widths",
       "record": "verification/status.json#m42"
+    },
+    {
+      "milestone": "M43",
+      "scope": "Linux/WebKit and Linux package width-preserving Break",
+      "record": "verification/status.json#m43"
     }
   ],
   "fileDiscipline": {

@@ -80,5 +80,17 @@ try {
   const ink=world(6*Math.SQRT1_2,6*Math.SQRT1_2), hole=world(0,0); const curveOwner=await ownerAt(ink);assert.ok(curveOwner && curveOwner!=='reference');assert.notEqual(await ownerAt(hole),curveOwner);
   await curved.mouse.click(ink.x,ink.y);await curved.getByTestId('edit-vertices').waitFor();
   console.log('PASS curved taper physical pointer hit and center hole');await curved.close();
+  const breaker=await context.newPage();breaker.setDefaultTimeout(8000);await breaker.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5179/');
+  await breaker.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seed))});await breaker.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();
+  await breaker.locator('#command-input').fill('polyline mixed 0,0 width 2 6 line 10,0');await breaker.locator('#command-input').press('Enter');await breaker.getByText('Polyline created.',{exact:true}).waitFor();
+  await breaker.locator('#fit').click();await breaker.getByTestId('grid-snap').uncheck();await breaker.getByTestId('object-snap').uncheck();await breaker.getByTestId('tool-break').click();
+  assert.match(await breaker.locator('#status').innerText(),/centerline/i);await breaker.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const refLine=await breaker.getByTestId('entity-reference').locator('.geometry').evaluate(e=>{const a=e.points.getItem(0),b=e.points.getItem(1),m=e.getScreenCTM();return[new DOMPoint(a.x,a.y).matrixTransform(m),new DOMPoint(b.x,b.y).matrixTransform(m)];});
+  const unit=(refLine[1].x-refLine[0].x)/10,screenPoint=(x,y)=>({x:refLine[0].x+x*unit,y:refLine[0].y-y*unit});
+  const first=screenPoint(2,.8);await breaker.mouse.click(first.x,first.y);await breaker.getByTestId('break-first-marker').waitFor();const second=screenPoint(8,1);await breaker.mouse.click(second.x,second.y);
+  await breaker.locator('#save-native').click();await breaker.getByText('Drawing saved.',{exact:true}).waitFor();const broken=JSON.parse(await breaker.evaluate(()=>window.testSaved)).entities.filter(e=>e.kind==='polyline');assert.equal(broken.length,2);
+  assert.ok(Math.abs(broken[0].vertices[0].width.end-2.8)<8/unit);assert.ok(Math.abs(broken[1].vertices[0].width.start-5.2)<8/unit);
+  assert.equal(broken[0].vertices.at(-1).point.y,0);assert.equal(broken[1].vertices[0].point.y,0);
+  console.log('PASS filled ink pointer Break projects to centerline and preserves tapered fragments');await breaker.close();
   assert.deepEqual(errors,[]);await context.close();
 } finally {await browser.close();}

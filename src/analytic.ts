@@ -2,6 +2,8 @@ import type { Point } from "./cad.ts";
 
 export class GeometryDomainError extends Error {}
 
+export type ExactFraction = Readonly<{ numerator: bigint; denominator: bigint }>;
+
 export const roundoff = 16 * Number.EPSILON;
 export type LineFrame = Readonly<{ origin: Point; end: Point; axis: Point; length: number }>;
 export const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;

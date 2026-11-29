@@ -76,3 +76,69 @@ test("bulged Break uses the chord-relative curve even when standalone conversion
     assert.deepEqual(result.projectedPoints, [original.midpoint]);
   }
 });
+
+test("wide Break retains the exact station for distant oblique projections and extreme segment ratios", () => {
+  const oblique = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ ...v(0, 0), width: { start: 2, end: 6 } }, v(3, 4)],
+  };
+  const distant = breakGeometry(oblique, p(4e15, -3e15 + 2));
+  assert.deepEqual(distant.projectedPoints, [p(.96, 1.28)]);
+  const prefix = distant.pieces[0];
+  assert.equal(prefix.kind, "polyline");
+  assert.deepEqual(prefix.vertices[0].width, { start: 2, end: 3.28 });
+
+  for (const reverse of [false, true]) {
+    const history = new History();
+    history.execute({ type: "add", entity: {
+      kind: "polyline", closed: false, id: "extreme", layerId: "0",
+      vertices: reverse
+        ? [{ ...v(1e308, 0), width: { start: 1e308, end: 0 } }, v(0, 0)]
+        : [{ ...v(0, 0), width: { start: 0, end: 1e308 } }, v(1e308, 0)],
+    } });
+    const result = history.breakEntity("extreme", p(1e-308, 0), undefined, () => "suffix");
+    assert.deepEqual(result.projectedPoints, [p(1e-308, 0)]);
+    assert.deepEqual(result.pieceIds, ["extreme", "suffix"]);
+    const [first, last] = history.document.entities;
+    assert.equal(first.kind, "polyline");
+    assert.equal(last.kind, "polyline");
+    assert.equal(first.vertices[0].width?.end, 1e-308);
+    assert.equal(last.vertices[0].width?.start, 1e-308);
+  }
+});
+
+test("an unrepresentable positive cut width refuses before allocating an ID and preserves redo", () => {
+  const history = new History();
+  history.execute({ type: "add", entity: {
+    kind: "polyline", closed: false, id: "tiny", layerId: "0",
+    vertices: [{ ...v(0, 0), width: { start: 0, end: 4 * Number.MIN_VALUE } }, v(8, 0)],
+  } });
+  history.execute({ type: "rename", name: "Retained redo" });
+  history.undo();
+  const before = history.document;
+  for (const cut of [.5, 3]) {
+    assert.throws(() => history.breakEntity("tiny", p(cut, 0), undefined, () => assert.fail()), /Break cannot.*width/);
+    assert.equal(history.document, before);
+    assert.equal(history.canRedo, true);
+  }
+  assert.equal(history.breakEntity("tiny", p(4, 0), undefined, () => "exact").changed, true);
+  const suffix = history.document.entities[1];
+  assert.equal(suffix.kind, "polyline");
+  assert.deepEqual(suffix.vertices[0].width, { start: 2 * Number.MIN_VALUE, end: 4 * Number.MIN_VALUE });
+});
+
+test("wide straight Break refuses a cut that would rotate the realized cap normal", () => {
+  const x = 1e16;
+  const width = Math.SQRT2 * 2 ** 34;
+  const history = new History();
+  history.execute({ type: "add", entity: {
+    kind: "polyline", closed: false, id: "wide", layerId: "0",
+    vertices: [{ ...v(x, 0), width: { start: width, end: width } }, v(x + 100, 100)],
+  } });
+  const before = history.document;
+  assert.throws(() => history.breakEntity("wide", p(x, 1), undefined, () => assert.fail()), /retain the wide segment direction/);
+  assert.equal(history.document, before);
+  const working = history.breakEntity("wide", p(x + 50, 50), undefined, () => "suffix");
+  assert.deepEqual(working.projectedPoints, [p(x + 50, 50)]);
+  assert.deepEqual(working.pieceIds, ["wide", "suffix"]);
+});

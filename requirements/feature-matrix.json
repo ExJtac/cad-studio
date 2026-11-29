@@ -2352,7 +2352,7 @@
       "plan": "progress/current.json#activeSlice",
       "reviewedAt": "2026-11-29T05:20:47.085199+00:00",
       "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified.",
-      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; complex edge reconstruction and complete reference join/linetype exceptions remain unfinished."
+      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break and complete reference join/linetype exceptions remain unfinished."
     },
     {
       "id": "appearance.polyline-pattern",
@@ -2633,9 +2633,12 @@
       "acceptanceEvidence": [
         "progress/m15-checkpoint.json",
         "verification/status.json",
-        "verification/external-break.log"
+        "verification/external-break.log",
+        "verification/status.json#m43",
+        "src/break-width.numeric.py"
       ],
-      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically.",
+      "reviewedAt": "2026-11-29T05:31:51.555162+00:00"
     },
     {
       "id": "edit.break-at-point",
@@ -2653,9 +2656,12 @@
       "acceptanceEvidence": [
         "progress/m15-checkpoint.json",
         "verification/status.json",
-        "verification/external-break.log"
+        "verification/external-break.log",
+        "verification/status.json#m43",
+        "src/break-width.numeric.py"
       ],
-      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending."
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically.",
+      "reviewedAt": "2026-11-29T05:31:51.555162+00:00"
     },
     {
       "id": "blocks.redefine",

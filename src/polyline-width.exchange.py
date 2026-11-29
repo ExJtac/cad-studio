@@ -6,6 +6,16 @@ import ezdxf
 out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+if '--check-break' in sys.argv:
+    import math
+    items=list(ezdxf.readfile(out / 'm43-fragments.dxf').modelspace())
+    assert len(items)==4 and all(item.dxftype()=='LWPOLYLINE' for item in items)
+    rows=[list(item.get_points('xyseb')) for item in items]
+    for actual,expected in zip([(r[0][2],r[0][3]) for r in rows],[(2,2.8),(5.2,6),(2,2.5),(3.5,4)]):
+        assert all(math.isclose(x,y,abs_tol=1e-8) for x,y in zip(actual,expected)),(actual,expected)
+    for row in rows[2:]: assert math.isclose(row[0][4],math.tan(math.pi/32),abs_tol=1e-8)
+    print('PASS ezdxf Break fragments widths and sliced bulges')
+    sys.exit()
 if '--check' in sys.argv:
     items = list(ezdxf.readfile(out / 'm41-export.dxf').modelspace())
     assert len(items) == 3

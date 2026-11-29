@@ -1561,5 +1561,39 @@
       "Native OS picker, Windows/other architectures and production readiness."
     ],
     "temporaryEvidence": "External M42 output cleaned after checkpoint8dc4944. Inspected source/log/package digests retained in progress/current.json and Git history; source verifiers retained for reproduction."
+  },
+  "m43": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "width-preserving Break geometry and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-width-precision.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-width-closed.log",
+        "details": "Straight 2\u21926 interval and point split, angular curved taper, signed major center-crossing and both traversals, closed same-edge seam, width-step and dormant terminal, atomic Undo/Redo and actual precision refusal with working control."
+      },
+      {
+        "area": "DXF and output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-exchange.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-ezdxf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-svg.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-pdf.log",
+        "details": "Independent ezdxf checks actual straight/curved fragment width pairs and bulges; SVG/PDF show retained tapered ink and empty cut interval."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-chrome-precision.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-firefox-precision.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m43-desktop.log",
+        "details": "Chrome/Firefox actual filled-ink pointer selection projects to centerline; external packaged native v17 IPC save/reopen and session reset, OS save dialog stubbed."
+      },
+      {
+        "area": "combined and fixtures",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/",
+        "details": "546 combined tests passed; all19 previous fixture hashes match. Package parity402 including389 decoder assets."
+      }
+    ],
+    "verificationNotes": [
+      "Temporary external output is inspected and digests recorded by coordinator before cleanup.",
+      "M39 separate correct-hit to Window-selection observation remains unresolved; M43 does not claim it fixed."
+    ],
+    "unverified": [
+      "Linux/Windows/current WebKit M43 unverified.",
+      "Other width-preserving edge edits and full proprietary runtime equivalence remain outside slice.",
+      "Native OS picker and production readiness."
+    ]
   }
 }

@@ -1,4 +1,4 @@
-import { alongAxis, coordinateStep, cross, difference, dot, lineFrame, roundoff } from "./analytic.ts";
+import { coordinateStep, cross, difference, dot, exactDelta, lattice, roundLatticeRatio, roundoff, type ExactFraction } from "./analytic.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { CurvedDimensionSource } from "./radial-source.ts";
 import type { Point } from "./cad.ts";
@@ -6,15 +6,39 @@ import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
 import { polylineArcFromBulge, polylineArcPoint, type CurvedPolylineSegment, type PolylineSegment } from "./polyline.ts";
 
 export type ProjectableEdge = PolylineSegment | Readonly<{ kind: "round"; arc: Arc }>;
-type EdgeProjection = Readonly<{ point: Point; parameter: number; distance: number; uncertainty: number; ambiguous: boolean }>;
+export type EdgeParameter = number | ExactFraction;
+type EdgeProjection<Parameter = EdgeParameter> = Readonly<{
+  point: Point; parameter: Parameter; distance: number; uncertainty: number; ambiguous: boolean;
+}>;
+
+const unit = lattice(1);
+type LineEdge = Extract<ProjectableEdge, { kind: "line" }>;
+function linePointAtRatio(start: Point, direction: ReturnType<typeof exactDelta>, numerator: bigint, denominator: bigint): Point {
+  return {
+    x: roundLatticeRatio(lattice(start.x) * denominator + direction.x * numerator, denominator),
+    y: roundLatticeRatio(lattice(start.y) * denominator + direction.y * numerator, denominator),
+  };
+}
+
+function lineProjection(edge: LineEdge, pick: Point): { parameter: EdgeParameter; point: Point } {
+  const direction = exactDelta(edge.end, edge.start);
+  const displacement = exactDelta(pick, edge.start);
+  const numerator = direction.x * displacement.x + direction.y * displacement.y;
+  const denominator = direction.x ** 2n + direction.y ** 2n;
+  if (numerator <= 0n) return { parameter: 0, point: edge.start };
+  if (numerator >= denominator) return { parameter: 1, point: edge.end };
+  return {
+    parameter: { numerator, denominator },
+    point: linePointAtRatio(edge.start, direction, numerator, denominator),
+  };
+}
 
 export function pointAtEdge(edge: ProjectableEdge, parameter: number): Point {
   if (edge.kind === "arc") return polylineArcPoint(edge,parameter);
   if (edge.kind === "round") return arcPointAt(edge.arc,parameter);
   if (parameter === 0) return edge.start;
   if (parameter === 1) return edge.end;
-  const frame = lineFrame(edge);
-  return alongAxis(frame.origin,frame.axis,frame.length*parameter);
+  return linePointAtRatio(edge.start, exactDelta(edge.end, edge.start), lattice(parameter), unit);
 }
 
 function roundParameter(arc: Arc, pick: Point): number {
@@ -36,16 +60,17 @@ function bulgedParameter(edge: CurvedPolylineSegment, pick: Point): number {
   return 0.5+turn/(4*Math.atan(Math.abs(edge.bulge)));
 }
 
+export function projectFiniteEdge(edge: Exclude<ProjectableEdge, LineEdge>, pick: Point): readonly EdgeProjection<number>[];
+export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly EdgeProjection[];
 export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly EdgeProjection[] {
   const start = pointAtEdge(edge,0);
   const end = pointAtEdge(edge,1);
   const span = Math.hypot(start.x-end.x,start.y-end.y);
   const values: EdgeProjection[] = [];
-  const add = (parameter: number, ambiguous = false) => {
-    const point = pointAtEdge(edge,parameter);
+  const add = (parameter: EdgeParameter, point: Point, ambiguous = false) => {
     const distance = Math.hypot(point.x-pick.x,point.y-pick.y);
     if (!Number.isFinite(distance)) return;
-    if (parameter > 0 && parameter < 1 && !ambiguous) {
+    if (!ambiguous) {
       if (samePoint(point,start)) parameter = 0;
       else if (samePoint(point,end)) parameter = 1;
     }
@@ -53,16 +78,15 @@ export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly 
     values.push({parameter,point,distance,uncertainty:roundoff*Math.max(scale,distance),ambiguous});
   };
 
-  if (samePoint(pick,start) || samePoint(pick,end)) add(samePoint(pick,start) ? 0 : 1);
+  if (samePoint(pick,start) || samePoint(pick,end)) add(samePoint(pick,start) ? 0 : 1, pick);
   else if (edge.kind === "line") {
-    const frame = lineFrame(edge);
-    const projected = dot(difference(pick,frame.origin),frame.axis);
-    add(projected <= 0 ? 0 : projected >= frame.length ? 1 : projected/frame.length);
-  } else if (samePoint(pick,edge.arc.center)) add(0.5,true);
+    const { parameter, point } = lineProjection(edge,pick);
+    add(parameter,point);
+  } else if (samePoint(pick,edge.arc.center)) add(0.5,pointAtEdge(edge,0.5),true);
   else {
     const parameter = edge.kind === "round" ? roundParameter(edge.arc,pick) : bulgedParameter(edge,pick);
-    if (parameter >= 0 && parameter <= 1) add(parameter);
-    else { add(0); add(1); }
+    if (parameter >= 0 && parameter <= 1) add(parameter,pointAtEdge(edge,parameter));
+    else { add(0,start); add(1,end); }
   }
   return values;
 }

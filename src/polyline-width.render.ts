@@ -41,3 +41,7 @@ const mixed=new History();mixed.execute({type:'add',entity:{id:'mixed',layerId:'
 writeFileSync(join(dir,'m42-mixed.svg'),plotSvg(mixed.document,1));writeFileSync(join(dir,'m42-mixed.pdf'),await plotPdf(mixed.document,1));
 const xb=bounds(mixed.document.entities)!;const xp=(x:number,y:number)=>p((x-xb.minX+10)*10,(xb.maxY-y+10)*10);
 writeFileSync(join(dir,'m42-mixed-samples.json'),JSON.stringify({inside:xp(9.5,.5),endInside:xp(10.5,.5),outside:xp(8,2),endOutside:xp(12,-2),join:xp(10,.5)}));
+const broken=new History();broken.execute({type:'add',entity:{id:'break-taper',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:6}},{point:p(10,0),bulge:0}]}});broken.breakEntity('break-taper',p(2,0),p(8,0),()=> 'break-taper-second');
+writeFileSync(join(dir,'m43-break.svg'),plotSvg(broken.document,1));writeFileSync(join(dir,'m43-break.pdf'),await plotPdf(broken.document,1));
+const rb=bounds(broken.document.entities)!;const rp=(x:number,y:number)=>p((x-rb.minX+10)*10,(rb.maxY-y+10)*10);
+writeFileSync(join(dir,'m43-break-samples.json'),JSON.stringify({inside:rp(1,.8),endInside:rp(9,2.5),outside:rp(5,0),endOutside:rp(9,4)}));
