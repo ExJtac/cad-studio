@@ -2419,7 +2419,7 @@
     ],
     "verificationNotes": [
       "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
-      "External raw logs and generated outputs are temporary; reproducible verifiers, evidence digests and package/fixture hashes are committed. Task-owned outputs will be removed after the public checkpoint."
+      "External raw logs and generated outputs removed after verified public publication; committed reproducible verifiers,21 evidence digests and package/fixture hashes remain."
     ],
     "unverified": [
       "Linux, Windows and current WebKit.",
@@ -2672,6 +2672,8 @@
       "asarSha256": "e10bdf26f51399e272b54ea67365405bfc3e43ec88b24ac63140398a27f776d7"
     },
     "sourceCommit": "377b953b1ce3c84e26bdc2ee7fdf92ad3818d3fd",
-    "verificationCommit": "b1b2edb4ca7bd3a39d3b11fa4568b85d07cfb4d9"
+    "verificationCommit": "b1b2edb4ca7bd3a39d3b11fa4568b85d07cfb4d9",
+    "commit": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b",
+    "temporaryCleanup": "Removed only task-created M53 external workspace after public main checkpoint and validating21 evidence digests plus exact ASAR. All owned processes ended.20 native fixture hashes and reproducible verifiers retained; pre-existing checkout outputs preserved."
   }
 }
