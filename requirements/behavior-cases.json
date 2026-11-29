@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T09:46:11.131594+00:00",
+  "reviewedAt": "2026-11-29T10:53:09.917874+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5610,6 +5610,23 @@
         "src/ellipse-break.browser.mjs",
         "src/spline.exchange.py",
         "verification/status.json#m56"
+      ]
+    },
+    {
+      "id": "ellipse.trim-extend-finite-contact-identity",
+      "feature": "edit.trim-extend",
+      "status": "acceptance_in_progress",
+      "basis": "Independent exact Fraction implicit conic substitution and Sturm isolation; original-domain Decimal directions/locus and width interpolation.",
+      "checks": [
+        "Ellipse target and finite-boundary roles, tangent/secant/miss, finite endpoint and real gap, coincident support overlap/disjoint/touch.",
+        "Original analytic ellipse support, wrapped retained intervals, finite Extend endpoint choice and unused-contact precision behavior.",
+        "Exact original target line/bulge parameter ordering, duplicate witnesses, tapered widths and negative-width clamp.",
+        "Atomic original identities/layers/native roundtrip/Undo; final pointer, desktop IPC, independent DXF and physical output gates."
+      ],
+      "evidence": [
+        "src/ellipse-edge.numeric.py",
+        "src/ellipse-trim-extend.acceptance.test.ts",
+        "src/ellipse-trim-extend.browser.mjs"
       ]
     }
   ]

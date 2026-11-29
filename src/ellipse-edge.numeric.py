@@ -61,6 +61,13 @@ def support_as_ellipse(shape):
     raise ValueError(shape['kind'])
 
 
+def direction(y,x):
+    if not x:return PI/2 if y>=0 else 3*PI/2
+    u=atan(abs(dec(y)/dec(x)))
+    if x<0:return PI-u if y>=0 else PI+u
+    return u if y>=0 else 2*PI-u
+
+
 def parameter(shape,point):
     kind=shape['kind']
     if kind=='line':
@@ -69,10 +76,10 @@ def parameter(shape,point):
     if kind=='ellipse':
         m,n=frame(shape);dx,dy=point[0]-F(shape['center']['x']),point[1]-F(shape['center']['y']);length=m[0]*m[0]+m[1]*m[1]
         c=(dx*m[0]+dy*m[1])/length;s=(dx*n[0]+dy*n[1])/(length*F(shape['ratio'])**2)
-        return angle(math.atan2(float(s),float(c))%TAU)
-    cx,cy=F(shape['center']['x']),F(shape['center']['y']);u=angle(math.atan2(float(point[1]-cy),float(point[0]-cx))%TAU)
+        return direction(s,c)
+    cx,cy=F(shape['center']['x']),F(shape['center']['y']);u=direction(point[1]-cy,point[0]-cx)
     if kind=='bulge':
-        a=shape['a'];start=angle(math.atan2(float(F(a['y'])-cy),float(F(a['x'])-cx))%TAU);sweep=D(4)*dec(math.atan(float(shape['bulge'])))
+        a=shape['a'];start=direction(F(a['y'])-cy,F(a['x'])-cx);sweep=D(4)*dec(math.atan(float(shape['bulge'])))
         if sweep>0:return ((u-start)%(2*PI)+(2*PI))%(2*PI)/sweep
         return -(((start-u)%(2*PI)+(2*PI))%(2*PI))/sweep
     return u
@@ -82,6 +89,10 @@ def admitted(shape,point):
     if shape['kind']=='circle':return True
     u=parameter(shape,point);eps=D('2e-24')
     if shape['kind'] in ['line','bulge']:return -eps<=u<=1+eps
+    if shape['kind']=='arc':
+        start=dec(shape['startAngle'])*PI/180;sweep=dec(shape['sweepAngle'])*PI/180
+        progress=(u-start+2*PI)%(2*PI)
+        return progress<=sweep+eps or 2*PI-progress<=eps
     e=support_as_ellipse(shape)
     if e['sweepParameter']==TAU:return True
     start=angle(e['startParameter']);sweep=angle(e['sweepParameter']);progress=(u-start+2*PI)%(2*PI)
@@ -89,7 +100,11 @@ def admitted(shape,point):
 
 
 def contacts(carrier,boundary,finite=True):
-    m,n=frame(carrier);center=tuple(F(carrier['center'][k]) for k in ['x','y']);w=[F(1),F(0),F(1)];out=[]
+    center=tuple(F(carrier['center'][k]) for k in ['x','y'])
+    if carrier['kind']=='bulge':
+        m=tuple(F(carrier['a'][k])-center[i] for i,k in enumerate(['x','y']));n=(-m[1],m[0])
+    else:m,n=frame(carrier)
+    w=[F(1),F(0),F(1)];out=[]
     for q in range(4):
         axes=[add([center[i],0,center[i]],add(scale([1,0,-1],m[i]),scale([0,2],n[i]))) for i in range(2)]
         equation=implicit(boundary,axes,w);found=roots(equation)
@@ -111,8 +126,14 @@ def ordered_cuts(target,boundaries,mode):
     source=target_definition(target);out=[]
     for boundary in boundaries:
         for b in edges(boundary):
+            if source['kind']==b['kind']=='ellipse' and all(source[k]==b[k] for k in ['center','majorAxis','ratio']):
+                lo=max(F(source['startParameter']),F(b['startParameter']))
+                hi=min(F(source['startParameter'])+F(source['sweepParameter']),F(b['startParameter'])+F(b['sweepParameter']))
+                assert hi<=lo,'Positive same-frame overlap has no isolated contacts'
+                continue
             if source['kind']=='ellipse':found=contacts(source,b)
             elif b['kind']=='ellipse':found=contacts(b,source,mode!='extend')
+            elif source['kind']=='bulge':found=contacts(source,b)
             else:raise ValueError('This verifier selects at least one original ellipse per pair')
             for u,point in found:
                 if source['kind']!='ellipse':
@@ -170,6 +191,9 @@ def cases():
     addcase('wide-line-polyline-trim',polyline(p(-6,0),p(6,0),width=width),[full],p(0,0))
     addcase('wide-line-polyline-extend',polyline(p(-6,0),p(-5,0),width=width),[full],endpoint='end')
     addcase('wide-bulge-polyline-trim',polyline(p(-5,0),p(5,0),1.,width),[ellipse(major=p(6,0))],p(0,-5))
+    addcase('wide-bulge-polyline-extend-end',polyline(p(-5,0),p(0,-5),math.sqrt(2)-1,width),[ellipse(major=p(6,0))],endpoint='end')
+    addcase('wide-bulge-polyline-extend-start-clamp',polyline(p(0,-5),p(5,0),math.sqrt(2)-1,width),[ellipse(major=p(6,0))],endpoint='start')
+    addcase('wide-bulge-mixed-duplicate-cut',polyline(p(-5,0),p(5,0),1.,width),[ellipse(center=p(4,0),major=p(3,0),ratio=1.),circle(3,p(4,0))],p(0,-5))
     addcase('circle-target-ellipse-boundary',circle(3),[full],p(3,0))
     addcase('arc-target-ellipse-boundary',{'kind':'arc','center':p(0,0),'radius':3,'startAngle':0,'sweepAngle':180},[full],p(0,3))
     addcase('arc-target-extend-ellipse',{'kind':'arc','center':p(0,0),'radius':3,'startAngle':0,'sweepAngle':10},[full],endpoint='end')
@@ -185,6 +209,16 @@ def cases():
     addcase('equal-axes-displaced',full,[ellipse(center=p(4,0))],p(4,0))
     addcase('tiny-distinct-line-stations',line(p(-1e16,0),p(1e16,0)),[ellipse(center=p(.001,0),major=p(.0005,0),ratio=1.),ellipse(center=p(.002,0),major=p(.0005,0),ratio=1.)],p(.00125,0))
     out[-1]['strictLineStation']=True
+    short=ellipse(start=.125,sweep=.375)
+    addcase('noncardinal-same-frame-endpoint-touch',short,[ellipse(start=.5,sweep=.25),vertical(3.8)],p(4,0))
+    addcase('noncardinal-same-frame-overlap',short,[ellipse(start=.49,sweep=.25),vertical(3.8)],p(4,0),error='overlap')
+    addcase('finite-target-rejects-outside-arc-endpoint',ellipse(center=p(0,1),start=2.5,sweep=.5),[{'kind':'arc','center':p(0,0),'radius':4,'startAngle':30,'sweepAngle':150}],p(-4,1))
+    addcase('finite-arc-noncardinal-endpoint-contact',ellipse(center=p(0,1),start=.25,sweep=.5),[{'kind':'arc','center':p(0,0),'radius':4,'startAngle':30,'sweepAngle':150}],p(4,1))
+    addcase('finite-arc-noncardinal-endpoint-real-gap',ellipse(center=p(0,1),start=.25,sweep=.5),[{'kind':'arc','center':p(0,0),'radius':4,'startAngle':30+2**-40,'sweepAngle':150}],p(4,1),error='no-contact')
+    addcase('extend-nearest-before-unrepresentable-later-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(0,-2e16),p(0,2e16)),line(p(-.001,-2e16),p(-.001,2e16))],endpoint='end')
+    addcase('extend-start-before-unrepresentable-later-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(0,-2e16),p(0,2e16)),line(p(-.001,-2e16),p(-.001,2e16))],endpoint='start')
+    addcase('extend-unrepresentable-only-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(-.001,-2e16),p(-.001,2e16))],endpoint='end',error='precision')
+    addcase('extend-unrepresentable-nearest-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(0,-2e16),p(0,2e16)),line(p(.001,-2e16),p(.001,2e16))],endpoint='end',error='precision')
     return out
 
 
@@ -217,7 +251,9 @@ def expected_intervals(s):
         if closed:raise ValueError('closed')
         if s['endpoint']=='end':
             valid=[u for u in cuts if u>end];return [(start,min(valid))]
-        valid=[u for u in cuts if u<start] if linear else [u-2*PI for u in cuts if u>end]
+        if target['kind']=='bulge':
+            period=2*PI/abs(D(4)*dec(math.atan(float(target['bulge']))));valid=[u-period for u in cuts if u>end]
+        else:valid=[u for u in cuts if u<start] if linear else [u-2*PI for u in cuts if u>end]
         return [(max(valid),end)]
     cuts=[u for u in cuts if start<u<end] if not closed else cuts
     if not cuts or closed and len(cuts)<2:raise ValueError('no-contact')
@@ -242,7 +278,7 @@ def native_interval(shape,source):
 
 
 def main():
-    names=['src/edge-edits.ts','src/ellipse.ts','src/cad.ts','src/bernstein.ts','src/fixed-trig.ts','src/polyline-intersections.ts','src/polyline-trim.ts','src/polyline-extend.ts',*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('ellipse-*.ts') if not p.name.endswith('.test.ts')]]
+    names=['src/edge-edits.ts','src/ellipse.ts','src/cad.ts','src/bernstein.ts','src/fixed-trig.ts','src/analytic.ts','src/geometry.ts','src/transform.ts','src/dxf.ts','src/dwg-reader.ts','src/polyline.ts','src/path-slice.ts','src/curve-projection.ts','src/polyline-width.ts','src/polyline-width-curve.ts','src/polyline-intersections.ts','src/polyline-trim.ts','src/polyline-extend.ts',*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('ellipse-*.ts') if not p.name.endswith('.test.ts')]]
     hashes=lambda:{n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in sorted(set(names))}
     before=hashes();inputs=cases();run=subprocess.run([os.environ.get('CAD_NODE','node'),'--experimental-strip-types','--input-type=module','--eval',JS],cwd=ROOT,input=json.dumps(inputs),capture_output=True,text=True,check=True)
     outputs=json.loads(run.stdout);failures=[];counts={'cases':0,'retainedIntervals':0,'coordinates':0,'widths':0,'refusals':0}
@@ -259,7 +295,7 @@ def main():
                 if s['error']=='closed':assert 'open' in message or 'closed' in message or 'endpoint' in message,o
                 if s['error']=='precision':
                     assert 'precision' in message or 'distinguish' in message,o
-                    if s['id']=='ellipse-native-angle-cut-alias':assert math.acos(.001/1e16)==math.pi/2 and .001!=0
+                    if s['target']['center']['x']==0:assert math.acos(.001/1e16)==math.pi/2 and .001!=0
                     else:
                         radius=F(s['target']['majorAxis']['x']);center=F(s['target']['center']['x']);cut=F(s['boundaries'][0]['start']['x'])
                         assert radius*radius-(cut-center)**2>0
@@ -274,6 +310,10 @@ def main():
                 if source['kind'] not in ['line','bulge']:
                     while a<lo-PI:a+=2*PI;b+=2*PI
                     while a>lo+PI:a-=2*PI;b-=2*PI
+                elif source['kind']=='bulge':
+                    period=2*PI/abs(D(4)*dec(math.atan(float(source['bulge']))))
+                    while a>lo+period/2:a-=period
+                    while b>hi+period/2:b-=period
                 assert abs(a-lo)<D('2e-10') and abs(b-hi)<D('2e-10'),('interval',(a,b),(lo,hi))
                 if source['kind'] in ['ellipse','circle','arc']:
                     original=support_as_ellipse(source);child=support_as_ellipse(shape)

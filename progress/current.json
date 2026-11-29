@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:29:54.667664+00:00",
+  "updatedAt": "2026-11-29T10:53:09.917874+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -310,7 +310,7 @@
   "lastCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c",
   "activeSlice": {
     "milestone": "M57",
-    "status": "implementation_in_progress",
+    "status": "final_verification_in_progress",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -346,7 +346,193 @@
       "DWG/3D/kernel/toolsets and remaining full inventory",
       "Unverified platforms/OS picker and historical M39/M46/M51 gesture observations",
       "Exact proprietary runtime equivalence"
-    ]
+    ],
+    "producerCommit": "0638417e48d8d9f5a106fa2242f052b1c67e420a",
+    "independentNumerics": {
+      "cases": 59,
+      "passed": {
+        "cases": 59,
+        "retainedIntervals": 51,
+        "coordinates": 1204,
+        "widths": 16,
+        "refusals": 16
+      },
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/bernstein.ts": "95919da0c08d19c502d6eb773211d6be23b87ebf8b541d203c82e43aaffd4003",
+        "src/cad.ts": "aa59836ab18a93cd950820c7ba1f22f922a5bf1f25664eb035a8b446afa8efc4",
+        "src/curve-projection.ts": "3f67cf8a0658c6196d4208ef7b0027db22c1b8aa487b6affdd17b37e0dcbcacc",
+        "src/dwg-reader.ts": "8a1066e7d8c1ac764c8e23095cc61024b2a3e2e60ed9a34bcc0c2e3a075bfa9f",
+        "src/dxf.ts": "1dd62cb17d4f846f9596f5e32d0addfb4fdaefcab0b1b2a104ec911e7e2b089e",
+        "src/edge-edits.ts": "2dc00352622095bbc77078732aa0084a9727433a4469891811487de10d947ce4",
+        "src/ellipse-chart.ts": "5454c6b0a3139850163b06d69f1424765a1f3a346dba06ee54b575e0bb99a7df",
+        "src/ellipse-contacts.ts": "877d6b96e8583b91acbf122a4c0318da1f9606ac7debfb6c0671fc5a08961127",
+        "src/ellipse-edge-edits.ts": "0f520def5fb3b438fe1dac57a567c9bfd0b1ea66c583ec4550a17b451ee97eed",
+        "src/ellipse-projection.ts": "2136a715c8322dfa2249bb8481a8f0cf986f75da0e60827f420430b450114922",
+        "src/ellipse-slice.ts": "579173b0a5a1412626cfd48da0e023da179ce772cff9b0f914bfc343a79a98f7",
+        "src/ellipse.ts": "c337b6c56a89fb3c49ca21e0c15abc837032948a480104e678c84b5cf2ca2542",
+        "src/fixed-trig.ts": "07746feccb52a5f7f0705a9a12acd7125a02948f1910d9a53a8a05c1e4caaf29",
+        "src/geometry.ts": "045672df850b68bcba7af87c10a48e33ed4e41ecf5311ee86ce86940f77d7343",
+        "src/path-slice.ts": "eed216916155dd8ab44ac873c0087d2bcde3acbdc321b62e74a543f98e010da4",
+        "src/polyline-extend.ts": "0f9760f8ac7b0bd49869b5068d0f19189d34d15c19dc43a2f61081850435fc03",
+        "src/polyline-intersections.ts": "2f768f8295b1fb615da0fca6b64b84f1e2dd35912de20342523a0b0962657978",
+        "src/polyline-trim.ts": "b6eadca2c31c4ce10dee6b1c21629d1a88c718ea76db501e532031c14befc10d",
+        "src/polyline-width-curve.ts": "02cac9415b0e323245d74c2c325ceaa3203fe466372d8cb4d3a5c07c9b383487",
+        "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+        "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+        "src/transform.ts": "97bede75f1ed022386ebe15b3c50a06dd411e82adfef9bde72a387a47d673d6e"
+      },
+      "failures": [],
+      "verifier": "src/ellipse-edge.numeric.py",
+      "coverageNote": "59 held-source cases passed; a further nearest-contact-before-unused-precision control is under review, so checkpoint is not final."
+    },
+    "reviewFixes": [
+      "Normalize wrapped native ellipse phases in their exact source lattice before rounding; share owner with Mirror, DXF/DWG import and output.",
+      "Carry original root contact witnesses through native slice realization; certify actual endpoints rather than an intermediate rounded endpoint. Preserve demonstrated large-scale angle aliases and translated cancellation refusals.",
+      "Use original target rational parameters for line contacts and original rational bulge charts for all curved-target cutters; preserve distinct stations, taper and duplicate-contact identity.",
+      "Separate same-support identity from finite domain overlap; exact common-frame cyclic phases distinguish noncardinal touch from positive overlap.",
+      "Reject proved out-of-target contacts before finite cutter proof; certify algebraic finite circular degree endpoints with exact common-root identity and distinguish nearby real gaps."
+    ],
+    "regressionNumerics": {
+      "spline-fit": {
+        "cases": 63,
+        "passed": {
+          "curves": 63,
+          "polynomialCoordinates": 4806,
+          "reverseCoordinates": 11196,
+          "openCoordinates": 3636,
+          "toleranceSites": 45,
+          "reducedCurves": 5,
+          "seamConstraints": 16
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-break": {
+        "cases": 34,
+        "passed": {
+          "cases": 34,
+          "projectionCoordinates": 90,
+          "sliceCoordinates": 2512,
+          "sliceDerivatives": 5024,
+          "stationaryRoots": 74,
+          "ambiguities": 2,
+          "precisionRefusals": 3
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-trim": {
+        "passed": {
+          "lines": 168,
+          "arcs": 130,
+          "fragments": 402,
+          "widthValues": 804,
+          "inkSelections": 180,
+          "nativeHistory": 298,
+          "precisionRefusals": 2
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-form": {
+        "cases": 94,
+        "passed": {
+          "operations": 94,
+          "noOps": 29,
+          "pointCoordinates": 5316,
+          "derivativeCoordinates": 10632,
+          "periodicSeams": 9
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-edit": {
+        "cases": 193,
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-conversion": {
+        "cases": 51,
+        "passed": {
+          "curves": 47,
+          "precisionRefusals": 2,
+          "isolatedPointRefusals": 2,
+          "intervals": 530,
+          "arcSegments": 143,
+          "lineSegments": 379,
+          "vertexIntervals": 2,
+          "geometricProbes": 4716
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "ellipse-break": {
+        "cases": 40,
+        "passed": {
+          "cases": 40,
+          "projectionCoordinates": 110,
+          "sliceCoordinates": 1224,
+          "sliceJets": 2448,
+          "stationaryRoots": 278,
+          "ambiguities": 6,
+          "precisionRefusals": 2,
+          "closedRefusals": 2,
+          "noOps": 3
+        },
+        "trigEnclosures": 42,
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-join": {
+        "cases": 23,
+        "passed": {
+          "cases": 23,
+          "intervals": 71,
+          "coordinates": 2414,
+          "derivatives": 2244,
+          "conicSupport": 646,
+          "noOps": 1,
+          "ellipseSources": 4,
+          "precisionRefusals": 1
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline": {
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-extend": {
+        "passed": {
+          "lines": 158,
+          "arcs": 74,
+          "widthValues": 464,
+          "clamps": 83,
+          "extendedInk": 208,
+          "nativeHistory": 232,
+          "precisionRefusals": 2
+        },
+        "sourceStable": true,
+        "failures": []
+      }
+    }
   },
   "previousSlice": {
     "milestone": "M56",
