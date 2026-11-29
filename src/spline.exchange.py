@@ -138,6 +138,21 @@ if '--check' in sys.argv:
             point = next(target.construction_tool().vertices([angle]))
             assert math.hypot(point.x-4*math.cos(angle),point.y-2*math.sin(angle)) < 1e-8
         print('PASS wrapped ellipse Trim original-space interval via ezdxf')
+    if '--m58' in sys.argv:
+        entities=list(ezdxf.readfile(out / 'm58-trim-extend.dxf').modelspace())
+        assert len(entities)==4 and all(e.dxftype()=='SPLINE' for e in entities)
+        original, first, last, extended = entities
+        def point(e, f):
+            curve=e.construction_tool(); knots=list(curve.knots()); degree=e.dxf.degree
+            return curve.point(knots[degree]+f*(knots[-degree-1]-knots[degree]))
+        for entity in [first,last]:
+            for f in [0,.25,.5,.75,1]:
+                q=point(entity,f);assert abs(q.x*q.x+q.y*q.y-1)<1e-8
+        for f in [0,.1,.25,.4,.5]:
+            a=point(original,2*f);b=point(extended,f);assert (a-b).magnitude<1e-8
+        for f in [.5,.625,.75,.875,1]:
+            q=point(extended,f);assert abs(q.y-1)<1e-8
+        print('PASS rational Trim intervals and straight tangent Extend via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

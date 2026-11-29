@@ -4498,5 +4498,23 @@
       }
     ],
     "publicCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813"
+  },
+  "m58": {
+    "scope": "Native rational spline Trim and straight-tangent Extend, plus finite spline boundaries for existing non-spline targets.",
+    "validation": {
+      "combined": "748/748, zero skips",
+      "independentAcceptance": "7 analytic target/boundary, width, closed seam, fit metadata and History controls; separate root 71-case numeric oracle",
+      "browsers": "Chrome and Firefox final: actual spline target Trim/Extend and spline boundary line Extend, with native save and Undo",
+      "exchange": "Independent ezdxf rational Trim intervals and original-space/tangent Extend samples",
+      "physicalOutput": "SVG and 254 dpi PDF bounded retained ink, removed gap and tangent line samples",
+      "macOS": "native19 packaged IPC Trim and Extend, Undo/Redo, save and reopen; OS save dialog stubbed",
+      "asarSha256": "80f9e2d0dbc752309f09745cd451bcb5a9a2f3d715a3fb6892282f0d4f28ff32",
+      "ipcLog": "m58-ipc.log"
+    },
+    "limitations": [
+      "Spline/spline intersections and complete proprietary runtime parity are outside this slice.",
+      "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved.",
+      "Evidence remains in task-created external workspace pending coordinator checkpoint and cleanup."
+    ]
   }
 }
