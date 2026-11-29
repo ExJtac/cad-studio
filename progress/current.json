@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:08:48.423487+00:00",
+  "updatedAt": "2026-11-29T10:11:11.357272+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M55 native mixed spline Join",
+  "currentMilestone": "M56 native elliptical Break",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -277,7 +277,7 @@
     "Source-anchored arc overlap/priority follows declared policy without reference-runtime equivalence proof",
     "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
     "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
-    "Break supports current planar line/arc/circle/polylines; unrepresentable shallow child curves may refuse, and closed-polyline traversal is explicit CAD Studio policy without AutoCAD runtime equivalence",
+    "Break supports planar line/arc/circle/polylines and rational native splines. M56 elliptical Break is in progress; native precision refusals and declared closed-path direction policies remain explicit.",
     "Standalone MIRRTEXT0 uses declared readable-baseline policy; actual glyph reversal and nested block Mirror now supported. Other text alignments, exact DIMSTYLE behavior and 3D Mirror remain pending",
     "Nested uniform blocks support reflected orientation; dynamic/attribute/XREF, independent insertion units, nonuniform affine transforms and instance edge edits remain pending",
     "DXF omits entire blocks containing unsupported dimension/text members or nonportable names, plus dependent inserts with counted warnings; native/SVG/PDF retain supported native data",
@@ -292,11 +292,11 @@
     "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression.",
     "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed.",
     "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified.",
-    "M50 control and M51 fit editing are bounded-verified on Chrome/Firefox/macOS arm64. Raw control Open/Close, polyline conversion, spline edge operations,3D, DWG SPLINE and remaining platforms/runtime parity stay open. Unrepresentable edits refuse atomically; M51 earlier Firefox click miss remains unclassified."
+    "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Continue remaining spline/ellipse edge operations using reviewed reference contracts and independent geometry evidence.",
-    "Continue full CAD inventory and resolve platform/gesture gaps without claiming full parity."
+    "Complete M56 elliptical Break with independent original-space nearest geometry and public workflows.",
+    "Continue remaining curve operations and full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -307,6 +307,38 @@
   ],
   "lastCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1",
   "activeSlice": {
+    "milestone": "M56",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Native full ellipse and elliptical-arc Break with global nearest finite-curve projection and analytic retained intervals.",
+    "references": [
+      {
+        "name": "BREAK2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm"
+      },
+      {
+        "name": "Breaking Objects2024",
+        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DidYouKnow/files/GUID-73B7DEA8-309E-4823-9F65-DB0A2E1FBC75.htm"
+      }
+    ],
+    "referenceLimit": "Ellipses and nearest-point picks are documented; full ellipse single-point split is excluded. Full ellipse CCW removal follows declared native orientation policy; open elliptical arc point split is a declared extension. No proprietary runtime equivalence claim.",
+    "contract": [
+      "Find global Euclidean nearest stations on finite original ellipse intervals using all stationary points and endpoints, not radial angle, a sampled Newton start or a converted spline proxy. Equal global minima refuse with actionable branch recovery; stationary multiplicities and continuum ties are explicit.",
+      "Retain original center, majorAxis and ratio. Open arc cuts sort in source parameter order and retain analytic prefix/suffix; single-point split and endpoint no-op; whole open interval removal allowed. Full ellipse requires two distinct projected stations, removes CCW first-to-second, and retains second-to-first as one open elliptical arc.",
+      "Explicit original/output parameter intervals and cut witnesses preserve wrap and seam identity. Native angle alias or coordinate realization that loses the resolved cut refuses before mutation or ID allocation. Do not reinterpret overlapping uncertainty as station equality.",
+      "Share public numeric/pointer Break, first-point override, retry/cancel, History serial guard, source ID/layer, no-op/Undo/Redo and immutable source ownership. Closed ellipse Break at Point refuses.",
+      "Native19 stays unchanged;34 tracked fixtures including20 native immutable. Independent original-coordinate stationary roots/locus and analytic DXF plus physical output, Chrome/Firefox, macOS IPC, full combined/build/package verification required."
+    ],
+    "remainingOutsideSlice": [
+      "Spline/ellipse Trim/Extend/Offset/Fillet and wider curve editing",
+      "DWG/3D/kernel/toolsets and remaining full inventory",
+      "Unverified platforms, OS picker and historical M39/M46/M51 gestures",
+      "Exact proprietary runtime equivalence"
+    ]
+  },
+  "previousSlice": {
     "milestone": "M55",
     "status": "verified_published",
     "nativeVersionTarget": 19,
@@ -384,59 +416,6 @@
       "Historical M39/M46/M51 gesture observations, remaining spline/ellipse edge operations, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
     ],
     "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
-  },
-  "previousSlice": {
-    "milestone": "M54",
-    "status": "verified_published",
-    "nativeVersionTarget": 19,
-    "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester",
-    "scope": "Native rational spline Break with globally resolved model-space projection, exact retained intervals and closed seam complement, shared public History/pointer/numeric workflows.",
-    "references": [
-      {
-        "name": "BREAK 2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm"
-      },
-      {
-        "name": "BREAKATPOINT 2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E0439DE0-B2C3-4233-BB4D-5A574A00694B.htm"
-      }
-    ],
-    "referenceLimit": "BREAK explicitly includes spline and nearest-point projection. BREAKATPOINT lists open line/arc/polyline; our open-spline single-point split is a declared extension, not proprietary runtime equivalence. Spline closed traversal/tie policy declared separately.",
-    "contract": [
-      "Project against all exact original rational spans, with every stationary distance root and one-sided knot/end candidates. Preserve original parameter/span/side identity; no viewport tessellation or sampled Newton-only nearest selection. True/unresolved equal-distance distinct stations refuse with actionable recovery; shared station/seam duplicates coalesce.",
-      "Open Break retains exact prefix/suffix around sorted projected cuts; one-point split keeps both intervals, existing endpoint is no-op, endpoint removal supported. Same spatial point at distinct stations is not silently one cut.",
-      "Closed two-cut Break removes forward original parameter traversal and retains its complement, including seam wrapping in one native spline. No invented connector or lost source span. Preserve degree, weights and interval geometry; output parameter mapping must retain original suffix and lifted prefix or explicitly exact affine remapping. Closed one-point split refuses.",
-      "Use M53 exact homogeneous boundary extraction; retain repeated knots, rational weights, high degree, unclamped and disconnected native sources without hidden fit conversion. Metadata loss reported; retain independent plane facts. No-op retains all metadata/history.",
-      "Public pointer first-point override, projected feedback, numeric operation, retry/cancel, locks/hidden layers, source revision/ABA, ID consumption and Undo/Redo share existing transaction owners. Avoid recomputing an identical certified plan for preview and commit.",
-      "Independent exact polynomial/Sturm projection controls, Decimal original-space slice/jet checks, native19 and20 immutable fixtures, Chrome/Firefox, actual macOS IPC, independent DXF and physical ink/gap controls plus build/combined/package checks."
-    ],
-    "remainingOutsideSlice": [
-      "Spline Join/Trim/Extend/Offset/Fillet and spline-fit polylines",
-      "DWG/3D/kernel/toolsets and full original CAD inventory",
-      "Unverified platforms and unresolved M39/M46/M51 gesture observations",
-      "Full proprietary runtime equivalence"
-    ],
-    "reviewFindings": [
-      "Multiple stationary roots require exact squarefree reduction, not an assumption that sign variation eventually becomes one; Bernstein end coefficients must never be trimmed as if they were power coefficients.",
-      "Distinct exact cuts may round to one native parameter. Carry exact root witnesses, distinguish same/distinct/unknown, and reject unresolved equality; overlapping brackets alone do not prove identity.",
-      "Source-wide error allowances hid a translated cut at x0 being realized at x=-0.444089. Validate realized station against its exact local hull using same-axis coordinate cells and local normal displacement; preserve ordinary on-curve controls."
-    ],
-    "projectionRepresentationPolicy": "All global candidate comparisons use exact rational distance enclosures. Realized native-parameter cut is checked per axis against four coordinate cells plus 2^-26 times the proven local normal displacement. True or unresolved station ties and unrepresentable locations/gaps return explicit recovery; no full proprietary-runtime or exact real-arithmetic output claim.",
-    "independentNumerics": {
-      "verifier": "src/spline-break.numeric.py",
-      "method": "Exact Fraction Cox power polynomials and squarefree Sturm isolation, plus independent Decimal220 original-domain curve/jet checks.",
-      "cases": 34,
-      "ambiguityControls": 2,
-      "provenPrecisionRefusals": 3,
-      "wideDomainMappedRecovery": true,
-      "projectionCoordinates": 90,
-      "sliceCoordinates": 2512,
-      "sidedDerivativeCoordinates": 5024,
-      "stationaryRoots": 74,
-      "sourceStable": true
-    },
-    "publicCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc"
   },
   "pendingPlatformGates": [
     {
@@ -593,7 +572,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "main",
+    "branch": "feat/ellipse-break",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -2064,5 +2043,58 @@
     },
     "reviewFix": "Replaced ill-conditioned basis reexpression for exact subcurves with exact homogeneous Boehm boundary insertion and slice, sharing insertion topology with refinement and retaining complete-span/endpoint-jet verification. High-degree periodic clamp/Open controls now pass independent original-parameter Cox checks.",
     "publicCheckpoint": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b"
+  },
+  "archivedSliceM54": {
+    "milestone": "M54",
+    "status": "verified_published",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Native rational spline Break with globally resolved model-space projection, exact retained intervals and closed seam complement, shared public History/pointer/numeric workflows.",
+    "references": [
+      {
+        "name": "BREAK 2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm"
+      },
+      {
+        "name": "BREAKATPOINT 2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E0439DE0-B2C3-4233-BB4D-5A574A00694B.htm"
+      }
+    ],
+    "referenceLimit": "BREAK explicitly includes spline and nearest-point projection. BREAKATPOINT lists open line/arc/polyline; our open-spline single-point split is a declared extension, not proprietary runtime equivalence. Spline closed traversal/tie policy declared separately.",
+    "contract": [
+      "Project against all exact original rational spans, with every stationary distance root and one-sided knot/end candidates. Preserve original parameter/span/side identity; no viewport tessellation or sampled Newton-only nearest selection. True/unresolved equal-distance distinct stations refuse with actionable recovery; shared station/seam duplicates coalesce.",
+      "Open Break retains exact prefix/suffix around sorted projected cuts; one-point split keeps both intervals, existing endpoint is no-op, endpoint removal supported. Same spatial point at distinct stations is not silently one cut.",
+      "Closed two-cut Break removes forward original parameter traversal and retains its complement, including seam wrapping in one native spline. No invented connector or lost source span. Preserve degree, weights and interval geometry; output parameter mapping must retain original suffix and lifted prefix or explicitly exact affine remapping. Closed one-point split refuses.",
+      "Use M53 exact homogeneous boundary extraction; retain repeated knots, rational weights, high degree, unclamped and disconnected native sources without hidden fit conversion. Metadata loss reported; retain independent plane facts. No-op retains all metadata/history.",
+      "Public pointer first-point override, projected feedback, numeric operation, retry/cancel, locks/hidden layers, source revision/ABA, ID consumption and Undo/Redo share existing transaction owners. Avoid recomputing an identical certified plan for preview and commit.",
+      "Independent exact polynomial/Sturm projection controls, Decimal original-space slice/jet checks, native19 and20 immutable fixtures, Chrome/Firefox, actual macOS IPC, independent DXF and physical ink/gap controls plus build/combined/package checks."
+    ],
+    "remainingOutsideSlice": [
+      "Spline Join/Trim/Extend/Offset/Fillet and spline-fit polylines",
+      "DWG/3D/kernel/toolsets and full original CAD inventory",
+      "Unverified platforms and unresolved M39/M46/M51 gesture observations",
+      "Full proprietary runtime equivalence"
+    ],
+    "reviewFindings": [
+      "Multiple stationary roots require exact squarefree reduction, not an assumption that sign variation eventually becomes one; Bernstein end coefficients must never be trimmed as if they were power coefficients.",
+      "Distinct exact cuts may round to one native parameter. Carry exact root witnesses, distinguish same/distinct/unknown, and reject unresolved equality; overlapping brackets alone do not prove identity.",
+      "Source-wide error allowances hid a translated cut at x0 being realized at x=-0.444089. Validate realized station against its exact local hull using same-axis coordinate cells and local normal displacement; preserve ordinary on-curve controls."
+    ],
+    "projectionRepresentationPolicy": "All global candidate comparisons use exact rational distance enclosures. Realized native-parameter cut is checked per axis against four coordinate cells plus 2^-26 times the proven local normal displacement. True or unresolved station ties and unrepresentable locations/gaps return explicit recovery; no full proprietary-runtime or exact real-arithmetic output claim.",
+    "independentNumerics": {
+      "verifier": "src/spline-break.numeric.py",
+      "method": "Exact Fraction Cox power polynomials and squarefree Sturm isolation, plus independent Decimal220 original-domain curve/jet checks.",
+      "cases": 34,
+      "ambiguityControls": 2,
+      "provenPrecisionRefusals": 3,
+      "wideDomainMappedRecovery": true,
+      "projectionCoordinates": 90,
+      "sliceCoordinates": 2512,
+      "sidedDerivativeCoordinates": 5024,
+      "stationaryRoots": 74,
+      "sourceStable": true
+    },
+    "publicCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc"
   }
 }

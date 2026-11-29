@@ -2828,12 +2828,24 @@
     },
     {
       "id": "edit.ellipse-curves",
-      "milestone": "future",
-      "status": "planned",
-      "verification": "not_verified",
+      "milestone": "M56",
+      "status": "partial",
+      "verification": "acceptance_in_progress",
       "requirement": "Trim, extend, break, join, offset and otherwise edit elliptical paths where the reference command supports them, preserving analytic semantics or explicitly reporting representation changes.",
-      "referenceCommands": [],
-      "acceptanceEvidence": []
+      "referenceCommands": [
+        {
+          "name": "BREAK",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [
+        "verification/status.json#m55"
+      ],
+      "implementationStatus": "implementation_in_progress",
+      "implementedScope": "M55 elliptical source Join/Close and connected mixed spline output verified; M56 analytic elliptical Break in progress.",
+      "plannedScope": "Nearest finite elliptical-arc projection, open sorted interval removal/point split and full ellipse directed CCW removal; preserve analytic support and refuse unresolved cuts atomically.",
+      "reviewedAt": "2026-11-29T10:11:11.357272+00:00"
     },
     {
       "id": "blocks.nested",
@@ -3848,5 +3860,5 @@
       "implementedScope": "Explicit open elliptical source extends same-support arcs counterclockwise from source start across gaps, including antipodal axes and ratio1 rotated circular axes. Full ellipse requires explicit Close. Source-less disconnected ellipse groups stay separate; connected groups output native spline. Source/Undo/native19/DXF and browser/macOS workflows passed."
     }
   ],
-  "reviewedAt": "2026-11-29T10:07:21.890547+00:00"
+  "reviewedAt": "2026-11-29T10:11:11.357272+00:00"
 }
