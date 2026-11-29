@@ -2,11 +2,11 @@ import { exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./a
 import { rationalContactFidelity } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { ellipseCardinalPhases, ellipseTurn, normalizeEllipsePhase } from "./ellipse-chart.ts";
-import { contactLinearSign, ellipseContactAngle, ellipseContactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
+import { circularDegreeSide, ellipseContactAngle, ellipseContactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
 import { ellipseStationPhase, nearestEllipseStation } from "./ellipse-projection.ts";
 import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
-import { enclosedDegreeDirections, quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
+import { quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
 import { arcEndpoints, samePoint } from "./geometry.ts";
 import { boundaryContactSupport, finiteBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
 
@@ -22,9 +22,7 @@ function terminal(ellipse: Ellipse, end: boolean): EllipseBoundary {
   return { phase: end ? endPhase(ellipse) : startPhase(ellipse), point, pick: point };
 }
 
-function targetContact(
-  target: Ellipse, cell: EllipseContactCell, mode: "trim" | "extend",
-): EllipseCut | null | undefined {
+function contactPlacement(target: Ellipse, cell: EllipseContactCell, mode: "trim" | "extend") {
   const start = startPhase(target);
   const end = endPhase(target);
   const active = mode === "trim" ? [start, end] : [end, start + ellipseTurn];
@@ -38,35 +36,44 @@ function targetContact(
     const high = upper + lapHigh;
     if (high < beginLow || low > endHigh) continue;
     if (low === high && (low === beginLow || low === endHigh) && !isFullEllipse(target)) return null;
-    if (low <= beginHigh && !(isFullEllipse(target) && cell.cardinal === 0n) || high >= endLow) return;
-    const lo = roundLatticeRatio(lower * unit, trigScale);
-    const hi = roundLatticeRatio(upper * unit, trigScale);
-    if (lo !== hi) return;
-    if (!(lo >= 0 && lo < fullTurn)) throw new GeometryDomainError(ellipseIntersectionPrecision);
-    const phase = (cell.cardinal ?? lattice(lo)) + lap;
-    if (!(phase > active[0] && phase < active[1]) && !(isFullEllipse(target) && phase === 0n)) {
-      throw new GeometryDomainError(ellipseIntersectionPrecision);
-    }
-    if (cell.cardinal === undefined && ellipseCardinalPhases.includes(lattice(lo))) {
-      throw new GeometryDomainError(ellipseIntersectionPrecision);
-    }
-    const point = ellipsePointAtParameter(target, lo);
-    const exact = ellipseContactPoint(cell);
-    if (!exact) return;
-    if (!rationalContactFidelity({ x: lattice(point.x), y: lattice(point.y), w: 1n }, cell.patch,
-      { x: lattice(target.center.x), y: lattice(target.center.y) })) return;
-    return { phase, point, pick: exact, cell, contact: cell.patch };
+    if ((low <= beginHigh && !(isFullEllipse(target) && cell.cardinal === 0n)) || high >= endLow) return;
+    return { lap, lower, upper, active };
   }
   return null;
+}
+
+function targetContact(
+  target: Ellipse, cell: EllipseContactCell, placement: NonNullable<ReturnType<typeof contactPlacement>>,
+): EllipseCut | undefined {
+  const { lap, lower, upper, active } = placement;
+  const lo = roundLatticeRatio(lower * unit, trigScale);
+  const hi = roundLatticeRatio(upper * unit, trigScale);
+  if (lo !== hi) return;
+  if (!(lo >= 0 && lo < fullTurn)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+  const phase = (cell.cardinal ?? lattice(lo)) + lap;
+  if (!(phase > active[0] && phase < active[1]) && !(isFullEllipse(target) && phase === 0n)) {
+    throw new GeometryDomainError(ellipseIntersectionPrecision);
+  }
+  if (cell.cardinal === undefined && ellipseCardinalPhases.includes(lattice(lo))) {
+    throw new GeometryDomainError(ellipseIntersectionPrecision);
+  }
+  const point = ellipsePointAtParameter(target, lo);
+  const exact = ellipseContactPoint(cell);
+  if (!exact) return;
+  if (!rationalContactFidelity({ x: lattice(point.x), y: lattice(point.y), w: 1n }, cell.patch,
+    { x: lattice(target.center.x), y: lattice(target.center.y) })) return;
+  return { phase, point, pick: exact, cell, contact: cell.patch };
 }
 
 function ellipseCuts(target: Ellipse, inputs: readonly Shape[], mode: "trim" | "extend"): readonly EllipseCut[] {
   const cuts: EllipseCut[] = [];
   for (const boundary of finiteBoundaries(inputs)) {
     const contacts = ellipseSupportContacts(target, boundaryContactSupport(boundary), cell => {
+      const placement = contactPlacement(target, cell, mode);
+      if (placement === null) return null;
       const finite = finiteContactAdmission(boundary, cell);
       if (finite === "outside") return null;
-      if (finite === "inside") return targetContact(target, cell, mode);
+      if (placement && finite === "inside") return targetContact(target, cell, placement);
     });
     if (contacts === "coincident") rejectCoincidentOverlap(target, boundary, mode === "extend");
     else cuts.push(...contacts);
@@ -161,11 +168,15 @@ export function circularEllipseCuts(
   const start = target.kind === "arc" ? lattice(target.startAngle) : 0n;
   const sweep = target.kind === "arc" ? lattice(target.sweepAngle) : turn;
   const cuts: { position: bigint; angle: number; cell: EllipseContactCell }[] = [];
+  const arc = target.kind === "arc" ? target : { ...target, kind: "arc" as const, startAngle: 0, sweepAngle: 360 };
+  const round = { kind: "round" as const, arc };
   for (const boundary of finiteBoundaries(inputs)) {
     const contacts = ellipseSupportContacts(support, boundaryContactSupport(boundary), cell => {
+      const targetDomain = finiteContactAdmission(round, cell);
+      if (mode === "trim" ? targetDomain === "outside" : targetDomain === "inside") return null;
       const inside = finiteContactAdmission(boundary, cell);
       if (inside === "outside") return null;
-      if (inside === "unresolved") return;
+      if (inside === "unresolved" || targetDomain === "unresolved") return;
       const [lo, hi] = ellipseContactAngle(cell);
       const degrees = 45n * unit;
       const lowPhase = cell.cardinal !== undefined ? lattice(cell.quarter * 90)
@@ -176,12 +187,11 @@ export function circularEllipseCuts(
       const position = (lowPhase - start + turn) % turn;
       const onEndpoint = position === 0n || position === sweep;
       if (target.kind === "arc" && onEndpoint) {
-        const { cos, sin } = enclosedDegreeDirections(lowPhase, unit);
-        if (cos[0] !== cos[1] || sin[0] !== sin[1]) throw new GeometryDomainError(ellipseIntersectionPrecision);
         const cx = lattice(target.center.x);
         const cy = lattice(target.center.y);
-        const sign = contactLinearSign(cell, p => cos[0] * (p.y - cy * p.w) - sin[0] * (p.x - cx * p.w));
-        if (sign !== 0) throw new GeometryDomainError(ellipseIntersectionPrecision);
+        if (circularDegreeSide(cell, lowPhase, p => ({ x: p.x - cx * p.w, y: p.y - cy * p.w })) !== 0) {
+          throw new GeometryDomainError(ellipseIntersectionPrecision);
+        }
         return null;
       }
       if (target.kind === "arc" && (mode === "trim" ? position >= sweep : position <= sweep)) return null;
@@ -190,10 +200,8 @@ export function circularEllipseCuts(
       if (!ellipseContactPoint(cell)) return;
       return { position, angle: roundLatticeRatio(lowPhase, 1n), cell };
     });
-    if (contacts === "coincident") {
-      const arc = target.kind === "arc" ? target : { ...target, kind: "arc" as const, startAngle: 0, sweepAngle: 360 };
-      rejectCoincidentOverlap({ kind: "round", arc }, boundary, mode === "extend");
-    } else cuts.push(...contacts);
+    if (contacts === "coincident") rejectCoincidentOverlap(round, boundary, mode === "extend");
+    else cuts.push(...contacts);
   }
   cuts.sort((a, b) => a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
   return cuts.flatMap((cut, i) => {

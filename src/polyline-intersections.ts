@@ -1,6 +1,6 @@
 import { type ExactBezierPole } from "./bernstein.ts";
-import { angularDomainRelation, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, ellipseContactMidpoint, ellipseContactPoint, sameConicContact,
-  type ContactAdmission, type ContactSide, type EllipseContactCell, type EllipseContactSupport,
+import { angularDomainRelation, circularDegreeSide, coincidentEllipseDomain, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, ellipseContactMidpoint, ellipseContactPoint, sameConicContact,
+  type ContactAdmission, type EllipseContactCell, type EllipseContactSupport,
   type AngularDomain, type ConicContactCell, type ExactCircleSupport } from "./ellipse-contacts.ts";
 import { enclosedDegreeDirections } from "./fixed-trig.ts";
 import type { Ellipse } from "./ellipse.ts";
@@ -429,12 +429,9 @@ function circularContactAdmission(edge: Curved, circle: CircleSupport, cell: Ell
   if (sweepAngle === 360) return "inside";
   const start = lattice(startAngle);
   const end = (start + lattice(sweepAngle)) % degreesTurn;
-  const side = (phase: bigint, sign: bigint): ContactSide => {
-    const { cos, sin } = enclosedDegreeDirections(phase, unit);
-    const values = cos.flatMap(x => sin.map(y => contactLinearSign(cell, pole => sign * cross({ x, y }, relative(pole)))));
-    return values.every(value => value === values[0]) ? values[0] : undefined;
-  };
-  return contactWedge(sweepAngle > 180, side(start, 1n), side(end, -1n));
+  const first = circularDegreeSide(cell, start, relative);
+  const last = circularDegreeSide(cell, end, relative);
+  return contactWedge(sweepAngle > 180, first, last === undefined || last === 0 ? last : last === 1 ? -1 : 1);
 }
 
 export function finiteContactAdmission(boundary: FiniteBoundary, cell: EllipseContactCell): ContactAdmission {
@@ -514,12 +511,9 @@ export function finiteAngularDomain(boundary: Exclude<FiniteBoundary, Line>, ext
 
 export function rejectCoincidentOverlap(target: Exclude<FiniteBoundary, Line>, boundary: FiniteBoundary, exterior: boolean) {
   if (boundary.kind === "line") throw new Error(precision);
-  if (!exterior && target.kind === "ellipse" && boundary.kind === "ellipse" &&
-      target.majorAxis.x === boundary.majorAxis.x && target.majorAxis.y === boundary.majorAxis.y &&
-      target.startParameter === boundary.startParameter && target.sweepParameter === boundary.sweepParameter) {
-    throw new Error(overlap);
-  }
-  const state = angularDomainRelation(finiteAngularDomain(target, exterior), finiteAngularDomain(boundary));
+  const state = target.kind === "ellipse" && boundary.kind === "ellipse"
+    ? coincidentEllipseDomain(target, boundary, exterior)
+    : angularDomainRelation(finiteAngularDomain(target, exterior), finiteAngularDomain(boundary));
   if (state === "overlap") throw new Error(overlap);
   if (state === "unresolved") throw new Error(precision);
 }

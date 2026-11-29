@@ -3,10 +3,10 @@ import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBerns
   splitBernsteinRootCell, splitExactBezier, squarefreeBernstein, type BernsteinRootCell, type ExactBezierPole,
   type Fraction } from "./bernstein.ts";
 import type { Point } from "./cad.ts";
-import { conicChartPatch, ellipseAngularBounds, ellipseBasis, ellipseCardinalPhases, ellipseConicFrame, ellipseDirections,
+import { conicChartPatch, ellipseAngularBounds, ellipseBasis, ellipseCardinalPhases, ellipseConicFrame, ellipseDirections, ellipseTurn,
   type ExactVector, type RationalConicFrame } from "./ellipse-chart.ts";
 import { isFullEllipse, type Ellipse } from "./ellipse.ts";
-import { trigScale, type Fixed } from "./fixed-trig.ts";
+import { enclosedDegreeDirections, trigScale, type Fixed } from "./fixed-trig.ts";
 
 type Patch = readonly ExactBezierPole[];
 type Line = Readonly<{ kind: "line"; start: Point; end: Point }>;
@@ -128,11 +128,70 @@ export function conicSupportContacts<T>(
 export type ContactSide = -1 | 0 | 1 | undefined;
 export type ContactAdmission = "inside" | "outside" | "unresolved";
 
-export function contactLinearSign(cell: ConicContactCell, linear: (pole: ExactBezierPole) => bigint): ContactSide {
-  const values = cell.patch.map(linear);
+function controlSign(patch: Patch, linear: (pole: ExactBezierPole) => bigint): ContactSide {
+  const values = patch.map(linear);
   if (values.every(value => value >= 0n)) return values.every(value => value === 0n) ? 0 : 1;
   if (values.every(value => value <= 0n)) return -1;
+}
+
+export function contactLinearSign(cell: ConicContactCell, linear: (pole: ExactBezierPole) => bigint): ContactSide {
+  const side = controlSign(cell.patch, linear);
+  if (side !== undefined) return side;
   if (commonBernsteinRoot(cell.polynomial, cell.original.map(linear), ...cell.bounds)) return 0;
+}
+
+type ComplexControls = Readonly<{ real: readonly bigint[]; imaginary: readonly bigint[] }>;
+const magnitude = (n: bigint) => n < 0n ? -n : n;
+const wedge = (a: ExactVector, b: ExactVector) => a.x * b.y - a.y * b.x;
+
+function primitiveComplex(real: readonly bigint[], imaginary: readonly bigint[]): ComplexControls {
+  const divisor = [...real, ...imaginary].reduce((g, value) => g === 1n ? g : integerGcd(g, value), 0n);
+  return divisor > 1n ? { real: real.map(n => n / divisor), imaginary: imaginary.map(n => n / divisor) } : { real, imaginary };
+}
+
+function multiplyComplex(a: ComplexControls, b: ComplexControls): ComplexControls {
+  const x = bernsteinProduct(a.real, b.real);
+  const y = bernsteinProduct(a.imaginary, b.imaginary);
+  const first = bernsteinProduct(a.real, b.imaginary);
+  const second = bernsteinProduct(a.imaginary, b.real);
+  return primitiveComplex(x.map((n, i) => n - y[i]), first.map((n, i) => n + second[i]));
+}
+
+/** Sign relative to an original degree-defined circular endpoint ray. */
+export function circularDegreeSide(
+  cell: ConicContactCell, phase: bigint, relative: (pole: ExactBezierPole) => ExactVector,
+): ContactSide {
+  const { cos, sin } = enclosedDegreeDirections(phase, unit);
+  const axes = cos.flatMap(x => sin.map(y => ({ x, y })));
+  if (cos[0] === cos[1] && sin[0] === sin[1]) return contactLinearSign(cell, p => wedge(axes[0], relative(p)));
+  const signs = axes.map(axis => controlSign(cell.patch, p => wedge(axis, relative(p))));
+  if (signs.every(side => side === signs[0]) && signs[0] !== undefined) return signs[0];
+
+  const turn = 360n * unit;
+  const order = turn / integerGcd(turn, phase);
+  // A contact is algebraic of degree <=4. Its unit complex direction
+  // lies in that real field extended by i, so a root-of-unity direction
+  // can coincide only if phi(lcm(order,4)) <= 8.
+  if (![4n, 8n, 12n, 16n, 20n, 24n].some(possible => possible % order === 0n)) return;
+  const power = order % 2n === 0n ? order / 2n : order;
+  const alignment = axes.flatMap(axis => cell.patch.map(pole => {
+    const ray = relative(pole);
+    const along = dot(axis, ray);
+    return along !== 0n && magnitude(wedge(axis, ray)) * (2n * power) < magnitude(along)
+      ? along > 0n ? 1 : -1
+      : 0;
+  }));
+  if (!alignment[0] || !alignment.every(side => side === alignment[0])) return;
+  // Within this cone, Im(z^power)=0 can name only the endpoint ray or
+  // its opposite. Exact common-root identity admits that zero sign.
+  const rays = cell.original.map(relative);
+  let base = primitiveComplex(rays.map(ray => ray.x), rays.map(ray => ray.y));
+  let result: ComplexControls = { real: [1n], imaginary: [0n] };
+  for (let exponent = power; exponent > 0n; exponent >>= 1n) {
+    if (exponent & 1n) result = multiplyComplex(result, base);
+    if (exponent > 1n) base = multiplyComplex(base, base);
+  }
+  if (commonBernsteinRoot(cell.polynomial, result.imaginary, ...cell.bounds)) return 0;
 }
 
 export function contactWedge(major: boolean, first: ContactSide, last: ContactSide): ContactAdmission {
@@ -182,6 +241,28 @@ export function ellipseAngularDomain(ellipse: Ellipse, exterior = false): Angula
   };
   return { start: rays(exterior ? end : start), end: rays(exterior ? start : end),
     major: exterior ? ellipse.sweepParameter < Math.PI : ellipse.sweepParameter > Math.PI, full: !exterior && isFullEllipse(ellipse) };
+}
+
+/** Uses original phases when coincident supports also share their parameter frame. */
+export function coincidentEllipseDomain(
+  target: Ellipse, boundary: Ellipse, exterior: boolean,
+): "overlap" | "disjoint" | "touch" | "unresolved" {
+  if (target.majorAxis.x !== boundary.majorAxis.x || target.majorAxis.y !== boundary.majorAxis.y) {
+    return angularDomainRelation(ellipseAngularDomain(target, exterior), ellipseAngularDomain(boundary));
+  }
+  const start = lattice(target.startParameter);
+  const end = start + lattice(target.sweepParameter);
+  const [a, b] = exterior ? [end, start + ellipseTurn] : [start, end];
+  const first = lattice(boundary.startParameter);
+  const last = first + lattice(boundary.sweepParameter);
+  let touches = false;
+  for (const lap of [-ellipseTurn, 0n, ellipseTurn]) {
+    const low = a > first + lap ? a : first + lap;
+    const high = b < last + lap ? b : last + lap;
+    if (low < high) return "overlap";
+    if (low === high) touches = true;
+  }
+  return touches ? "touch" : "disjoint";
 }
 
 export function angularDomainRelation(a: AngularDomain, b: AngularDomain): "overlap" | "disjoint" | "touch" | "unresolved" {
