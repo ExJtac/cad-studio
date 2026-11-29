@@ -1,0 +1,400 @@
+import { encloseLatticeLength, exactDelta, lattice, roundLatticeRatio } from "./analytic.ts";
+import { includesArcAngle } from "./angles.ts";
+import type { Point, Shape } from "./cad.ts";
+import { pointAtEdge, type EdgeParameter, type ProjectableEdge } from "./curve-projection.ts";
+import { arcEndpoints, direction, samePoint } from "./geometry.ts";
+import { compareParameters } from "./path-slice.ts";
+import { polylineSegments, type PolylineSegment } from "./polyline.ts";
+
+type Vector = ReturnType<typeof exactDelta>;
+type Line = Extract<PolylineSegment, { kind: "line" }>;
+type Curved = Exclude<ProjectableEdge, Line>;
+type CircleSupport = Readonly<{ center: Vector; denominator: bigint; squaredRadius: bigint }>;
+type ExactPoint = Readonly<{ numerator: Vector; denominator: bigint }>;
+type LineSupport = Readonly<{ origin: ExactPoint; direction: Vector }>;
+type TargetSpan = "trim" | "start" | "end";
+type AngularOrder = Readonly<{ ray: Vector; lower: Vector; upper: Vector }>;
+type Cut = Readonly<{
+  parameter: EdgeParameter; point: Point; advance?: number; angleOrder?: AngularOrder;
+  lineOrder?: Readonly<{ lower: EdgeParameter; upper: EdgeParameter }>;
+}>;
+type LineRoot = Readonly<{ low: bigint; high: bigint; denominator: bigint }>;
+type RootHit = Readonly<{ point: ExactPoint; lower: ExactPoint; upper: ExactPoint }>;
+
+const unit = lattice(1);
+const rootScale = 1n << 128n;
+const dot = (a: Vector, b: Vector) => a.x * b.x + a.y * b.y;
+const cross = (a: Vector, b: Vector) => a.x * b.y - a.y * b.x;
+const multiply = (a: Vector, scale: bigint) => ({ x: a.x * scale, y: a.y * scale });
+const subtract = (a: Vector, b: Vector) => ({ x: a.x - b.x, y: a.y - b.y });
+const exact = (point: Point) => ({ x: lattice(point.x), y: lattice(point.y) });
+const exactPoint = (point: Point): ExactPoint => ({ numerator: exact(point), denominator: 1n });
+export const intersectionPrecision = "The boundary intersections cannot be resolved at available coordinate precision. Move the geometry nearer the origin or choose a different boundary.";
+const precision = intersectionPrecision;
+const overlap = "Coincident boundaries overlap the target and cannot define an isolated cut.";
+
+const absolute = (value: bigint) => value < 0n ? -value : value;
+function gcd(a: bigint, b: bigint): bigint {
+  a = absolute(a);
+  b = absolute(b);
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a;
+}
+
+function circleSupport(edge: Curved): CircleSupport {
+  if (edge.kind === "round") {
+    return { center: exact(edge.arc.center), denominator: 1n, squaredRadius: lattice(edge.arc.radius) ** 2n };
+  }
+  const b = lattice(edge.bulge);
+  const chord = exactDelta(edge.end, edge.start);
+  const denominator = 8n * unit * (b < 0n ? -b : b);
+  const centerShift = 2n * (b < 0n ? -1n : 1n) * (unit * unit - b * b);
+  return {
+    center: {
+      x: (lattice(edge.start.x) + lattice(edge.end.x)) * (denominator / 2n) - chord.y * centerShift,
+      y: (lattice(edge.start.y) + lattice(edge.end.y)) * (denominator / 2n) + chord.x * centerShift,
+    },
+    denominator,
+    squaredRadius: dot(chord, chord) * (2n * (unit * unit + b * b)) ** 2n,
+  };
+}
+
+export function finiteBoundaries(inputs: readonly Shape[]): ProjectableEdge[] {
+  if (!inputs.length) throw new Error("Select at least one other visible boundary.");
+  return inputs.flatMap((shape): readonly ProjectableEdge[] => {
+    if (shape.kind === "line") return [shape];
+    if (shape.kind === "arc") return [{ kind: "round", arc: shape }];
+    if (shape.kind === "circle") {
+      return [{ kind: "round", arc: { ...shape, kind: "arc", startAngle: 0, sweepAngle: 360 } }];
+    }
+    if (shape.kind === "polyline") return polylineSegments(shape);
+    throw new Error("Use lines, arcs, circles or polylines as boundaries.");
+  });
+}
+
+const lineSupport = (line: Line): LineSupport => ({ origin: exactPoint(line.start), direction: exactDelta(line.end, line.start) });
+
+function linePoint(line: LineSupport, numerator: bigint, denominator: bigint): ExactPoint {
+  return {
+    numerator: {
+      x: line.origin.numerator.x * denominator + line.direction.x * numerator,
+      y: line.origin.numerator.y * denominator + line.direction.y * numerator,
+    },
+    denominator: line.origin.denominator * denominator,
+  };
+}
+
+function rounded(point: ExactPoint): Point {
+  return {
+    x: roundLatticeRatio(point.numerator.x, point.denominator),
+    y: roundLatticeRatio(point.numerator.y, point.denominator),
+  };
+}
+
+// Intersect x = (O + tD) / d with an exact rational supporting circle.
+// The discriminant sign decides tangency, then the square root stays
+// enclosed until finite-range and output rounding decisions are made.
+function circleRoots(line: LineSupport, circle: CircleSupport): LineRoot[] {
+  const fromCenter = subtract(multiply(line.origin.numerator, circle.denominator),
+    multiply(circle.center, line.origin.denominator));
+  const direction = multiply(line.direction, circle.denominator);
+  let a = dot(direction, direction);
+  let b = dot(direction, fromCenter);
+  let c = dot(fromCenter, fromCenter) - circle.squaredRadius * line.origin.denominator ** 2n;
+  // Identical support circles can be encoded at different lattice scales.
+  // Their restriction to this line must own the same algebraic station.
+  const common = gcd(gcd(a, b), c);
+  a /= common;
+  b /= common;
+  c /= common;
+  const discriminant = b * b - a * c;
+  if (discriminant < 0n) return [];
+  if (discriminant === 0n) return [{ low: -b, high: -b, denominator: a }];
+  const [lo, hi] = encloseLatticeLength(discriminant, 1n, rootScale);
+  const center = -b * rootScale;
+  const denominator = a * rootScale;
+  return [{ low: center - hi, high: center - lo, denominator }, { low: center + lo, high: center + hi, denominator }];
+}
+
+function lineContains(parameter: EdgeParameter, span: TargetSpan): boolean {
+  if (span === "start") return compareParameters(parameter, 0) < 0;
+  if (span === "end") return compareParameters(parameter, 1) > 0;
+  return compareParameters(parameter, 0) >= 0 && compareParameters(parameter, 1) <= 0;
+}
+
+function admitsRoot(root: LineRoot, span: TargetSpan): boolean {
+  const lower = { numerator: root.low, denominator: root.denominator };
+  const upper = { numerator: root.high, denominator: root.denominator };
+  const a = lineContains(lower, span);
+  const b = lineContains(upper, span);
+  if (a !== b) {
+    // A non-exact root is strictly between its enclosure endpoints.
+    if (root.low === 0n || root.low === root.denominator) return b;
+    if (root.high === 0n || root.high === root.denominator) return a;
+    throw new Error(precision);
+  }
+  return a;
+}
+
+function rootHit(line: LineSupport, root: LineRoot): RootHit {
+  const lower = linePoint(line, root.low, root.denominator);
+  const upper = root.low === root.high ? lower : linePoint(line, root.high, root.denominator);
+  const point = lower === upper ? lower : linePoint(line, root.low + root.high, 2n * root.denominator);
+  return { point, lower, upper };
+}
+
+function roundedHit(hit: RootHit): Point {
+  const lower = rounded(hit.lower);
+  if (hit.lower !== hit.upper && !samePoint(lower, rounded(hit.upper))) throw new Error(precision);
+  return lower;
+}
+
+function enclosedAdmission(hit: RootHit, admits: (point: ExactPoint) => boolean): boolean {
+  const lower = admits(hit.lower);
+  if (hit.lower !== hit.upper && lower !== admits(hit.upper)) throw new Error(precision);
+  return lower;
+}
+
+const rootParameter = (root: LineRoot): EdgeParameter => root.high === 0n ? 0 : root.low === root.denominator ? 1
+  : { numerator: root.low + root.high, denominator: 2n * root.denominator };
+
+function lineCut(target: PolylineSegment, parameter: EdgeParameter, point: Point): Cut {
+  if ((compareParameters(parameter, 0) !== 0 && samePoint(point, target.start)) ||
+      (compareParameters(parameter, 1) !== 0 && samePoint(point, target.end))) throw new Error(precision);
+  return { parameter, point };
+}
+
+function lineLineCuts(target: Line, boundary: Line, span: TargetSpan): Cut[] {
+  const line = lineSupport(target);
+  const other = exactDelta(boundary.end, boundary.start);
+  const arm = exactDelta(boundary.start, target.start);
+  let denominator = cross(line.direction, other);
+  if (denominator === 0n) {
+    if (cross(line.direction, arm) !== 0n) return [];
+    denominator = dot(line.direction, line.direction);
+    const first = dot(line.direction, arm);
+    const last = first + dot(line.direction, other);
+    const low = first < last ? first : last;
+    const high = first > last ? first : last;
+    if (span !== "trim") {
+      if (span === "start" ? low < 0n : high > denominator) throw new Error(overlap);
+      return [];
+    }
+    const start = low < 0n ? 0n : low;
+    const end = high > denominator ? denominator : high;
+    if (start < end) throw new Error(overlap);
+    if (start === end) return [start === 0n ? { parameter: 0, point: target.start } : { parameter: 1, point: target.end }];
+    return [];
+  }
+  let first = cross(arm, other);
+  let second = cross(arm, line.direction);
+  if (denominator < 0n) { denominator = -denominator; first = -first; second = -second; }
+  if (second < 0n || second > denominator) return [];
+  const parameter = first === 0n ? 0 : first === denominator ? 1 : { numerator: first, denominator };
+  return lineContains(parameter, span) ? [lineCut(target, parameter, rounded(linePoint(line, first, denominator)))] : [];
+}
+
+function relativeRay(point: ExactPoint, circle: CircleSupport): Vector {
+  return subtract(multiply(point.numerator, circle.denominator), multiply(circle.center, point.denominator));
+}
+
+const orientedRay = (a: Vector, b: Vector, sign: bigint): Vector => ({ x: dot(a, b), y: cross(a, b) * sign });
+
+function rayAngle({ x, y }: Vector): number {
+  const magnitude = absolute(x) > absolute(y) ? absolute(x) : absolute(y);
+  const turn = Math.atan2(roundLatticeRatio(y * unit, magnitude), roundLatticeRatio(x * unit, magnitude));
+  return turn < 0 ? turn + 2 * Math.PI : turn;
+}
+
+function compareRays(a: Vector, b: Vector): number {
+  const half = (ray: Vector) => ray.y < 0n || (ray.y === 0n && ray.x < 0n) ? 1 : 0;
+  const order = half(a) - half(b);
+  if (order) return order;
+  const side = cross(a, b);
+  return side > 0n ? -1 : side < 0n ? 1 : 0;
+}
+
+export function compareExtensionCuts(a: Cut, b: Cut, endpoint: "start" | "end"): number {
+  if (a.angleOrder && b.angleOrder) return compareRays(a.angleOrder.ray, b.angleOrder.ray);
+  return (endpoint === "start" ? -1 : 1) * compareParameters(a.parameter, b.parameter);
+}
+
+export function validateNearestExtensionCut(nearest: Cut, other: Cut, endpoint: "start" | "end"): void {
+  const order = compareExtensionCuts(nearest, other, endpoint);
+  if ((order === 0) !== samePoint(nearest.point, other.point)) throw new Error(precision);
+  if (order === 0) return;
+  if (nearest.angleOrder && other.angleOrder) {
+    if (compareRays(nearest.angleOrder.upper, other.angleOrder.lower) > 0) throw new Error(precision);
+    return;
+  }
+  const a = nearest.lineOrder;
+  const b = other.lineOrder;
+  const edgeA = (endpoint === "start" ? a?.lower : a?.upper) ?? nearest.parameter;
+  const edgeB = (endpoint === "start" ? b?.upper : b?.lower) ?? other.parameter;
+  if ((endpoint === "start" ? -1 : 1) * compareParameters(edgeA, edgeB) > 0) throw new Error(precision);
+}
+
+function atVertex(point: ExactPoint, vertex: Point): boolean {
+  const delta = subtract(point.numerator, multiply(exact(vertex), point.denominator));
+  return delta.x === 0n && delta.y === 0n;
+}
+
+type Bulged = Extract<PolylineSegment, { kind: "arc" }>;
+function bulgedRays(edge: Bulged, support: CircleSupport, point: ExactPoint) {
+  const radial = relativeRay(point, support);
+  const first = relativeRay(exactPoint(edge.start), support);
+  const last = relativeRay(exactPoint(edge.end), support);
+  const sign = edge.bulge < 0 ? -1n : 1n;
+  const afterStart = cross(first, radial) * sign >= 0n;
+  const beforeEnd = cross(radial, last) * sign >= 0n;
+  const inside = Math.abs(edge.bulge) > 1 ? afterStart || beforeEnd : afterStart && beforeEnd;
+  return { radial, first, last, sign, inside };
+}
+
+function curvedParameter(edge: Curved, support: CircleSupport, point: ExactPoint): number | undefined {
+  if (edge.kind === "round") {
+    const p = rounded(point);
+    if (edge.arc.sweepAngle === 360 || includesArcAngle(edge.arc, direction(edge.arc.center, p))) return .5;
+    const [start, end] = arcEndpoints(edge.arc);
+    return samePoint(start, p) || samePoint(end, p) ? .5 : undefined;
+  }
+  if (atVertex(point, edge.start)) return 0;
+  if (atVertex(point, edge.end)) return 1;
+  const { radial, first, sign, inside } = bulgedRays(edge, support, point);
+  if (!inside) return;
+  const parameter = rayAngle(orientedRay(first, radial, sign)) / (4 * Math.atan(Math.abs(edge.bulge)));
+  if (!(parameter > 0 && parameter < 1)) throw new Error(precision);
+  return parameter;
+}
+
+function outsideBulgedSpan(edge: Bulged, support: CircleSupport, point: ExactPoint): boolean {
+  return !atVertex(point, edge.start) && !atVertex(point, edge.end) && !bulgedRays(edge, support, point).inside;
+}
+
+export function sameCurveRay(edge: Bulged, a: Point, b: Point): boolean {
+  const circle = circleSupport(edge);
+  const first = relativeRay(exactPoint(a), circle);
+  const second = relativeRay(exactPoint(b), circle);
+  return cross(first, second) === 0n && dot(first, second) > 0n;
+}
+
+function arcCut(target: Bulged, support: CircleSupport, hit: RootHit, span: TargetSpan): Cut[] {
+  if (span === "trim") {
+    if (!enclosedAdmission(hit, point => curvedParameter(target, support, point) !== undefined)) return [];
+    const parameter = curvedParameter(target, support, hit.point)!;
+    return [lineCut(target, parameter, roundedHit(hit))];
+  }
+  if (!enclosedAdmission(hit, point => outsideBulgedSpan(target, support, point))) return [];
+  const { radial, first, last, sign } = bulgedRays(target, support, hit.point);
+  const endpointRay = span === "start" ? first : last;
+  const direction = span === "start" ? -sign : sign;
+  const ray = orientedRay(endpointRay, radial, direction);
+  const advance = rayAngle(ray);
+  const limits = [hit.lower, hit.upper].map(point => orientedRay(endpointRay, relativeRay(point, support), direction));
+  const [lower, upper] = limits.sort(compareRays);
+  const increment = lattice(advance);
+  const sweep = lattice(4 * Math.atan(Math.abs(target.bulge)));
+  if (increment === 0n) throw new Error(precision);
+  const parameter = { numerator: span === "start" ? -increment : sweep + increment, denominator: sweep };
+  return [{ ...lineCut(target, parameter, roundedHit(hit)), advance, angleOrder: { ray, lower, upper } }];
+}
+
+function equationLine(normal: Vector, offset: bigint): LineSupport {
+  // One exact support independent of cutter endpoints, traversal or scale.
+  const magnitude = gcd(gcd(normal.x, normal.y), offset);
+  const divisor = normal.x < 0n || (normal.x === 0n && normal.y < 0n) ? -magnitude : magnitude;
+  normal = { x: normal.x / divisor, y: normal.y / divisor };
+  offset /= divisor;
+  return {
+    origin: { numerator: multiply(normal, offset), denominator: dot(normal, normal) },
+    direction: { x: -normal.y, y: normal.x },
+  };
+}
+
+function admitsLinePoint(boundary: Line, point: ExactPoint): boolean {
+  const direction = exactDelta(boundary.end, boundary.start);
+  const along = dot(direction, subtract(point.numerator, multiply(exact(boundary.start), point.denominator)));
+  return along >= 0n && along <= dot(direction, direction) * point.denominator;
+}
+
+function radicalAxis(first: CircleSupport, second: CircleSupport): LineSupport | null | undefined {
+  const diff = subtract(multiply(second.center, first.denominator), multiply(first.center, second.denominator));
+  const firstPower = dot(first.center, first.center) - first.squaredRadius;
+  const secondPower = dot(second.center, second.center) - second.squaredRadius;
+  const offset = secondPower * first.denominator ** 2n - firstPower * second.denominator ** 2n;
+  if (diff.x === 0n && diff.y === 0n) return offset === 0n ? null : undefined;
+  return equationLine(multiply(diff, 2n * first.denominator * second.denominator), offset);
+}
+
+function coincidentCuts(target: Bulged, boundary: Curved, a: CircleSupport, b: CircleSupport, span: TargetSpan): Cut[] {
+  if (boundary.kind === "round" && boundary.arc.sweepAngle === 360) throw new Error(overlap);
+  if (span !== "trim") {
+    const boundaryPoints = [pointAtEdge(boundary, 0), pointAtEdge(boundary, .5), pointAtEdge(boundary, 1)];
+    if (boundaryPoints.some(point => outsideBulgedSpan(target, a, exactPoint(point)))) throw new Error(overlap);
+    // A boundary whose endpoints lie inside the old arc can still straddle
+    // its complement. Either original endpoint lying strictly inside the
+    // boundary proves such overlap. An exact endpoint touch alone is allowed.
+    for (const point of [target.start, target.end]) {
+      if (samePoint(boundaryPoints[0], point) || samePoint(boundaryPoints[2], point)) continue;
+      const station = curvedParameter(boundary, b, exactPoint(point));
+      if (station !== undefined && station > 0 && station < 1) throw new Error(overlap);
+    }
+    return [];
+  }
+  const cutPoints: Cut[] = [];
+  for (const point of [pointAtEdge(boundary, 0), pointAtEdge(boundary, 1)]) {
+    const hit = curvedParameter(target, a, exactPoint(point));
+    if (hit === undefined) continue;
+    if (hit > 0 && hit < 1) throw new Error(overlap);
+    cutPoints.push({ parameter: hit, point });
+  }
+  for (const point of [target.start, target.end, target.midpoint]) {
+    if (boundary.kind === "round") {
+      if (!arcEndpoints(boundary.arc).some(end => samePoint(end, point)) &&
+          curvedParameter(boundary, b, exactPoint(point)) !== undefined) throw new Error(overlap);
+    } else {
+      const hit = curvedParameter(boundary, b, exactPoint(point));
+      if (hit !== undefined && hit > 0 && hit < 1) throw new Error(overlap);
+    }
+  }
+  return cutPoints;
+}
+
+export function segmentCuts(target: PolylineSegment, boundary: ProjectableEdge, span: TargetSpan): Cut[] {
+  if (target.kind === "line") {
+    if (boundary.kind === "line") return lineLineCuts(target, boundary, span);
+    const line = lineSupport(target);
+    const circle = circleSupport(boundary);
+    return circleRoots(line, circle).filter(root => admitsRoot(root, span)).flatMap(root => {
+      const hit = rootHit(line, root);
+      if (!enclosedAdmission(hit, point => curvedParameter(boundary, circle, point) !== undefined)) return [];
+      const cut = lineCut(target, rootParameter(root), roundedHit(hit));
+      if (span === "trim") return [cut];
+      return [{
+        ...cut, lineOrder: {
+          lower: { numerator: root.low, denominator: root.denominator },
+          upper: { numerator: root.high, denominator: root.denominator },
+        },
+      }];
+    });
+  }
+  const circle = circleSupport(target);
+  if (boundary.kind === "line") {
+    const direction = exactDelta(boundary.end, boundary.start);
+    const normal = { x: -direction.y, y: direction.x };
+    const line = equationLine(normal, dot(normal, exact(boundary.start)));
+    return circleRoots(line, circle).flatMap(root => {
+      const hit = rootHit(line, root);
+      return enclosedAdmission(hit, point => admitsLinePoint(boundary, point)) ? arcCut(target, circle, hit, span) : [];
+    });
+  }
+  const other = circleSupport(boundary);
+  const axis = radicalAxis(circle, other);
+  if (axis === undefined) return [];
+  if (axis === null) return coincidentCuts(target, boundary, circle, other, span);
+  return circleRoots(axis, circle).flatMap(root => {
+    const hit = rootHit(axis, root);
+    return enclosedAdmission(hit, point => curvedParameter(boundary, other, point) !== undefined) ? arcCut(target, circle, hit, span) : [];
+  });
+}
+

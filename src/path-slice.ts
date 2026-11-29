@@ -82,8 +82,8 @@ function slicedBulge(edge: CurvedPolylineSegment, low: number, high: number, sta
   return bulge;
 }
 
-function verifyWideLineSlice(
-  edge: Extract<Edge, { kind: "line" }>, low: EdgeParameter, high: EdgeParameter, start: Point, end: Point, operation: "Break" | "Trim",
+export function preservesLineSpan(
+  edge: Extract<Edge, { kind: "line" }>, low: EdgeParameter, high: EdgeParameter, start: Point, end: Point,
 ) {
   const { numerator, denominator } = stationSpan(low, high);
   const source = exactDelta(edge.end, edge.start);
@@ -94,9 +94,7 @@ function verifyWideLineSlice(
   const errorY = achieved.y * denominator - y;
   // A valid-looking new line can tilt after projecting a short cut at large
   // coordinates. Its cap normals must retain the original segment direction.
-  if (((errorX ** 2n + errorY ** 2n) << 52n) > x ** 2n + y ** 2n) {
-    throw new Error(`${operation} cannot retain the wide segment direction at this precision. Move it nearer the origin or choose more widely spaced cuts.`);
-  }
+  return ((errorX ** 2n + errorY ** 2n) << 52n) <= x ** 2n + y ** 2n;
 }
 
 export function slicePolyline(shape: Polyline, edges: readonly Edge[], from: Station, to: Station, operation: "Break" | "Trim"): Polyline {
@@ -115,7 +113,9 @@ export function slicePolyline(shape: Polyline, edges: readonly Edge[], from: Sta
     const point = index === from.index ? from.point : pointAt(edge, numericEdgeParameter(low));
     const end = index === to.index ? to.point : pointAt(edge, numericEdgeParameter(high));
     const width = slicePolylineWidth(vertex.width, low, high, operation);
-    if (width && edge.kind === "line") verifyWideLineSlice(edge, low, high, point, end, operation);
+    if (width && edge.kind === "line" && !preservesLineSpan(edge, low, high, point, end)) {
+      throw new Error(`${operation} cannot retain the wide segment direction at this precision. Move it nearer the origin or choose more widely spaced cuts.`);
+    }
     const bulge = edge.kind === "arc" ? slicedBulge(edge, numericEdgeParameter(low), numericEdgeParameter(high), point, end, operation) : 0;
     vertices.push({ point, bulge, ...(width ? { width } : {}) });
   }

@@ -280,7 +280,7 @@
   "lastCheckpoint": "ac99f19ed879161149b748e7fb0433d1a50982e6",
   "activeSlice": {
     "milestone": "M46",
-    "status": "approved_for_implementation",
+    "status": "implemented_verification_in_progress",
     "nativeVersionTarget": 17,
     "scope": "Extend the selected terminal straight or curved segment of an open polyline to the nearest forward finite boundary; retain source geometry, tapered widths and dormant terminal facts, with explicit reference-defined zero endpoint-width clamp.",
     "references": [
@@ -313,7 +313,21 @@
       "Width-preserving Offset/Fillet/Chamfer and Explode semantics",
       "Quick/Fence/Crossing/projected/extrapolated edge-edit modes beyond current finite-boundary workflow",
       "Full original feature parity and remaining platform verification"
-    ]
+    ],
+    "reviewProgress": {
+      "source": "src/polyline-extend.numeric.py",
+      "rootControls": {
+        "lines": 158,
+        "arcs": 74,
+        "widthValues": 464,
+        "clamps": 83,
+        "extendedInk": 208,
+        "nativeHistory": 232,
+        "precisionRefusals": 2
+      },
+      "sourceReview": "One shared exact intersection owner separates finite-boundary and target-span admission. Curved forward candidate ordering uses enclosed exact rays, not rounded trig parameters. Actual distinct endpoint movement admits sub-ULP sweep extensions while radius/tangent checks preserve source. Signed width owner extrapolates exactly for line fractions; negative endpoint clamp is explicit and preserves dormant terminal facts. Positive overflow and changed line direction fail atomically.",
+      "remaining": "Combined/package gates and M43/M45 shared-owner regression corpora."
+    }
   },
   "previousSlice": {
     "milestone": "M45",

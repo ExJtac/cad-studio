@@ -1,5 +1,5 @@
 import { trimPolyline } from "./polyline-trim.ts";
-import { requireWidthlessPolyline } from "./polyline-width.ts";
+import { choosePolylineExtendEndpoint, extendPolyline } from "./polyline-extend.ts";
 import { includesArcAngle, normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
@@ -264,6 +264,7 @@ export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: 
 }
 
 export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint {
+  if (target.kind === "polyline") return choosePolylineExtendEndpoint(target, pick);
   if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
   const [start, end] = target.kind === "line" ? [target.start, target.end] : arcEndpoints(target);
   const fromStart = difference(pick, start);
@@ -275,9 +276,9 @@ export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint
 }
 
 export function extendGeometry(target: Shape, boundaries: readonly Shape[], endpoint: ExtendEndpoint): Shape {
-  requireWidthlessPolyline(target, "Extend");
-  if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
   if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the start or end endpoint to extend.");
+  if (target.kind === "polyline") return extendPolyline(target, boundaries, endpoint);
+  if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
   const edges = boundariesOf(boundaries);
   if (target.kind === "line") {
     const frame = lineFrame(target);

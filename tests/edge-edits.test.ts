@@ -135,3 +135,51 @@ test("translated shallow polyline Trim keeps chord-relative geometry when standa
     { point: p(0, 1000 - bulge), bulge: 0 },
   ]);
 });
+
+test("curved Extend retains a distinct terminal point for an advance smaller than one sweep ULP", () => {
+  const bulge = Math.tan(Math.PI / 8);
+  const target = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ point: p(1, 0), bulge }, { point: p(0, 1), bulge: 2, width: { start: 3, end: 7 } }],
+  };
+  const x = -(2 ** -54);
+  const result = extendGeometry(target, [line(x, .9, x, 1.1)], "end");
+  assert.equal(result.kind, "polyline");
+  assert.deepEqual(result.vertices, [target.vertices[0], { ...target.vertices[1], point: p(x, 1) }]);
+});
+
+test("curved Extend orders distinct radial cuts even when their encoded angles coincide", () => {
+  const target = {
+    kind: "polyline" as const, closed: false,
+    vertices: [{ point: p(1, 0), bulge: Math.tan(Math.PI / 8) }, { point: p(0, 1), bulge: 0 }],
+  };
+  const near = .12500000000000003;
+  const first = line(-1.1, near, -.9, near);
+  const second = line(-.9, .125, -1.1, .125);
+  for (const boundaries of [[first, second], [second, first]]) {
+    const result = extendGeometry(target, boundaries, "end");
+    assert.equal(result.kind, "polyline");
+    assert.equal(result.vertices.at(-1)?.point.y, near);
+  }
+});
+
+test("polyline Extend never converts a huge exact station to a binary64 parameter", () => {
+  const history = new History();
+  history.execute({ type: "add-many", entities: [{
+    id: "wide", layerId: "0", kind: "polyline", closed: false,
+    vertices: [
+      { point: p(0, 0), bulge: 0, width: { start: 0, end: 1e-308 } },
+      { point: p(1e-308, 0), bulge: .25, width: { start: 1, end: 2 } },
+    ],
+  }, { ...line(1e308, -2, 1e308, 2), id: "boundary", layerId: "0" }] });
+  const source = history.document;
+  assert.equal(history.execute({ type: "extend", targetId: "wide", boundaryIds: ["boundary"], endpoint: "end" }), true);
+  const [wide] = history.document.entities;
+  assert.equal(wide.kind, "polyline");
+  assert.deepEqual(wide.vertices, [
+    { point: p(0, 0), bulge: 0, width: { start: 0, end: 1e308 } },
+    { point: p(1e308, 0), bulge: .25, width: { start: 1, end: 2 } },
+  ]);
+  history.undo();
+  assert.equal(history.document, source);
+});

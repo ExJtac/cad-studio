@@ -43,24 +43,40 @@ export function polylineWidthNumerator(width: PolylineWidth, numerator: bigint, 
   return start * denominator + (lattice(width.end) - start) * numerator;
 }
 
+function widthAt(width: PolylineWidth, parameter: number | ExactFraction, operation: "Break" | "Trim" | "Extend"): number {
+  if (parameter === 0) return width.start;
+  if (parameter === 1) return width.end;
+  const fraction = typeof parameter === "number" ? { numerator: lattice(parameter), denominator: unit } : parameter;
+  const numerator = polylineWidthNumerator(width, fraction.numerator, fraction.denominator);
+  if (operation === "Extend" && numerator <= 0n) return 0;
+  let value: number;
+  try {
+    value = roundLatticeRatio(numerator, fraction.denominator);
+  } catch (error) {
+    if (operation !== "Extend" || !(error instanceof GeometryDomainError)) throw error;
+    throw new GeometryDomainError("Extend exceeds available width precision. Choose a nearer boundary or retain a narrower source segment.", { cause: error });
+  }
+  if (operation !== "Extend" && numerator > 0n && value === 0) {
+    throw new GeometryDomainError(`${operation} cannot represent the positive width at this cut. Choose cuts farther from the zero-width end or increase the source width.`);
+  }
+  const error = lattice(value) * fraction.denominator - numerator;
+  if ((error < 0n ? -error : error) * accuracy > numerator) {
+    throw new GeometryDomainError(operation === "Extend"
+      ? "Extend cannot retain the extrapolated positive width at this precision. Choose a different boundary or adjust the original taper."
+      : `${operation} cannot retain the width at this cut within available precision. Choose a different cut or increase the source width.`);
+  }
+  return value;
+}
+
 export function slicePolylineWidth(width: PolylineWidth | undefined, low: number | ExactFraction, high: number | ExactFraction, operation: "Break" | "Trim"): PolylineWidth | undefined {
   if (!width || (low === 0 && high === 1)) return width;
-  const at = (parameter: number | ExactFraction) => {
-    if (parameter === 0) return width.start;
-    if (parameter === 1) return width.end;
-    const fraction = typeof parameter === "number" ? { numerator: lattice(parameter), denominator: unit } : parameter;
-    const numerator = polylineWidthNumerator(width, fraction.numerator, fraction.denominator);
-    const value = roundLatticeRatio(numerator, fraction.denominator);
-    if (numerator > 0n && value === 0) {
-      throw new GeometryDomainError(`${operation} cannot represent the positive width at this cut. Choose cuts farther from the zero-width end or increase the source width.`);
-    }
-    const error = lattice(value) * fraction.denominator - numerator;
-    if ((error < 0n ? -error : error) * accuracy > numerator) {
-      throw new GeometryDomainError(`${operation} cannot retain the width at this cut within available precision. Choose a different cut or increase the source width.`);
-    }
-    return value;
-  };
-  return normalizePolylineWidth(at(low), at(high));
+  return normalizePolylineWidth(widthAt(width, low, operation), widthAt(width, high, operation));
+}
+
+export function extendPolylineWidth(width: PolylineWidth | undefined, station: ExactFraction, endpoint: "start" | "end"): PolylineWidth | undefined {
+  if (!width) return;
+  const extended = widthAt(width, station, "Extend");
+  return endpoint === "start" ? normalizePolylineWidth(extended, width.end) : normalizePolylineWidth(width.start, extended);
 }
 
 export function scalePolylineWidth(width: PolylineWidth, factor: number): PolylineWidth | undefined {

@@ -196,7 +196,7 @@ for bulge, tx in itertools.product([2.**-40, -2.**-40, 2.**-80, -2.**-80], [0., 
         targets.append({'kind': 'arc', 'exactPoints': True, 'intervals': [(F(0), F(low)), (F(high), F(1))],
                         'points': [[shape['vertices'][0]['point'], cuts[0]], [cuts[1], shape['vertices'][1]['point']]]})
 
-paths = ['src/cad.ts', 'src/edge-edits.ts', 'src/break.ts', 'src/path-slice.ts', 'src/polyline-trim.ts', 'src/curve-projection.ts', 'src/polyline.ts',
+paths = ['src/polyline-intersections.ts', 'src/cad.ts', 'src/edge-edits.ts', 'src/break.ts', 'src/path-slice.ts', 'src/polyline-trim.ts', 'src/curve-projection.ts', 'src/polyline.ts',
          'src/polyline-width.ts', 'src/polyline-width-curve.ts', 'src/analytic.ts', 'src/selection.ts']
 
 
