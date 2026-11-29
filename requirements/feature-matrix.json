@@ -3235,7 +3235,7 @@
     },
     {
       "id": "annotation.baseline",
-      "milestone": "future-annotation",
+      "milestone": "M29",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Repeated linear, angular and ordinate dimensions sharing a selected baseline, with spacing and source inheritance.",
@@ -3262,11 +3262,13 @@
       "unresolvedSemantics": "Angular ordering, ordinate leader placement and selection ties need explicit behavior contracts; no inferred chained association.",
       "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
       "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors.",
-      "spacingContract": "DIMDLI changes affect subsequently created baseline dimensions, not existing ones. Published2026 defaults are0.38imperial/3.75metric; current2027 direct page unavailable. Unit-default adaptation is a product decision separate from geometry."
+      "spacingContract": "DIMDLI changes affect subsequently created baseline dimensions, not existing ones. Published2026 defaults are0.38imperial/3.75metric; current2027 direct page unavailable. Unit-default adaptation is a product decision separate from geometry.",
+      "implementationStatus": "bounded_linear_slice_in_progress",
+      "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred."
     },
     {
       "id": "annotation.continued",
-      "milestone": "future-annotation",
+      "milestone": "M29",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Repeated linear, angular and ordinate dimensions continuing from a previous or explicitly selected dimension.",
@@ -3291,7 +3293,9 @@
         "commandSession": "Current2027 command supports repeated extension/feature picks, selecting a different base and Undo limited to dimensions created in that command session.",
         "geometry": "Linear/angular continuation starts from the prior second extension origin with aligned dimension lines. Ordinate reuses the base leader endpoint.",
         "inheritance": "DIMCONTINUEMODE governs both style and layer; geometry continuity is a separate concern."
-      }
+      },
+      "implementationStatus": "bounded_linear_slice_in_progress",
+      "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred."
     }
   ],
   "reviewedAt": "2026-11-29T00:37:17.817012+00:00"

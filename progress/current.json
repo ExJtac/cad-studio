@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T00:38:28.322224+00:00",
+  "updatedAt": "2026-11-29T00:38:51.109664+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M28 verified on browser/macOS; M29 linear baseline/continued queued",
+  "currentMilestone": "M29 implementation: linear baseline and continued dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -223,8 +223,40 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "cb4b0a2",
+  "lastCheckpoint": "a010623",
   "activeSlice": {
+    "id": "M29",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Independent linear baseline and continued dimensions from aligned or fixed-axis linear source dimensions"
+    ],
+    "contract": [
+      "Shared owning source frame supplies measured axis/normal and actual source dimension line. New dimensions use fixed-axis linear representation even when targets are off the original source axis. Do not silently measure target Euclidean distance.",
+      "Explicit First/Second source extension selection; keep first baseline anchor fixed. Continued first starts at chosen endpoint and then uses the preceding accepted target. This selection policy is declared CAD Studio behavior, not inferred reference pointer equivalence.",
+      "Continue uses original source line placement without cumulative normal drift. Baseline increments the last accepted dimension line by positive configured spacing along a selected normal side. Derive default side from selected source extension toward its line; exact zero uses positive normal. Expose explicit side.",
+      "Default Inherit uses supported base cap height/font and source layer. Current uses current tool cap height/font and current layer. These are bounded supported properties, not a full DIMSTYLE implementation. Validate target-layer writability; locked source can be read when Current selects writable target layer.",
+      "Each accepted target is a separate immutable dimension and History transaction. Earlier rows remain independent after source changes. Changing spacing affects new rows only.",
+      "Repeated pointer/Coordinates draft owns expected document revision and exactly its committed rows. Session Undo restores prior anchor/line and undoes only latest own row with guarded History undo. Invalid inputs preserve draft and redo. Unrelated successful edit, external/global Undo, Open or mode change invalidate draft; Finish/Escape preserve committed rows.",
+      "Command syntax candidate: dimbaseline ID first|second SPACING [P] and dimcontinue ID first|second [P], with explicit named options for source/current properties and side. Both start the same repeated workflow. Resolve optional point vs options structurally, reject duplicates and surplus tokens.",
+      "Use snap/relative coordinate owner consistently; next feature anchor is fixed baseline source origin or current continued origin. Make anchor and next action visible.",
+      "Verify same physical line for noncardinal and reflected sources, source/target coordinates far from origin, signed direction, selected second origin, off-axis targets, source/current layer and text properties, Undo/retry/reselection, native roundtrip and existing SVG/PDF consumers."
+    ],
+    "deferred": [
+      "Angular/ordinate baseline and continuation",
+      "Full named DIMSTYLE/current-style subsystem and overrides",
+      "Associativity and dimension exchange",
+      "Exact AutoCAD pointer-selection priorities and full automatic session defaults"
+    ],
+    "pendingReview": [
+      "Owning base dimension frame and physical same-line/spacing fidelity",
+      "Source/current property and layer ownership",
+      "Revision-owned command-local Undo and browser draft lifecycle",
+      "Independent source/browser/SVG/PDF and freshmacOS package gates"
+    ],
+    "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
+    "plan": "progress/m29-plan.json"
+  },
+  "previousSlice": {
     "id": "M28",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -257,37 +289,6 @@
     ],
     "environment": "Host/browser/macOS only. Leave shared Linux VM untouched; preserve free-space floor and coordinate expensive package/browser work.",
     "nextSliceDraft": "progress/m29-plan.json"
-  },
-  "previousSlice": {
-    "id": "M27",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Independent signedARC and curved-polyline arc-length dimensions with full/partial source spans",
-      "Nativev15, actualsource picking, editableProperties, three arc-symbol choices and shared truearc vectoroutput"
-    ],
-    "contract": [
-      "Persist distinct ARC or polyline-arc source snapshot with authoritative ordered span0<=start<end<=1, displayplacement, symbolbefore/above/none, capheight andfont. Source traversal and originalpolyline endpoints remain authoritative throughreflection.",
-      "Measure source radius times absolute source sweep in radians times selected span fraction. Display arc radius does not affect measurement. Choose arithmetic order to avoid unnecessary intermediate overflow/underflow when final selected length is representable.",
-      "Display is the concentric subarc corresponding to measured source interval; do not reinterpret placement as complementary angular sector. Placement distance from source center determines displayradius.",
-      "Radial extensions connect actual selected source stations to displayarc intersections when different. Reuse curved source frame and localgeometry validation; extract shared arc/arrow layout ownership where it removes real duplication.",
-      "Full source default interval0..1. Partial pointer flow projects two picks onto the alreadyselected finite edge, normalizes their interval order along authored traversal and retains exact resulting spanfacts. This is explicitCADStudio policy, not assertedAutoCAD pointer equivalence.",
-      "Reject coincident/ambiguous source picks, centerplacement, zero span and unrepresentable curve/labelgeometry atomically. Failedlater picks retain usable earlier draft; successfulunrelated edits, Open andmodechanges invalidate revision-owned source drafts.",
-      "Numeric dimarc SOURCE_ID P HEIGHT [SEGMENT] supports named partial T1 T2 and symbol before|above|none options. Polyline segment indices remain1based; parser must separate optionalindex from namedoptions and rejectduplicates/missing/extraargs. Relativeplacement anchors tosourcecenter.",
-      "Properties expose sourcefacts, partialspan, displayplacement, capheight andsymbolchoice. Source edit/delete does not mutate annotation snapshot. Similarities preserve physical measuredsubspan; scale changes lengths andglyphheight while fractions remain unchanged.",
-      "An authored technicalarc cap provides before/above symbolink independent of fontcoverage; semanticlabel and sharedglyphbounds/cost/selection/SVG/PDF agree. None suppresses symbol. Do not substitute a decorative unrelated character.",
-      "All shape consumers use shared truearc geometry plus radialextensions/arrows/label. Include selectedarc cardinalbounds and meaningful source/end/midpoint snaps, not a fakechord.",
-      "Strict nativev15 gate; preservegenuinev1-v14fixtures and structuredDWGreport. Dimensionexchange remains explicitly unsupported. Recheck sharedangle/arc helperconsumers afterrefactor."
-    ],
-    "deferred": [
-      "Orthogonal extensions for includedangles below90degrees: exactplacement rules unresolved",
-      "Optional center-directed radialleader for spans above90degrees: attachment andpartialscope basis unresolved",
-      "FullDIMSTYLE, formatting/overrides and associativity",
-      "DimensionDWG/DXF exchange"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only. SharedLinuxVM remains untouched. Preserve1GiBfree floor and sequentialpackage/browser resource windows."
   },
   "pendingPlatformGates": [
     {

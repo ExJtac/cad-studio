@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M29",
-  "status": "design_approved_implementation_waits_for_M28_checkpoint",
+  "status": "implementation_in_progress",
   "scope": "Independent linear baseline and continued dimensions from aligned or fixed-axis linear source dimensions",
   "nativeVersion": "16; reuse existing linear variant",
   "contract": [
