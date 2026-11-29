@@ -51,3 +51,12 @@ test('Trim exports straight and curved retained taper widths and bulges', async(
  h.execute({type:'trim',targetId:'arc',boundaryIds:['a1','a2'],pick:{x:5*Math.SQRT1_2,y:20+5*Math.SQRT1_2},splitId:'arc-second'});
  writeFileSync(join(dir,'m45-trim.dxf'),writeDxf(h.document).source);
 });
+
+test('Extend exports straight and curved width continuation and dormant facts',async()=>{
+ const {History}=await import('./cad.ts');const h=new History();
+ h.execute([{type:'add',entity:{kind:'polyline',id:'straight',layerId:'0',closed:false,vertices:[{point:{x:0,y:0},bulge:0,width:{start:2,end:6}},{point:{x:10,y:0},bulge:.5,width:{start:7,end:9}}]}},
+  {type:'add',entity:{kind:'line',id:'s',layerId:'0',start:{x:15,y:-5},end:{x:15,y:5}}}]);h.execute({type:'extend',targetId:'straight',boundaryIds:['s'],endpoint:'end'});
+ h.execute([{type:'add',entity:{kind:'polyline',id:'arc',layerId:'0',closed:false,vertices:[{point:{x:5,y:20},bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:{x:0,y:25},bulge:0}]}},
+  {type:'add',entity:{kind:'line',id:'a',layerId:'0',start:{x:-2.5,y:19},end:{x:-2.5,y:30}}}]);h.execute({type:'extend',targetId:'arc',boundaryIds:['a'],endpoint:'end'});
+ writeFileSync(join(dir,'m46-extend.dxf'),writeDxf(h.document).source);
+});

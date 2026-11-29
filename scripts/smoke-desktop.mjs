@@ -229,15 +229,54 @@ try {
     });
     return { positions, ids: items.map(item => item.dataset.entityId), count: document.querySelectorAll('[data-kind=line]').length };
   })()`);
+  await evaluate(`(() => {
+    const events = [];
+    const capture = new AbortController();
+    for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+      addEventListener(type, event => {
+        events.push({
+          type, x: event.clientX, y: event.clientY, shift: event.shiftKey,
+          buttons: event.buttons, trusted: event.isTrusted,
+          hit: event.target.closest?.('[data-entity-id]')?.dataset.entityId ?? null,
+        });
+        if (events.length > 24) events.shift();
+      }, { capture: true, signal: capture.signal });
+    }
+    window.trimSmokeTrace = { events, capture };
+  })()`);
   await click(edges.positions[1]);
   await click(edges.positions[2], 8);
+  const trimInput = await evaluate(`(() => {
+    const hit = ({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-entity-id]')?.dataset.entityId ?? null;
+    const selected = [...document.querySelectorAll('.geometry.selected')];
+    return {
+      expectedBoundaries: ${JSON.stringify(edges.ids.slice(1))},
+      expectedTarget: ${JSON.stringify(edges.ids[0])},
+      hits: ${JSON.stringify(edges.positions)}.map(hit),
+      selected: selected.map(node => ({
+        id: node.closest('[data-entity-id]')?.dataset.entityId,
+        geometry: node.getAttribute('d') ?? node.getAttribute('points'),
+      })),
+    };
+  })()`);
   await evaluate('document.querySelector("[data-testid=tool-trim]").click()');
   await click(edges.positions[0]);
-  const resultAfterTrim = await evaluate(`({
-    message: document.querySelector('#status').textContent,
-    count: document.querySelectorAll('[data-kind=line]').length,
-  })`);
-  assert.deepEqual(resultAfterTrim, { message: 'Target trimmed.', count: edges.count + 1 });
+  const trimOutput = await evaluate(`(() => {
+    const { events, capture } = window.trimSmokeTrace;
+    capture.abort();
+    return {
+      events, result: {
+        message: document.querySelector('#status').textContent,
+        count: document.querySelectorAll('[data-kind=line]').length,
+      },
+    };
+  })()`);
+  try {
+    assert.deepEqual(trimOutput.result, { message: 'Target trimmed.', count: edges.count + 1 });
+  } catch (error) {
+    console.error('Packaged Trim smoke pointer evidence', { input: trimInput, output: trimOutput });
+    throw error;
+  }
   const extension = await evaluate(`(() => {
     const input = document.querySelector('#command-input');
     input.value = 'extend ${edges.ids[0]} end ${edges.ids[2]}';

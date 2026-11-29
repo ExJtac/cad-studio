@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T01:29:27.304927+00:00",
+  "reviewedAt": "2026-11-29T06:11:16.044204+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -701,6 +701,39 @@
           "48101-object Dynblocks refused existingblock-expansionbudget beforecandidate; not a successfullargeimport"
         ]
       }
+    },
+    {
+      "component": "cavalier-contours-js",
+      "purpose": "Evaluate editable line/bulge offset topology and multi-contour operations for browser/desktop reuse",
+      "source": "https://github.com/msurguy/cavalier-contours-js",
+      "candidateVersion": "0.1.1 observed in current source package.json; exact commit/artifact pending",
+      "versionSource": "https://raw.githubusercontent.com/msurguy/cavalier-contours-js/main/package.json",
+      "documentedLicense": "MIT OR Apache-2.0 in package metadata; complete artifact/license audit pending",
+      "integrationStatus": "research_only_not_integrated",
+      "coverageObservation": "Upstream describes pure TypeScript offset/boolean operations and a translated Rust0.7.0 test suite. This is an upstream claim, not CAD Studio verification.",
+      "remainingChecks": [
+        "Pin source commit, artifact digest, licenses and provenance of port",
+        "Review numeric tolerances/coordinate scaling and preservation of editable arcs and source segment provenance",
+        "Independent line/arc mixed offset, collapse, split and self-intersection controls",
+        "Do not equate rounded constant-distance joins with sharp/chamfer OFFSETGAPTYPE modes",
+        "Audit width and dormant-channel mapping; do not guess source correspondence from display tessellation",
+        "Measure bounded browser/desktop tasks and verify cancellation/resources before integration"
+      ]
+    },
+    {
+      "component": "cavalier_contours (Rust)",
+      "purpose": "Compare maintained analytic bulge offset implementation to TypeScript port for reusable topology core",
+      "source": "https://github.com/jbuckmccready/cavalier_contours",
+      "candidateVersion": "0.9.0 observed in docs.rs; source/build pin pending",
+      "versionSource": "https://docs.rs/cavalier_contours/latest/cavalier_contours/polyline/struct.PlineOffsetOptions.html",
+      "integrationStatus": "research_only_not_integrated",
+      "coverageObservation": "Documented options separately control self intersections, fuzzy position/distance tests, touching loops and coincident spans. C++ predecessor uses rounded joins; exact Rust mode behavior requires pinned source review.",
+      "remainingChecks": [
+        "Pin source/license/build and compare current0.9 behavior with JS0.7 port",
+        "Evaluate WASM/browser build only if it improves verified behavior over direct TypeScript",
+        "Independent topology/source-provenance and precision controls",
+        "Complete license notices and reproducible build if integrated"
+      ]
     }
   ]
 }

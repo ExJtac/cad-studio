@@ -1666,5 +1666,40 @@
       "Native OS picker and production readiness."
     ],
     "temporaryEvidence": "Cleaned after public checkpoint ac99f19ed879161149b748e7fb0433d1a50982e6. Source, summaries and inspected digests remain in progress/current.json and Git history; earlier paths identify prior runs, not retained artifacts."
+  },
+  "m46": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "open polyline Extend geometry and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-width-expanded.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-width-locked-fixed.log",
+        "details": "Both ends, signed curved source, positive/exact-zero/negative clamp taper, no invented vertex, moved dormant facts, changed prior ink under clamp, finite miss/closed/locked target failure and locked finite boundary working control."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-exchange.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-ezdxf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-svg.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-pdf.log",
+        "details": "Independent ezdxf verifies straight and curved extended width/bulge and dormant pair; SVG/PDF physical samples verify clamped taper and changed old-segment ink."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-chrome-initial.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-firefox-initial.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-desktop.log",
+        "details": "Chrome/Firefox actual finite boundary selection and filled-ink pointer Extend on straight and curved targets, moved dormant pair and Undo. External packaged native v17 actual IPC save/reopen/session reset; OS save dialog stubbed."
+      },
+      {
+        "area": "combined and fixtures",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m46-combined-locked-final.log",
+        "details": "576 combined tests passed, no skips; all19 previous native fixture hashes match. Package parity402 including389 decoder assets."
+      }
+    ],
+    "verificationNotes": [
+      "Initial generic package smoke observed a one-sided plain LINE Trim result; the exact instrumented replay with both boundary hits and Shift verified passed. Initial observation remains unclassified.",
+      "External temporary output is inspected and digests recorded by coordinator before cleanup.",
+      "M39 separate correct-hit to Window-selection observation remains unresolved; M46 does not claim it fixed."
+    ],
+    "unverified": [
+      "Linux/Windows/current WebKit M46 unverified.",
+      "Closed polyline Extend, Quick/Fence/Crossing/projected modes and full proprietary runtime equivalence remain outside slice.",
+      "Native OS picker and production readiness."
+    ]
   }
 }

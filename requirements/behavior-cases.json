@@ -5179,6 +5179,93 @@
         "src/polyline-trim.numeric.py",
         "src/polyline-width.acceptance.test.ts"
       ]
+    },
+    {
+      "id": "extend-polyline.taper-and-clamp",
+      "feature": "edit.trim-extend",
+      "basis": "2027 documented centerline extension and endpoint-width continuation/clamp",
+      "inputs": {
+        "source": [
+          0,
+          10
+        ],
+        "width": [
+          2,
+          6
+        ],
+        "extendEnd": 15,
+        "extendStart": -5,
+        "clampSourceWidth": [
+          6,
+          2
+        ],
+        "clampEnd": 20
+      },
+      "oracle": "End15 gives2\u21928; start\u22125 gives0\u21926. Taper6\u21922 extended to20 becomes6\u21920 with no inserted vertex and a changed old profile. Dormant final fields move unchanged; other active segments retain facts.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-extend.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m46"
+      ]
+    },
+    {
+      "id": "extend-polyline.exact-forward-order",
+      "feature": "edit.trim-extend",
+      "basis": "Exact support candidate ordering independent of rounded angular realization",
+      "inputs": {
+        "quarter": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "tinyCutX": "-2^-54",
+        "horizontalBoundaryY": [
+          "0.125",
+          "nextUp(0.125)"
+        ]
+      },
+      "oracle": "Distinct tiny endpoint movement remains valid even when added sweep rounds unchanged. NextUp horizontal boundary wins as nearest in both selection orders, though atan advances compare equal. Exact line stations support tiny source\u2192huge extension without t overflow.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-extend.numeric.py",
+        "tests/edge-edits.test.ts"
+      ]
+    },
+    {
+      "id": "extend-polyline.finite-boundary-and-atomicity",
+      "feature": "edit.trim-extend",
+      "basis": "Existing finite-boundary standard workflow and geometry fidelity",
+      "inputs": {
+        "boundaries": [
+          "LINE",
+          "ARC",
+          "CIRCLE",
+          "curved POLYLINE"
+        ],
+        "endpoints": [
+          "start",
+          "end"
+        ],
+        "errors": [
+          "no forward hit",
+          "closed target",
+          "positive width overflow",
+          "translated direction loss"
+        ]
+      },
+      "oracle": "Only finite admitted forward roots participate. Source ID/layer and one transaction retained; boundaries unchanged. Locked boundary can constrain editable target; locked target and real precision failure preserve document/revision/redo. Curved source orientation, actual ink and dormant fields survive.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-extend.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m46"
+      ]
     }
   ]
 }

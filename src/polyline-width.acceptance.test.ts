@@ -358,3 +358,55 @@ test('Trim shallow curved source keeps its signed bulge and interpolated width',
   h.execute({type:'trim',targetId:'shallow',boundaryIds:['cut'],pick:p(1,0)});const e=h.document.entities.find(e=>e.id==='shallow');assert.equal(e?.kind,'polyline');if(e?.kind!=='polyline')throw new Error('expected polyline');
   assert.ok(e.vertices[0].bulge>0);near(e.vertices[0].point.x,5,1e-7);near(e.vertices[0].width!.start,4,1e-7);near(e.vertices[0].width!.end,6);
 });
+
+test('Extend both ends continues taper, clamps negative widths and preserves dormant facts', () => {
+  for(const [startWidth,endWidth,endpoint,boundary,expected] of [
+    [2,6,'end',15,{start:2,end:8}], [2,6,'start',-5,{start:0,end:6}],
+    [6,2,'end',20,{start:6,end:0}], [6,2,'start',-5,{start:8,end:2}],
+  ] as const){
+    const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'target',layerId:'0',closed:false,vertices:[vertex(0,0,startWidth,endWidth),{point:p(10,0),bulge:.5,width:{start:7,end:9}}]}},
+      {type:'add',entity:{kind:'line',id:'boundary',layerId:'0',start:p(boundary,-5),end:p(boundary,5)}}]);
+    const before=h.document;h.execute({type:'extend',targetId:'target',boundaryIds:['boundary'],endpoint});const out=h.document.entities.find(e=>e.id==='target');assert.equal(out?.kind,'polyline');if(out?.kind!=='polyline')throw new Error('expected polyline');
+    near(out.vertices[0].width?.start??0,expected.start);near(out.vertices[0].width?.end??0,expected.end);assert.deepEqual(out.vertices[1],{point:p(endpoint==='end'?boundary:10,0),bulge:.5,width:{start:7,end:9}});
+    const after=h.document;h.undo();assert.deepEqual(h.document,before);h.redo();assert.deepEqual(h.document,after);
+  }
+});
+
+test('Extend quarter arc through finite boundary preserves signed source circle and taper', () => {
+  const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'arc',layerId:'0',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:p(0,5),bulge:.75,width:{start:7,end:9}}]}},
+    {type:'add',entity:{kind:'line',id:'cut',layerId:'0',start:p(-2.5,-1),end:p(-2.5,10)}}]);
+  h.execute({type:'extend',targetId:'arc',boundaryIds:['cut'],endpoint:'end'});const e=h.document.entities.find(e=>e.id==='arc');assert.equal(e?.kind,'polyline');if(e?.kind!=='polyline')throw new Error('expected polyline');
+  near(e.vertices[1].point.x,-2.5);near(e.vertices[1].point.y,5*Math.sqrt(3)/2);near(e.vertices[0].bulge,1/Math.sqrt(3));near(e.vertices[0].width!.start,2);near(e.vertices[0].width!.end,14/3);assert.equal(e.vertices[1].bulge,.75);assert.deepEqual(e.vertices[1].width,{start:7,end:9});
+});
+
+test('Extend finite miss, closed target and locked target fail atomically with redo', () => {
+  const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'target',layerId:'0',closed:false,vertices:[vertex(0,0,2,6),vertex(10,0)]}},
+   {type:'add',entity:{kind:'line',id:'miss',layerId:'0',start:p(15,1),end:p(15,2)}},
+   {type:'add',entity:{kind:'polyline',id:'closed',layerId:'0',closed:true,vertices:[vertex(20,0,2,2),vertex(30,0,2,2),vertex(30,10,2,2)]}}]);
+  h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+  for(const targetId of ['target','closed']){assert.throws(()=>h.execute({type:'extend',targetId,boundaryIds:['miss'],endpoint:'end'}));assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);}
+});
+
+test('negative width endpoint clamp changes prior gradient without inventing vertices', async () => {
+  const {selectInRegion}=await import('./selection.ts');const h=new History();h.execute([{type:'add',entity:{id:'target',layerId:'0',kind:'polyline',closed:false,vertices:[vertex(0,0,6,2),vertex(10,0)]}},{type:'add',entity:{id:'boundary',layerId:'0',kind:'line',start:p(20,-5),end:p(20,5)}}]);
+  const hit=()=>selectInRegion(h.document,p(9.99,1.24),p(10.01,1.26),'crossing').includes('target');assert.equal(hit(),false);
+  h.execute({type:'extend',targetId:'target',boundaryIds:['boundary'],endpoint:'end'});const e=h.document.entities.find(x=>x.id==='target');assert.equal(e?.kind,'polyline');if(e?.kind!=='polyline')throw new Error('expected polyline');
+  assert.equal(e.vertices.length,2);assert.deepEqual(e.vertices[0].width,{start:6,end:0});assert.equal(hit(),true);
+});
+
+test('Extend start of CCW arc and end of CW arc preserve signed source circle', () => {
+  for(const [sign,endpoint,boundary,expectedPoint,expectedWidth] of [[1,'start', {start:p(0,-2.5),end:p(10,-2.5)},p(5*Math.sqrt(3)/2,-2.5),4/3],[-1,'end',{start:p(-2.5,-10),end:p(-2.5,1)},p(-2.5,-5*Math.sqrt(3)/2),14/3]] as const){
+    const h=new History();h.execute([{type:'add',entity:{id:'arc',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(5,0),bulge:sign*(Math.SQRT2-1),width:{start:2,end:4}},{point:p(0,5*sign),bulge:0}]}},{type:'add',entity:{id:'boundary',layerId:'0',kind:'line',...boundary}}]);
+    h.execute({type:'extend',targetId:'arc',boundaryIds:['boundary'],endpoint});const e=h.document.entities.find(x=>x.id==='arc');assert.equal(e?.kind,'polyline');if(e?.kind!=='polyline')throw new Error('expected polyline');
+    const actual=endpoint==='start'?e.vertices[0].point:e.vertices[1].point;near(actual.x,expectedPoint.x);near(actual.y,expectedPoint.y);near(e.vertices[0].bulge,sign/Math.sqrt(3));near(endpoint==='start'?e.vertices[0].width!.start:e.vertices[0].width!.end,expectedWidth);
+  }
+});
+
+test('Extend accepts a locked finite polyline boundary but refuses a locked target atomically', () => {
+  const h=new History();h.execute({type:'put-layer',layer:{id:'locked',name:'Locked',color:'#ffffff',visible:true,locked:false}});
+  h.execute([{type:'add',entity:{kind:'polyline',id:'target',layerId:'0',closed:false,vertices:[vertex(0,0,2,6),vertex(10,0)]}},{type:'add',entity:{kind:'polyline',id:'boundary',layerId:'locked',closed:false,vertices:[vertex(15,-5),vertex(15,5)]}}]);
+  h.execute({type:'put-layer',layer:{id:'locked',name:'Locked',color:'#ffffff',visible:true,locked:true}});h.execute({type:'extend',targetId:'target',boundaryIds:['boundary'],endpoint:'end'});
+  const out=h.document.entities.find(e=>e.id==='target');assert.equal(out?.kind,'polyline');if(out?.kind==='polyline')near(out.vertices[1].point.x,15);
+  h.execute({type:'put-layer',layer:{id:'0',name:'0',color:'#b5d9e8',visible:true,locked:true}});h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+  assert.throws(()=>h.execute({type:'extend',targetId:'target',boundaryIds:['boundary'],endpoint:'start'}),/lock/i);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+});

@@ -651,7 +651,7 @@
         {
           "name": "EXTEND",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "About Trimming and Extending Objects",
@@ -668,10 +668,12 @@
         "src/polyline-trim.numeric.py",
         "src/polyline-width.acceptance.test.ts",
         "src/polyline-width.browser.mjs",
-        "verification/status.json#m45"
+        "verification/status.json#m45",
+        "src/polyline-extend.numeric.py",
+        "verification/status.json#m46"
       ],
-      "implementedScope": "Planar Standard-style finite boundaries; primitive line/arc Trim and Extend, circle-to-arc Trim and atomic split identity. M45 adds open/closed straight and curved polyline Trim targets, with centerline cuts, square caps, tapered widths, signed bulges and retained terminal facts. Shared exact path slicing with Break; rational support intersections preserve shallow/translated curves without standalone ARC conversion. Existing primitive-target curved boundary conversion still has explicit precision limits. Polyline Extend targets, Quick/Fence/Crossing modes, extrapolation and 3D projection remain pending.",
-      "reviewedAt": "2026-11-29T05:55:30.451662+00:00"
+      "implementedScope": "Planar Standard-style finite boundaries; primitive line/arc Trim and Extend, circle-to-arc Trim and atomic split identity. M45 adds open/closed straight and curved polyline Trim targets, with centerline cuts, square caps, tapered widths, signed bulges and retained terminal facts. Shared exact path slicing with Break; rational support intersections preserve shallow/translated curves without standalone ARC conversion. Existing primitive-target curved boundary conversion still has explicit precision limits. M46 adds open polyline Extend on straight/curved terminal segments, nearest exact forward intersection, width continuation and explicit negative endpoint-width clamp to0 without inserted vertices. Dormant terminal fields move unchanged. Quick/Fence/Crossing modes, boundary extrapolation and 3D projection remain pending.",
+      "reviewedAt": "2026-11-29T06:11:16.044204+00:00"
     },
     {
       "id": "edit.offset",
@@ -2361,13 +2363,15 @@
         "verification/status.json#m43",
         "verification/status.json#m44",
         "src/polyline-trim.numeric.py",
-        "verification/status.json#m45"
+        "verification/status.json#m45",
+        "src/polyline-extend.numeric.py",
+        "verification/status.json#m46"
       ],
-      "implementationStatus": "M45_targeted_verification",
+      "implementationStatus": "M46_targeted_verification",
       "plan": "progress/current.json#activeSlice",
-      "reviewedAt": "2026-11-29T05:55:30.451662+00:00",
-      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified. Break preserves widths in M43; Join in M44. Exact reference-runtime width/terminal policies remain unverified. M45 adds width-preserving polyline Trim under current finite-boundary workflow.",
-      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break, Join and Trim and complete reference join/linetype exceptions remain unfinished."
+      "reviewedAt": "2026-11-29T06:11:16.044204+00:00",
+      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified. Break preserves widths in M43; Join in M44. Exact reference-runtime width/terminal policies remain unverified. M45 adds width-preserving polyline Trim under current finite-boundary workflow. M46 Extend continues taper or clamps negative endpoint width to0, intentionally changing the prior gradient in the clamped case.",
+      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break, Join, Trim and Extend and complete reference join/linetype exceptions remain unfinished."
     },
     {
       "id": "appearance.polyline-pattern",

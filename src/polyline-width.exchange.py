@@ -6,6 +6,17 @@ import ezdxf
 out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+if '--check-extend' in sys.argv:
+    import math
+    items=[e for e in ezdxf.readfile(out / 'm46-extend.dxf').modelspace() if e.dxftype()=='LWPOLYLINE']
+    assert len(items)==2
+    a,b=[list(e.get_points('xyseb')) for e in items]
+    assert tuple(a[0][2:4])==(2,8) and tuple(a[1][2:])==(7,9,.5)
+    assert math.isclose(a[1][0],15,abs_tol=1e-9)
+    assert all(math.isclose(x,y,abs_tol=1e-9) for x,y in zip(b[0][2:],(2,14/3,1/math.sqrt(3))))
+    assert math.isclose(b[1][0],-2.5,abs_tol=1e-9)
+    print('PASS ezdxf Extend taper, dormant fields and signed bulge')
+    sys.exit()
 if '--check-trim' in sys.argv:
     import math
     items=[e for e in ezdxf.readfile(out / 'm45-trim.dxf').modelspace() if e.dxftype()=='LWPOLYLINE']
