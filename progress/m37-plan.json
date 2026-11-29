@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M37",
+  "status": "approved_for_implementation",
+  "approvedAt": "2026-11-29T03:12:25.011755+00:00",
+  "scope": "Public mixed line/arc polyline authoring with a single ordered draft owner, directed bulge geometry, segment Undo and explicit closure.",
+  "nativeVersion": 16,
+  "contract": [
+    "Implement public mixed straight/circular polyline authoring using existing native-v16 ordered vertices and outgoing signed bulges. Preserve existing numeric straight-polyline grammar, native parsing/fixtures, edit/exchange/output behavior and M36 source authority. No schema change or new dependency is required.",
+    "One polyline draft owner holds exact accepted vertices/segments and incomplete segment input. Accepted segment appends the authored endpoint and sets the preceding outgoing bulge; the final open vertex has dormant0. Existing accepted vertex coordinates must not be replaced by rounded standalone ARC endpoints. Draft changes stay outside History until one successful Finish/Close transaction creates one polyline entity.",
+    "Bounded segment modes: ordinary straight endpoint; inherited positive tangent length; tangent arc endpoint using previous active segment; three-point arc through an intermediate point; endpoint plus finite nonzero signed included angle with absolute value below360. First tangent arc or tangent length without an established previous direction refuses with guidance to choose an endpoint/3P/angle mode. No hidden default heading.",
+    "Tangent arc bulge comes directly from exact directed tangent/chord dot and cross half-angle facts. Use stable sign-aware ratios and shared exact/radical facts rather than rounded atan2\u2192angle\u2192canonicalARC conversion. Distinguish true collinearity/no finite circle from representational precision. Preserve minor/major andCW/CCW branch signs.",
+    "Three-point construction uses original distinct finite S/THROUGH/E, exact orientation and inscribed-angle facts to produce signed bulge; reject collinearity and verify the original through-point lies on the requested actual curved segment. Signed included-angle construction produces tan(angle/4) with stable quadrant handling and explicit nearzero/full-turn precision recovery. Validate the actual owning chord-relative polyline segment, terminal tangent and curvature; never certify only ideal intermediate geometry.",
+    "Reuse M36 exact terminal vector facts for inherited direction and tangent-length realization, factoring the actual owner if needed rather than duplicating bulge interpretation. Verify shared consumers and retain exact tiny directed components. Keep core and public curved-polyline coverage distinct until actual workflows pass.",
+    "Explicit mixed numeric grammar: polyline mixed P1 [line END | length POSITIVE_LENGTH | arc tangent END | arc 3p THROUGH END | arc angle SIGNED_DEGREES END]... [close|close-arc]. Strict finite types, counts and terminal closure placement. Resolve relative points in authored input order, including E relative to THROUGH in 3P mode; subsequent segments anchor to the accepted endpoint. Existing polyline P1 P2... [close] remains unchanged.",
+    "Polyline toolbar offers segment modes Line, Tangent Arc, Three-Point Arc and Included-Angle Arc, with appropriate numeric angle entry and instructions. Pointer and coordinate input, previews and commit share the draft/construction owners. Line mode accepts a positive scalar length after an established segment, following its outgoing tangent. Mode switching clears only incomplete segment picks while retaining accepted vertices. A first point and pending through-point are visibly distinct.",
+    "Provide explicit Finish, Close Straight, Close Tangent Arc and Undo Segment. Close Straight uses zero outgoing bulge; Close Tangent Arc uses the previous outgoing tangent to the first vertex. If a completed segment already returns to the exact first vertex, closing removes only the duplicate last vertex and preserves the existing closing bulge. Follow existing native rules: closed straight paths need3vertices; valid curved two-vertex closures remain representable. Do not append a zero-length segment. Failures preserve draft.",
+    "Undo Segment clears incomplete segment input and removes one accepted segment if present, restoring the previous dormant terminal0; retain the first point. It does not undo document History. Global Undo/Redo, New/Open and effective unrelated document edits cancel the draft using monotonic changeSerial; failure/no-op preserves it. Escape/tool replacement cancels only the uncommitted polyline. Failed Finish/locked destination preserves accepted draft, IDs, selection and redo; successful Finish records open source authority, closed results clear it under M36 policy.",
+    "Independent controls: line\u2192tangent CW/CCW arc\u2192inherited tangent line; three-point minor/major and reversed traversal; signed30/90/180/270 and negatives; first arc3P/angle; repeated/collinear points; strict scalar/relative grammar; mode switch/partial input/segmentUndo; straight/tangent closures including two-arc circle and duplicate-first closure; numeric precision with working controls including shallow representable bulges that need not pass standaloneARC conversion.",
+    "Verify real Chrome/Firefox pointer/coordinate/mode/Undo/Close/failure/layer workflows, one-entity one-transaction native save/reopen, subsequent M36 continuation from publicly authored curved polyline, independent DXF signedbulge/closure and scaled SVG/PDF locus. Preserve18 historical fixtures. Review shared polyline/continuation consumers and run relevant prior controls plus complete source tests, build, macOS package/parity/IPC and source-hash hold. No shared LinuxVM modification; unavailable platforms remain explicitly unverified."
+  ],
+  "deferred": [
+    "Polyline width/halfwidth/tapered join semantics",
+    "Center/radius/direction arc prompt permutations beyond stated modes",
+    "Linetype generation and PLINEGEN",
+    "Polyline first-prompt reuse of previous session source",
+    "3D/UCS and exact proprietary runtime prompt/lifecycle parity"
+  ],
+  "reference": {
+    "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+    "research": "verification/research/polyline-authoring-next-review.json",
+    "applicationPolicy": "Explicit mixed grammar, direct bulge construction, scalar-only inherited length and named straight/tangent closure actions; broader runtime equivalence unverified."
+  },
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

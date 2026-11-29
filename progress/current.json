@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T03:08:37.531338+00:00",
+  "updatedAt": "2026-11-29T03:12:25.011755+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M36 verified; mixed-polyline authoring under review",
+  "currentMilestone": "M37 mixed-polyline authoring approved",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -236,8 +236,8 @@
     "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Curved-polyline terminal continuation is core-only until public mixed authoring exists."
   ],
   "next": [
-    "Review and approve public mixed line/arc polyline authoring using native-v16 directed bulges",
-    "Continue versioned feature inventory and bounded releases; full parity remains unproven"
+    "Implement and independently verify M37 public mixed line/arc polyline authoring",
+    "Continue feature inventory and bounded releases; full parity remains unproven"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -246,8 +246,14 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "afbdc28",
+  "lastCheckpoint": "5558817",
   "activeSlice": {
+    "milestone": "M37",
+    "status": "approved_for_implementation",
+    "plan": "progress/m37-plan.json",
+    "nativeVersion": 16
+  },
+  "previousSlice": {
     "milestone": "M36",
     "status": "verified_browser_macos_linux_pending",
     "plan": "progress/m36-plan.json",
@@ -255,40 +261,6 @@
     "checkpoint": "progress/m36-checkpoint.json",
     "nativeVersion": 16,
     "combinedTests": 482
-  },
-  "previousSlice": {
-    "id": "M35",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Endpoint-based arcs by signed radius, signed included angle and directed initial tangent, with shared signed-angle component correction."
-    ],
-    "contract": [
-      "Extend shared arcConstruction with start/end signed radius, start/end signed included angle and start/end initial directed tangent heading. Produce existing native-v16 canonical CCW ARC plus named logical endpoints and signed sweep. Preserve all M34 modes, legacy arc command, circle behavior, native fixtures and migration semantics.",
-      "Original distinct finite endpoint coordinates determine exact chord vector and squared length. Repeated endpoints reject. Signed radius is finite and nonzero; its magnitude is the requested radius, positive selects minor and negative major. Default traversal is CCW; explicit CW chooses the corresponding opposite-center geometry. Compare original exact chord squared <=4*radius squared before center construction. Both signed radii at exact diameter yield a semicircle in the chosen traversal.",
-      "For radius construction, center is midpoint plus the chosen chord-normal offset. Resolve midpoint and radical offset together before final coordinate rounding; do not round synthetic intermediate geometry and later treat it as original input. Use a bounded integer-root enclosure or equivalent proven local construction, with no general symbolic/kernel dependency. Exact fit topology and native precision/refusal are distinct.",
-      "Endpoint included angle is finite, nonzero, strictly between -360 and360; positive CCW and negative CW. Compute midpoint plus chord-normal cotangent half-angle offset and radius from chord/half-angle stably. Use complementary half-angle near full turns and exact semicircle treatment; retain scaled/rational facts through multiplication and division to avoid needless overflow. Actual native endpoints must reproduce the authored endpoints within local fidelity.",
-      "Endpoint tangent heading is a directed angle in degrees from global+X. It fixes the initial tangent at logical start; opposite headings choose complementary paths on the same supporting circle. Use original chord and the defined angle basis to compute signed center offset, squared radius and traversal from exact radial facts. A true zero cross product yields no finite nondegenerate circular solution. Distinguish lost angular representation or numeric range from that geometric absence.",
-      "Fix the observed shared trigonometric owner: angleComponents must preserve tiny signed directions across0/360 using signed remainder and stable quadrant reduction, retaining exact cardinal/diagonal values. normalizeAngle remains the canonical storage-normalization owner. Remove the M34 abs/sign rotation workaround after the shared fix. Pin actual polar displacement at radius1e20 and angle-1e-20, paired signs and cardinal/diagonal cases. For new tangent mode, a noncardinal input whose represented unit basis collapses at a cardinal due underflow reports precision before a collinearity decision; do not claim arbitrary underflow-scale polar conversions are thereby complete.",
-      "Reuse the existing native arc endpoint, chord-vector, normal-sagitta and witness checks for every new mode. Preserve requested radius/angle/chord and initial tangent direction in the actual stored circle/arc, not only an ideal intermediate. Logical endpoint names remain distinct from canonical stored endpoints. Keep mathematical branch signs and local fidelity facts available at the owning boundary rather than duplicating interpretations in UI/export.",
-      "Numeric grammar: arc radius S E SIGNED_R [ccw|cw]; arc end-angle S E INCLUDED; arc tangent S E DIRECTION_DEG. Strict argument counts and finite scalar types; reject surplus/unsupported options atomically. Resolve relative endpoint E from S in authored order. Explicit numeric commands never depend on hidden toolbar settings.",
-      "Add Arc toolbar modes Endpoints and Radius, Endpoints and Included Angle, Endpoints and Tangent Heading. Two actual endpoint picks, then numeric field preview and Create/Enter, with equivalent active coordinate scalar entry. Radius mode exposes explicit clockwise selection; signed angle and tangent direction determine their own traversal. Pending endpoint markers and helpful tangent indication must reflect actual logical facts. Extra pointer input at numeric-final stage gives clear guidance.",
-      "Failure retains useful picks and preserves document, IDs, selection and redo. Escape, mode change, Open, effective external edits and global Undo/Redo reset the draft; failed/no-op edits preserve it. Destination must be writable, with locked-layer retry. Each success is one entity and one History transaction. Shared producer supplies preview and commit.",
-      "Independently verify S(0,0),E(6,0),R+/-5 acrossCCW/CW centers(3,+/-4), signed90/270degree centers(3,+/-3), directed tangent45/-45/90/270 and heading reversal/endpoint reversal. Include exact diameter, immediate binary64 fit neighbors, diagonal irrational-radius boundary, collinear tangent and tiny noncardinal precision, signed zero/full turns, rotation/translation/scale, shallow/near-full native limitations with working controls.",
-      "Run complete source regressions and root M34 arc plus M30 circle controls after the shared angle-owner change. Check affected consumers through meaningful existing tests and add only distinct owner regressions. Independently verify native Properties/edit/reflection/undo/save/reopen, canonical DXF ARC and physical SVG/PDF locus, actual browser point/field/relative commands and recovery.",
-      "Freeze source/acceptance before final combined tests/build/macOS package, independent Chrome/Firefox and real filesystem IPC (OS dialog stub labeled), output checks, root source/package hashes and18 historical fixture verification. Coordinate expensive checks; disk is volatile (M34 saw transient ENOSPC then recovered14GiB without cleanup). Preserve verified packages/reserve and keep shared Linux VM untouched; unavailable platforms remain unverified."
-    ],
-    "deferred": [
-      "Tangent continuation and authoritative last logical endpoint/tangent history",
-      "Start-first versus center-first prompt permutations",
-      "3D/UCS and associative constraints",
-      "Exact AutoCAD Ctrl-modifier/runtime interaction parity",
-      "General underflow-scale polar displacement representation"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS; shared Linux VM untouched; volatile disk; preserve verified packages and reserve.",
-    "plan": "progress/m35-plan.json"
   },
   "pendingPlatformGates": [
     {

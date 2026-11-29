@@ -2290,7 +2290,9 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "plan": "progress/m37-plan.json",
+      "implementationStatus": "approved_bounded_mixed_authoring_slice"
     },
     {
       "id": "draw.polyline-widths",
@@ -3404,5 +3406,5 @@
       "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; signedbulge terminal support core-only; Linux/WebKit unverified."
     }
   ],
-  "reviewedAt": "2026-11-29T03:08:37.531338+00:00"
+  "reviewedAt": "2026-11-29T03:12:25.011755+00:00"
 }
