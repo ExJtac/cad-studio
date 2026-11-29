@@ -5286,6 +5286,78 @@
         "src/offset.numeric.py",
         "verification/status.json#m47"
       ]
+    },
+    {
+      "id": "offset.through-finite-incidence",
+      "feature": "edit.offset-options",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C0E4246D-C420-42BD-A6FC-8B1852EFD005.htm",
+      "inputs": {
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "throughInterior": [
+          5,
+          2
+        ],
+        "throughEndpoint": [
+          10,
+          2
+        ],
+        "throughBeyondEnd": [
+          15,
+          2
+        ]
+      },
+      "oracle": {
+        "interior": [
+          [
+            0,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ],
+        "endpoint": [
+          [
+            0,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ],
+        "beyondEnd": "Same-length parallel cannot contain point; fail atomically with recovery, never claim an infinite-support incidence as success."
+      },
+      "checks": [
+        "Concentric circles and finite arcs prove point incidence, preserving original orientation/span",
+        "Mixed signed/shallow/major bulges use original local source facts; no large rounded center/radius subtraction",
+        "Corner ties or multiple contour results preserve explicit caller choice",
+        "Gap geometry and width lineage remain from the same operation owner"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "offset.options-atomic-history",
+      "feature": "edit.offset-options",
+      "checks": [
+        "Source/current destination layer is resolved before identity allocation; locked/hidden destination rejects atomically",
+        "Erase source only as part of successful result-set transaction; one Undo restores source and removes all results",
+        "Empty/failure preserves source, history, redo and ID allocator",
+        "Multiple single-result chain follows new contour; split output requires explicit selection",
+        "Local session Undo restores previous offset/source choice; external document/history changes invalidate stale session",
+        "Through Multiple, fixed Multiple, Exit, Escape and retry all work through pointer and numeric routes"
+      ],
+      "status": "planned"
     }
   ]
 }
