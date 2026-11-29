@@ -7,8 +7,10 @@ import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { compareCoincidentSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
 import { exactSplineBezierPatch, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
 import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
-import { rationalCutFidelity, sameExactBezierPoint } from "./bernstein.ts";
-import { ellipsePointAt, fullTurn, isFullEllipse, validateEllipse, type Ellipse } from "./ellipse.ts";
+import { sameExactBezierPoint } from "./bernstein.ts";
+import { ellipseTurn } from "./ellipse-chart.ts";
+import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
+import { ellipsePointAt, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { compareCoincidentEllipseStations, ellipseStationPhase, nearestEllipseStation, type EllipseStation } from "./ellipse-projection.ts";
 import { polylineSegments } from "./polyline.ts";
 
@@ -115,33 +117,6 @@ export function breakSplineGeometry(spline: Spline, first: Point, second?: Point
   return committed(pieces, intervals);
 }
 
-type EllipseBoundary = Readonly<{ phase: bigint; point: Point; pick: Point }>;
-const ellipseTurn = lattice(fullTurn);
-const ellipseSlicePrecision = "Break cannot retain the sliced ellipse at this precision. Choose more widely spaced cuts.";
-
-function ellipseSlice(ellipse: Ellipse, start: EllipseBoundary, end: EllipseBoundary) {
-  const phase = start.phase % ellipseTurn;
-  const shape = { ...ellipse, startParameter: roundLatticeRatio(phase, 1n),
-    sweepParameter: roundLatticeRatio(end.phase - start.phase, 1n) };
-  if (!(shape.startParameter < fullTurn && shape.sweepParameter > 0 && shape.sweepParameter < fullTurn)) {
-    throw new GeometryDomainError(ellipseSlicePrecision);
-  }
-  const startPoint = ellipsePointAt(shape, 0);
-  const endPoint = ellipsePointAt(shape, 1);
-  if (samePoint(startPoint, endPoint) || !ellipseBoundaryFidelity(startPoint, start) || !ellipseBoundaryFidelity(endPoint, end)) {
-    throw new GeometryDomainError(ellipseSlicePrecision);
-  }
-  validateEllipse(shape);
-  return shape;
-}
-
-function ellipseBoundaryFidelity(actual: Point, expected: EllipseBoundary): boolean {
-  return Number.isFinite(actual.x) && Number.isFinite(actual.y) &&
-    rationalCutFidelity({ x: lattice(actual.x), y: lattice(actual.y), w: 1n },
-      [{ x: lattice(expected.point.x), y: lattice(expected.point.y), w: 1n }],
-      lattice(expected.pick.x), lattice(expected.pick.y));
-}
-
 export function breakEllipseGeometry(ellipse: Ellipse, first: Point, second?: Point) {
   const closed = isFullEllipse(ellipse);
   if (closed && !second) throw new Error("Break at Point requires an open elliptical arc.");
@@ -173,7 +148,7 @@ export function breakEllipseGeometry(ellipse: Ellipse, first: Point, second?: Po
       ...(start.phase < low.phase ? [[start, low] as [EllipseBoundary, EllipseBoundary]] : []),
       ...(high.phase < end.phase ? [[high, end] as [EllipseBoundary, EllipseBoundary]] : []),
     ];
-  const pieces = unchanged ? [ellipse] : retained.map(([from, to]) => ellipseSlice(ellipse, from, to));
+  const pieces = unchanged ? [ellipse] : retained.map(([from, to]) => sliceEllipse(ellipse, from, to, "Break"));
   const intervals = retained.map(([from, to], index) => ({
     source: [from, to].map(value => roundLatticeRatio(value.phase, 1n)),
     output: [pieces[index].startParameter, pieces[index].startParameter + pieces[index].sweepParameter],

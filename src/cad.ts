@@ -656,11 +656,9 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
         if (!boundary) throw new Error(`Boundary "${id}" does not exist.`);
         if (!visibleLayerIds.has(boundary.layerId)) throw new Error(`Boundary "${id}" is on a hidden layer.`);
         if (boundary.kind === "insert") throw new Error("Explode the block instance before using it as a Trim or Extend boundary.");
-        if (boundary.kind === "ellipse") throw new Error("Use a line, circle, arc or polyline as a Trim or Extend boundary.");
         return boundary;
       });
       if (target.kind === "insert") throw new Error("Explode the block instance before Trim or Extend.");
-      if (target.kind === "ellipse") throw new Error("Trim and Extend do not edit ellipses. Edit an elliptical arc’s parameters in Properties.");
       const pieces = command.type === "trim"
         ? trimGeometry(target, boundaries, command.pick)
         : [extendGeometry(target, boundaries, command.endpoint)];

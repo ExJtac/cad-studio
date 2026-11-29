@@ -69,3 +69,18 @@ export function enclosedQuarterAngle(n: bigint, d: bigint, quarter: number): Fix
   const small = n * 2n <= d ? atanSmall(n, d) : addFixed(quarterPi, atanSmall(n - d, n + d));
   return [2n * (small[0] + BigInt(quarter) * quarterPi[0]), 2n * (small[1] + BigInt(quarter) * quarterPi[1])];
 }
+
+export function enclosedDegreeDirections(n: bigint, d: bigint): Readonly<{ cos: Fixed; sin: Fixed }> {
+  const eighth = 45n * d;
+  if (n % eighth === 0n) {
+    // Only the direction matters. The same positive scale for each
+    // nonzero component gives the cardinal and diagonal rays exactly.
+    const values = [1n, 1n, 0n, -1n, -1n, -1n, 0n, 1n];
+    const k = Number(n / eighth);
+    const c = values[k];
+    const s = values[(k + 6) % 8];
+    return { cos: [c, c], sin: [s, s] };
+  }
+  const input: Fixed = [floorRatio(n * quarterPi[0], eighth), ceiling(n * quarterPi[1], eighth)];
+  return { cos: factorialSeries(input, true), sin: factorialSeries(input, false) };
+}

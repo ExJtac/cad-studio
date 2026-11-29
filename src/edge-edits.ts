@@ -1,3 +1,4 @@
+import { chooseEllipseExtendEndpoint, circularEllipseCuts, extendEllipse, trimEllipse } from "./ellipse-edge-edits.ts";
 import { trimPolyline } from "./polyline-trim.ts";
 import { choosePolylineExtendEndpoint, extendPolyline } from "./polyline-extend.ts";
 import { includesArcAngle, normalizeAngle } from "./angles.ts";
@@ -221,29 +222,50 @@ function survivors(
   return portions;
 }
 
-function circularTrim(target: Circle, hits: readonly number[], pick: number): readonly Arc[] {
-  const cuts = [...distinctCuts(hits, angleTolerance)];
-  if (cuts.length > 1 && 360 - cuts.at(-1)! + cuts[0] <= angleTolerance) cuts.pop();
+function circularTrim(target: Circle, hits: readonly number[], pick: number, tolerance = angleTolerance): readonly Arc[] {
+  const cuts = [...distinctCuts(hits, tolerance)];
+  if (cuts.length > 1 && 360 - cuts.at(-1)! + cuts[0] <= tolerance) cuts.pop();
   if (cuts.length < 2) throw new Error("Trimming a circle requires at least two distinct cutting intersections.");
-  if (cuts.some(t => Math.min(Math.abs(t - pick), 360 - Math.abs(t - pick)) <= angleTolerance)) {
+  if (cuts.some(t => Math.min(Math.abs(t - pick), 360 - Math.abs(t - pick)) <= tolerance)) {
     throw new Error("The pick is on a cutting boundary. Pick inside the interval to remove.");
   }
   const next = cuts.findIndex(t => t > pick);
   const lower = next === -1 ? cuts.at(-1)! : next === 0 ? cuts.at(-1)! - 360 : cuts[next - 1];
   const upper = next === -1 ? cuts[0] + 360 : cuts[next];
   const sweepAngle = 360 - (upper - lower);
-  if (sweepAngle <= angleTolerance || sweepAngle >= 360 - angleTolerance) {
+  if (sweepAngle <= tolerance || sweepAngle >= 360 - tolerance) {
     throw new Error("No positive trimming interval could be resolved on the circle.");
   }
   return [{ kind: "arc", center: target.center, radius: target.radius, startAngle: normalizeAngle(upper), sweepAngle }];
 }
 
+function asLinePath(target: Line) {
+  return { kind: "polyline" as const, closed: false,
+    vertices: [{ point: target.start, bulge: 0 }, { point: target.end, bulge: 0 }] };
+}
+
+function lineFromPath(path: ReturnType<typeof extendPolyline>): Line {
+  return { kind: "line", start: path.vertices[0].point, end: path.vertices[1].point };
+}
+
 export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: Point): readonly Shape[] {
+  if (target.kind === "ellipse") return trimEllipse(target, boundaries, pick);
   if (target.kind === "polyline") return trimPolyline(target, boundaries, pick);
   if (target.kind !== "line" && target.kind !== "arc" && target.kind !== "circle") {
     throw new Error("Trim targets must be lines, arcs, circles or polylines.");
   }
   if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new Error("Trim pick coordinates must be finite.");
+  const elliptical = boundaries.some(boundary => boundary.kind === "ellipse");
+  if (elliptical && target.kind === "line") return trimPolyline(asLinePath(target), boundaries, pick).map(lineFromPath);
+  if (elliptical && target.kind !== "line") {
+    const angle = direction(target.center, pick);
+    const cuts = circularEllipseCuts(target, boundaries, "trim");
+    if (target.kind === "circle") return circularTrim(target, cuts, angle, 0);
+    return survivors(cuts, target.sweepAngle, normalizeAngle(angle - target.startAngle), 0).map(([start, end]) => ({
+      kind: "arc", center: target.center, radius: target.radius,
+      startAngle: normalizeAngle(target.startAngle + start), sweepAngle: end - start,
+    }));
+  }
   const edges = boundariesOf(boundaries);
   if (target.kind === "line") {
     const frame = lineFrame(target);
@@ -264,6 +286,7 @@ export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: 
 }
 
 export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint {
+  if (target.kind === "ellipse") return chooseEllipseExtendEndpoint(target, pick);
   if (target.kind === "polyline") return choosePolylineExtendEndpoint(target, pick);
   if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
   const [start, end] = target.kind === "line" ? [target.start, target.end] : arcEndpoints(target);
@@ -277,8 +300,19 @@ export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint
 
 export function extendGeometry(target: Shape, boundaries: readonly Shape[], endpoint: ExtendEndpoint): Shape {
   if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the start or end endpoint to extend.");
+  if (target.kind === "ellipse") return extendEllipse(target, boundaries, endpoint);
   if (target.kind === "polyline") return extendPolyline(target, boundaries, endpoint);
   if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
+  const elliptical = boundaries.some(boundary => boundary.kind === "ellipse");
+  if (elliptical && target.kind === "line") return lineFromPath(extendPolyline(asLinePath(target), boundaries, endpoint));
+  if (elliptical && target.kind === "arc") {
+    const hits = circularEllipseCuts(target, boundaries, "extend");
+    if (!hits.length) throw new Error("No forward boundary intersection extends this endpoint without making a full circle.");
+    const nearest = endpoint === "start" ? hits.at(-1)! : hits[0];
+    const sweepAngle = endpoint === "start" ? target.sweepAngle + (360 - nearest) : nearest;
+    if (!(sweepAngle > target.sweepAngle && sweepAngle < 360)) throw new Error("Extend cannot retain the circular interval at this precision.");
+    return { ...target, sweepAngle, startAngle: endpoint === "start" ? normalizeAngle(target.startAngle + nearest) : target.startAngle };
+  }
   const edges = boundariesOf(boundaries);
   if (target.kind === "line") {
     const frame = lineFrame(target);

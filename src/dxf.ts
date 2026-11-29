@@ -3,7 +3,7 @@ import { createFitSpline } from "./spline-fit.ts";
 import { drawingUnitCodes as units, indexedLayerColors as palette, usesDxfTextCodes } from "./exchange-facts.ts";
 import { signedBasis } from "./orientation.ts";
 import { propagateBlockOmissions } from "./block-graph.ts";
-import { fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
+import { ellipseEndParameter, fullTurn, isFullEllipse, normalizeEllipseParameter, type Ellipse } from "./ellipse.ts";
 import { blockNameKey } from "./blocks.ts";
 import { createDocument, validateDocument, type BlockDefinition, type BlockInstance, type CadDocument, type Entity, type Layer, type Point, type PrimitiveEntity, type Shape, type Unit } from "./cad.ts";
 
@@ -641,7 +641,7 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     } else if (item.kind === "ellipse") {
       add(100, "AcDbEllipse"); coords(item.center); add(30, 0); coords(item.majorAxis, 1);
       add(31, 0, 40, item.ratio, 41, item.startParameter, 42,
-        isFullEllipse(item) ? fullTurn : normalizeEllipseParameter(item.startParameter + item.sweepParameter));
+        isFullEllipse(item) ? fullTurn : ellipseEndParameter(item));
     } else if (item.kind === "spline") {
       const { knots, weights, controlPoints } = splineData.get(item)!;
       const fit = item.exchange;

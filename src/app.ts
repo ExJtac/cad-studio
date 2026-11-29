@@ -2581,7 +2581,6 @@ function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, 
     const target = history.document.entities.find(item => item.id === targetId);
     if (!target) throw new Error("The target no longer exists.");
     if (target.kind === "insert") throw new Error("Explode the block instance before Extend.");
-    if (target.kind === "ellipse") throw new Error("Edit elliptical arc parameters in Properties.");
     extendTarget(targetId, boundaryIds, chooseExtendEndpoint(target, position));
   }
 }

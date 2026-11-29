@@ -185,24 +185,60 @@ export function exactDistance(pole: ExactBezierPole, x: bigint, y: bigint): Frac
 }
 
 
-export function rationalCutFidelity(realized: ExactBezierPole, witness: Patch, x: bigint, y: bigint): boolean {
-  const minimumArm = (axis: "x" | "y", pick: bigint): Fraction => {
-    const [min, max] = componentBounds(witness, axis, pick);
-    return min.n > 0n ? min : max.n < 0n ? { n: -max.n, d: max.d } : { n: 0n, d: 1n };
-  };
-  const xArm = minimumArm("x", x);
-  const yArm = minimumArm("y", y);
-  const local = compareFraction(xArm, yArm) > 0n ? xArm : yArm;
+function minimumComponent(patch: Patch, axis: "x" | "y", origin: bigint): Fraction {
+  const [min, max] = componentBounds(patch, axis, origin);
+  return min.n > 0n ? min : max.n < 0n ? { n: -max.n, d: max.d } : { n: 0n, d: 1n };
+}
+
+function cutFidelity(realized: ExactBezierPole, witness: Patch, scale: (axis: "x" | "y") => Fraction): boolean {
   return (["x", "y"] as const).every(axis => {
     const bounds = componentBounds(witness, axis);
     const value = { n: realized[axis], d: realized.w };
-    // Use each coordinate's own representation cell plus the local normal
-    // displacement, never a full-span length or the other coordinate's ULP.
     const cell = { n: 4n * lattice(coordinateStep(roundLatticeRatio(value.n, value.d))), d: 1n };
+    const local = scale(axis);
     const allowed = fractionSum(cell, { n: local.n, d: local.d << 26n });
     return bounds.every(bound => {
       const delta = compareFraction(bound, value);
       return (delta < 0n ? -delta : delta) * allowed.d <= allowed.n * bound.d * value.d;
     });
   });
+}
+
+export function rationalCutFidelity(realized: ExactBezierPole, witness: Patch, x: bigint, y: bigint): boolean {
+  // Off-curve projection uses its local normal displacement for rounding,
+  // independent of the overall model scale.
+  const xArm = minimumComponent(witness, "x", x);
+  const yArm = minimumComponent(witness, "y", y);
+  const local = compareFraction(xArm, yArm) > 0n ? xArm : yArm;
+  return cutFidelity(realized, witness, () => local);
+}
+
+export function rationalContactFidelity(
+  realized: ExactBezierPole, witness: Patch, center: Readonly<{ x: bigint; y: bigint }>,
+): boolean {
+  // Curve parameters introduce a second coordinate rounding. Keep its
+  // allowance per axis so the large axis cannot erase a nearby small cut.
+  return cutFidelity(realized, witness, axis => {
+    const local = minimumComponent(witness, axis, center[axis]);
+    const world = minimumComponent(witness, axis, 0n);
+    return compareFraction(local, world) <= 0n ? local : world;
+  });
+}
+
+export type BernsteinRootCell = Readonly<{
+  part: bigint; depth: number; polynomial: readonly bigint[]; patch: Patch;
+}>;
+
+export function bernsteinCellBounds(part: bigint, depth: number): readonly [Fraction, Fraction] {
+  const d = 1n << BigInt(depth);
+  return [{ n: part, d }, { n: part + 1n, d }];
+}
+
+/** Keeps the exact control enclosure and polynomial on the same dyadic interval. */
+export function splitBernsteinRootCell(cell: BernsteinRootCell): readonly [BernsteinRootCell, BernsteinRootCell] {
+  const [left, right] = splitExactBezier(cell.patch);
+  const [lp, rp] = splitBernstein(cell.polynomial, (a, b) => a + b, (value, bits) => value << bits);
+  const depth = cell.depth + 1;
+  const part = cell.part * 2n;
+  return [{ part, depth, polynomial: lp, patch: left }, { part: part + 1n, depth, polynomial: rp, patch: right }];
 }

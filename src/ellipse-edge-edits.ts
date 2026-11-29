@@ -1,0 +1,195 @@
+import { exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { commonBernsteinRoot, compareFraction, rationalContactFidelity } from "./bernstein.ts";
+import type { Point, Shape } from "./cad.ts";
+import { ellipseCardinalPhases, ellipseTurn, normalizeEllipsePhase } from "./ellipse-chart.ts";
+import { ellipseContactAngle, ellipseContactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, type EllipseContactCell } from "./ellipse-contacts.ts";
+import { ellipseStationPhase, nearestEllipseStation } from "./ellipse-projection.ts";
+import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
+import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
+import { quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
+import { samePoint } from "./geometry.ts";
+import { boundaryContactSupport, finiteBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
+
+type Endpoint = "start" | "end";
+type EllipseCut = EllipseBoundary & Readonly<{ cell: EllipseContactCell }>;
+const unit = lattice(1);
+
+const startPhase = (ellipse: Ellipse) => lattice(ellipse.startParameter);
+const endPhase = (ellipse: Ellipse) => startPhase(ellipse) + lattice(ellipse.sweepParameter);
+
+function terminal(ellipse: Ellipse, end: boolean): EllipseBoundary {
+  const point = ellipsePointAt(ellipse, end ? 1 : 0);
+  return { phase: end ? endPhase(ellipse) : startPhase(ellipse), point, pick: point };
+}
+
+function targetContact(
+  target: Ellipse, cell: EllipseContactCell, mode: "trim" | "extend",
+): EllipseCut | null | undefined {
+  const start = startPhase(target);
+  const end = endPhase(target);
+  const active = mode === "trim" ? [start, end] : [end, start + ellipseTurn];
+  const [lower, upper] = ellipseContactAngle(cell);
+  for (const lap of [0n, ellipseTurn]) {
+    if (isFullEllipse(target) && lap) break;
+    const [lapLow, lapHigh] = scaledRatioBounds(lap, unit);
+    const [beginLow, beginHigh] = scaledRatioBounds(active[0], unit);
+    const [endLow, endHigh] = scaledRatioBounds(active[1], unit);
+    const low = lower + lapLow;
+    const high = upper + lapHigh;
+    if (high < beginLow || low > endHigh) continue;
+    if (low === high && (low === beginLow || low === endHigh) && !isFullEllipse(target)) return null;
+    if (low <= beginHigh && !(isFullEllipse(target) && cell.cardinal === 0n) || high >= endLow) return;
+    const lo = roundLatticeRatio(lower * unit, trigScale);
+    const hi = roundLatticeRatio(upper * unit, trigScale);
+    if (lo !== hi) return;
+    if (!(lo >= 0 && lo < fullTurn)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+    const phase = (cell.cardinal ?? lattice(lo)) + lap;
+    if (!(phase > active[0] && phase < active[1]) && !(isFullEllipse(target) && phase === 0n)) {
+      throw new GeometryDomainError(ellipseIntersectionPrecision);
+    }
+    if (cell.cardinal === undefined && ellipseCardinalPhases.includes(lattice(lo))) {
+      throw new GeometryDomainError(ellipseIntersectionPrecision);
+    }
+    const point = ellipsePointAtParameter(target, lo);
+    const exact = ellipseContactPoint(cell);
+    if (!exact) return;
+    if (!rationalContactFidelity({ x: lattice(point.x), y: lattice(point.y), w: 1n }, cell.patch,
+      { x: lattice(target.center.x), y: lattice(target.center.y) })) return;
+    return { phase, point, pick: exact, cell };
+  }
+  return null;
+}
+
+function sameContact(a: EllipseContactCell, b: EllipseContactCell): boolean {
+  if (a.cardinal !== undefined && b.cardinal !== undefined) return a.cardinal === b.cardinal;
+  if (a.quarter !== b.quarter) return false;
+  const [a0, a1] = a.bounds;
+  const [b0, b1] = b.bounds;
+  if (compareFraction(a0, a1) === 0n && compareFraction(b0, b1) === 0n) return compareFraction(a0, b0) === 0n;
+  const low = compareFraction(a0, b0) >= 0n ? a0 : b0;
+  const high = compareFraction(a1, b1) <= 0n ? a1 : b1;
+  if (compareFraction(a1, b0) <= 0n || compareFraction(b1, a0) <= 0n) return false;
+  return commonBernsteinRoot(a.polynomial, b.polynomial, low, high);
+}
+
+function ellipseCuts(target: Ellipse, inputs: readonly Shape[], mode: "trim" | "extend"): readonly EllipseCut[] {
+  const cuts: EllipseCut[] = [];
+  for (const boundary of finiteBoundaries(inputs)) {
+    const contacts = ellipseSupportContacts(target, boundaryContactSupport(boundary), cell => {
+      const finite = finiteContactAdmission(boundary, cell);
+      if (finite === "outside") return null;
+      if (finite === "inside") return targetContact(target, cell, mode);
+    });
+    if (contacts === "coincident") rejectCoincidentOverlap(target, boundary, mode === "extend");
+    else cuts.push(...contacts);
+  }
+  cuts.sort((a, b) => a.phase < b.phase ? -1 : a.phase > b.phase ? 1 : 0);
+  const unique: EllipseCut[] = [];
+  for (const cut of cuts) {
+    const prior = unique.at(-1);
+    if (prior && (prior.phase === cut.phase || samePoint(prior.point, cut.point))) {
+      if (!sameContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+      continue;
+    }
+    unique.push(cut);
+  }
+  return unique;
+}
+
+export function trimEllipse(target: Ellipse, inputs: readonly Shape[], pick: Point): readonly Ellipse[] {
+  const picked = ellipseStationPhase(nearestEllipseStation(target, pick));
+  const cuts = ellipseCuts(target, inputs, "trim");
+  const closed = isFullEllipse(target);
+  if (closed && cuts.length < 2) throw new GeometryDomainError("Trimming a full ellipse requires at least two distinct cutting intersections.");
+  if (!cuts.length) throw new GeometryDomainError("The boundaries do not cut the interior of the elliptical target.");
+  if (cuts.some(cut => cut.phase === picked)) {
+    throw new GeometryDomainError("The pick is on a cutting boundary, or cannot be distinguished from it. Pick inside the interval to remove.");
+  }
+  const next = cuts.findIndex(cut => cut.phase > picked);
+  const before = next < 0 ? cuts.at(-1)! : cuts[next - 1];
+  const after = cuts[next];
+  if (closed) {
+    const start = after ?? cuts[0];
+    const end = before ?? cuts.at(-1)!;
+    return [sliceEllipse(target, start, end.phase > start.phase ? end : { ...end, phase: end.phase + ellipseTurn }, "Trim")];
+  }
+  return [
+    ...(before ? [sliceEllipse(target, terminal(target, false), before, "Trim")] : []),
+    ...(after ? [sliceEllipse(target, after, terminal(target, true), "Trim")] : []),
+  ];
+}
+
+function requireOpen(target: Ellipse) {
+  if (isFullEllipse(target)) throw new GeometryDomainError("Extend requires an open elliptical arc with terminal endpoints.");
+}
+
+export function chooseEllipseExtendEndpoint(target: Ellipse, pick: Point): Endpoint {
+  requireOpen(target);
+  if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) throw new GeometryDomainError("Extend pick coordinates must be finite.");
+  const a = exactDelta(pick, terminal(target, false).point);
+  const b = exactDelta(pick, terminal(target, true).point);
+  const first = a.x ** 2n + a.y ** 2n;
+  const last = b.x ** 2n + b.y ** 2n;
+  if (first === last) throw new GeometryDomainError("The pick is equally close to both endpoints. Pick nearer one end.");
+  return first < last ? "start" : "end";
+}
+
+export function extendEllipse(target: Ellipse, inputs: readonly Shape[], endpoint: Endpoint): Ellipse {
+  requireOpen(target);
+  const cuts = ellipseCuts(target, inputs, "extend");
+  const closest = endpoint === "end" ? cuts[0] : cuts.at(-1);
+  if (!closest) throw new GeometryDomainError("No forward boundary intersection extends this elliptical endpoint without making a full ellipse.");
+  if (endpoint === "end") return sliceEllipse(target, terminal(target, false), closest, "Extend");
+  const phase = normalizeEllipsePhase(closest.phase);
+  const shift = closest.phase - phase;
+  const end = terminal(target, true);
+  return sliceEllipse(target, { ...closest, phase }, { ...end, phase: end.phase + ellipseTurn - shift }, "Extend");
+}
+
+
+export function circularEllipseCuts(
+  target: Extract<Shape, { kind: "arc" | "circle" }>, inputs: readonly Shape[], mode: "trim" | "extend",
+): readonly number[] {
+  const support: Ellipse = { kind: "ellipse", center: target.center, majorAxis: { x: target.radius, y: 0 },
+    ratio: 1, startParameter: 0, sweepParameter: fullTurn };
+  const turn = lattice(360);
+  const start = target.kind === "arc" ? lattice(target.startAngle) : 0n;
+  const sweep = target.kind === "arc" ? lattice(target.sweepAngle) : turn;
+  const cuts: { position: bigint; cell: EllipseContactCell }[] = [];
+  for (const boundary of finiteBoundaries(inputs)) {
+    const contacts = ellipseSupportContacts(support, boundaryContactSupport(boundary), cell => {
+      const inside = finiteContactAdmission(boundary, cell);
+      if (inside === "outside") return null;
+      if (inside === "unresolved") return;
+      const [lo, hi] = ellipseContactAngle(cell);
+      const degrees = 45n * unit;
+      const lowPhase = cell.cardinal !== undefined ? lattice(cell.quarter * 90)
+        : lattice(roundLatticeRatio(lo * degrees, quarterPi[1]));
+      const highPhase = cell.cardinal !== undefined ? lowPhase : lattice(roundLatticeRatio(hi * degrees, quarterPi[0]));
+      if (lowPhase !== highPhase) return;
+      if (lowPhase === turn) throw new GeometryDomainError(ellipseIntersectionPrecision);
+      const position = (lowPhase - start + turn) % turn;
+      const onEndpoint = position === 0n || position === sweep;
+      if (target.kind === "arc" && onEndpoint) {
+        if (cell.cardinal === undefined) throw new GeometryDomainError(ellipseIntersectionPrecision);
+        return null;
+      }
+      if (target.kind === "arc" && (mode === "trim" ? position >= sweep : position <= sweep)) return null;
+      return { position, cell };
+    });
+    if (contacts === "coincident") {
+      const arc = target.kind === "arc" ? target : { ...target, kind: "arc" as const, startAngle: 0, sweepAngle: 360 };
+      rejectCoincidentOverlap({ kind: "round", arc }, boundary, mode === "extend");
+    } else cuts.push(...contacts);
+  }
+  cuts.sort((a, b) => a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
+  return cuts.flatMap((cut, i) => {
+    const prior = cuts[i - 1];
+    const progress = roundLatticeRatio(cut.position, 1n);
+    if (prior && progress === roundLatticeRatio(prior.position, 1n)) {
+      if (!sameContact(prior.cell, cut.cell)) throw new GeometryDomainError(ellipseIntersectionPrecision);
+      return [];
+    }
+    return [progress];
+  });
+}

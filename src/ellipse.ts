@@ -1,4 +1,4 @@
-import { difference, finite } from "./analytic.ts";
+import { difference, finite, lattice, roundLatticeRatio } from "./analytic.ts";
 import { normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 
@@ -39,8 +39,26 @@ function relativePoint(ellipse: Ellipse, parameter: number, derivative = false):
   return { x: major.x * a + minor.x * b, y: major.y * a + minor.y * b };
 }
 
+const parameterUnit = lattice(1);
+const parameterTurn = lattice(fullTurn);
+
+export function ellipseEndParameter(ellipse: Ellipse): number {
+  const phase = (lattice(ellipse.startParameter) + lattice(ellipse.sweepParameter)) % parameterTurn;
+  return roundLatticeRatio(phase, 1n);
+}
+
+function parameterAt(ellipse: Ellipse, fraction: number): number {
+  if (fraction === 1) return ellipseEndParameter(ellipse);
+  const approximate = ellipse.startParameter + ellipse.sweepParameter * fraction;
+  if (approximate < fullTurn) return approximate;
+  // Normalize in the exact source frame before rounding the small residual.
+  const phase = (lattice(ellipse.startParameter) * parameterUnit + lattice(ellipse.sweepParameter) * lattice(fraction)) %
+    (parameterTurn * parameterUnit);
+  return roundLatticeRatio(phase, parameterUnit);
+}
+
 export function ellipseRelativePointAt(ellipse: Ellipse, fraction: number): Point {
-  return relativePoint(ellipse, ellipse.startParameter + ellipse.sweepParameter * fraction);
+  return relativePoint(ellipse, parameterAt(ellipse, fraction));
 }
 
 export function ellipsePointAtParameter(ellipse: Ellipse, parameter: number): Point {
@@ -49,7 +67,7 @@ export function ellipsePointAtParameter(ellipse: Ellipse, parameter: number): Po
 }
 
 export function ellipsePointAt(ellipse: Ellipse, fraction: number): Point {
-  return ellipsePointAtParameter(ellipse, ellipse.startParameter + ellipse.sweepParameter * fraction);
+  return ellipsePointAtParameter(ellipse, parameterAt(ellipse, fraction));
 }
 
 export function ellipseParameterFraction(ellipse: Ellipse, parameter: number): number {
@@ -142,7 +160,7 @@ export function validateEllipse(ellipse: Ellipse): void {
     const verifyChord = (a: Point, b: Point, low: number, high: number) => {
       // The midpoint derivative times 2 sin(half sweep) gives the chord
       // without subtracting nearby cosines, sines or world coordinates.
-      const tangent = relativePoint(ellipse, startParameter + sweepParameter * ((low + high) / 2), true);
+      const tangent = relativePoint(ellipse, parameterAt(ellipse, (low + high) / 2), true);
       const factor = 2 * Math.sin(sweepParameter * ((high - low) / 2));
       checkRepresentedVector(a, b, { x: tangent.x * factor, y: tangent.y * factor },
         "Elliptical arc cannot retain its chord at these coordinates. Move it nearer the origin or choose a wider parameter sweep.");
@@ -184,7 +202,7 @@ export function ellipseMidpoint(ellipse: Ellipse): Point {
   let evaluations = 0;
   const speed = (fraction: number) => {
     if (++evaluations > 65536) throw new Error("Ellipse arclength exceeded its numerical evaluation budget.");
-    const { x, y } = components(ellipse.startParameter + ellipse.sweepParameter * fraction);
+    const { x, y } = components(parameterAt(ellipse, fraction));
     return Math.hypot(y, ellipse.ratio * x);
   };
   const simpson = (width: number, first: number, middle: number, last: number) => width * (first + 4 * middle + last) / 6;
@@ -247,8 +265,8 @@ export function ellipseLocalCubics(ellipse: Ellipse) {
   const step = ellipse.sweepParameter / count;
   const tangentScale = 4 / 3 * Math.tan(step / 4);
   return Array.from({ length: count }, (_, index) => {
-    const from = ellipse.startParameter + index * step;
-    const to = ellipse.startParameter + (index + 1 === count ? ellipse.sweepParameter : (index + 1) * step);
+    const from = parameterAt(ellipse, index / count);
+    const to = parameterAt(ellipse, (index + 1) / count);
     const start = relativePoint(ellipse, from);
     const end = relativePoint(ellipse, to);
     const a = relativePoint(ellipse, from, true);
