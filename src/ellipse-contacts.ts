@@ -1,5 +1,5 @@
 import { GeometryDomainError, encloseLatticeLength, lattice, roundLatticeRatio } from "./analytic.ts";
-import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBernsteinRoot, compareFraction, componentBounds, integerGcd,
+import { bernsteinCellBounds, bernsteinProduct, bernsteinVariations, commonBernsteinRoot, commonDegreeRayRoot, compareFraction, componentBounds, integerGcd,
   splitBernsteinRootCell, splitExactBezier, squarefreeBernstein, type BernsteinRootCell, type ExactBezierPole,
   type Fraction, sameExactBezierPoint } from "./bernstein.ts";
 import type { Point } from "./cad.ts";
@@ -201,6 +201,16 @@ export function refineConicContact<T extends ConicContactCell>(contact: T): T {
   return { ...contact, isolation: next, bounds: bernsteinCellBounds(next.part, next.depth), patch: next.patch };
 }
 
+export function resolveContact<T>(
+  source: ConicContactCell, consume: (cell: ConicContactCell) => T | undefined | null,
+): readonly T[] {
+  for (let cell = source; ; cell = refineConicContact(cell)) {
+    const result = consume(cell);
+    if (result !== undefined) return result === null ? [] : [result];
+    if (!cell.isolation) throw new GeometryDomainError(conicIntersectionPrecision);
+  }
+}
+
 export type ContactSide = -1 | 0 | 1 | undefined;
 export type ContactAdmission = "inside" | "outside" | "unresolved";
 
@@ -216,22 +226,8 @@ export function contactLinearSign(cell: ConicContactCell, linear: (pole: ExactBe
   if (cell.polynomial.length && commonBernsteinRoot(cell.polynomial, cell.original.map(linear), ...cell.bounds)) return 0;
 }
 
-type ComplexControls = Readonly<{ real: readonly bigint[]; imaginary: readonly bigint[] }>;
 const magnitude = (n: bigint) => n < 0n ? -n : n;
 const wedge = (a: ExactVector, b: ExactVector) => a.x * b.y - a.y * b.x;
-
-function primitiveComplex(real: readonly bigint[], imaginary: readonly bigint[]): ComplexControls {
-  const divisor = [...real, ...imaginary].reduce((g, value) => g === 1n ? g : integerGcd(g, value), 0n);
-  return divisor > 1n ? { real: real.map(n => n / divisor), imaginary: imaginary.map(n => n / divisor) } : { real, imaginary };
-}
-
-function multiplyComplex(a: ComplexControls, b: ComplexControls): ComplexControls {
-  const x = bernsteinProduct(a.real, b.real);
-  const y = bernsteinProduct(a.imaginary, b.imaginary);
-  const first = bernsteinProduct(a.real, b.imaginary);
-  const second = bernsteinProduct(a.imaginary, b.real);
-  return primitiveComplex(x.map((n, i) => n - y[i]), first.map((n, i) => n + second[i]));
-}
 
 /** Sign relative to an original degree-defined circular endpoint ray. */
 export function circularDegreeSide(
@@ -245,10 +241,13 @@ export function circularDegreeSide(
 
   const turn = 360n * unit;
   const order = turn / integerGcd(turn, phase);
-  // A contact is algebraic of degree <=4. Its unit complex direction
-  // lies in that real field extended by i, so a root-of-unity direction
-  // can coincide only if phi(lcm(order,4)) <= 8.
-  if (![4n, 8n, 12n, 16n, 20n, 24n].some(possible => possible % order === 0n)) return;
+  // A source degree d contact belongs to a real algebraic field of
+  // degree <= d. A rational-degree ray can coincide only if the unit
+  // complex direction fits in that field extended by i.
+  const cyclotomicOrder = order * 4n / integerGcd(order, 4n);
+  const totient = [2n, 3n, 5n].reduce((value, prime) =>
+    cyclotomicOrder % prime === 0n ? value / prime * (prime - 1n) : value, cyclotomicOrder);
+  if (totient > BigInt(2 * (cell.polynomial.length - 1))) return;
   const power = order % 2n === 0n ? order / 2n : order;
   const alignment = axes.flatMap(axis => cell.patch.map(pole => {
     const ray = relative(pole);
@@ -261,13 +260,7 @@ export function circularDegreeSide(
   // Within this cone, Im(z^power)=0 can name only the endpoint ray or
   // its opposite. Exact common-root identity admits that zero sign.
   const rays = cell.original.map(relative);
-  let base = primitiveComplex(rays.map(ray => ray.x), rays.map(ray => ray.y));
-  let result: ComplexControls = { real: [1n], imaginary: [0n] };
-  for (let exponent = power; exponent > 0n; exponent >>= 1n) {
-    if (exponent & 1n) result = multiplyComplex(result, base);
-    if (exponent > 1n) base = multiplyComplex(base, base);
-  }
-  if (cell.polynomial.length && commonBernsteinRoot(cell.polynomial, result.imaginary, ...cell.bounds)) return 0;
+  if (commonDegreeRayRoot(cell.polynomial, rays.map(ray => ray.x), rays.map(ray => ray.y), power, ...cell.bounds)) return 0;
 }
 
 export function contactWedge(major: boolean, first: ContactSide, last: ContactSide): ContactAdmission {

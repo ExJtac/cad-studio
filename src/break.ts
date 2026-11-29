@@ -5,9 +5,8 @@ import type { Point, Shape } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { compareCoincidentSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
-import { exactSplineBezierPatch, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
-import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
-import { sameExactBezierPoint } from "./bernstein.ts";
+import { splineDomain, type Spline, type SplineIntervalMapping } from "./spline.ts";
+import { removedSplineEdgeData, retainSplineCycle, splineRetainedInterval } from "./spline-slice.ts";
 import { ellipseTurn } from "./ellipse-chart.ts";
 import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
 import { ellipsePointAt, isFullEllipse, type Ellipse } from "./ellipse.ts";
@@ -67,14 +66,12 @@ export function breakSplineGeometry(spline: Spline, first: Point, second?: Point
   const stations = second ? [a, b] : [a];
   const projectedPoints = stations.map(item => item.point);
   const [start, end] = splineDomain(spline);
-  const metadata = independentFitExchange(spline);
-  const trim = (u: number, v: number) => ({ ...splineSubcurve(spline, u, v), ...metadata });
+  const trim = (u: number, v: number) => splineRetainedInterval(spline, u, v);
   const unchanged = (): SplineBreakResult => ({
     pieces: [spline], projectedPoints, stations, intervals: [[{ source: [start, end], output: [start, end] }]], changed: false,
   });
   const committed = (pieces: readonly Spline[], intervals: SplineBreakResult["intervals"]): SplineBreakResult => ({
-    pieces, projectedPoints, stations, intervals, changed: true, ...(hasSplineFitData(spline) ? { removedFitData: true } : {}),
-    ...(spline.exchange?.controlTolerance !== undefined || spline.exchange?.knotTolerance !== undefined ? { removedExchangeTolerances: true } : {}),
+    pieces, projectedPoints, stations, intervals, changed: true, ...removedSplineEdgeData(spline),
   });
   const scope = (u: number, v: number): readonly SplineIntervalMapping[] => [{ source: [u, v], output: [u, v] }];
   if (a.parameter === b.parameter && !samePoint(a.point, b.point)) {
@@ -87,19 +84,8 @@ export function breakSplineGeometry(spline: Spline, first: Point, second?: Point
     if (a.parameter === b.parameter || (a.parameter === start && b.parameter === end) || (a.parameter === end && b.parameter === start)) {
       throw new Error("Choose two different projected points to break a closed path.");
     }
-    if (b.parameter < a.parameter) return committed([trim(b.parameter, a.parameter)], [scope(b.parameter, a.parameter)]);
-    if (a.parameter === start) return committed([trim(b.parameter, end)], [scope(b.parameter, end)]);
-    if (b.parameter === end) return committed([trim(start, a.parameter)], [scope(start, a.parameter)]);
-    if (spline.form === "closed") {
-      const spans = splineSpans(spline);
-      const before = exactSplineBezierPatch(spline, spans.at(-1)!).at(-1)!;
-      const after = exactSplineBezierPatch(spline, spans[0])[0];
-      if (!sameExactBezierPoint(before, after)) {
-        throw new Error("The closed spline’s one-sided seam positions differ. Choose a retained interval that does not cross the seam.");
-      }
-    }
-    const wrapped = spliceSplineIntervals(trim(b.parameter, end), trim(start, a.parameter), lattice(end) - lattice(start));
-    return committed([{ ...wrapped.spline, ...metadata }], [wrapped.intervals]);
+    const retained = retainSplineCycle(spline, b.parameter, a.parameter);
+    return committed([retained.spline], [retained.intervals]);
   }
   const from = Math.min(a.parameter, b.parameter);
   const to = Math.max(a.parameter, b.parameter);

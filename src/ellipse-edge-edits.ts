@@ -3,13 +3,13 @@ import { exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./a
 import { compareFraction, rationalContactFidelity } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { ellipseCardinalPhases, ellipseTurn, normalizeEllipsePhase } from "./ellipse-chart.ts";
-import { circularDegreeSide, ellipseContactAngle, ellipseContactFromOtherChart, contactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, refineConicContact, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
+import { circularDegreeSide, ellipseContactAngle, ellipseContactFromOtherChart, contactPoint, ellipseIntersectionPrecision, ellipseSupportContacts, refineConicContact, resolveContact, sameConicContact, type EllipseContactCell } from "./ellipse-contacts.ts";
 import { ellipseStationPhase, nearestEllipseStation } from "./ellipse-projection.ts";
 import { sliceEllipse, type EllipseBoundary } from "./ellipse-slice.ts";
 import { ellipsePointAt, ellipsePointAtParameter, fullTurn, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { quarterPi, scaledRatioBounds, trigScale } from "./fixed-trig.ts";
 import { arcEndpoints, samePoint } from "./geometry.ts";
-import { boundaryContactSupport, checkCoincidentSplineSpan, editingBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
+import { boundaryContactSupport, coincidentSplineSpanContacts, editingBoundaries, finiteContactAdmission, rejectCoincidentOverlap } from "./polyline-intersections.ts";
 
 type Endpoint = "start" | "end";
 type ScopedContact = {
@@ -99,7 +99,10 @@ function ellipseCuts(target: Ellipse, inputs: readonly Shape[], mode: "trim" | "
       cuts.push(...splineSupportContacts(boundary, target, ({ cell }) => {
         const angular = ellipseContactFromOtherChart(target, cell);
         return angular ? contactPlacement(target, angular, mode) : undefined;
-      }, (_span, patch) => checkCoincidentSplineSpan(target, patch, mode === "extend")));
+      }, (_span, patch) => coincidentSplineSpanContacts(target, patch, mode === "extend" ? "exterior" : "trim").flatMap(({ cell }) => resolveContact(cell, refined => {
+        const angular = ellipseContactFromOtherChart(target, refined);
+        return angular ? contactPlacement(target, angular, mode) : undefined;
+      }))));
       continue;
     }
     const contacts = ellipseSupportContacts(target, boundaryContactSupport(boundary), cell => {
@@ -251,7 +254,10 @@ export function circularEllipseCuts(
       cuts.push(...splineSupportContacts(boundary, boundaryContactSupport(round), ({ cell }) => {
         const angular = ellipseContactFromOtherChart(support, cell);
         return angular ? consume(angular) : undefined;
-      }, (_span, patch) => checkCoincidentSplineSpan(round, patch, mode === "extend")));
+      }, (_span, patch) => coincidentSplineSpanContacts(round, patch, mode === "extend" ? "exterior" : "trim").flatMap(({ cell }) => resolveContact(cell, refined => {
+        const angular = ellipseContactFromOtherChart(support, refined);
+        return angular ? consume(angular) : undefined;
+      }))));
     } else {
       const contacts = ellipseSupportContacts(support, boundaryContactSupport(boundary), consume);
       if (contacts === "coincident") rejectCoincidentOverlap(round, boundary, mode === "extend");

@@ -1,11 +1,12 @@
 import { splineSupportContacts } from "./spline-contacts.ts";
 import type { Spline } from "./spline.ts";
-import { compareFraction, sameExactBezierPoint, splitExactBezier, type ExactBezierPole } from "./bernstein.ts";
-import { angularDomainRelation, circularDegreeSide, coincidentEllipseDomain, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, contactMidpoint, contactPoint, sameConicContact, sameContactRoot,
+import { compareFraction, exactBezierPointAt, sameExactBezierPoint, splitExactBezier, type ExactBezierPole, type Fraction } from "./bernstein.ts";
+import { angularDomainRelation, circularDegreeSide, coincidentEllipseDomain, conicSupportContacts, ellipseAngularDomain, ellipseFiniteAdmission, contactLinearSign, contactPolynomial, contactWedge, patchSupportContacts, refineConicContact, resolveContact, contactMidpoint, contactPoint, sameConicContact, sameContactRoot,
   type ContactAdmission, type ConicContactCell, type EllipseContactCell, type EllipseContactSupport,
   type AngularDomain, type ExactCircleSupport } from "./ellipse-contacts.ts";
 import { enclosedDegreeDirections } from "./fixed-trig.ts";
-import type { Ellipse } from "./ellipse.ts";
+import { isFullEllipse, type Ellipse } from "./ellipse.ts";
+import { ellipseBasis, ellipseDirections } from "./ellipse-chart.ts";
 import { encloseLatticeLength, exactDelta, lattice, roundLatticeRatio } from "./analytic.ts";
 import { includesArcAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
@@ -528,29 +529,126 @@ export function rejectCoincidentOverlap(target: Exclude<FiniteBoundary, Line>, b
   if (state === "unresolved") throw new Error(precision);
 }
 
-export function checkCoincidentSplineSpan(
-  boundary: FiniteBoundary, patch: readonly ExactBezierPole[], exterior = false,
-): readonly never[] {
-  if (patch.every(pole => sameExactBezierPoint(patch[0], pole))) return [];
+type ContactClip = "trim" | "exterior" | "start" | "end";
+type PoleForm = (pole: ExactBezierPole) => bigint;
+type CoincidentRoot = { cell: ConicContactCell; side: "left" | "right" | "interior" };
+
+function finiteSeparatorForms(boundary: FiniteBoundary, clip: ContactClip): readonly PoleForm[] | undefined {
+  if (boundary.kind === "line") {
+    const { along, rest } = lineContactForms(boundary);
+    return clip === "start" ? [along] : clip === "end" ? [rest] : [along, rest];
+  }
+  if (boundary.kind === "ellipse") {
+    if (isFullEllipse(boundary)) return [];
+    const frame = ellipseBasis(boundary);
+    const a2 = dot(frame.major, frame.major);
+    const b2 = dot(frame.minor, frame.minor);
+    const start = lattice(boundary.startParameter);
+    const rays = [ellipseDirections(start), ellipseDirections(start + lattice(boundary.sweepParameter))];
+    if (rays.some(({ cos, sin }) => cos[0] !== cos[1] || sin[0] !== sin[1])) return;
+    return rays.map(({ cos, sin }) => pole => {
+      const delta = { x: pole.x - frame.center.x * pole.w, y: pole.y - frame.center.y * pole.w };
+      return cos[0] * dot(delta, frame.minor) * a2 - sin[0] * dot(delta, frame.major) * b2;
+    });
+  }
+  const support = circleSupport(boundary);
+  const form = (ray: Vector): PoleForm => pole => cross(ray, relativeRay(polePoint(pole), support));
+  if (boundary.kind === "arc") return [form(relativeRay(exactPoint(boundary.start), support)),
+    form(relativeRay(exactPoint(boundary.end), support))];
+  if (boundary.arc.sweepAngle === 360) return [];
+  const start = lattice(boundary.arc.startAngle);
+  const end = (start + lattice(boundary.arc.sweepAngle)) % degreesTurn;
+  const rays = [enclosedDegreeDirections(start, unit), enclosedDegreeDirections(end, unit)];
+  if (rays.some(({ cos, sin }) => cos[0] !== cos[1] || sin[0] !== sin[1])) return;
+  return rays.map(({ cos, sin }) => form({ x: cos[0], y: sin[0] }));
+}
+
+function compareCoincidentRoots(a: CoincidentRoot, b: CoincidentRoot): number {
+  for (;;) {
+    if (sameContactRoot(a.cell, b.cell)) return 0;
+    if (compareFraction(a.cell.bounds[1], b.cell.bounds[0]) <= 0n) return -1;
+    if (compareFraction(b.cell.bounds[1], a.cell.bounds[0]) <= 0n) return 1;
+    if (!a.cell.isolation && !b.cell.isolation) throw new Error(precision);
+    if (a.cell.isolation) a.cell = refineConicContact(a.cell);
+    if (b.cell.isolation) b.cell = refineConicContact(b.cell);
+  }
+}
+
+export function coincidentSplineSpanContacts(
+  boundary: FiniteBoundary, patch: readonly ExactBezierPole[], clip: ContactClip = "trim",
+): readonly CoincidentRoot[] {
+  const constant = patch.every(pole => sameExactBezierPoint(patch[0], pole));
+  const singleton = (pole: ExactBezierPole, n: bigint): ConicContactCell => ({
+    bounds: [{ n, d: 1n }, { n, d: 1n }], patch: [pole], original: patch, polynomial: [],
+  });
+  const admits = (cell: ConicContactCell): ContactAdmission => {
+    if ((clip === "start" || clip === "end") && boundary.kind === "line") return lineContactAdmission(boundary, cell, clip);
+    const state = finiteContactAdmission(boundary, cell);
+    return clip !== "exterior" || state === "unresolved" ? state : state === "inside" ? "outside" : "inside";
+  };
+  if (constant) {
+    const point = singleton(patch[0], 0n);
+    return admits(point) === "inside" ? [{ cell: point, side: "right" }] : [];
+  }
+  const forms = finiteSeparatorForms(boundary, clip);
+  if (forms) {
+    const first: CoincidentRoot = { cell: singleton(patch[0], 0n), side: "right" };
+    const last: CoincidentRoot = { cell: singleton(patch.at(-1)!, 1n), side: "left" };
+    const roots = forms.flatMap(form => {
+      const hits = patchSupportContacts(patch, patch.map(form), (cell, start, end): CoincidentRoot =>
+        ({ cell, side: start ? "right" : end ? "left" : "interior" }));
+      return hits === "coincident" ? [] : hits;
+    });
+    roots.sort(compareCoincidentRoots);
+    const inner = roots.filter((root, i) => root.side === "interior" && (i === 0 || compareCoincidentRoots(roots[i - 1], root) !== 0));
+    const stations = [first, ...inner, last];
+    for (let i = 1; i < stations.length; i++) {
+      const left = stations[i - 1];
+      const right = stations[i];
+      let a: Fraction;
+      let b: Fraction;
+      for (;;) {
+        a = left.cell.bounds[1]; b = right.cell.bounds[0];
+        if (compareFraction(a, b) < 0n) break;
+        if (!left.cell.isolation && !right.cell.isolation) throw new Error(precision);
+        if (left.cell.isolation) left.cell = refineConicContact(left.cell);
+        if (right.cell.isolation) right.cell = refineConicContact(right.cell);
+      }
+      // Endpoint separator signs are constant between successive certified roots.
+      const middle = exactBezierPointAt(patch, a.n * b.d + b.n * a.d, 2n * a.d * b.d);
+      const state = admits(singleton(middle, 0n));
+      if (state === "inside") throw new Error(overlap);
+      if (state === "unresolved") throw new Error(precision);
+    }
+    return stations.filter(station => resolveContact(station.cell, cell => {
+      const state = admits(cell);
+      return state === "inside" ? true : state === "outside" ? null : undefined;
+    }).length !== 0);
+  }
   const pending = [{ patch, depth: 0 }];
   let work = 0;
   while (pending.length) {
     const node = pending.pop()!;
     const cell: ConicContactCell = { bounds: [{ n: 0n, d: 1n }, { n: 1n, d: 1n }],
       patch: node.patch, original: node.patch, polynomial: [] };
-    const state = finiteContactAdmission(boundary, cell);
-    if (exterior ? state === "outside" : state === "inside") throw new Error(overlap);
-    if (exterior ? state === "inside" : state === "outside") continue;
+    const state = admits(cell);
+    if (state === "inside") throw new Error(overlap);
+    if (state === "outside") continue;
     if (++work > 8192 || node.depth >= 1152) throw new Error(precision);
     const [left, right] = splitExactBezier(node.patch);
     pending.push({ patch: right, depth: node.depth + 1 }, { patch: left, depth: node.depth + 1 });
   }
-  return [];
+  return [[patch[0], 0n, "right"] as const, [patch.at(-1)!, 1n, "left"] as const].flatMap(([pole, n, side]) => {
+    const cell = singleton(pole, n);
+    const state = admits(cell);
+    if (state === "unresolved") throw new Error(precision);
+    return state === "inside" ? [{ cell, side }] : [];
+  });
 }
 
 function splineLineCuts(target: Line, spline: Spline, span: TargetSpan): readonly Cut[] {
   const { along, rest, length2 } = lineContactForms(target);
-  return splineSupportContacts(spline, target, ({ cell }) => {
+  const consume = (cell: ConicContactCell) => {
     const state = lineContactAdmission(target, cell, span);
     if (state === "outside") return null;
     if (state === "unresolved") return;
@@ -564,31 +662,24 @@ function splineLineCuts(target: Line, spline: Spline, span: TargetSpan): readonl
     const parameters = cell.patch.map(parameterAt).sort(compareParameters);
     return { ...lineCut(target, parameterAt(contactMidpoint(cell)), point),
       lineOrder: { lower: parameters[0], upper: parameters.at(-1)! } };
-  }, (_span, patch) => {
-    if (span === "trim") return checkCoincidentSplineSpan(target, patch);
-    const control = span === "start" ? along : rest;
-    const pending = [{ patch, depth: 0 }];
-    while (pending.length) {
-      const node = pending.pop()!;
-      if (node.patch.every(pole => control(pole) >= 0n)) continue;
-      if (node.patch[0] && (control(node.patch[0]) < 0n || control(node.patch.at(-1)!) < 0n)) throw new Error(overlap);
-      if (node.depth >= 1152) throw new Error(precision);
-      const [left, right] = splitExactBezier(node.patch);
-      pending.push({ patch: left, depth: node.depth + 1 }, { patch: right, depth: node.depth + 1 });
-    }
-    return [];
-  });
+  };
+  return splineSupportContacts(spline, target, ({ cell }) => consume(cell),
+    (_span, patch) => coincidentSplineSpanContacts(target, patch, span)
+      .flatMap(({ cell }) => resolveContact(cell, consume)));
 }
 
 function splineBulgeCuts(target: Bulged, spline: Spline, span: TargetSpan): readonly Cut[] {
   const circle = circleSupport(target);
-  return splineSupportContacts(spline, boundaryContactSupport(target), ({ cell }) => {
+  const consume = (cell: ConicContactCell) => {
     const state = circularContactAdmission(target, circle, cell);
     if (span === "trim" ? state === "outside" : state === "inside") return null;
     if (state === "unresolved") return;
     const point = contactPoint(cell);
     if (point) return ellipseBulgeCut(target, circle, cell, span, point);
-  }, (_span, patch) => checkCoincidentSplineSpan(target, patch, span !== "trim"));
+  };
+  return splineSupportContacts(spline, boundaryContactSupport(target), ({ cell }) => consume(cell),
+    (_span, patch) => coincidentSplineSpanContacts(target, patch, span === "trim" ? "trim" : "exterior")
+      .flatMap(({ cell }) => resolveContact(cell, consume)));
 }
 
 /** Nearest finite contact on a ray with a rational origin and exact direction. */

@@ -1,6 +1,6 @@
 import { GeometryDomainError, lattice } from "./analytic.ts";
 import { sameExactBezierPoint } from "./bernstein.ts";
-import { independentFitExchange } from "./spline-edit.ts";
+import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
 import { exactSplineBezierPatch, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve,
   type Spline, type SplineIntervalMapping } from "./spline.ts";
 
@@ -31,4 +31,15 @@ export function retainSplineCycle(source: Spline, from: number, to: number): {
   const wrapped = spliceSplineIntervals(splineRetainedInterval(source, from, end),
     splineRetainedInterval(source, start, to), lattice(end) - lattice(start));
   return { spline: { ...wrapped.spline, ...independentFitExchange(source) }, intervals: wrapped.intervals };
+}
+
+/** A committed edge edit removes facts tied to the old fit and full domain. */
+export function removedSplineEdgeData(source: Spline): {
+  removedFitData?: true; removedExchangeTolerances?: true;
+} {
+  return {
+    ...(hasSplineFitData(source) ? { removedFitData: true as const } : {}),
+    ...(source.exchange?.controlTolerance !== undefined || source.exchange?.knotTolerance !== undefined
+      ? { removedExchangeTolerances: true as const } : {}),
+  };
 }

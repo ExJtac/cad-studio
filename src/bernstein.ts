@@ -100,23 +100,111 @@ function powerValue(polynomial: readonly bigint[], { n, d }: Fraction): bigint {
   return value;
 }
 
-/** Caller has isolated one open root of each polynomial in the requested interval. */
-export function commonBernsteinRoot(a: readonly bigint[], b: readonly bigint[], lower: Fraction, upper: Fraction): boolean {
-  let p = primitivePower([...powerCoefficients(a)]);
-  let q = primitivePower([...powerCoefficients(b)]);
+function commonPowerRoot(p: bigint[], q: bigint[], lower: Fraction, upper: Fraction): boolean {
+  if (q.length && coprimePrimeReduction(p, q)) return false;
   while (q.length > 1) [p, q] = [q, powerRemainder(p, q)];
   if (q.length || p.length <= 1) return false;
   if (compareFraction(lower, upper) === 0n) return powerValue(p, lower) === 0n;
   const distinctRoots = powerCoefficients(squarefreeBernstein(powerToBernstein(p)));
-  const lo = powerValue(distinctRoots, lower);
-  const hi = powerValue(distinctRoots, upper);
-  return lo * hi < 0n;
+  return powerValue(distinctRoots, lower) * powerValue(distinctRoots, upper) < 0n;
+}
+
+/** Caller has isolated one open root of each polynomial in the requested interval. */
+export function commonBernsteinRoot(a: readonly bigint[], b: readonly bigint[], lower: Fraction, upper: Fraction): boolean {
+  return commonPowerRoot(primitivePower([...powerCoefficients(a)]), primitivePower([...powerCoefficients(b)]), lower, upper);
+}
+
+function multiplyPower(a: readonly bigint[], b: readonly bigint[]): bigint[] {
+  const out = Array<bigint>(Math.max(0, a.length + b.length - 1)).fill(0n);
+  for (const [i, x] of a.entries()) for (const [j, y] of b.entries()) out[i + j] += x * y;
+  return out;
+}
+
+type ComplexPower = { real: bigint[]; imaginary: bigint[] };
+
+function reduceComplex({ real, imaginary }: ComplexPower, divisor: readonly bigint[]): ComplexPower {
+  const trim = (values: bigint[]) => {
+    while (values.at(-1) === 0n) values.pop();
+    return values;
+  };
+  const primitive = () => {
+    const gcd = [...real, ...imaginary].reduce((n, coefficient) => n === 1n ? n : integerGcd(n, coefficient), 0n);
+    if (gcd > 1n) {
+      real = real.map(n => n / gcd);
+      imaginary = imaginary.map(n => n / gcd);
+    }
+    trim(real);
+    trim(imaginary);
+  };
+  primitive();
+  const leading = divisor.at(-1)!;
+  while (Math.max(real.length, imaginary.length) >= divisor.length) {
+    const degree = Math.max(real.length, imaginary.length) - 1;
+    const shift = degree + 1 - divisor.length;
+    const reduce = (values: bigint[]) => Array.from({ length: degree + 1 }, (_, i) =>
+      (values[i] ?? 0n) * leading - (values[degree] ?? 0n) * (divisor[i - shift] ?? 0n));
+    real = reduce(real);
+    imaginary = reduce(imaginary);
+    primitive();
+  }
+  return { real, imaginary };
+}
+
+/** Proves Im((x + i y)^exponent)=0 at one isolated contact.
+ * Reduce modulo the contact polynomial at every multiplication. The real
+ * and imaginary coordinates share one common scale through reduction.
+ */
+export function commonDegreeRayRoot(
+  equation: readonly bigint[], x: readonly bigint[], y: readonly bigint[], exponent: bigint,
+  lower: Fraction, upper: Fraction,
+): boolean {
+  const divisor = primitivePower([...powerCoefficients(equation)]);
+  if (divisor.length < 2) return false;
+  const multiply = (a: ComplexPower, b: ComplexPower) => {
+    const real = multiplyPower(a.real, b.real);
+    const imaginary = multiplyPower(a.real, b.imaginary);
+    const subtract = multiplyPower(a.imaginary, b.imaginary);
+    const add = multiplyPower(a.imaginary, b.real);
+    return reduceComplex({
+      real: Array.from({ length: Math.max(real.length, subtract.length) }, (_, i) => (real[i] ?? 0n) - (subtract[i] ?? 0n)),
+      imaginary: Array.from({ length: Math.max(imaginary.length, add.length) }, (_, i) => (imaginary[i] ?? 0n) + (add[i] ?? 0n)),
+    }, divisor);
+  };
+  let base = reduceComplex({ real: [...powerCoefficients(x)], imaginary: [...powerCoefficients(y)] }, divisor);
+  let result: ComplexPower = { real: [1n], imaginary: [] };
+  for (let remaining = exponent; remaining > 0n; remaining >>= 1n) {
+    if (remaining & 1n) result = multiply(result, base);
+    if (remaining > 1n) base = multiply(base, base);
+  }
+  return commonPowerRoot(divisor, result.imaginary, lower, upper);
+}
+
+function coprimePrimeReduction(first: readonly bigint[], second: readonly bigint[]): boolean {
+  // A prime reduction of the same degree with gcd(f, f') = 1 is an
+  // exact certificate of coprimality over Q. Failure is inconclusive.
+  const prime = 2147483647n;
+  let a = first.map(value => value % prime);
+  let b = second.map(value => value % prime);
+  if (!a.at(-1) || !b.at(-1)) return false;
+  while (b.length > 1) {
+    const leading = b.at(-1)!;
+    let remainder = a;
+    while (remainder.length >= b.length) {
+      const shift = remainder.length - b.length;
+      const last = remainder.at(-1)!;
+      remainder = remainder.map((value, i) => (value * leading - last * (b[i - shift] ?? 0n)) % prime);
+      while (remainder.at(-1) === 0n) remainder.pop();
+    }
+    [a, b] = [b, remainder];
+  }
+  return b.length === 1 && b[0] !== 0n;
 }
 
 export function squarefreeBernstein(values: readonly bigint[]): readonly bigint[] {
   const polynomial = primitivePower([...powerCoefficients(values)]);
   let a = polynomial;
   let b = primitivePower(polynomial.slice(1).map((value, i) => value * BigInt(i + 1)));
+  if (coprimePrimeReduction(a, b)) return values;
   while (b.length > 1) [a, b] = [b, powerRemainder(a, b)];
   if (b.length || a.length <= 1) return values;
   // The primitive polynomial gcd divides exactly over Q. Pseudo-division

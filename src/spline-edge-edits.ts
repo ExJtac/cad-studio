@@ -2,7 +2,7 @@ import { GeometryDomainError, exactDelta, lattice, roundLatticeRatio } from "./a
 import { sameExactBezierPoint, type ExactBezierPole } from "./bernstein.ts";
 import type { Point, Shape } from "./cad.ts";
 import { conicIntersectionPrecision, contactPoint } from "./ellipse-contacts.ts";
-import { boundaryContactSupport, checkCoincidentSplineSpan, finiteBoundaries, finiteContactAdmission, nearestRayContact } from "./polyline-intersections.ts";
+import { boundaryContactSupport, coincidentSplineSpanContacts, finiteBoundaries, finiteContactAdmission, nearestRayContact } from "./polyline-intersections.ts";
 import { compareSplineContacts, compareSplineContactToPick, realizeSplineContact, splineSupportContacts,
   type SplineContact } from "./spline-contacts.ts";
 import { nearestSplineStation } from "./spline-projection.ts";
@@ -20,7 +20,7 @@ function splineCuts(target: Spline, boundaries: readonly Shape[]): readonly Spli
     splineSupportContacts(target, boundaryContactSupport(boundary), contact => {
       const state = finiteContactAdmission(boundary, contact.cell);
       return state === "inside" ? contact : state === "outside" ? null : undefined;
-    }, (_span, patch) => checkCoincidentSplineSpan(boundary, patch)));
+    }, (span, patch) => coincidentSplineSpanContacts(boundary, patch).map(contact => ({ span, ...contact }))));
   contacts.sort(compareSplineContacts);
   return contacts.filter((cut, i) => i === 0 || compareSplineContacts(contacts[i - 1], cut) !== 0);
 }
@@ -33,25 +33,32 @@ export function trimSplineGeometry(target: Spline, boundaries: readonly Shape[],
     if (!span.breakBefore) return [];
     const before = exactSplineBezierPatch(target, spans[index - 1]).at(-1)!;
     const after = exactSplineBezierPatch(target, span)[0];
-    return sameExactBezierPoint(before, after) ? [] : [span.index];
+    return sameExactBezierPoint(before, after) ? [] : [index];
   });
   const cyclic = target.form !== "open" && splineSeamIsContinuous(target);
-  const cuts = splineCuts(target, boundaries);
-  const firstGap = gaps.findLast(index => index <= picked.span.index);
-  const lastGap = gaps.find(index => index > picked.span.index);
-  const isFirst = (cut: SplineContact) => cut.span.start === start && cut.side === "right";
-  const isLast = (cut: SplineContact) => cut.span.end === end && cut.side === "left";
   const closed = cyclic && !gaps.length;
-  const relevant = cuts.filter(cut => (firstGap === undefined || cut.span.index >= firstGap) &&
-    (lastGap === undefined || cut.span.index < lastGap) &&
-    (closed || (!isFirst(cut) && !isLast(cut))) &&
-    !(firstGap !== undefined && cut.span.index === firstGap && cut.side === "right") &&
-    !(lastGap !== undefined && cut.span.index === spans[spans.findIndex(span => span.index === lastGap) - 1].index && cut.side === "left"));
-  const ordered = closed ? relevant.filter(cut => !isLast(cut) || !relevant.some(isFirst)) : relevant;
+  const count = spans.length;
+  const slot = new Map(spans.map((span, index) => [span.index, index]));
+  const pickedSlot = slot.get(picked.span.index)!;
+  const previousGap = gaps.findLast(index => index <= pickedSlot) ?? (cyclic && gaps.length ? gaps.at(-1)! - count : 0);
+  const nextGap = gaps.find(index => index > pickedSlot) ?? (cyclic && gaps.length ? gaps[0] + count : count);
+  const indexOf = (cut: SplineContact) => {
+    const index = slot.get(cut.span.index)!;
+    if (cyclic && !closed && index < previousGap) return index + count;
+    if (cyclic && !closed && index >= nextGap) return index - count;
+    return index;
+  };
+  const relevant = splineCuts(target, boundaries).filter(cut => {
+    const index = indexOf(cut);
+    return index >= previousGap && index < nextGap &&
+      (closed || ((index !== previousGap || cut.side !== "right") && (index !== nextGap - 1 || cut.side !== "left")));
+  }).sort((a, b) => indexOf(a) - indexOf(b) || compareSplineContacts(a, b));
+  const hasSeamStart = relevant.some(cut => cut.span.start === start && cut.side === "right");
+  const ordered = cyclic && hasSeamStart ? relevant.filter(cut => cut.span.end !== end || cut.side !== "left") : relevant;
   if (closed && ordered.length < 2) throw new GeometryDomainError("Trimming a closed spline requires at least two distinct cutting intersections.");
   if (!ordered.length) throw new GeometryDomainError("The boundaries do not cut the selected spline interval.");
   const next = ordered.findIndex(cut => {
-    const relation = compareSplineContactToPick(target, cut, picked);
+    const relation = indexOf(cut) === slot.get(cut.span.index) ? compareSplineContactToPick(target, cut, picked) : indexOf(cut) - pickedSlot;
     if (!relation) throw new GeometryDomainError("The pick is on a cutting boundary or indistinguishable from it. Pick inside the interval to remove.");
     return relation > 0;
   });
@@ -64,8 +71,14 @@ export function trimSplineGeometry(target: Spline, boundaries: readonly Shape[],
     const kept = retainSplineCycle(target, from, to);
     return { pieces: [kept.spline], intervals: [kept.intervals] };
   }
-  const low = before ? realizeSplineContact(before) : spans.find(span => span.index === firstGap)?.start ?? start;
-  const high = after ? realizeSplineContact(after) : spans.find(span => span.index === lastGap)?.start ?? end;
+  const phase = (index: number) => spans[(index + count) % count].start;
+  const low = before ? realizeSplineContact(before) : phase(previousGap);
+  const high = after ? realizeSplineContact(after) : !cyclic && nextGap === count ? end : phase(nextGap);
+  if (cyclic) {
+    if (low === high) throw new GeometryDomainError(conicIntersectionPrecision);
+    const kept = retainSplineCycle(target, high, low);
+    return { pieces: [kept.spline], intervals: [kept.intervals] };
+  }
   if (!(low < high)) throw new GeometryDomainError(conicIntersectionPrecision);
   const ranges: (readonly [number, number])[] = [
     ...(start < low ? [[start, low] as const] : []),

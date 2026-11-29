@@ -1,3 +1,4 @@
+import { removedSplineEdgeData } from "./spline-slice.ts";
 import type { PolylineConversionRequest } from "./polyline-conversion.ts";
 import { planSplineEdit, splineEditNotice, type SplineEdit } from "./spline-edit.ts";
 import { createControlSpline, svgSplinePath, type Spline } from "./spline.ts";
@@ -2440,8 +2441,7 @@ function applyBreak(source: string, first: Point, second?: Point) {
   const summary = !result.changed ? "The break is at an existing endpoint." : result.pieceIds.length
     ? `Break left ${result.pieceIds.length} ${result.pieceIds.length === 1 ? "piece" : "pieces"}.`
     : "Break removed the entire object.";
-  const losses = [result.removedFitData ? "Spline fit data was removed." : "",
-    result.removedExchangeTolerances ? "Imported control or knot tolerance was removed." : ""].filter(Boolean);
+  const losses = splineEdgeLoss(result);
   message([`${summary} Projected ${result.projectedPoints.map(formatPoint).join(" → ")}.`, ...losses,
     ...(losses.length ? ["Undo restores the original spline data."] : [])].join(" "));
 }
@@ -2561,14 +2561,26 @@ function editText(content: string) {
   applyGeometry(item, { ...item, text: content }, "Text");
 }
 
+function splineEdgeLoss(loss: ReturnType<typeof removedSplineEdgeData>): string[] {
+  return [loss.removedFitData ? "Spline fit data was removed." : "",
+    loss.removedExchangeTolerances ? "Imported control or knot tolerance was removed." : ""].filter(Boolean);
+}
+
+function reportEdgeChange(target: Entity | undefined, changed: boolean, summary: string) {
+  const losses = changed && target?.kind === "spline" ? splineEdgeLoss(removedSplineEdgeData(target)) : [];
+  message([summary, ...losses, ...(losses.length ? ["Undo restores the original spline data."] : [])].join(" "));
+}
+
 function trimTarget(targetId: string, boundaryIds: readonly string[], pick: Point) {
-  execute(() => ({ type: "trim", targetId, boundaryIds, pick, splitId: id("entity") }));
-  message("Target trimmed.");
+  const source = history.document.entities.find(item => item.id === targetId);
+  const changed = execute(() => ({ type: "trim", targetId, boundaryIds, pick, splitId: id("entity") }));
+  reportEdgeChange(source, changed, "Target trimmed.");
 }
 
 function extendTarget(targetId: string, boundaryIds: readonly string[], endpoint: ExtendEndpoint) {
-  execute({ type: "extend", targetId, boundaryIds, endpoint });
-  message("Target extended.");
+  const source = history.document.entities.find(item => item.id === targetId);
+  const changed = execute({ type: "extend", targetId, boundaryIds, endpoint });
+  reportEdgeChange(source, changed, "Target extended.");
 }
 
 function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, position: Point) {
