@@ -53,7 +53,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   const drawing = JSON.parse(await page.evaluate(() => window.testSaved));
-  assert.equal(drawing.version, 15);
+  assert.equal(drawing.version, 16);
   const angles = drawing.entities.filter(entity => entity.kind === 'dimension' && entity.mode === 'angular');
   assert.equal(angles.length, 2);
   assert.ok(angles.some(entity => entity.source.kind === 'circle-angle' && entity.source.second.y === 25));

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M29",
+  "status": "design_approved_implementation_waits_for_M28_checkpoint",
+  "scope": "Independent linear baseline and continued dimensions from aligned or fixed-axis linear source dimensions",
+  "nativeVersion": "16; reuse existing linear variant",
+  "contract": [
+    "Shared owning source frame supplies measured axis/normal and actual source dimension line. New dimensions use fixed-axis linear representation even when targets are off the original source axis. Do not silently measure target Euclidean distance.",
+    "Explicit First/Second source extension selection; keep first baseline anchor fixed. Continued first starts at chosen endpoint and then uses the preceding accepted target. This selection policy is declared CAD Studio behavior, not inferred reference pointer equivalence.",
+    "Continue uses original source line placement without cumulative normal drift. Baseline increments the last accepted dimension line by positive configured spacing along a selected normal side. Derive default side from selected source extension toward its line; exact zero uses positive normal. Expose explicit side.",
+    "Default Inherit uses supported base cap height/font and source layer. Current uses current tool cap height/font and current layer. These are bounded supported properties, not a full DIMSTYLE implementation. Validate target-layer writability; locked source can be read when Current selects writable target layer.",
+    "Each accepted target is a separate immutable dimension and History transaction. Earlier rows remain independent after source changes. Changing spacing affects new rows only.",
+    "Repeated pointer/Coordinates draft owns expected document revision and exactly its committed rows. Session Undo restores prior anchor/line and undoes only latest own row with guarded History undo. Invalid inputs preserve draft and redo. Unrelated successful edit, external/global Undo, Open or mode change invalidate draft; Finish/Escape preserve committed rows.",
+    "Command syntax candidate: dimbaseline ID first|second SPACING [P] and dimcontinue ID first|second [P], with explicit named options for source/current properties and side. Both start the same repeated workflow. Resolve optional point vs options structurally, reject duplicates and surplus tokens.",
+    "Use snap/relative coordinate owner consistently; next feature anchor is fixed baseline source origin or current continued origin. Make anchor and next action visible.",
+    "Verify same physical line for noncardinal and reflected sources, source/target coordinates far from origin, signed direction, selected second origin, off-axis targets, source/current layer and text properties, Undo/retry/reselection, native roundtrip and existing SVG/PDF consumers."
+  ],
+  "deferred": [
+    "Angular/ordinate baseline and continuation",
+    "Full named DIMSTYLE/current-style subsystem and overrides",
+    "Associativity and dimension exchange",
+    "Exact AutoCAD pointer-selection priorities and full automatic session defaults"
+  ],
+  "referenceReview": "verification/research/baseline-continued-review.json",
+  "implementationOwner": "/root/programmer",
+  "verificationOwner": "/root/tester"
+}

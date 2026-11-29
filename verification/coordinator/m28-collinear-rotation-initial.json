@@ -1,0 +1,35 @@
+[
+  {
+    "angle": 0,
+    "accepted": true,
+    "vertices": 10,
+    "branches": 0
+  },
+  {
+    "angle": 17,
+    "accepted": false,
+    "error": "Error: Dimension exceeds available coordinate precision. Move it nearer the origin or adjust its geometry."
+  },
+  {
+    "angle": 33,
+    "accepted": false,
+    "error": "Error: Dimension exceeds available coordinate precision. Move it nearer the origin or adjust its geometry."
+  },
+  {
+    "angle": 45,
+    "accepted": true,
+    "vertices": 10,
+    "branches": 0
+  },
+  {
+    "angle": 90,
+    "accepted": true,
+    "vertices": 10,
+    "branches": 0
+  },
+  {
+    "angle": 123,
+    "accepted": false,
+    "error": "Error: Dimension exceeds available coordinate precision. Move it nearer the origin or adjust its geometry."
+  }
+]

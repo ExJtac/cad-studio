@@ -37,9 +37,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 15;
+const currentDocumentVersion = 16;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -176,6 +176,12 @@ function radialSource(value: unknown): RadialSource {
     signedSweepAngle:number(data.signedSweepAngle,"radial source signed sweep")});
 }
 
+function radialExtension(value: unknown) {
+  const extension = record(value,"radial arc extension");
+  fields(extension,["enabled","gap"],"radial arc extension");
+  return Object.freeze({enabled:boolean(extension.enabled,"radial arc extension enabled"),gap:number(extension.gap,"radial arc extension gap")});
+}
+
 function angularSource(value: unknown, version: DocumentVersion): AngularSource {
   const data = record(value,"angular dimension source");
   if (data.kind === "points") {
@@ -282,7 +288,21 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
         dimensionLayout(dimension);
         return dimension;
       }
-      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter" && mode !== "angular" && mode !== "arc-length") throw new Error("Unsupported dimension mode.");
+      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter" && mode !== "angular" && mode !== "arc-length" && mode !== "jogged-radius") throw new Error("Unsupported dimension mode.");
+      if (mode === "jogged-radius") {
+        if (version < 16) throw new Error("Jogged radius dimensions require CAD Studio document version 16.");
+        fields(data,[...common,"mode","source","aimAngle","aimDistance","localOverride","localJog","jogAngle","jogSide",
+          "extension","textHeight","fontId"],"jogged radius dimension");
+        const dimension = Object.freeze({
+          ...identity,kind:"dimension" as const,mode,source:radialSource(data.source),
+          aimAngle:number(data.aimAngle,"aim angle"),aimDistance:number(data.aimDistance,"aim distance"),
+          localOverride:point(data.localOverride),localJog:point(data.localJog),jogAngle:number(data.jogAngle,"jog angle"),
+          jogSide:handedness(data.jogSide,version),extension:radialExtension(data.extension),
+          textHeight:number(data.textHeight,"dimension text height"),fontId:CAD_TEXT_FONT,
+        });
+        dimensionLayout(dimension);
+        return dimension;
+      }
       const facts = {
         placement:point(data.placement),textHeight:number(data.textHeight,"dimension text height"),fontId:CAD_TEXT_FONT,
       } as const;
@@ -309,11 +329,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
           shape = {...facts,mode,source:radialSource({kind:"circle",center:data.center,radius:data.radius}),extension:defaultRadialExtension};
         } else {
           fields(data,[...shared,"source","extension"],"dimension");
-          const extension = record(data.extension,"radial arc extension");
-          fields(extension,["enabled","gap"],"radial arc extension");
-          shape = {...facts,mode,source:radialSource(data.source),extension:Object.freeze({
-            enabled:boolean(extension.enabled,"radial arc extension enabled"),gap:number(extension.gap,"radial arc extension gap"),
-          })};
+          shape = {...facts,mode,source:radialSource(data.source),extension:radialExtension(data.extension)};
         }
       } else {
         fields(data,[...shared,"start","end",...(mode === "linear" ? ["angle"] : [])],"dimension");
@@ -397,7 +413,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;

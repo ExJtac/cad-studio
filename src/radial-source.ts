@@ -10,6 +10,11 @@ export type CurvedDimensionSource =
 
 export type RadialSource = Readonly<{ kind: "circle"; center: Point; radius: number }> | CurvedDimensionSource;
 
+export function snapshotRadialSource<Source extends RadialSource>(source: Source): Source {
+  return source.kind === "polyline-arc" ? {...source,start:{...source.start},end:{...source.end}}
+    : {...source,center:{...source.center}};
+}
+
 export type RadialExtensionStyle = Readonly<{ enabled: boolean; gap: number }>;
 
 type ArcSupport = Readonly<{

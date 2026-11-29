@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-29T00:29:15.043960+00:00",
+  "status": "research_only_no_implementation_authorized_yet",
+  "scope": "Baseline and continued dimension workflow candidates after M28",
+  "sources": [
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-19EA3161-D4A0-4280-9707-0A003C5B8A90.htm",
+      "facts": "Baseline repeats from a shared extension origin; explicit base selection chooses the closer extension. Command-local Undo and base reselection are documented."
+    },
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-27CF5248-EECB-4F5E-9A25-39ED399EA1EC.htm",
+      "facts": "Continued linear/angular dimensions take the prior second extension origin and align dimension lines. Repeated picks, command-local Undo and base reselection are documented."
+    },
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2424CA1C-B005-449B-A61A-C4F2D38C4E66.htm",
+      "facts": "Default1 inherits both base dimension style and layer;0 uses current style and layer."
+    },
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-D2D1AF3D-004B-4C47-BABE-22B7327EE128.htm",
+      "facts": "Baseline spacing affects subsequent creation only;0.38imperial or3.75metric default. Current2027 direct page unavailable."
+    }
+  ],
+  "openDesignQuestions": [
+    "Explicit source extension selection and exact ties",
+    "Preserve fixed linear measurement direction when new target is off-axis; do not silently turn continuation into arbitrary aligned distance",
+    "Represent line placement independently of source endpoints and source layer/style choices",
+    "Session-local Undo must not consume unrelated earlier edits; successful unrelated changes invalidate draft",
+    "Choose a bounded first implementation without claiming all angular/ordinate modes or full DIMSTYLE"
+  ]
+}

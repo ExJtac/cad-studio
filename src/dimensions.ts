@@ -1,6 +1,6 @@
 import { affinePoint, affineTransformOffset, roundedPoint } from "./block-placement.ts";
-import { curvedDimensionGeometry, defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
-import { checkRadialExtent, exactDelta, lattice, latticeLength, lineFrame, orientation, radialSide, roundLatticeRatio, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
+import { curvedDimensionGeometry, defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, snapshotRadialSource, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
+import { checkRadialExtent, exactDelta, lattice, latticeLength, lineFrame, midpoint, orientation, radialSide, roundLatticeRatio, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
 import { arcCapGlyphCost, arcCapSign, layoutArcCapLabel, type ArcLengthSymbol } from "./arc-cap-label.ts";
 import { diameterSign, diameterSymbolCost, layoutDiameterLabel } from "./diameter-label.ts";
 import { projectedInkBounds } from "./ink-geometry.ts";
@@ -32,13 +32,18 @@ export type ArcLengthDimensionStyle = LabelFacts & Readonly<{
   mode:"arc-length"; source:CurvedDimensionSource; span:ArcLengthSpan; symbol:ArcLengthSymbol;
 }>;
 export const fullArcLengthSpan: ArcLengthSpan = Object.freeze({start:0,end:1});
+export type JoggedRadiusDimensionStyle = Readonly<{
+  mode:"jogged-radius";source:RadialSource;aimAngle:number;aimDistance:number;localOverride:Point;localJog:Point;
+  jogAngle:number;jogSide:Handedness;extension:RadialExtensionStyle;textHeight:number;fontId:typeof CAD_TEXT_FONT;
+}>;
+export const defaultJogAngle = 45;
 export type OrdinateAxis = "x" | "y";
 export type OrdinateDatum = Readonly<{origin:Point;rotation:number;handedness:Handedness}>;
 export type OrdinateDimensionStyle = Readonly<{
   mode:"ordinate"; datum:OrdinateDatum; localFeature:Point; localLeader:Point;
   axis:OrdinateAxis; textHeight:number; fontId:typeof CAD_TEXT_FONT;
 }>;
-type SpanDimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle | ArcLengthDimensionStyle;
+type SpanDimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle | ArcLengthDimensionStyle | JoggedRadiusDimensionStyle;
 export type DimensionStyle = SpanDimensionStyle | OrdinateDimensionStyle;
 export function isRadialDimension(style: DimensionStyle): style is RadialDimensionStyle {
   return style.mode === "radius" || style.mode === "diameter";
@@ -52,12 +57,16 @@ type LayoutFacts = Readonly<{
   measurement: number;
   label: TextStyle & ReturnType<typeof layoutText>;
 }>;
+type DimensionPath = Readonly<{
+  kind:"path";points:readonly Point[];branches:readonly (readonly Point[])[];
+}>;
 type SpanDimensionLayout = LayoutFacts & Readonly<{
   kind: "span";
   measurementUnit: "drawing" | "degrees";
   center?: Point;
   sourceNodes?: readonly Point[];
-  dimensionLine: Readonly<{ kind: "segment"; start: Point; end: Point }> | ArcOutline;
+  jog?: Readonly<{trueCenter:Point;overrideCenter:Point;rim:Point;midpoint:Point;placement:Point;jogPick:Point}>;
+  dimensionLine: Readonly<{ kind: "segment"; start: Point; end: Point }> | ArcOutline | DimensionPath;
   extensions: readonly Segment[];
   arcExtensions: readonly ArcOutline[];
   arrows: readonly Triangle[];
@@ -104,8 +113,7 @@ export function radialDimensionFromSource(
   mode: RadialMode, source: RadialSource, placement: Point, textHeight: number,
   extension: RadialExtensionStyle = defaultRadialExtension,
 ): RadialDimensionStyle & { kind: "dimension" } {
-  const snapshot = source.kind === "polyline-arc"
-    ? {...source,start:{...source.start},end:{...source.end}} : {...source,center:{...source.center}};
+  const snapshot = snapshotRadialSource(source);
   const dimension = {kind:"dimension",mode,source:snapshot,extension:{...extension},placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
   dimensionLayout(dimension);
   return dimension;
@@ -160,37 +168,54 @@ function translatedLabel(style: TextStyle, local: ReturnType<typeof layoutText>)
   return {...style,paths,min:translate(local.min.x,local.min.y),max:translate(local.max.x,local.max.y),advance:local.advance};
 }
 
-function radialLayout(style: RadialDimensionStyle): SpanDimensionLayout {
-  const {placement,textHeight,fontId} = style;
-  const frame = radialSourceFrame(style.source);
+function radialBoundaryUncertainty(placement: Point, length: number): number {
+  // Use the placement lattice, independently from the source radius, to
+  // bound the inferred direction when near a source arc endpoint.
+  const lattice = Number.EPSILON*(Math.hypot(placement.x/length,placement.y/length)/2);
+  return (4*Number.EPSILON+lattice)*(180/Math.PI);
+}
+
+function radialAim(source: RadialSource, placement: Point) {
+  const frame = radialSourceFrame(source);
   const {center,radius} = frame;
-  const arrow = subtract(placement,center);
-  const length = Math.hypot(arrow.x,arrow.y);
+  const arm = subtract(placement,center);
+  const length = Math.hypot(arm.x,arm.y);
   if (!Number.isFinite(length)) throw new Error(precisionMessage);
   if (!length) throw new Error("Radial dimension placement must differ from the center.");
   if (!(radius > 0) || !Number.isFinite(radius)) throw new Error("Dimension radius must be positive and finite.");
+  const axis = {x:arm.x/length,y:arm.y/length};
+  const rim = checkedOffset(center,axis,radius);
+  const side = radialSide(center,radius,placement);
+  const boundaryUncertainty = radialBoundaryUncertainty(placement,length);
+  return {frame,center,radius,length,axis,rim,side,boundaryUncertainty};
+}
+
+function radialArrowLength(textHeight: number, radius: number): number {
+  const length = Math.min(textHeight*0.55,radius/4);
+  if (!Number.isFinite(length) || !(length*0.3 > 0)) throw new Error(precisionMessage);
+  return length;
+}
+
+function arrowhead(tip: Point, base: Point, normal: Point, length: number): Triangle {
+  return [tip,checkedOffset(base,normal,length*0.3),checkedOffset(base,normal,-length*0.3)];
+}
+
+function radialLayout(style: RadialDimensionStyle): SpanDimensionLayout {
+  const {placement,textHeight,fontId} = style;
+  const {frame,center,radius,length,axis,rim:near,side:placementSide,boundaryUncertainty} = radialAim(style.source,placement);
   const diameter = style.mode === "diameter";
   const measurement = diameter ? radius*2 : radius;
   if (!Number.isFinite(measurement)) throw new Error("Dimension measurement exceeds the numeric range.");
-  const axis = {x:arrow.x/length,y:arrow.y/length};
-  const normal = {x:-axis.y,y:axis.x};
-  const near = checkedOffset(center,axis,radius);
+  const normal = leftNormal(axis);
   const far = diameter ? checkedOffset(center,axis,-radius) : center;
-  const outside = radialSide(center,radius,placement) > 0;
-  const arrowLength = Math.min(textHeight*0.55,radius/4);
-  if (!arrowLength || !Number.isFinite(arrowLength) || !(arrowLength*0.3)) throw new Error(precisionMessage);
+  const outside = placementSide > 0;
+  const arrowLength = radialArrowLength(textHeight,radius);
   const side = outside ? 1 : -1;
   const nearBase = checkedOffset(near,axis,side*arrowLength);
   const farBase = diameter ? checkedOffset(far,axis,-side*arrowLength) : far;
-  const triangle = (tip: Point, base: Point): Triangle =>
-    [tip,checkedOffset(base,normal,arrowLength*0.3),checkedOffset(base,normal,-arrowLength*0.3)];
   const line: Segment = [outside ? farBase : far, outside ? (length-radius < arrowLength ? nearBase : placement) : near];
-  const arrows = [triangle(near,nearBase),...(diameter ? [triangle(far,farBase)] : [])];
-  const approachAngle = Math.atan2(axis.y,axis.x)*180/Math.PI;
-  // Bound the roundoff of deriving a direction from a world point near a span
-  // endpoint. This depends on the placement coordinate lattice, not the radius.
-  const lattice = Number.EPSILON * (Math.hypot(placement.x/length,placement.y/length)/2);
-  const boundaryUncertainty = (4*Number.EPSILON+lattice)*(180/Math.PI);
+  const arrows = [arrowhead(near,nearBase,normal,arrowLength),...(diameter ? [arrowhead(far,farBase,normal,arrowLength)] : [])];
+  const approachAngle = rayAngle(axis);
   const arcExtensions = radialArcExtensions(frame, style.extension, [
     {point:near,direction:axis,boundaryUncertainty},
     ...(diameter ? [{point:far,direction:{x:-axis.x,y:-axis.y},boundaryUncertainty}] : []),
@@ -206,6 +231,10 @@ function radialLayout(style: RadialDimensionStyle): SpanDimensionLayout {
 export function dimensionFramePoints(style: DimensionStyle): readonly Point[] {
   if (style.mode === "ordinate") return dimensionLayout(style).sourceNodes;
   if (style.mode === "arc-length") return arcLengthFrame(style.source,style.span).witnesses;
+  if (style.mode === "jogged-radius") {
+    const jog = dimensionLayout(style).jog!;
+    return [...radialSourceWitnesses(style.source),jog.overrideCenter,jog.jogPick,jog.rim,jog.midpoint];
+  }
   if (!("source" in style)) return [style.start,style.end];
   const source = style.source;
   if (source.kind === "points") return [source.vertex,source.first,source.second];
@@ -555,7 +584,7 @@ export function arcLengthDimensionFromSource(
   source: CurvedDimensionSource, placement: Point, textHeight: number,
   span: ArcLengthSpan = fullArcLengthSpan, symbol: ArcLengthSymbol = "before",
 ): ArcLengthDimensionStyle & {kind:"dimension"} {
-  const snapshot = source.kind === "arc" ? {...source,center:{...source.center}} : {...source,start:{...source.start},end:{...source.end}};
+  const snapshot = snapshotRadialSource(source);
   const dimension = {kind:"dimension",mode:"arc-length",source:snapshot,span:{...span},symbol,
     placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
   dimensionLayout(dimension);
@@ -584,6 +613,185 @@ function arcLengthLayout(style: ArcLengthDimensionStyle): SpanDimensionLayout {
     dimensionLine,extensions,arcExtensions:[],arrows,label};
 }
 
+export function joggedRadiusDimensionFromLocal(
+  source: RadialSource, aimAngle: number, aimDistance: number, localOverride: Point, localJog: Point, textHeight: number,
+  jogAngle = defaultJogAngle, extension: RadialExtensionStyle = defaultRadialExtension, jogSide: Handedness = 1,
+): JoggedRadiusDimensionStyle & {kind:"dimension"} {
+  const snapshot = snapshotRadialSource(source);
+  const dimension = {kind:"dimension",mode:"jogged-radius",source:snapshot,aimAngle,aimDistance,
+    localOverride:{...localOverride},localJog:{...localJog},jogAngle,jogSide,extension:{...extension},
+    textHeight,fontId:CAD_TEXT_FONT} as const;
+  dimensionLayout(dimension);
+  return dimension;
+}
+
+export function joggedRadiusDimensionFromSource(
+  source: RadialSource, overrideCenter: Point, placement: Point, jogPick: Point, textHeight: number,
+  jogAngle = defaultJogAngle, extension: RadialExtensionStyle = defaultRadialExtension, jogSide: Handedness = 1,
+): JoggedRadiusDimensionStyle & {kind:"dimension"} {
+  const {center,length,axis,rim} = radialAim(source,placement);
+  if (![overrideCenter,jogPick].every(point=>Number.isFinite(point.x) && Number.isFinite(point.y))) throw new Error(precisionMessage);
+  const ray = exactDelta(placement,center);
+  const squaredLength = exactDot(ray,ray);
+  const axisComponent = ray.x || ray.y;
+  function resolve(amount: bigint): number {
+    if (amount === 0n) return 0;
+    if (ray.x === 0n || ray.y === 0n) {
+      return roundLatticeRatio(amount,axisComponent < 0n ? -axisComponent : axisComponent);
+    }
+    const magnitude = latticeLength(amount**2n,squaredLength);
+    return amount < 0n ? -magnitude : magnitude;
+  }
+  const localPoint = (point: Point): Point => {
+    const arm = exactDelta(point,center);
+    return {x:resolve(exactDot(ray,arm)),y:resolve(exactCross(ray,arm))};
+  };
+  const result = joggedRadiusDimensionFromLocal(source,rayAngle(axis),length,
+    localPoint(overrideCenter),localPoint(jogPick),textHeight,jogAngle,extension,jogSide);
+  const draw = dimensionLayout(result).jog!;
+  verifyDimensionVector(subtract(draw.overrideCenter,center),subtract(overrideCenter,center));
+  verifyDimensionVector(subtract(draw.jogPick,center),subtract(jogPick,center));
+  verifyDimensionVector(subtract(draw.placement,center),subtract(placement,center));
+  verifyDimensionVector(subtract(draw.rim,draw.overrideCenter),subtract(rim,overrideCenter));
+  return result;
+}
+
+function localJogLegPoints(override: Point, radius: number, jogX: number, angle: number, side: Handedness, textHeight: number) {
+  const rim = {x:radius,y:0};
+  const longitudinal = radius-override.x;
+  const direction = Math.sign(longitudinal);
+  const travel = {x:direction,y:0};
+  const normal = leftNormal(travel);
+  const length = Math.abs(longitudinal);
+  if (!Number.isFinite(length)) throw new Error(precisionMessage);
+  const station = (jogX-override.x)*direction;
+  const roomError = "The jog needs room between its display origin and rim. Move the jog or display origin, or increase the jog angle.";
+  if (!(station > 0 && station < length)) throw new Error(roomError);
+  const trig = angleComponents(angle);
+  const cotangent = trig.x/trig.y;
+  if (override.y !== 0) {
+    const halfRun = Math.abs(override.y)*cotangent/2;
+    if (!(station-halfRun >= 0 && station+halfRun < length)) throw new Error(roomError);
+    const before = checkedOffset({x:jogX,y:override.y},travel,-halfRun);
+    const after = checkedOffset({x:jogX,y:0},travel,halfRun);
+    if (equal(after,rim)) throw new Error(roomError);
+    verifyDimensionVector(subtract(after,before),{x:2*halfRun*direction,y:-override.y});
+    return {travel,collinear:false,midpoint:midpoint(before,after),
+      legs:equal(override,before) ? [override,after] : [override,before,after]};
+  }
+
+  // A collinear override has no second track. Return to the true line
+  // around a real, centered transverse mark, also at a 90° jog angle.
+  const paddingFactor = 2*cotangent+1;
+  const height = Math.min(textHeight*0.35,Math.min(station,length-station)/(2*paddingFactor));
+  if (!(height > 0)) throw new Error(precisionMessage);
+  const run = height*cotangent;
+  const rise = height*side;
+  const middle = {x:jogX,y:0};
+  const waypoints = [[-2*run-height,0],[-run-height,rise],[-run,rise],
+    [run,-rise],[run+height,-rise],[2*run+height,0]] as const;
+  const points = waypoints.map(([along,across]) => checkedOffset(checkedOffset(middle,travel,along),normal,across));
+  return {travel,collinear:true,midpoint:middle,legs:[override,...points]};
+}
+
+function localJogRimSupport(legs: readonly Point[], rim: Point, placement: Point, base: Point, travel: Point, collinear: boolean): DimensionPath {
+  const last = legs.at(-1)!;
+  const station = (point: Point) => (point.x-rim.x)*travel.x;
+  const atBend = station(last);
+  const ordered = [rim,placement,base].map(point => ({point,station:station(point)}))
+    .sort((a,b) => a.station-b.station);
+  const unique = (points: readonly Point[]) => points.filter((point,index) => !index || !equal(points[index-1],point));
+  const far = ordered.filter(item => item.station >= atBend).map(item => item.point);
+  if (collinear) {
+    // Both longitudinal tails are on the true track. Keep the gap
+    // between the jog knees and extend only the existing outer tails.
+    const origin = station(legs[0]);
+    const leading = ordered.filter(item => item.station < origin).map(item => item.point);
+    return {kind:"path",points:unique([...leading,...legs,...far]),branches:[]};
+  }
+  const near = ordered.filter(item => item.station < atBend).map(item => item.point).reverse();
+  return {kind:"path",points:unique([...legs,...far]),branches:near.length ? [unique([last,...near])] : []};
+}
+
+function joggedRadiusLabel(
+  style: TextStyle, placement: Point, path: DimensionPath, arrow: Triangle, arcs: readonly ArcOutline[],
+): LayoutFacts["label"] {
+  const ink = layoutText(style,"center");
+  const writing = angleComponents(style.rotation);
+  const normal = leftNormal(writing);
+  const project = (point: Point) => ({x:dot(point,writing),y:dot(point,normal)});
+  const box = projectedInkBounds(ink.paths,project);
+  let low = 0, high = 0;
+  const consider = (points: readonly Point[]) => {
+    const projected = points.map(point => project(subtract(point,placement)));
+    const x = projected.map(point => point.x);
+    if (Math.min(...x) > box.maxX || Math.max(...x) < box.minX) return;
+    const y = projected.map(point => point.y);
+    low = Math.min(low,...y);
+    high = Math.max(high,...y);
+  };
+  for (const points of [path.points,...path.branches]) {
+    for (let index=1;index<points.length;index++) consider([points[index-1],points[index]]);
+  }
+  consider(arrow);
+  for (const arc of arcs) {
+    const candidates = [arc.start,arc.end];
+    for (const angle of [style.rotation,style.rotation+90,style.rotation+180,style.rotation+270]) {
+      if (includesArcAngle(arc,angle)) candidates.push(checkedOffset(arc.center,angleComponents(angle),arc.radius));
+    }
+    consider(candidates);
+  }
+  const gap = style.height*0.35;
+  const above = high-box.minY+gap;
+  const below = low-box.maxY-gap;
+  const displacement = above <= -below ? above : below;
+  return translatedLabel({...style,position:checkedOffset(placement,normal,displacement)},ink);
+}
+
+function joggedRadiusLayout(style: JoggedRadiusDimensionStyle): SpanDimensionLayout {
+  const {source,aimAngle,aimDistance,localOverride,localJog,jogAngle,jogSide,textHeight,fontId,extension} = style;
+  if (!(jogAngle >= 5 && jogAngle <= 90)) throw new Error("Jog angle must be between 5° and 90°.");
+  if (jogSide !== 1 && jogSide !== -1) throw new Error("Jog orientation must be normal or reflected.");
+  if (!(aimAngle >= 0 && aimAngle < 360 && aimDistance > 0 && Number.isFinite(aimDistance))) throw new Error("The jog needs a valid radial aim.");
+  if (![localOverride,localJog].every(point=>Number.isFinite(point.x) && Number.isFinite(point.y))) throw new Error(precisionMessage);
+  const frame = radialSourceFrame(source);
+  const {center,radius} = frame;
+  const geometry = localJogLegPoints(localOverride,radius,localJog.x,jogAngle,jogSide,textHeight);
+  const rimLocal = {x:radius,y:0}, placementLocal = {x:aimDistance,y:0};
+  const side = Math.sign(aimDistance-radius) || -geometry.travel.x;
+  const terminalRoom = (radius-geometry.legs.at(-1)!.x)*geometry.travel.x;
+  const arrowLength = Math.min(radialArrowLength(textHeight,radius),
+    geometry.collinear && side*geometry.travel.x < 0 ? terminalRoom : Infinity);
+  if (!(arrowLength*0.3 > 0)) throw new Error(precisionMessage);
+  const arrowBase = checkedOffset(rimLocal,{x:side,y:0},arrowLength);
+  const localPath = localJogRimSupport(geometry.legs,rimLocal,placementLocal,arrowBase,geometry.travel,geometry.collinear);
+
+  const axis = angleComponents(aimAngle);
+  const mappedCenter = affinePoint(center);
+  const project = (point: Point) => roundedPoint(affineTransformOffset(point,zeroPoint,mappedCenter,1,axis.x,axis.y,1));
+  const mapPath = (points: readonly Point[]) => {
+    const result = points.map(project);
+    for (let index=1;index<points.length;index++) {
+      const delta = subtract(points[index],points[index-1]);
+      const worldDelta = {x:delta.x*axis.x-delta.y*axis.y,y:delta.x*axis.y+delta.y*axis.x};
+      verifyDimensionVector(subtract(result[index],result[index-1]),worldDelta);
+    }
+    return result;
+  };
+  const dimensionLine: DimensionPath = {kind:"path",points:mapPath(localPath.points),branches:localPath.branches.map(mapPath)};
+  const rim = project(rimLocal), placement = project(placementLocal), overrideCenter = project(localOverride);
+  const jogPick = project(localJog), jogMidpoint = project(geometry.midpoint);
+  const arrow = arrowhead(rim,project(arrowBase),leftNormal(axis),arrowLength);
+  const boundaryUncertainty = radialBoundaryUncertainty(placement,aimDistance);
+  const arcExtensions = radialArcExtensions(frame,extension,[{point:rim,direction:axis,boundaryUncertainty}]);
+  const labelStyle = {position:zeroPoint,text:"R"+numberLabel(radius),height:textHeight,rotation:readableAngle(aimAngle),
+    handedness:1 as const,fontId};
+  const label = joggedRadiusLabel(labelStyle,placement,dimensionLine,arrow,arcExtensions);
+  return {kind:"span",measurement:radius,measurementUnit:"drawing",center,dimensionLine,
+    extensions:[],arcExtensions,arrows:[arrow],label,sourceNodes:[overrideCenter,rim,jogMidpoint],
+    jog:{trueCenter:center,overrideCenter,rim,midpoint:jogMidpoint,placement,jogPick}};
+}
+
 function ordinateBasis(datum: OrdinateDatum): Readonly<{x:Point;y:Point}> {
   if (!(datum.rotation >= 0 && datum.rotation < 360) || (datum.handedness !== 1 && datum.handedness !== -1)) {
     throw new Error("Ordinate datum needs a heading in [0°, 360°) and a valid orientation.");
@@ -592,7 +800,7 @@ function ordinateBasis(datum: OrdinateDatum): Readonly<{x:Point;y:Point}> {
   return {x,y:{x:-datum.handedness*x.y,y:datum.handedness*x.x}};
 }
 
-function ordinateProjection(point: Point, origin: Point, axis: Point): number {
+function projectedDistance(point: Point, origin: Point, axis: Point): number {
   const delta = exactDelta(point,origin);
   const numerator = delta.x*lattice(axis.x)+delta.y*lattice(axis.y);
   const projection = roundLatticeRatio(numerator,lattice(1));
@@ -602,10 +810,10 @@ function ordinateProjection(point: Point, origin: Point, axis: Point): number {
 
 function ordinateLocal(point: Point, origin: Point, basis: ReturnType<typeof ordinateBasis>): Point {
   if (![point,origin].every(item => Number.isFinite(item.x) && Number.isFinite(item.y))) throw new Error(precisionMessage);
-  return {x:ordinateProjection(point,origin,basis.x),y:ordinateProjection(point,origin,basis.y)};
+  return {x:projectedDistance(point,origin,basis.x),y:projectedDistance(point,origin,basis.y)};
 }
 
-function verifyOrdinateVector(actual: Point, expected: Point): void {
+function verifyDimensionVector(actual: Point, expected: Point): void {
   const length = Math.hypot(expected.x,expected.y);
   if (length === 0) {
     if (actual.x !== 0 || actual.y !== 0) throw new Error(precisionMessage);
@@ -643,9 +851,9 @@ export function ordinateDimensionFromPoints(
   const localLeader = ordinateLocal(placement,datum.origin,basis);
   const dimension = ordinateDimensionFromLocal(mode,datum,localFeature,localLeader,textHeight);
   const {leader} = dimensionLayout(dimension);
-  verifyOrdinateVector(subtract(leader[0],datum.origin),subtract(feature,datum.origin));
-  verifyOrdinateVector(subtract(leader.at(-1)!,datum.origin),subtract(placement,datum.origin));
-  verifyOrdinateVector(subtract(leader.at(-1)!,leader[0]),subtract(placement,feature));
+  verifyDimensionVector(subtract(leader[0],datum.origin),subtract(feature,datum.origin));
+  verifyDimensionVector(subtract(leader.at(-1)!,datum.origin),subtract(placement,datum.origin));
+  verifyDimensionVector(subtract(leader.at(-1)!,leader[0]),subtract(placement,feature));
   return dimension;
 }
 
@@ -665,9 +873,9 @@ function ordinateLayout(style: OrdinateDimensionStyle): OrdinateLayout {
   const feature = project(localFeature);
   const placement = project(localLeader);
   const delta = subtract(localLeader,localFeature);
-  verifyOrdinateVector(subtract(feature,datum.origin),direction(localFeature));
-  verifyOrdinateVector(subtract(placement,datum.origin),direction(localLeader));
-  verifyOrdinateVector(subtract(placement,feature),direction(delta));
+  verifyDimensionVector(subtract(feature,datum.origin),direction(localFeature));
+  verifyDimensionVector(subtract(placement,datum.origin),direction(localLeader));
+  verifyDimensionVector(subtract(placement,feature),direction(delta));
 
   const perpendicular = axis === "x" ? "y" : "x";
   const lateral = delta[axis];
@@ -683,7 +891,7 @@ function ordinateLayout(style: OrdinateDimensionStyle): OrdinateLayout {
     const first = checkedOffset(feature,approach,reach);
     const last = checkedOffset(placement,approach,-reach);
     const middle = {...delta,[perpendicular]:primary-side*2*reach};
-    verifyOrdinateVector(subtract(last,first),direction(middle));
+    verifyDimensionVector(subtract(last,first),direction(middle));
     leader = [feature,first,last,placement];
   }
 
@@ -699,7 +907,9 @@ function ordinateLayout(style: OrdinateDimensionStyle): OrdinateLayout {
 }
 
 export function dimensionPlacement(style: DimensionStyle): Point {
-  return style.mode === "ordinate" ? dimensionLayout(style).leader.at(-1)! : style.placement;
+  if (style.mode === "ordinate") return dimensionLayout(style).leader.at(-1)!;
+  if (style.mode === "jogged-radius") return dimensionLayout(style).jog!.placement;
+  return style.placement;
 }
 
 export function retainedDimensionValue(before: number, after: number, factor: number, tolerance: number): boolean {
@@ -716,14 +926,16 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   if (cached) return cached;
   if (!Number.isFinite(style.textHeight) || style.textHeight <= 0) throw new Error("Dimension text height must be positive.");
   const result = style.mode === "ordinate" ? ordinateLayout(style) : style.mode === "angular" ? angularLayout(style) :
-    style.mode === "arc-length" ? arcLengthLayout(style) :
+    style.mode === "arc-length" ? arcLengthLayout(style) : style.mode === "jogged-radius" ? joggedRadiusLayout(style) :
     isRadialDimension(style) ? radialLayout(style) : linearLayout(style);
   const anchors: readonly object[] = [
     ...(style.mode === "ordinate" ? [style.datum,style.datum.origin,style.localFeature,style.localLeader] :
-      "source" in style ? [style.placement,style.source,...Object.values(style.source).filter(value => typeof value === "object")]
-        : [style.placement,style.start,style.end]),
+      "source" in style ? [style.source,...Object.values(style.source).filter(value => typeof value === "object")]
+        : [style.start,style.end]),
+    ...("placement" in style ? [style.placement] : []),
     ...(isRadialDimension(style) ? [style.extension] : []),
     ...(style.mode === "arc-length" ? [style.span] : []),
+    ...(style.mode === "jogged-radius" ? [style.localOverride,style.localJog,style.extension] : []),
     ...(style.mode === "angular" && style.source.kind === "line-pair" ?
       [style.source.first.start,style.source.first.end,style.source.second.start,style.source.second.end] : []),
   ];

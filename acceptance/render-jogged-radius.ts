@@ -1,0 +1,18 @@
+import { writeFileSync } from 'node:fs';
+import { bounds, History } from '../src/cad.ts';
+import { joggedRadiusDimensionFromSource } from '../src/dimensions.ts';
+import { plotPdf, plotSvg } from '../src/plot.ts';
+const p = (x: number, y: number) => ({ x, y });
+const h = new History();
+const d = joggedRadiusDimensionFromSource({ kind: 'circle', center: p(0, 0), radius: 10 }, p(0, -4), p(20, 0), p(5, -2), 1, 45);
+h.execute({ type: 'add', entity: { ...d, id: 'jog', layerId: '0' } });
+const box = bounds(h.document.entities)!;
+const pixel = (x: number, y: number) => ({ x: (x - box.minX + 10) * 10, y: (box.maxY - y + 10) * 10 });
+writeFileSync('verification/m28-jog.svg', plotSvg(h.document, 1));
+writeFileSync('verification/m28-jog.pdf', await plotPdf(h.document, 1));
+writeFileSync('verification/m28-jog-samples.json', JSON.stringify({ first: pixel(1, -4), middle: pixel(5, -2), last: pixel(8, 0), fakeChord: pixel(5, -3) }));
+const inside = new History();
+const arc = { kind: 'arc' as const, center: p(0, 0), radius: 10, startAngle: 0, signedSweepAngle: 90 };
+inside.execute({ type: 'add', entity: { ...joggedRadiusDimensionFromSource(arc, p(-4, 0), p(0, -5), p(-2, -5), 1, 90), id: 'inside', layerId: '0' } });
+writeFileSync('verification/m28-jog-inside.svg', plotSvg(inside.document, 1));
+writeFileSync('verification/m28-jog-inside.pdf', await plotPdf(inside.document, 1));

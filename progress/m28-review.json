@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M28",
+  "status": "fixed_and_verified_browser_macos_linux_pending",
+  "findings": [
+    {
+      "id": "rotated-collinearity",
+      "rootCause": "Independently rounded world display points changed exact collinear topology under ordinary rotations.",
+      "evidence": "verification/coordinator/m28-collinear-rotation-initial.json",
+      "observed": "0,45,90 degrees accepted;17,33,123 degrees refused. This constructor probe is separate from pending public History Rotate regressions.",
+      "approvedFix": "Store radial-local display inputs as authoritative facts, transform that frame and its coordinates, and derive world points. No tolerance that flattens genuine normal offsets.",
+      "verification": "864 final coordinator physical path/similarity controls pass, including5/45/90 degree jogs; independent public History rotations and reflected nested projection/Explode pass.",
+      "fixedEvidence": "verification/coordinator/m28-path-controls-final.json"
+    },
+    {
+      "id": "collinear-support-bypass",
+      "rootCause": "Generic terminal support can retrace initial collinear leg and draw straight through the jog for an inside label.",
+      "controls": [
+        "C(0,0),R10,O(0,0),P(2,0),J(5,0),height1,angle45",
+        "Past-rim O(14,0),P(20,0),J(12,0)"
+      ],
+      "approvedFix": "Account for both collinear legs; extend outer tails only, preserving jog gap.",
+      "verification": "Independent no-retraced-support cases pass; actual SVG/PopplerPDF show real jog legs and empty fake chord. Inside-label mask has zero overlap with leader/arrow/arc-extension ink."
+    },
+    {
+      "id": "source-display-center-ownership",
+      "rootCause": "Provisional layout center meant display override while existing radial center means true source center.",
+      "approvedFix": "Explicitly name source and display centers; keep geometric bounds/Fit based only on actual drawn path and label.",
+      "verification": "True source center and displayed override have distinct names; annotation-only bounds exclude source center atx=-10000. Derived world and editable local Properties are explicitly labeled."
+    }
+  ],
+  "independentSourceEvidence": "verification/m28-focused-sixth.log",
+  "remainingCleanup": "No superseded world display representation retained. Shared radial source snapshots, arrow sizing and input/extension Properties builders remove repeated ownership decisions. Full style/fit/associativity and dimension exchange remain later scope."
+}

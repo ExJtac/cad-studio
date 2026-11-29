@@ -1,0 +1,26 @@
+{
+  "passed": {
+    "rotated": 384,
+    "reflected": 192
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceFiles": [
+    {
+      "path": "src/dimensions.ts",
+      "sha256": "3b17d9a0d36478e7eb25d184c3ca1496a654811ca05499475ebb7bfb7db6a695"
+    },
+    {
+      "path": "src/radial-source.ts",
+      "sha256": "edf8809d113346a0d1824462769623738108b01ccf492e91ed92f29c020158a2"
+    },
+    {
+      "path": "src/transform.ts",
+      "sha256": "f8410efc9fb544620334446f099fbda0253d5e9231b2259fac81845d32e0f688"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "f22df493f6eb62816019572b7f1856da866cb3cf4249b428abeeef4ad6ba59f5"
+    }
+  ]
+}

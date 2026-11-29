@@ -34,7 +34,7 @@ try {
   for (const value of ['10,20', '@0,10', '@-3,4', '@5,5']) await point(value);
   await page.getByText('Ordinate dimension created.', { exact: true }).waitFor();
   let drawing = await save();
-  assert.equal(drawing.version, 15);
+  assert.equal(drawing.version, 16);
   let dimensions = drawing.entities.filter(entity => entity.kind === 'dimension' && entity.mode === 'ordinate');
   assert.equal(dimensions.length, 2);
   assert.deepEqual(dimensions[0].datum, dimensions[1].datum);

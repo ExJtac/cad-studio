@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T00:20:40.123428+00:00",
+  "updatedAt": "2026-11-29T00:38:28.322224+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M28 implementation: jogged-radius dimensions",
+  "currentMilestone": "M28 verified on browser/macOS; M29 linear baseline/continued queued",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -176,7 +176,10 @@
     "M26 final331coordinator controls and558sourcehold paths verified; guardedv14fixture preserves genuinev13DWGreport",
     "M27 full/partial ARC and signed polyline arc lengths retain source intervals independently of display radius in native v15",
     "M27 shared glyph ownership and ink-aware placement fix arc-length/angular label overlap in 40 rendered cases",
-    "M27 387/387 tests, final Chrome/Firefox pointer workflows, SVG/PDF and fresh macOS IPC passed; 572 held inputs and 402 packaged files verified"
+    "M27 387/387 tests, final Chrome/Firefox pointer workflows, SVG/PDF and fresh macOS IPC passed; 572 held inputs and 402 packaged files verified",
+    "M28 nativev16 independent jogged-radius source/display frame, true path/branch geometry and ink-aware labels",
+    "398combinedhosttests(296independent),864coordinatorphysicalsimilaritycontrols, actualChrome/Firefox andfreshmacOSIPC pass",
+    "585heldinputs zero mismatches,402packagedfiles match; genuine guardedv16 fixture preserves DWGreport"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -209,8 +212,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review M28 source and jog-path ownership",
-    "Independently verify radius, path topology, input workflows and outputs",
+    "Implement M29 bounded linear baseline/continued workflow from approved contract",
+    "Verify fixed-axis geometry, spacing, layer/text inheritance and command-local Undo independently",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -223,15 +226,15 @@
   "lastCheckpoint": "cb4b0a2",
   "activeSlice": {
     "id": "M28",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Independent circle, ARC and curved-polyline jogged-radius annotations",
       "Native v16, source/override/placement/jog inputs, shared true path geometry and vector output"
     ],
     "contract": [
-      "Persist source RadialSource, overrideCenter O, placement P, jogPick J, jogAngle, jogSide, extension settings, cap height and font. Source center C and radius R alone determine measurement; override center never replaces C.",
+      "Persist source RadialSource, authoritative radial aimAngle/aimDistance, localOverride/localJog, jogAngle/jogSide, extension settings, cap height and font. The source true center C is local origin and placement direction is local +X. True rim is (R,0), placement is (aimDistance,0). Source C/R alone determine measurement; no redundant authoritative world display points.",
       "u is the true source radial direction from C to P; true rim T=C+R*u. Orient U along the longitudinal direction from O toward T; N=left(U), L=dot(T-O,U), d=dot(T-O,N). Refuse singular or unrepresentable configurations with specific recovery.",
-      "Project only the jog pick normal component: M=O+dot(J-O,U)*U+(d/2)*N. Retain raw O/P/J in native source and expose the derived midpoint. This is declared CAD Studio geometry, not verified AutoCAD pick equivalence.",
+      "Interpret world O/P/J once at construction using exact source delta dot/cross and compensated reconstruction validation. Local O/J preserve exact normal zero and genuine small offsets distinctly. Project jog midpoint onto the middle track while retaining authored local jog input. This is declared CAD Studio geometry, not verified AutoCAD pick equivalence.",
       "For separated tracks, halfRun=abs(d)*cot(angle)/2 and knees A=M-halfRun*U-d/2*N, B=M+halfRun*U+d/2*N. Use exact cot=0 at90degrees. Require ordered longitudinal stations within the displayed span and representable terminal arrow room.",
       "For exactly collinear tracks, use a symmetric six-vertex return around M. With positive depth h bounded by cap height and available room, e=h*cot(angle), local detour vertices are(-2e-h,0),(-e-h,h),(-e,h),(e,-h),(e+h,-h),(2e+h,0). Multiply normal coordinates by stored jogSide. Preserve the central transverse midpoint and no retracing at90degrees.",
       "Adopt jogAngle5..90degrees and default45 as the bounded application policy, supported by the2023 primary DIMJOGANG reference. Current2027 direct variable page was unavailable; do not claim independent current-version range verification.",
@@ -240,8 +243,8 @@
       "Shared typed path and any separate continuation branch supply actual rendering, bounds, snaps, selection, SVG and PDF. Do not flatten a fake chord or label a dimension-support branch as a source extension.",
       "Shape label ink once and use shared projected glyph bounds for support/jog clearance, including arrow and actual arc continuation where relevant. Preserve the longitudinal placement anchor with an explicit outside fallback or actionable local recovery. Full DIMFIT remains deferred.",
       "GUI sequence is source, override center, placement, jog pick. Numeric form: dimjogged SOURCE_ID O P J HEIGHT [SEGMENT] [angle DEG]. Polyline segments are1based; relative O/P anchor to true C and relative J anchors to O in both command and Coordinates flows.",
-      "Properties expose raw source and display inputs, angle/side/extension, true center/rim and projected midpoint. Source snapshots remain independent of later edits/deletes. Successful unrelated edits, mode changes and Open invalidate drafts; failed later inputs retain usable prior picks.",
-      "Similarities preserve source radius up to scale and physical jog shape. Flip jogSide on reflection for the collinear case; noncollinear normal sign derives from d. Verify nested projection and one-level Explode without flattening authoritative source facts.",
+      "Properties expose editable aim heading/distance and explicitly labeled local override/jog coordinates, angle/side/extension; derived world O/P/J, true center/rim and projected midpoint are read-only. Source snapshots remain independent of later edits/deletes. Successful unrelated edits, mode changes and Open invalidate drafts; failed later inputs retain usable prior picks.",
+      "Similarities map source and aim heading, scale authoritative local coordinates and aimDistance, and multiply local normal coordinates and jogSide by reflection parity. Preserve exact local zero through Rotate, nested projection and one-level Explode; do not rederive topology from independently rounded world coordinates.",
       "Strict native v16, preserve all genuine v1-v15 fixtures and structured DWG report. Dimension exchange remains explicitly unsupported."
     ],
     "deferred": [
@@ -250,12 +253,10 @@
       "Exact AutoCAD projection, fitting and collinear fallback behavior"
     ],
     "pendingReview": [
-      "True-source versus display ownership and projected midpoint geometry",
-      "Ordinary collinear inside labels without straight bypass; theta90 and past-rim override",
-      "Shared path/label/arc-continuation precision and clearance",
-      "Independent native/history/browser/SVG/PDF and fresh macOS package gates"
+      "Linux/WebKit and Linux package unavailable"
     ],
-    "environment": "Host/browser/macOS only. Leave shared Linux VM untouched; preserve free-space floor and coordinate expensive package/browser work."
+    "environment": "Host/browser/macOS only. Leave shared Linux VM untouched; preserve free-space floor and coordinate expensive package/browser work.",
+    "nextSliceDraft": "progress/m29-plan.json"
   },
   "previousSlice": {
     "id": "M27",
@@ -323,6 +324,11 @@
       "milestone": "M27",
       "scope": "Linux/WebKit and Linux package arc-length dimensions",
       "record": "progress/m27-checkpoint.json"
+    },
+    {
+      "milestone": "M28",
+      "scope": "Linux/WebKit and Linux package jogged-radius dimensions",
+      "record": "progress/m28-checkpoint.json"
     }
   ]
 }

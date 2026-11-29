@@ -25,7 +25,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   const saved = JSON.parse(await readFile(target, 'utf8'));
-  assert.equal(saved.version, 15);
+  assert.equal(saved.version, 16);
   const dimensions = saved.entities.filter(entity => entity.kind === 'dimension' && entity.mode === 'arc-length');
   assert.equal(dimensions.length, 2);
   assert.ok(dimensions.some(entity => entity.source.kind === 'arc' && entity.symbol === 'above' && entity.span.start === .25 && entity.span.end === .75));

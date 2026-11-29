@@ -1092,5 +1092,35 @@
       "Orthogonal extensions and optional radial leader remain deferred; AutoCAD DIMSTYLE and runtime equivalence are unverified",
       "Native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m28": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "geometry and migration",
+        "evidence": "verification/m28-regression.log, verification/m28-focused-sixth.log, verification/programmer/m28-macos-combined-tests.log",
+        "details": "398 combined tests (102 producer and 296 independent), including true radius, 45\u00b0/90\u00b0 tracks, collinear no-retrace, oblique rotations, strict v15 boundary, nested reflection/Explode and genuine v15 DWG report migration."
+      },
+      {
+        "area": "physical output",
+        "evidence": "verification/m28-jog-svg.log, verification/m28-jog-pdf.log, verification/m28-jog-clearance.log",
+        "details": "SVG and Poppler PDF 254dpi show true jog legs and empty false chord; inside-label SVG masks show no collision with leader, arrow or arc extension. PDF visual review recorded separately by coordinator."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m28-chrome-final3.log, verification/m28-firefox-final3.log, verification/m28-desktop-initial.log",
+        "details": "Chrome/Firefox actual source and O/P/J pointer picks, hidden invalid arc gap for circle, relative closed-seam command, Properties/undo; packaged macOS actual v16 IPC save/reopen with OS save dialog stubbed."
+      },
+      {
+        "area": "guarded v16 fixture",
+        "evidence": "acceptance/generate-m28-v16.ts, acceptance/fixtures/m28-produced-v16.cadstudio",
+        "details": "History/serializer output from genuine v15 retains DWG report and includes circle, ARC, bulge and reflected collinear jogs. SHA-256 18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd; not a UI capture."
+      }
+    ],
+    "unverified": [
+      "Linux M28 package and WebKit unverified: shared VM I/O failure and insufficient disk for an isolated replacement; earlier Linux evidence is separate",
+      "Jog geometry and text placement are CAD Studio policy; full DIMSTYLE, associativity and AutoCAD runtime equivalence unverified",
+      "Native OS picker, Windows/other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

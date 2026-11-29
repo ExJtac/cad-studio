@@ -86,9 +86,11 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
         {kind:"glyphs",paths:layout.label.paths},
       ];
       const { dimensionLine, extensions, arcExtensions, arrows, label } = layout;
+      const paths = dimensionLine.kind === "path" ? [dimensionLine.points,...dimensionLine.branches] :
+        dimensionLine.kind === "segment" ? [[dimensionLine.start,dimensionLine.end]] : [];
       return [
-        dimensionLine.kind === "arc" ? dimensionLine : {kind:"path",points:[dimensionLine.start,dimensionLine.end],closed:false},
-        ...extensions.map((points): OutlinePrimitive => ({kind:"path",points,closed:false})),
+        ...(dimensionLine.kind === "arc" ? [dimensionLine] : []),
+        ...[...paths,...extensions].map((points): OutlinePrimitive => ({kind:"path",points,closed:false})),
         ...arcExtensions,
         ...arrows.map((points): OutlinePrimitive => ({ kind: "path", points, closed: true, filled: true })),
         { kind: "glyphs", paths: label.paths },
@@ -113,8 +115,9 @@ export function extentPoints(shape: Shape): readonly Point[] {
       const layout = dimensionLayout(shape);
       if (layout.kind === "ordinate") return [...layout.leader,layout.label.min,layout.label.max];
       const { dimensionLine, extensions, arcExtensions, arrows, label } = layout;
-      const lineExtents = dimensionLine.kind === "arc" ? quadrantPositions(dimensionLine) : [];
-      return [dimensionLine.start,dimensionLine.end,...lineExtents,...extensions.flat(),
+      const lineExtents = dimensionLine.kind === "path" ? [...dimensionLine.points,...dimensionLine.branches.flat()] :
+        [dimensionLine.start,dimensionLine.end,...(dimensionLine.kind === "arc" ? quadrantPositions(dimensionLine) : [])];
+      return [...lineExtents,...extensions.flat(),
         ...arcExtensions.flatMap(arc=>[arc.start,arc.end,...quadrantPositions(arc)]),...arrows.flat(),label.min,label.max];
     }
     case "circle":
@@ -172,6 +175,15 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
           ...candidates("midpoint",layout.leader.slice(1).map((point,index) => midpoint(layout.leader[index],point)))];
       }
       const {dimensionLine} = layout;
+      if (dimensionLine.kind === "path") {
+        const paths = [dimensionLine.points,...dimensionLine.branches];
+        return [...candidates("node",layout.sourceNodes ?? []),...candidates("center",layout.center ? [layout.center] : []),
+          ...candidates("endpoint",[...paths.flat(),...layout.arcExtensions.flatMap(arc=>[arc.start,arc.end])]),
+          ...candidates("midpoint",[
+            ...paths.flatMap(points => points.slice(1).map((point,index)=>midpoint(points[index],point))),
+            ...layout.arcExtensions.map(arc=>arcPointAt(arc,0.5)),
+          ]),...candidates("quadrant",layout.arcExtensions.flatMap(quadrantPositions))];
+      }
       const ends = candidates("endpoint",[dimensionLine.start,dimensionLine.end]);
       if (dimensionLine.kind === "arc") {
         return [...ends,...candidates("node",layout.sourceNodes ?? []),

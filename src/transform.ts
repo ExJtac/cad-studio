@@ -120,6 +120,35 @@ export function transformPrimitive(
         }
         return result;
       }
+      if (item.mode === "jogged-radius") {
+        const scale = (value: number, parity = 1): number => {
+          const scaled = value*factor*parity;
+          if (!Number.isFinite(scaled) || (value !== 0 && scaled === 0)) {
+            throw new Error("The transform cannot preserve the jogged radius at this coordinate precision.");
+          }
+          return scaled;
+        };
+        const local = ({x,y}: Point): Point => ({x:scale(x),y:scale(y,handedness)});
+        const result = {...item,textHeight:item.textHeight*factor,
+          source:transformRadialSource(item.source,project,mapAngle,factor,handedness),
+          aimAngle:mapAngle(item.aimAngle),aimDistance:scale(item.aimDistance),
+          localOverride:local(item.localOverride),localJog:local(item.localJog),
+          jogSide:combineHandedness(handedness,item.jogSide),extension:{...item.extension,gap:scale(item.extension.gap)}};
+        const before = dimensionLayout(item), after = dimensionLayout(result);
+        if (!retainedDimensionValue(before.measurement,after.measurement,factor,reflectionPrecision)) {
+          throw new Error("The transform cannot preserve the jogged radius at this coordinate precision.");
+        }
+        const old = before.jog!, next = after.jog!;
+        for (const key of ["overrideCenter","rim","midpoint","placement","jogPick"] as const) {
+          const expected = project(old[key]);
+          const reference = Math.hypot(old[key].x-old.trueCenter.x,old[key].y-old.trueCenter.y)*factor;
+          const error = Math.hypot(next[key].x-expected.x,next[key].y-expected.y);
+          if (!(error <= reference*reflectionPrecision)) {
+            throw new Error("The transform cannot preserve the jogged radius placement at this coordinate precision.");
+          }
+        }
+        return result;
+      }
       const changed = {placement:project(item.placement),textHeight:item.textHeight*factor};
       let result: typeof item;
       if (item.mode === "angular") {
@@ -167,7 +196,7 @@ export function transformPrimitive(
         const before = dimensionLayout(item);
         const after = dimensionLayout(result);
         const precisionError = reflection ? reflectionPrecisionError : "The transform cannot preserve the dimension at this coordinate precision.";
-        if (!retainedDimensionValue(before.measurement,after.measurement,item.mode === "arc-length" ? factor : 1,reflectionPrecision)) throw new Error(precisionError);
+        if (!retainedDimensionValue(before.measurement,after.measurement,before.measurementUnit === "degrees" ? 1 : factor,reflectionPrecision)) throw new Error(precisionError);
         if (before.dimensionLine.kind === "arc" && after.dimensionLine.kind === "arc") {
           const expected = angleComponents(mapAngle(before.dimensionLine.startAngle+before.dimensionLine.sweepAngle/2));
           const actual = angleComponents(after.dimensionLine.startAngle+after.dimensionLine.sweepAngle/2);

@@ -885,7 +885,7 @@
     },
     {
       "id": "annotation.dimension-types",
-      "milestone": "M23",
+      "milestone": "M28",
       "status": "partial",
       "verification": "targeted_subcases_passed",
       "requirement": "Angular, radial, diameter, ordinate, baseline and continued dimensions.",
@@ -920,11 +920,24 @@
         "progress/m23-checkpoint.json",
         "acceptance/radial-arc.test.ts",
         "acceptance/radial-arc-browser.mjs",
-        "acceptance/m23-desktop.mjs"
+        "acceptance/m23-desktop.mjs",
+        "progress/m24-checkpoint.json",
+        "progress/m25-checkpoint.json",
+        "progress/m26-checkpoint.json",
+        "progress/m27-checkpoint.json",
+        "progress/m28-checkpoint.json"
       ],
-      "implementedScope": "Independent radius and diameter snapshots from standalone circles, arcs and signed curved polyline segments, including closed seams. Source-aware Properties, actual finite-segment picking, numeric segment index, nearest off-span extensions with configurable gap, transforms/Mirror/nested blocks and native v11/SVG/PDF.",
-      "remainingScope": "Associative updates, angular/ordinate/baseline/continued/jogged dimensions, full styles/fit/overrides and dimension exchange remain pending.",
-      "verificationScope": "332 combined host source tests (231 independent); selected Chrome/Firefox and actual macOS IPC, source/gap analytic controls and SVG/PDF extension samples. Linux/WebKit M23 unverified. No full reference-command parity."
+      "implementedScope": "Independent radius/diameter annotations from circle, ARC and signed polyline sources; angular annotations from points, ARC, circle and line pairs; datum-based ordinate annotations; full/partial arc-length annotations. Detailed implemented and deferred behavior belongs to the dedicated capability records. Independent jogged-radius annotations retain true source measurement while shortening displayed geometry.",
+      "remainingScope": "Baseline/continued dimensions, associativity, full styles/fit/overrides and dimension exchange remain unfinished.",
+      "verificationScope": "Aggregate of independently verified bounded dimension slices through M28; use each checkpoint for exact test counts, source hashes and platform limits. Linux/WebKit after M21a remains unverified. No full reference-command parity.",
+      "relatedCapabilities": [
+        "annotation.angular-construction",
+        "annotation.ordinate",
+        "annotation.arc-length",
+        "annotation.jogged-radius",
+        "annotation.baseline",
+        "annotation.continued"
+      ]
     },
     {
       "id": "annotation.associativity",
@@ -3162,8 +3175,8 @@
     {
       "id": "annotation.jogged-radius",
       "milestone": "M28",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Foreshortened radius dimensions with independent true center, displayed center override and jog location.",
       "referenceCommands": [
         {
@@ -3195,11 +3208,17 @@
           "contentDate": "2013-04-10 legacy content surfaced in2027 help"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m28-checkpoint.json",
+        "acceptance/jogged-radius.test.ts",
+        "acceptance/jogged-radius-browser.mjs",
+        "acceptance/m28-desktop.mjs",
+        "verification/coordinator/m28-path-controls-final.json"
+      ],
       "plannedScope": "Circle, ARC and curved polyline sources retain true radius measurement. A display-center override moves the line origin without changing measured radius. Dimension placement chooses line direction/text position; off-span placement can add arc extension. A picked jog midpoint and style-controlled transverse angle define the break.",
-      "unresolvedSemantics": "Full jog shape/angle defaults, center override projection and fit behavior require geometry and runtime validation.",
-      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
-      "implementationStatus": "independent_jogged_radius_slice_in_progress",
+      "unresolvedSemantics": "Declared CAD Studio projection and collinear return are explicitly tested; exact AutoCAD runtime equivalence and full fitting/style behavior remain unverified.",
+      "verificationScope": "398 combined source tests (296 independent),864 coordinator physical path/similarity controls, actual Chrome/Firefox and fresh Mac IPC. SVG/PDF ink and fake-chord checks plus independent label collision mask. Linux/WebKit M28 unverified.",
+      "implementationStatus": "independent_radial_local_slice_verified",
       "reviewedSubcases": {
         "sourceAuthority": "Current2027 API separates true center/chord point from override center and jog point/angle. Display inputs cannot redefine measured radius.",
         "jogAngle": "2023 DIMJOGANG documents default45 and range5..90; historical help agrees on range. Adopted as application policy with current direct-page verification unavailable.",
@@ -3210,7 +3229,9 @@
         "reviewer": "programmer",
         "status": "visually_reviewed"
       },
-      "proposedFirstSlice": "Independent circle/ARC/polyline source snapshots, explicit override/placement/jog inputs, projected midtrack bridge or declared collinear return, shared path/label geometry and native v16."
+      "proposedFirstSlice": "Independent circle/ARC/polyline source snapshots, explicit override/placement/jog inputs, projected midtrack bridge or declared collinear return, shared path/label geometry and native v16.",
+      "implementedScope": "Native v16 independent circle/ARC/curved-polyline source snapshots, authoritative radial-local display inputs, projected midtrack jog and declared collinear return, angle5..90, shared true path/branches and ink-aware label placement. Pointer/Coordinates/CLI, Properties, transforms/nested blocks, SVG/PDF and macOS IPC verified.",
+      "remainingScope": "Full DIMSTYLE/fit/overrides, associativity, dimension exchange and exact AutoCAD projection/collinear fallback equivalence remain unfinished."
     },
     {
       "id": "annotation.baseline",
@@ -3228,13 +3249,20 @@
           "name": "DIMCONTINUEMODE",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-2424CA1C-B005-449B-A61A-C4F2D38C4E66.htm",
           "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "DIMDLI2026",
+          "url": "https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-D2D1AF3D-004B-4C47-BABE-22B7327EE128.htm",
+          "lookupStatus": "primary_reference_read",
+          "referenceVersion": "2026"
         }
       ],
       "acceptanceEvidence": [],
       "plannedScope": "Linear/angular defaults use the first extension origin; explicit base selection chooses the extension nearest the pick. Ordinate baseline uses the base leader endpoint with new feature positions. Repeated creation supports command-local Undo and changing the selected base. DIMDLI controls baseline spacing.",
       "unresolvedSemantics": "Angular ordering, ordinate leader placement and selection ties need explicit behavior contracts; no inferred chained association.",
       "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
-      "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
+      "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors.",
+      "spacingContract": "DIMDLI changes affect subsequently created baseline dimensions, not existing ones. Published2026 defaults are0.38imperial/3.75metric; current2027 direct page unavailable. Unit-default adaptation is a product decision separate from geometry."
     },
     {
       "id": "annotation.continued",
@@ -3258,8 +3286,13 @@
       "plannedScope": "Linear/angular dimensions start the next annotation at the prior second extension origin and align dimension lines. Ordinate creation keeps the base endpoint and accepts another feature. Creation supports selecting a different base and command-local Undo.",
       "unresolvedSemantics": "Continue selection, angular/reflex sectors, chain cancellation and nonassociative versus associative behavior require validation.",
       "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
-      "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
+      "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors.",
+      "reviewedSubcases": {
+        "commandSession": "Current2027 command supports repeated extension/feature picks, selecting a different base and Undo limited to dimensions created in that command session.",
+        "geometry": "Linear/angular continuation starts from the prior second extension origin with aligned dimension lines. Ordinate reuses the base leader endpoint.",
+        "inheritance": "DIMCONTINUEMODE governs both style and layer; geometry continuity is a separate concern."
+      }
     }
   ],
-  "reviewedAt": "2026-11-29T00:20:40.123428+00:00"
+  "reviewedAt": "2026-11-29T00:37:17.817012+00:00"
 }

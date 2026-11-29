@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-28T23:46:40.088121+00:00",
+  "reviewedAt": "2026-11-29T00:37:17.817012+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3899,7 +3899,11 @@
         "Feature/datum/leader transforms and measurement scaling must remain explicit and testable.",
         "Persisted native data, SVG/PDF leader orientation and text use the same datum frame."
       ],
-      "implementationStatus": "planned_not_implemented"
+      "implementationStatus": "bounded_datum_frame_verified",
+      "evidence": [
+        "progress/m26-checkpoint.json",
+        "acceptance/ordinate.test.ts"
+      ]
     },
     {
       "id": "annotation.arc-length-source-radius",
@@ -3920,6 +3924,11 @@
         "Uniform scale multiplies curve measurement; rotation/reflection preserve it",
         "Signed source traversal does not make displayed length negative",
         "Partial-span source parameters remain distinct from display placement"
+      ],
+      "implementationStatus": "full_partial_radial_extension_slice_verified",
+      "evidence": [
+        "progress/m27-checkpoint.json",
+        "verification/coordinator/m27-final-controls.json"
       ]
     },
     {
@@ -3975,7 +3984,19 @@
       "checks": [
         "Editing display override or jog position preserves true measured radius",
         "Keep true source center available for arc span and extension calculations",
-        "Mirror/scale transforms both source and display facts without conflating them"
+        "Mirror/scale transforms both source and display facts without conflating them",
+        "Radial-local display inputs preserve collinear topology through ordinary oblique rotations, while genuine nonzero offsets remain nonzero or refuse explicitly.",
+        "Inside label placement never draws a straight bypass or retraces the first collinear leg.",
+        "Bounds and Fit include only displayed annotation geometry, not the off-page source center."
+      ],
+      "implementationStatus": "independent_radial_local_slice_verified",
+      "reviewEvidence": [
+        "progress/m28-review.json",
+        "verification/coordinator/m28-path-controls-final.json"
+      ],
+      "evidence": [
+        "progress/m28-checkpoint.json",
+        "acceptance/jogged-radius.test.ts"
       ]
     }
   ]

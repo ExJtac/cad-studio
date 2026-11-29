@@ -1,5 +1,5 @@
-import type { RadialSource } from "./radial-source.ts";
-import { arcLengthDimensionFromSource, ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
+import type { RadialExtensionStyle, RadialSource } from "./radial-source.ts";
+import { arcLengthDimensionFromSource, joggedRadiusDimensionFromLocal, ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
@@ -47,10 +47,35 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
     return () => scalar(control.value.trim());
   };
 
-  const orientation = (value: 1 | -1) => {
+  function radialSourceFields(source: RadialSource): () => RadialSource {
+    if (source.kind === "polyline-arc") {
+      const start = point("start","Source start",source.start);
+      const end = point("end","Source end",source.end);
+      const bulge = number("bulge","Source signed bulge",source.bulge);
+      return () => ({kind:"polyline-arc",start:start(),end:end(),bulge:bulge()});
+    }
+    const center = point("center","Source center",source.center);
+    const radius = number("radius","Source radius",source.radius);
+    if (source.kind === "circle") return () => ({kind:"circle",center:center(),radius:radius()});
+    const angle = number("start-angle","Source start angle (°)",source.startAngle);
+    const sweep = number("signed-sweep","Source signed sweep (°)",source.signedSweepAngle);
+    return () => ({kind:"arc",center:center(),radius:radius(),startAngle:normalizeAngle(angle()),signedSweepAngle:sweep()});
+  }
+
+  function radialExtensionFields(source: RadialSource, extension: RadialExtensionStyle): () => RadialExtensionStyle {
+    if (source.kind === "circle") return () => extension;
+    const enabled = document.createElement("input");
+    enabled.type = "checkbox";
+    addField("extension-enabled","Extend source arc",enabled,"");
+    enabled.checked = extension.enabled;
+    const gap = number("extension-gap","Arc extension gap",extension.gap);
+    return () => ({enabled:enabled.checked,gap:gap()});
+  }
+
+  const orientation = (value: 1 | -1, id = "handedness", label = "Orientation") => {
     const select = document.createElement("select");
     select.append(new Option("Normal", "1"), new Option("Reflected", "-1"));
-    addField("handedness", "Orientation", select, String(value));
+    addField(id,label,select,String(value));
     return (): 1 | -1 => select.value === "-1" ? -1 : 1;
   };
 
@@ -162,6 +187,21 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         );
         break;
       }
+      if (item.mode === "jogged-radius") {
+        const {source} = item;
+        const readSource = radialSourceFields(source);
+        const aim = number("aim-angle","Dimension direction (°)",item.aimAngle);
+        const distance = number("aim-distance","Label distance from true center",item.aimDistance);
+        const override = point("local-override","Display origin (radial-local X,Y)",item.localOverride);
+        const jogPick = point("local-jog","Jog pick (radial-local X,Y)",item.localJog);
+        const jogAngle = number("jog-angle","Jog angle (°)",item.jogAngle);
+        const jogSide = orientation(item.jogSide,"jog-side","Collinear jog orientation");
+        const textHeight = number("text-height","Label cap height",item.textHeight);
+        const readExtension = radialExtensionFields(source,item.extension);
+        readGeometry = () => joggedRadiusDimensionFromLocal(readSource(),normalizeAngle(aim()),distance(),override(),jogPick(),
+          textHeight(),jogAngle(),readExtension(),jogSide());
+        break;
+      }
       if ("source" in item) {
         const {source} = item;
         let readSource: () => RadialSource | AngularSource;
@@ -182,20 +222,7 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
           const secondStart = point("second-start","Second segment start",source.second.start);
           const secondEnd = point("second-end","Second segment end",source.second.end);
           readSource = () => ({kind:"line-pair",first:{start:firstStart(),end:firstEnd()},second:{start:secondStart(),end:secondEnd()}});
-        } else if (source.kind === "polyline-arc") {
-          const start = point("start","Source start",source.start);
-          const end = point("end","Source end",source.end);
-          const bulge = number("bulge","Source signed bulge",source.bulge);
-          readSource = () => ({kind:"polyline-arc",start:start(),end:end(),bulge:bulge()});
-        } else {
-          const center = point("center","Center",source.center);
-          const radius = number("radius","Source radius",source.radius);
-          if (source.kind === "arc") {
-            const angle = number("start-angle","Source start angle (°)",source.startAngle);
-            const sweep = number("signed-sweep","Source signed sweep (°)",source.signedSweepAngle);
-            readSource = () => ({kind:"arc",center:center(),radius:radius(),startAngle:normalizeAngle(angle()),signedSweepAngle:sweep()});
-          } else readSource = () => ({kind:"circle",center:center(),radius:radius()});
-        }
+        } else readSource = radialSourceFields(source);
         const placement = point("placement","Placement",item.placement);
         const textHeight = number("text-height","Label cap height",item.textHeight);
         const facts = () => ({kind:"dimension" as const,placement:placement(),textHeight:textHeight(),fontId:item.fontId});
@@ -221,18 +248,10 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
           };
           break;
         }
+        const readExtension = radialExtensionFields(item.source,item.extension);
         const select = document.createElement("select");
         select.append(new Option("Radius","radius"),new Option("Diameter","diameter"));
         const mode = addField("mode","Mode",select,item.mode);
-        let readExtension = () => item.extension;
-        if (source.kind !== "circle") {
-          const enabled = document.createElement("input");
-          enabled.type = "checkbox";
-          addField("extension-enabled","Extend source arc",enabled,"");
-          enabled.checked = item.extension.enabled;
-          const gap = number("extension-gap","Arc extension gap",item.extension.gap);
-          readExtension = () => ({enabled:enabled.checked,gap:gap()});
-        }
         readGeometry = () => {
           const source = readSource();
           if (source.kind !== "circle" && source.kind !== "arc" && source.kind !== "polyline-arc") {

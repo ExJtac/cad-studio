@@ -16,7 +16,7 @@ import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
-import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, arcLengthDimensionFromSource, dimensionFromPoints, dimensionLayout, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type ArcLengthSpan, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
+import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, arcLengthDimensionFromSource, defaultJogAngle, dimensionFromPoints, dimensionLayout, joggedRadiusDimensionFromSource, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type ArcLengthSpan, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -56,6 +56,7 @@ const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const ordinateAxis = html<HTMLSelectElement>("ordinate-axis");
+const joggedAngle = html<HTMLInputElement>("jogged-angle");
 const arcLengthPartial = html<HTMLInputElement>("arc-length-partial");
 const arcLengthSymbol = html<HTMLSelectElement>("arc-length-symbol");
 const dimensionArcExtension = html<HTMLInputElement>("dimension-arc-extension");
@@ -217,7 +218,13 @@ function instructions() {
     dimension: dimensionMode.value === "ordinate" ? [
       "Ordinate · Specify the datum origin.","Ordinate · Specify a point along datum +X.",
       "Ordinate · Specify the feature point.","Ordinate · Specify the leader endpoint.",
-    ][count] : dimensionMode.value === "arc-length"
+    ][count] : dimensionMode.value === "jogged-radius"
+      ? (!curveDimensionDraft ? "Jogged Radius · Pick a circle, arc or curved polyline segment." : [
+        "Jogged Radius · Specify the display origin.",
+        "Jogged Radius · Specify the dimension direction and label placement.",
+        "Jogged Radius · Pick the jog location.",
+      ][count])
+      : dimensionMode.value === "arc-length"
       ? (!curveDimensionDraft ? "Arc Length · Pick a visible arc or curved polyline segment." : needsArcLengthPoint()
         ? (curveDimensionDraft.arcPicks?.length ? "Arc Length · Pick a different point on the chosen arc." : "Arc Length · Pick the first point on the chosen arc.")
         : "Arc Length · Specify the concentric dimension arc radius.")
@@ -297,6 +304,7 @@ function setTool(next: Tool, announce = true) {
     dimensionHeight.value = defaultCapHeight();
     dimensionArcExtension.checked = true;
     dimensionArcGap.value = "0";
+    joggedAngle.value = String(defaultJogAngle);
   }
   coordinateInput.value = "";
   updateCoordinatePlaceholder();
@@ -495,10 +503,20 @@ function renderPreview() {
   const radial = tool === "dimension" ? curveDimensionDraft : undefined;
   const anchor = tool === "dimension" ? radial?.center ?? angularPickAnchor() : undefined;
   if (anchor && cursor && !samePoint(anchor,cursor)) draft = {kind:"line",start:anchor,end:cursor};
-  html("dimension-arc-settings").hidden = !radialMode() || !radial || radial.source.kind === "circle";
+  const jogged = tool === "dimension" && dimensionMode.value === "jogged-radius";
+  html("jogged-radius-settings").hidden = !jogged;
+  html("dimension-arc-settings").hidden = (!radialMode() && !jogged) || !radial || radial.source.kind === "circle";
   html("dimension-ordinate-settings").hidden = tool !== "dimension" || dimensionMode.value !== "ordinate";
   html("arc-length-settings").hidden = tool !== "dimension" || dimensionMode.value !== "arc-length";
   preview.replaceChildren();
+  if (jogged) {
+    for (const point of points) {
+      const marker = toScreen(point);
+      if (Number.isFinite(marker.x) && Number.isFinite(marker.y)) preview.append(svg("circle",{
+        cx:marker.x,cy:marker.y,r:4,class:"break-indicator","data-testid":"jogged-radius-marker",
+      }));
+    }
+  }
   if (tool === "dimension" && dimensionMode.value === "arc-length") {
     for (const {point} of curveDimensionDraft?.arcPicks ?? []) {
       const marker = toScreen(point);
@@ -644,6 +662,14 @@ function renderProperties() {
     const dimension = dimensionLayout(item);
     pairs.set("Measurement", dimension.measurementUnit === "degrees" ? `${dimension.measurement}°` : `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
+    if (item.mode === "jogged-radius" && dimension.kind === "span" && dimension.jog) {
+      pairs.set("True source center",formatPoint(dimension.jog.trueCenter));
+      pairs.set("True rim",formatPoint(dimension.jog.rim));
+      pairs.set("World display origin",formatPoint(dimension.jog.overrideCenter));
+      pairs.set("World label placement",formatPoint(dimension.jog.placement));
+      pairs.set("World jog pick",formatPoint(dimension.jog.jogPick));
+      pairs.set("Projected jog midpoint",formatPoint(dimension.jog.midpoint));
+    }
     if (item.mode === "arc-length") {
       pairs.set("Measured span",`${item.span.start}–${item.span.end}`);
       pairs.set("Arc symbol",item.symbol);
@@ -687,7 +713,7 @@ function renderProperties() {
   if (item.kind === "dimension") {
     const note = document.createElement("p");
     note.className = "drafting-note";
-    note.textContent = item.mode === "arc-length" ? "This dimension measures the saved source arc span. Placement sets the display radius." : item.mode === "ordinate" ? "This ordinate measures a feature coordinate in its own datum frame. The label displays its absolute value." : item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
+    note.textContent = item.mode === "jogged-radius" ? "Radial-local coordinates start at the true center. +X points toward the label placement and +Y points left of that direction. Jog orientation controls the collinear return." : item.mode === "arc-length" ? "This dimension measures the saved source arc span. Placement sets the display radius." : item.mode === "ordinate" ? "This ordinate measures a feature coordinate in its own datum frame. The label displays its absolute value." : item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
       ? "This dimension stores an independent copy of the source curve."
       : "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
     properties.append(note);
@@ -998,6 +1024,21 @@ function curvedDimensionPick(id: string | undefined, segment?: number | Point, a
   return {id:item.id,index,source,center:radialSourceFrame(source).center};
 }
 
+function arcExtensionSettings(source: RadialSource): RadialExtensionStyle | undefined {
+  return source.kind === "circle" ? undefined : {enabled:dimensionArcExtension.checked,gap:scalar(dimensionArcGap.value)};
+}
+
+function addJoggedRadiusDimension(
+  source: RadialSource, origin: Point, placement: Point, jog: Point, height: number, angle?: number, extension?: RadialExtensionStyle,
+) {
+  appendShape(joggedRadiusDimensionFromSource(source,origin,placement,jog,height,angle,extension));
+  curveDimensionDraft = undefined;
+  points = [];
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message("Jogged radius dimension created.");
+}
+
 function addRadialDimension(mode: RadialMode, source: RadialSource, placement: Point, height: number, extension?: RadialExtensionStyle) {
   appendShape(radialDimensionFromSource(mode,source,placement,height,extension));
   curveDimensionDraft = undefined;
@@ -1066,6 +1107,22 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
+    if (dimensionMode.value === "jogged-radius") {
+      const draft = curveDimensionDraft;
+      if (!draft || draft.revision !== history.revision) throw new Error("Pick a circle, arc or curved polyline segment first.");
+      const [origin,placement] = points;
+      if (origin && placement) {
+        addJoggedRadiusDimension(draft.source,origin,placement,position,scalar(dimensionHeight.value),
+          scalar(joggedAngle.value),arcExtensionSettings(draft.source));
+        return;
+      }
+      if (origin && samePoint(draft.center,position)) throw new Error("Radial dimension placement must differ from the center.");
+      stageDimensionPoint(position);
+      updateCoordinatePlaceholder();
+      renderViewport();
+      message(instructions());
+      return;
+    }
     if (dimensionMode.value === "arc-length") {
       const draft = curveDimensionDraft;
       if (!draft || draft.revision !== history.revision || draft.source.kind === "circle") {
@@ -1141,9 +1198,7 @@ function pointInput(position: Point) {
       const mode = radialMode();
       if (mode) {
         if (!curveDimensionDraft || curveDimensionDraft.revision !== history.revision) throw new Error("Pick the source curve before specifying placement.");
-        const extension = curveDimensionDraft.source.kind === "circle" ? undefined : {
-          enabled:dimensionArcExtension.checked,gap:scalar(dimensionArcGap.value),
-        };
+        const extension = arcExtensionSettings(curveDimensionDraft.source);
         addRadialDimension(mode,curveDimensionDraft.source,position,scalar(dimensionHeight.value),extension);
         return;
       }
@@ -1574,7 +1629,8 @@ function coordinate(source: string) {
   } else {
     const previous = tool === "dimension" && dimensionMode.value === "ordinate" && points.length === 2
       ? points[0] : points.at(-1);
-    pointInput(resolvePoint(source,curveDimensionDraft?.center ?? angularPickAnchor() ?? previous));
+    const jogOrigin = tool === "dimension" && dimensionMode.value === "jogged-radius" && points.length === 2 ? points[0] : undefined;
+    pointInput(resolvePoint(source,jogOrigin ?? curveDimensionDraft?.center ?? angularPickAnchor() ?? previous));
   }
 }
 
@@ -1634,6 +1690,22 @@ function command(source: string) {
       defineBlock(name, position, mode === "keep");
     } else if (keyword === "redefine") redefineBlock(namedBlock(name), position);
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
+    return;
+  }
+  if (keyword === "dimjogged") {
+    const syntax = "Use dimjogged SOURCE_ID O P J HEIGHT [SEGMENT] [angle DEG].";
+    if (tokens.length < 5 || tokens.length > 8 || tokens.slice(1).some(token => token.quoted)) throw new Error(syntax);
+    let index = 5;
+    let segment: number | undefined;
+    let angle: number | undefined;
+    if (tokens[index] && tokens[index].value.toLowerCase() !== "angle") segment = scalar(tokens[index++].value);
+    if (tokens[index]) {
+      if (tokens[index].value.toLowerCase() !== "angle" || index+2 !== tokens.length) throw new Error(syntax);
+      angle = scalar(tokens[index+1].value);
+    }
+    const {source,center} = curvedDimensionPick(tokens[0].value,segment);
+    const origin = resolvePoint(tokens[1].value,center);
+    addJoggedRadiusDimension(source,origin,resolvePoint(tokens[2].value,center),resolvePoint(tokens[3].value,origin),scalar(tokens[4].value),angle);
     return;
   }
   if (keyword === "dimarc") {
@@ -2019,9 +2091,9 @@ canvas.addEventListener("pointerdown", event => {
     });
     return;
   }
-  if (tool === "dimension" && (radialMode() || dimensionMode.value === "angular-arc" || dimensionMode.value === "arc-length") && !curveDimensionDraft) {
+  if (tool === "dimension" && (radialMode() || dimensionMode.value === "angular-arc" || dimensionMode.value === "arc-length" || dimensionMode.value === "jogged-radius") && !curveDimensionDraft) {
     run(() => {
-      curveDimensionDraft = {...curvedDimensionPick(entityAt(event),position,Boolean(radialMode())),revision:history.revision};
+      curveDimensionDraft = {...curvedDimensionPick(entityAt(event),position,Boolean(radialMode()) || dimensionMode.value === "jogged-radius"),revision:history.revision};
       renderViewport();
       message(instructions());
     });
