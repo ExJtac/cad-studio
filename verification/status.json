@@ -3548,6 +3548,400 @@
       "Full ellipse CCW removal and open single-point split are declared CAD Studio policies, not claims of complete proprietary parity.",
       "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved.",
       "Evidence remains in the task-created external workspace pending coordinator checkpoint and cleanup."
+    ],
+    "status": "targeted-verification-passed",
+    "independentNumerics": {
+      "cases": 40,
+      "passed": {
+        "cases": 40,
+        "projectionCoordinates": 110,
+        "sliceCoordinates": 1224,
+        "sliceJets": 2448,
+        "stationaryRoots": 278,
+        "ambiguities": 6,
+        "precisionRefusals": 2,
+        "closedRefusals": 2,
+        "noOps": 3
+      },
+      "trigEnclosures": 42,
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/ellipse.ts": "28286ffb6cbaefa8e450f3ce5c411662b89ed99922119ba151a8676f31af0d41",
+        "src/break.ts": "b99160858a3737f48f8297a1c09907265139efc58a14352ec335a4d04bead8d6",
+        "src/cad.ts": "bb4bdcfcba888e0b2d82633d61e892c78be52e2021399b839771f9007ddb1102",
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/bernstein.ts": "4c6f7f5163d7522903764bc54d7114b6c9902a0d6839355dbdddf86d263ed828",
+        "src/fixed-trig.ts": "43e6067289fc4dc4397f5dd190d8f2a584ec83209c2474cd0a2b2eccaf413803",
+        "src/ellipse-projection.ts": "a06994e58f72e18ffe66ea4eaad967f3e81a4e8a8e9d3793b674f2dca1a61d07"
+      },
+      "failures": []
+    },
+    "regressionNumerics": {
+      "spline": {
+        "method": "Independent Decimal Cox basis checks for native rational spline geometry.\n\nThe producer uses a homogeneous de Boor recurrence. This verifier instead sums\nindependently constructed Cox basis functions over the original binary64 knots,\nweights and control coordinates. It is bounded evidence, not full CAD parity.\n",
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "failures": [],
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        }
+      },
+      "spline-edit": {
+        "method": "Independent Decimal locus/jet checks for exact native NURBS edits.\n\nBoth the original and returned control definitions are evaluated by the Cox\nbasis oracle, independently of the application's evaluator and edit algorithm.\nCAD_NUMERIC_OPERATIONS may select a subset while implementation is in progress.\n",
+        "cases": 193,
+        "selectedOperations": [
+          "elevate",
+          "insert-knot",
+          "purge-fit",
+          "reverse"
+        ],
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "independentlyEstablishedPrecisionBoundaries": 2,
+        "failures": [],
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        }
+      },
+      "spline-fit": {
+        "cases": 63,
+        "passed": {
+          "curves": 63,
+          "polynomialCoordinates": 4806,
+          "reverseCoordinates": 11196,
+          "openCoordinates": 3636,
+          "toleranceSites": 45,
+          "reducedCurves": 5,
+          "seamConstraints": 16
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "failures": []
+      },
+      "spline-form": {
+        "cases": 94,
+        "passed": {
+          "operations": 94,
+          "noOps": 29,
+          "pointCoordinates": 5316,
+          "derivativeCoordinates": 10632,
+          "periodicSeams": 9
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "failures": []
+      },
+      "spline-break": {
+        "cases": 34,
+        "passed": {
+          "cases": 34,
+          "projectionCoordinates": 90,
+          "sliceCoordinates": 2512,
+          "sliceDerivatives": 5024,
+          "stationaryRoots": 74,
+          "ambiguities": 2,
+          "precisionRefusals": 3
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/break.ts": "b99160858a3737f48f8297a1c09907265139efc58a14352ec335a4d04bead8d6",
+          "src/cad.ts": "bb4bdcfcba888e0b2d82633d61e892c78be52e2021399b839771f9007ddb1102",
+          "src/bernstein.ts": "4c6f7f5163d7522903764bc54d7114b6c9902a0d6839355dbdddf86d263ed828",
+          "src/spline-projection.ts": "82409ed225f114b103a292fb38a6ae519471f814264ba05ff68a1d3640e91359"
+        },
+        "failures": []
+      },
+      "spline-join": {
+        "cases": 23,
+        "passed": {
+          "cases": 23,
+          "intervals": 71,
+          "coordinates": 2414,
+          "derivatives": 2244,
+          "conicSupport": 646,
+          "noOps": 1,
+          "ellipseSources": 4,
+          "precisionRefusals": 1
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/join.ts": "a8c66d4d0a304e506f2d74e8ea9738b8b10e8f22f2e7fe67889802ce950ac3f1",
+          "src/join-spline.ts": "fea5c01cb92007651cbb34ca2aee09ec58c8d1944002c63fcfc115140f81943c",
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/ellipse.ts": "28286ffb6cbaefa8e450f3ce5c411662b89ed99922119ba151a8676f31af0d41",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+          "src/angles.ts": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1",
+          "src/cad.ts": "bb4bdcfcba888e0b2d82633d61e892c78be52e2021399b839771f9007ddb1102"
+        },
+        "failures": []
+      },
+      "polyline-conversion": {
+        "cases": 51,
+        "passed": {
+          "curves": 47,
+          "precisionRefusals": 2,
+          "isolatedPointRefusals": 2,
+          "intervals": 530,
+          "arcSegments": 143,
+          "lineSegments": 379,
+          "vertexIntervals": 2,
+          "geometricProbes": 4716
+        },
+        "precision99Line": {
+          "segments": 16384,
+          "effectiveTolerance": 3.1325832577560637e-09,
+          "analyticErrorBound": 1.2783177405707363e-09
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/polyline-conversion.ts": "814252b97130c5dbd2da3677e92c788594cde1128ed6133b99991321c392a1e3",
+          "src/spline.ts": "d2fb9456b0352cd1965a3404617cf6b1503b388ca877ab655313bbf839fac268",
+          "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "failures": []
+      }
+    },
+    "package": {
+      "byteIdenticalFiles": 402,
+      "renderer": 397,
+      "desktop": 2,
+      "topLevelDocuments": [
+        "README.md",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "sanitizedManifestMatches": true,
+      "asarBytes": 68785123,
+      "asarSha256": "46b419caa948a7840ec1254565ad4ac4f2f60184eb8239d5a16d89d0836e047b",
+      "rendererSha256": "9afa32a31af73a7219030140fa6178e8de89e781a44c851cba2a80d956afaebb"
+    },
+    "fixtureBaseline": "3c1ffb5d2c5c36a7fd91ae9e108c466776b3a257",
+    "fixtureDigests": {
+      "acceptance/fixtures/ezdxf-arc.dxf": "f3771e7f65e8f56fb4757d78779179dcd6361eda7231a8899ef37ed15b02d249",
+      "acceptance/fixtures/ezdxf-block-spline.dxf": "14f718d442ce4987aac5f3e9098afdbfebee3ad6956c7a679e140a1d1ac13ce4",
+      "acceptance/fixtures/ezdxf-block-unsupported.dxf": "5ce0e87697ea17044d6453f31ae5e1b2abae55c6680f8b452010a4e17997feaa",
+      "acceptance/fixtures/ezdxf-block.dxf": "2c0ae149b6a9811d2823d829da3e23b79f3fe5baaebcd7b63b736e65b9b0c75d",
+      "acceptance/fixtures/ezdxf-bulge.dxf": "68bbdd5efc1797121b43641df0074e5eb252f0faeb0a826611ccc5d5f3eedd18",
+      "acceptance/fixtures/ezdxf-ellipse-block.dxf": "41655f8d45d7e52ebc3804c1cc9544a6c576289ff07b1eecd6d1fe3cd419ef02",
+      "acceptance/fixtures/ezdxf-ellipse.dxf": "c0f168fc2688e74ec065bd32fab5fc5eeeda770d0816b78ca436aab3ad5929b0",
+      "acceptance/fixtures/ezdxf-mirror-parity.dxf": "13bb0eff701a2a509f2dabc251a2b0a1a9f12744af124e98e0e2af8adc8597b3",
+      "acceptance/fixtures/ezdxf-nested-forward.dxf": "074b70e38e3f9d0f429b7bf87279d42991cbb70c14bc57dff2e3a372368bb6d1",
+      "acceptance/fixtures/ezdxf-nested-inclined.dxf": "1db72a9c39204e0dc7fe756ee655295d8e01e49bb9019d5d40d09d417de720fa",
+      "acceptance/fixtures/ezdxf-nested-unsupported.dxf": "cc505b75fa17702a432bb845afa86054b6f72a0e6ea7a722da0067ef35875a8d",
+      "acceptance/fixtures/ezdxf-text.dxf": "4007afc24b01346f34f860ab7659e2ba7acbeb056c95e80bb5da9a906c58235b",
+      "acceptance/fixtures/known-geometry.dxf": "c7debbfd38a6bccb4a209ed5c3bb009efc00b5a5ed633497b00842e82cc55648",
+      "acceptance/fixtures/known-geometry.expected.json": "3197356bb5b1ba68682e38b9d8d0d19c4bf07d7156f7f5002ca90c4875ca56d3",
+      "acceptance/fixtures/m1-v1.cadstudio": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1",
+      "acceptance/fixtures/m10-produced-v4.cadstudio": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3",
+      "acceptance/fixtures/m10-rounded-v4.cadstudio": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08",
+      "acceptance/fixtures/m16-produced-v4.cadstudio": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a",
+      "acceptance/fixtures/m17-produced-v5.cadstudio": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835",
+      "acceptance/fixtures/m18-produced-v6.cadstudio": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2",
+      "acceptance/fixtures/m19-produced-v7.cadstudio": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df",
+      "acceptance/fixtures/m2-v2.cadstudio": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93",
+      "acceptance/fixtures/m20-produced-v8.cadstudio": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e",
+      "acceptance/fixtures/m21b-produced-v9.cadstudio": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb",
+      "acceptance/fixtures/m22-produced-v10.cadstudio": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755",
+      "acceptance/fixtures/m23-produced-v11.cadstudio": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9",
+      "acceptance/fixtures/m24-produced-v12.cadstudio": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3",
+      "acceptance/fixtures/m25-produced-v13.cadstudio": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734",
+      "acceptance/fixtures/m26-produced-v14.cadstudio": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314",
+      "acceptance/fixtures/m27-produced-v15.cadstudio": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f",
+      "acceptance/fixtures/m28-produced-v16.cadstudio": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd",
+      "acceptance/fixtures/m41-produced-v17.cadstudio": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2",
+      "acceptance/fixtures/m51-produced-v18.cadstudio": "fbc8c604b726a29fc3c02141ad5669046f1bcba2dbb9f7a1849d02ea18a586a6",
+      "acceptance/fixtures/m7-v3.cadstudio": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
+    },
+    "evidenceDigests": [
+      {
+        "name": "m56-acceptance.log",
+        "bytes": 1890,
+        "sha256": "744deb1d70fa13f81e88326a3fa70c8caec467bea77fbac89fd09910fa3b9d62"
+      },
+      {
+        "name": "m56-build-candidate.log",
+        "bytes": 1979,
+        "sha256": "2debda595ab991a26a7e5a91e6d8c781f621e9f8dd776e5ba1ea5ce0200c1295"
+      },
+      {
+        "name": "m56-build-final.log",
+        "bytes": 1943,
+        "sha256": "657bebc56bd494a5549d7b01b0d1c0f0fdcbee92b6726efba92b2ca0c499894b"
+      },
+      {
+        "name": "m56-chrome-final.log",
+        "bytes": 75,
+        "sha256": "12a483df85116bc47c407443842b434ac26535b0daff638c53b75a155a21de52"
+      },
+      {
+        "name": "m56-combined-final.log",
+        "bytes": 165238,
+        "sha256": "07720020ecc73e36d554de7a46d45daf684c5ca8de40d944619f9edd0cb9fd36"
+      },
+      {
+        "name": "m56-combined.log",
+        "bytes": 165934,
+        "sha256": "08a718938a566e0d122617ebe75cacb551aa21d19f108207d35918c13fde6baa"
+      },
+      {
+        "name": "m56-exchange.log",
+        "bytes": 2946,
+        "sha256": "561326d4dcb7f4b0cdaa898f3f21e95cbeb35ac99e635b3f9dda60c835376227"
+      },
+      {
+        "name": "m56-ezdxf.log",
+        "bytes": 115,
+        "sha256": "08437df4977c2854ca870a0b9cfb04921f56f8f74725d12f4cb8ad63e1f58dd4"
+      },
+      {
+        "name": "m56-final-ellipse-break.log",
+        "bytes": 989,
+        "sha256": "fa7bcbe8fdd105380ac1633e6bed6be66cde2f0c9fefbf971e068549e25b98ef"
+      },
+      {
+        "name": "m56-final-polyline-conversion.log",
+        "bytes": 828,
+        "sha256": "fb8660e659e782b4b13ad27189da9dedb237e583dca07ba2c73a252b6f3dd0e4"
+      },
+      {
+        "name": "m56-final-spline-break.log",
+        "bytes": 743,
+        "sha256": "026232035f6d9b9b6c4c5cba30c67bf77c8d8d8cd340bcba9602ef30a0c1ef15"
+      },
+      {
+        "name": "m56-final-spline-edit.log",
+        "bytes": 1076,
+        "sha256": "6f299561b51d67ab0bf711ebbd159fa11b62d411638ccf0f5d8e9689d2b7317b"
+      },
+      {
+        "name": "m56-final-spline-fit.log",
+        "bytes": 660,
+        "sha256": "a82c9866588650b1bb5307fe8681d136ce0ff0b66ff49799270f59d7643d5225"
+      },
+      {
+        "name": "m56-final-spline-form.log",
+        "bytes": 504,
+        "sha256": "f4e51ee4b2883faba753a99ce265459d8e2831a420c934749242e9705cee940e"
+      },
+      {
+        "name": "m56-final-spline-join.log",
+        "bytes": 1003,
+        "sha256": "916f584041b2deeddaaf4b0737ce1bacca734bbeaa7578c77f29e4829221429d"
+      },
+      {
+        "name": "m56-final-spline.log",
+        "bytes": 840,
+        "sha256": "20043f25d538bf4f98c27ee4c867a363f2c104f019faf2bd62963cf349db4668"
+      },
+      {
+        "name": "m56-firefox-final.log",
+        "bytes": 75,
+        "sha256": "12a483df85116bc47c407443842b434ac26535b0daff638c53b75a155a21de52"
+      },
+      {
+        "name": "m56-ipc.log",
+        "bytes": 102,
+        "sha256": "b09ba061990d8328b5ae6a3f387c6bd0bea3a3a543f149c4036ebd7738736a91"
+      },
+      {
+        "name": "m56-numeric-baseline.log",
+        "bytes": 8913,
+        "sha256": "81e05871f48173de216a2d395e1b4a357eaaa5f992dae5f6997a37be23119770"
+      },
+      {
+        "name": "m56-numeric-expanded.log",
+        "bytes": 1754,
+        "sha256": "a9f2230f67516142d96822827dd28b8ac361fc131dc03cbdbbdb2ecf23df857f"
+      },
+      {
+        "name": "m56-numeric-final.log",
+        "bytes": 965,
+        "sha256": "571f135b11c097c5b140fbb96454a09a48f8d6fe976f8a438c0341fb743edd38"
+      },
+      {
+        "name": "m56-numeric-initial.log",
+        "bytes": 964,
+        "sha256": "5962784db03733a0ed72b928f6a73e4ff19129989c8fab03668b655e16a9565c"
+      },
+      {
+        "name": "m56-package.log",
+        "bytes": 180,
+        "sha256": "5c5f0b9c8bd2afa9b769ca4ae04b24ba6e8ff417df330372be2082c56dfee18d"
+      },
+      {
+        "name": "m56-parity-final.log",
+        "bytes": 1078,
+        "sha256": "dc3e608caac03eb2af2ae60fdb7ff69aa6419916234940b63004e2324aadfc5d"
+      },
+      {
+        "name": "m56-parity.log",
+        "bytes": 648,
+        "sha256": "00346d433eba6e3699b4b21f4b75a08bc03bc9b7ede96c1a4074d778c989df06"
+      },
+      {
+        "name": "m56-pdf.log",
+        "bytes": 57,
+        "sha256": "4edc5cfa4f70ced5c607000a5ab8014d7be9a09e740bfb4c1096bf0dfd720e15"
+      },
+      {
+        "name": "m56-smoke.log",
+        "bytes": 231,
+        "sha256": "c4c05592e5a9ee55d80c9fba63e79ede9b70816c68ac616d93dc394f29208f03"
+      },
+      {
+        "name": "m56-svg.log",
+        "bytes": 74,
+        "sha256": "d6b505bcd817fe4778736d710a2c2ae590daf1125fd4b57e8290b9e7df5311dd"
+      },
+      {
+        "name": "m56-trig-independent.log",
+        "bytes": 40,
+        "sha256": "61699ebe295b8caa7dfe101f915f626a27268b4cc9cb0cf001b26612a29bc34d"
+      },
+      {
+        "name": "m56-width-exchange-fixtures.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "temporaryEvidenceStatus": "External task-owned artifacts retained pending public-main verification and cleanup.",
+    "evidenceInterpretation": [
+      "Initial36-case baseline failed all36 because elliptical Break was unsupported. Final40-case original-space oracle passes after implementation/review.",
+      "Initial expanded39-case harness filtered tiny positive retained intervals using an arbitrary1e-25 threshold; corrected oracle now checks all positive intervals and local y precision. This was an oracle defect, not a producer failure.",
+      "Different normal-ray picks sharing exact non-dyadic station required common-polynomial-root proof before source freeze; final controls distinguish genuine aliases from same-station splits.",
+      "Initial combined729/730 had an obsolete unsupported-Break expectation; migrated assertion preserves unsupported Trim/Offset/full-source Join and Explode controls; final730/730 passes.",
+      "Initial package manifest raw-byte check was replaced by comparison against official packager sanitation. Final402 matches comprise397 renderer,2 desktop and3 named documents; manifest verified separately.",
+      "Root reviewed rasterized retained elliptical arcs and gap; bounded254dpi probes and original-space DXF/locus checks provide quantitative evidence."
     ]
   }
 }

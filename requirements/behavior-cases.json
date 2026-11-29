@@ -5595,14 +5595,14 @@
     {
       "id": "ellipse.break-nearest-and-analytic-intervals",
       "feature": "edit.ellipse-curves",
-      "status": "final_verification_in_progress",
+      "status": "bounded_acceptance_passed",
       "basis": "Independent Fraction power-basis Sturm stationary roots and Decimal original ellipse locus; Decimal420 trig with Chudnovsky pi validates42 outward production enclosures.",
       "checks": [
         "Finite original ellipse nearest selection includes all stationary roots and endpoints; multiple global minima, restricted-domain ties, continuum and repeated-root unique controls.",
         "Open sorted retained prefix/suffix, endpoint no-op and full removal; full ellipse CCW directed complement, wrapped intervals and explicit point-split refusal.",
         "Same non-dyadic station from different normal picks proven by exact common root; native-angle aliases and near-full sweep alias refuse before History mutation/ID allocation.",
         "Preserve original center/major-axis/ratio and complete original/output interval correspondence; tiny representable angular cuts at large world scale remain usable.",
-        "Shared numeric/pointer override/retry/draft lifecycle, native19, Undo/Redo, DXF original intervals and physical output; final combined/package gates pending."
+        "Shared numeric/pointer override/retry/draft lifecycle, native19 and Undo/Redo.730 combined tests, final Chrome/Firefox, macOS package/IPC, original-domain DXF and physical retained-ink/gap passed."
       ],
       "evidence": [
         "src/ellipse-break.numeric.py",

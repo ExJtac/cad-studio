@@ -2699,7 +2699,7 @@
     },
     {
       "id": "edit.break",
-      "milestone": "M54",
+      "milestone": "M56",
       "status": "partial",
       "verification": "bounded_named_platform_subcases_tested",
       "requirement": "Remove the interval between two projected points on supported geometry; allow endpoint removal and preserve remaining orientation. Circles remove the directed counterclockwise interval. Define closed-polyline direction and projection ambiguity explicitly.",
@@ -2719,13 +2719,17 @@
         "verification/status.json#m54",
         "src/spline-break.numeric.py",
         "src/spline-break.acceptance.test.ts",
-        "src/spline-break.browser.mjs"
+        "src/spline-break.browser.mjs",
+        "src/ellipse-break.numeric.py",
+        "src/ellipse-break.acceptance.test.ts",
+        "src/ellipse-break.browser.mjs",
+        "verification/status.json#m56"
       ],
-      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically. M54 adds rational native spline targets: exact global stationary-distance candidates, original-sided station identity, exact retained open intervals and closed directed complement with explicit affine domain recovery. Native-parameter alias/unknown-equality and unfaithful cuts refuse before mutation. Fit/control tolerance loss is reported.34 independent polynomial/Sturm cases,707 combined tests, Chrome/Firefox, original-domain DXF/physical ink-gap and macOS native19 IPC passed. Open spline Break at Point is a declared extension.",
-      "reviewedAt": "2026-11-29T09:46:11.131594+00:00",
+      "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically. M54 adds rational native spline targets: exact global stationary-distance candidates, original-sided station identity, exact retained open intervals and closed directed complement with explicit affine domain recovery. Native-parameter alias/unknown-equality and unfaithful cuts refuse before mutation. Fit/control tolerance loss is reported.34 independent polynomial/Sturm cases,707 combined tests, Chrome/Firefox, original-domain DXF/physical ink-gap and macOS native19 IPC passed. Open spline Break at Point is a declared extension. M56 adds analytic full ellipse and elliptical-arc Break with certified global nearest stations, preserved support and explicit original/output intervals; open point split is a declared extension and full CCW removal a declared native direction policy. Same non-dyadic station from different normal picks is proven by exact polynomial common root.40 independent geometry cases,42 trig enclosures and730 combined tests passed with named browser/macOS/DXF/physical gates.",
+      "reviewedAt": "2026-11-29T10:25:15.132580+00:00",
       "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses.",
       "implementationStatus": "bounded_slice_verified",
-      "remainingScope": "Elliptical paths and other reference geometry, complete proprietary runtime equivalence and unverified platforms remain outside these tested subsets."
+      "remainingScope": "Other reference entity classes, complete proprietary runtime equivalence and unverified platforms remain outside these tested subsets."
     },
     {
       "id": "edit.break-at-point",
@@ -2830,7 +2834,7 @@
       "id": "edit.ellipse-curves",
       "milestone": "M56",
       "status": "partial",
-      "verification": "acceptance_in_progress",
+      "verification": "bounded_named_platform_subcases_tested",
       "requirement": "Trim, extend, break, join, offset and otherwise edit elliptical paths where the reference command supports them, preserving analytic semantics or explicitly reporting representation changes.",
       "referenceCommands": [
         {
@@ -2840,12 +2844,17 @@
         }
       ],
       "acceptanceEvidence": [
-        "verification/status.json#m55"
+        "verification/status.json#m55",
+        "src/ellipse-break.numeric.py",
+        "src/ellipse-break.acceptance.test.ts",
+        "src/ellipse-break.browser.mjs",
+        "verification/status.json#m56"
       ],
-      "implementationStatus": "implementation_in_progress",
-      "implementedScope": "M55 elliptical source Join/Close and connected mixed spline output verified; M56 analytic elliptical Break in progress.",
+      "implementationStatus": "bounded_slice_verified",
+      "implementedScope": "M55 elliptical source Join/Close and connected mixed spline output. M56 adds analytic ellipse Break: certified global-nearest finite original support, open prefix/suffix/point split, full ellipse directed CCW complement, same/distinct/unknown station proof and atomic native parameter/sweep refusals.40 independent geometry cases,42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, original ELLIPSE DXF and physical retained-ink/gap, plus macOS native19 IPC passed.",
       "plannedScope": "Nearest finite elliptical-arc projection, open sorted interval removal/point split and full ellipse directed CCW removal; preserve analytic support and refuse unresolved cuts atomically.",
-      "reviewedAt": "2026-11-29T10:11:11.357272+00:00"
+      "reviewedAt": "2026-11-29T10:25:15.132580+00:00",
+      "remainingScope": "Ellipse Trim/Extend/Offset/Fillet and other edge operations, current Linux/Windows/WebKit/native Safari and exact proprietary runtime equivalence remain unimplemented or unverified."
     },
     {
       "id": "blocks.nested",

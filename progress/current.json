@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:22:53.568371+00:00",
+  "updatedAt": "2026-11-29T10:25:15.132580+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -257,7 +257,9 @@
     "M54 fixed repeated-root isolation and aliased/unfaithful native cut positions;34 independent Fraction/Sturm and Decimal cases include2 ambiguity and3 demonstrated precision refusals. Prior evaluator32/edit193/fit63/form94/conversion51+precision99 and297 width-Break controls pass.",
     "M54 final707 combined tests, Chrome/Firefox, independent DXF/physical gap, macOS native19 IPC and401 package parity pass;20 historical fixtures unchanged.",
     "M55 native mixed spline Join preserves source intervals, rational conics, direction and metadata-loss reports; elliptical source gap extension/Close and equivalent axes implemented.",
-    "M55 independent23 cases plus721 combined tests, final Chrome/Firefox, original DXF/physical outputs and macOS native19 IPC passed;401 package files match and34 tracked fixtures including20 native remain unchanged."
+    "M55 independent23 cases plus721 combined tests, final Chrome/Firefox, original DXF/physical outputs and macOS native19 IPC passed;401 package files match and34 tracked fixtures including20 native remain unchanged.",
+    "M56 native elliptical Break preserves analytic support and original retained intervals through globally nearest stationary/endpoint projection, same-station algebra proof and explicit atomic precision refusals.",
+    "M56 independent40 cases plus42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, independent ELLIPSE DXF/physical gap and macOS native19 IPC passed;402 packaged inputs match and34 tracked fixtures remain unchanged."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -277,11 +279,11 @@
     "Source-anchored arc overlap/priority follows declared policy without reference-runtime equivalence proof",
     "Source-less JOIN grouping, identity and largest-gap tie priorities are explicit CAD Studio policies; full AutoCAD runtime equivalence unverified",
     "Modern OCCT WASM candidate passed isolated Node and Chrome/Firefox module-worker probes; application integration, independent STEP consumer, rebuild provenance and complete packaging remain unverified",
-    "Break supports planar line/arc/circle/polylines and rational native splines. M56 elliptical Break is in progress; native precision refusals and declared closed-path direction policies remain explicit.",
+    "Break supports planar line/arc/circle/polylines, rational native splines and analytic full/partial ellipses. Native precision refusals and declared closed-path direction/open-curve split policies remain explicit.",
     "Standalone MIRRTEXT0 uses declared readable-baseline policy; actual glyph reversal and nested block Mirror now supported. Other text alignments, exact DIMSTYLE behavior and 3D Mirror remain pending",
     "Nested uniform blocks support reflected orientation; dynamic/attribute/XREF, independent insertion units, nonuniform affine transforms and instance edge edits remain pending",
     "DXF omits entire blocks containing unsupported dimension/text members or nonportable names, plus dependent inserts with counted warnings; native/SVG/PDF retain supported native data",
-    "Ellipses support center/major-endpoint/minor-radius and parameter-angle arc construction; endpoint-axis/Rotation/Isocircle/geometric-angle modes and ellipse edge editing remain pending",
+    "Ellipses support center/major-endpoint/minor-radius and parameter-angle arc construction plus Join/Close and Break. Endpoint-axis/Rotation/Isocircle/geometric-angle modes and Trim/Extend/Offset/Fillet remain pending.",
     "Ellipse midpoint and rotated quadrant snaps follow declared CAD Studio policy; exact AutoCAD runtime behavior unverified",
     "Precision-sensitive ellipse axes/short chords refuse when world coordinates cannot preserve local geometry; PDF uses bounded cubic approximation before rounding",
     "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement",
@@ -295,8 +297,8 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Complete M56 elliptical Break with independent original-space nearest geometry and public workflows.",
-    "Continue remaining curve operations and full CAD inventory."
+    "Continue remaining ellipse/spline Trim/Extend/Offset/Fillet using reviewed reference contracts and independent geometry evidence.",
+    "Continue full CAD inventory and platform/gesture gaps without claiming full parity."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -308,7 +310,7 @@
   "lastCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1",
   "activeSlice": {
     "milestone": "M56",
-    "status": "final_verification_in_progress",
+    "status": "verified_pending_public_main",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -370,6 +372,23 @@
       "Different off-path normal picks resolving to one non-dyadic station now use exact polynomial common-root proof. Mere bracket overlap cannot establish identity; same/distinct/unknown remains explicit.",
       "Shared exact rational Bernstein pole/split, distance, squarefree and fidelity operations have one generic owner; ellipse projection does not depend on spline representation.",
       "Proven equal minima, unresolved precision comparisons and search budget exhaustion have distinct actionable outcomes."
+    ],
+    "verification": {
+      "record": "verification/status.json#m56",
+      "combinedTests": 730,
+      "independentAcceptanceTests": 8,
+      "nativeVersion": 19,
+      "trackedFixtures": 34,
+      "nativeFixtures": 20,
+      "packageByteMatchedFiles": 402,
+      "packageSha256": "46b419caa948a7840ec1254565ad4ac4f2f60184eb8239d5a16d89d0836e047b",
+      "evidenceDigestCount": 30
+    },
+    "remainingLimitations": [
+      "Single native-arc output cannot retain some near-full angular sweeps or indistinguishable native cut parameters; demonstrated paired refusal and representable controls recorded.",
+      "Exact algebra comparisons are bounded; unresolved nearest order and search exhaustion report uncertainty/recovery rather than silently picking a branch.",
+      "Current Linux/Windows/WebKit/native Safari and actual OS picker, exact proprietary runtime equivalence and historical M39/M46/M51 gesture observations remain unverified/unresolved.",
+      "Ellipse/spline remaining Trim/Extend/Offset/Fillet, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
     ]
   },
   "previousSlice": {
