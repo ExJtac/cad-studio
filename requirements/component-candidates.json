@@ -230,7 +230,17 @@
         "package-lock.json",
         "verification/programmer/m5-license.log",
         "progress/m5-checkpoint.json"
-      ]
+      ],
+      "m52ConversionReview": {
+        "version": "6.1.4",
+        "sourcePath": "node_modules/bezier-js/src/bezier.js",
+        "sha256": "ae20cb2547fe05581d07a67f966004ee4d86aeaf0117505bada9b1442114eb47",
+        "observations": [
+          "Installed arcs() constructs candidate circles through endpoint/midpoint samples. _error checks radial residual at two quarter positions; these samples are not a whole-interval geometric certificate.",
+          "The iterative source has a100-step safety exit. No execution-based verdict about arbitrary curves or rational support was made in this review."
+        ],
+        "decision": "Do not use sampled arcs() output as the conversion error authority. Reuse existing exact/source spline and native bulge owners, with a separate rational Bernstein certificate for actual emitted geometry. Existing scoped bezier-js integration remains unchanged."
+      }
     },
     {
       "component": "robust-predicates",
