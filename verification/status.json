@@ -2394,6 +2394,8 @@
       "sanitizedManifestMatches": true,
       "asarBytes": 68746464,
       "asarSha256": "7e57589c9bf8077d275c3bacd07187a63c86e90e2f50c23412212c2cd140b31c"
-    }
+    },
+    "commit": "d06bc60bf8b34ae13d704efb5ab67faf30a19734",
+    "temporaryCleanup": "Removed only task-created M52 external workspace after public main checkpoint and validating26 evidence digests plus exact ASAR. All owned processes ended.20 native fixture hashes and reproducible verifiers retained; pre-existing checkout outputs preserved."
   }
 }
