@@ -130,7 +130,8 @@
         "tangentAmbiguity": "2027 CIRCLE chooses a prescribed-radius candidate based on tangent points nearest the selected locations. Exact candidate eligibility, distance aggregation and ties remain unresolved.",
         "twoPoint": "The supplied points are diameter endpoints, not arbitrary circumference constraints.",
         "diameterPointer": "Official2027 illustration shows the selected center-to-second-point distance spanning approximately two drawn radii. Use that distance as diameter, not as radius. This is an inference from the official diagram; separate runtime equivalence remains unverified.",
-        "tangentSelectionPolicy": "Implemented CADStudio policy: line supports/full circles; sum squared contact-to-corresponding-pick distances, including analytic minimizers for parallel-line/distinct-concentric-circle continua. Certified unique winner required; true/unresolved ties explicit. ExactAutoCAD aggregation/ties andeligibility unverified."
+        "tangentSelectionPolicy": "Implemented CADStudio policy: line supports/full circles; sum squared contact-to-corresponding-pick distances, including analytic minimizers for parallel-line/distinct-concentric-circle continua. Certified unique winner required; true/unresolved ties explicit. ExactAutoCAD aggregation/ties andeligibility unverified.",
+        "threeObjectTangency": "Primary CIRCLE names three-object tangency. M32 implements standalone line/circle combinations with unknown positive radius; explicit application contact-score policy and nonisolated/precision handling, without unverified runtime-equivalence claims."
       },
       "verificationScope": "M30 diameter/2P/3P andM31 TTR standalone infinite line/full circle supports verified in source, Chrome/Firefox andmacOSpackage/IPC, SVG/PDF/DXF. Three-object tangency, curved/compound tangent operands, associativity andreference-runtime equivalence remain incomplete. LinuxM31 unverified.",
       "referenceImage": {
@@ -140,7 +141,8 @@
         "sha256": "efd94fc9e753ac5c5ac443d0404cc0b5f6a9ad72e1ecdd972c8b47c81a31171d"
       },
       "implementationStatus": "diameter_two_point_three_point_and_line_circle_TTR_verified",
-      "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope."
+      "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope.",
+      "nextSlice": "progress/m32-plan.json"
     },
     {
       "id": "draw.rectangle",

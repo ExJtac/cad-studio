@@ -1,0 +1,32 @@
+{
+  "reviewedAt": "2026-11-29T01:29:27.304927+00:00",
+  "referenceSources": [
+    "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm",
+    "https://occt3d.com/dev/doc/refman/html/class_gcc_ana___circ2d3_tan.html",
+    "https://occt3d.com/dev/doc/refman/html/class_geom2d_gcc___circ2d3_tan.html"
+  ],
+  "observations": [
+    {
+      "component": "occt-wasm5.18.6",
+      "record": "verification/research/occt-wasm-tangent-api.json",
+      "result": "Initialized exact previously verified artifact exposes no GccAna/Circ2d3Tan/qualified line or circle binding. Circle edge/tangent arc helpers do not solve triple tangency."
+    },
+    {
+      "component": "opencascade.js2.0.0-beta.b5ff984",
+      "artifact": "verification/research/ocjs-tangent-artifact.json",
+      "probe": "verification/research/probe-ocjs-three-tangents.mjs",
+      "log": "verification/research/ocjs-three-tangents-node.log",
+      "logSha256": "8bd98769a2502f815d21eb8d875d8be81995350e80825cac95c1bfbc4c73d705",
+      "result": "Integrity-verified published artifact exposes and executes LLL/LLC/LCC/CCC GccAna constructors. LLL3-4-5 analytic center/radius checks and contact retrieval pass; other combinations availability only. No completeness or adversarial precision claim.",
+      "runtimeBytes": 50305130,
+      "integration": false
+    }
+  ],
+  "decision": "Retain older OCCT binding as isolated independent oracle; do not add a production dependency for this slice. Full kernel integration remains a separate product requirement.",
+  "unknowns": [
+    "Exact bundled OCCT version/provenance of this beta binary",
+    "Full license/notices/source-rebuild distribution review",
+    "Browser worker and desktop integration of this older artifact",
+    "Adversarial completeness/degeneracy behavior of its tolerance-based solver"
+  ]
+}

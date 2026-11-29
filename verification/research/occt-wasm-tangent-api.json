@@ -1,0 +1,28 @@
+{
+  "candidate": "occt-wasm",
+  "version": "5.18.6",
+  "moduleMatches": [],
+  "kernelMatches": [
+    "makeCircleEdge",
+    "makeCircleArc",
+    "makeTangentArc",
+    "curveTangent",
+    "interpolatePointsWithTangents"
+  ],
+  "observation": "No Gcc/Circ2d3Tan/qualified-curve constructor exported by this initialized artifact; listed circle/tangent helpers are not three-object tangency solvers.",
+  "integration": false,
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "9fd38234fbdd2c2611573659d907ebe4e3b2a346f707ea570267bbe8bb0e36e3"
+    },
+    {
+      "path": "dist/index.d.ts",
+      "sha256": "fa595dd254088d5f5f6a8a464f59bc693fec2bd18e5de9f2ddad91a9ec2c7908"
+    },
+    {
+      "path": "dist/raw-types.d.ts",
+      "sha256": "01e13162052ef7b89fc3845b74e37df91efee17d23d15628e44b5b1c4da76c36"
+    }
+  ]
+}

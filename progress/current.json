@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T01:26:16.831037+00:00",
+  "updatedAt": "2026-11-29T01:29:27.304927+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M31 verified; three-object tangent-circle contract under review",
+  "currentMilestone": "M32 implementation: three-object tangent circles",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -217,8 +217,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Finalize three-object tangent circle construction contract",
-    "Continue feature and reusable component inventory"
+    "Implement and independently verify M32 three-object tangent construction",
+    "Continue feature and component inventory"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -227,8 +227,44 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "0d8c270",
+  "lastCheckpoint": "374cf56",
   "activeSlice": {
+    "id": "M32",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Three-object tangent circles for all standalone line/circle combinations, unknown positive radius, complete signed candidates and explicit ambiguity/nonisolated handling."
+    ],
+    "contract": [
+      "Create a free native circle tangent to three standalone visible LINE/CIRCLE supports in every combination: LLL, LLC, LCC and CCC. Solve for a finite positive radius. Infinite supporting lines and full circle circumferences match the declared M31 policy; sources remain unchanged and native v16 is reused.",
+      "Preserve each source identity, source geometry and corresponding preferred contact pick. Resolve relative inputs in original pick order before canonicalization. Reversing line endpoints or permuting sources with their picks must preserve the winning circle and remap contacts correctly.",
+      "Enumerate signed tangency branches completely. For a line, the signed distance equals the unknown radius. For a circle, |C\u2212O|\u00b2=(R+sS)\u00b2 with s=\u00b11; branch identity owns contact recovery. Zero radius and a result coincident with any source circle are not isolated tangent circles and must be excluded explicitly.",
+      "Use exact original-input topology, rank, polynomial degree, discriminant and admissibility signs. Distinguish absent solutions, repeated roots, linear reductions, positive-dimensional families and insufficient construction precision. No broad epsilon changes a root count or turns unknown into absent. Candidate bounds follow the finite branch equations, at most16 pre-filter algebraic roots, not sampling.",
+      "For mixed cases, subtract circle equations and combine signed line rows to form affine constraints in (x,y,R), then intersect with the remaining circle cone. Rank-two cases reduce to at most a quadratic with a free variable chosen from the actual rank; do not assume R is always free. LLL is linear. Lower-rank feasibility must be classified before reporting a family or no solution.",
+      "Keep the new exact algebra bounded to this observed problem: integer/rational coefficients and at most two independent line-length radicals for mixed branches, with exact sign comparisons. Reuse the shared lattice and outward interval owners rather than duplicating arithmetic or creating a general symbolic engine. Exact predicates and interval construction have distinct responsibilities.",
+      "Score all admissible isolated candidates by sum of squared model-space distances from three ideal tangent contacts to their corresponding original picks. This extends the explicit CAD Studio policy, not a claim of AutoCAD runtime equivalence. Require a certified unique minimum; ties and unresolved competing branches preserve the draft and report actionable ambiguity/precision recovery.",
+      "Do not discard a nearer candidate because its center, radius or contacts cannot be represented and silently choose another. All branches participate before winner realization. A known or unresolved nonisolated family must be reported explicitly unless a sound bound proves it cannot affect selection; M31 continuous-family minimizers do not automatically apply to unknown-radius triples.",
+      "Realize center, radius and contacts with fidelity bounds tied to the solution radius/local construction scale, independent of absolute world coordinates. Validate the actual circle against original supports and shared native radial extent admission. Round once at the owning boundary; preview, commit and consumers use the same result.",
+      "Expose Circle > Tangent, Tangent, Tangent with three actual source picks, source highlights and three contact markers, shared preview and an explicit Create action. The radius is solved, not requested. Invalid third selection or ambiguous construction retains useful prior picks for retry; duplicate/coincident supports receive an explicit error. Escape/mode/Open/effective external edits and global Undo/Redo invalidate pending selections; no-op/failed edits preserve them.",
+      "Expose circle ttt ID1 PICK1 ID2 PICK2 ID3 PICK3 with strict argument counts and supported source checks. PICK2 is relative to PICK1 and PICK3 to PICK2 when prefixed @. Hidden/missing/unsupported sources refuse atomically. Locked visible sources are readable, but the current destination layer must be writable.",
+      "Each accepted circle is one History transaction and uses existing Properties, transforms, native save/reopen and SVG/PDF/DXF consumers. Keep all18 historical native fixtures and their genuine generators unchanged. No migration, tangent constraints or associativity is implied.",
+      "Independently verify all four combinations with analytic known centers/radii/contacts, each source permutation, reversed line endpoints, multiple internal/external and excircle candidates, parallel/concurrent lines, concentric and shared-contact degeneracies, exact ties, near-degenerate precision with working controls, scaling and translation. Cross-check against isolated OCCT where useful without treating its absence/tolerance decisions as the authoritative specification.",
+      "Complete actual browser source clicks and exact numeric/relative commands, marker positions, error recovery and ownership; fresh macOS package, real IPC save/reopen (OS dialog stubbed), independent DXF and scaled SVG/PDF gates. Freeze final source/acceptance before root hash review and checkpoint. Preserve disk reserve and keep the shared Linux VM untouched."
+    ],
+    "deferred": [
+      "ARC/polyline/block/ellipse/spline operands and 3D/UCS",
+      "Full general-curve iterative tangent construction",
+      "Associativity",
+      "Exact AutoCAD candidate eligibility and selection/tie runtime equivalence"
+    ],
+    "pendingReview": [
+      "Exact candidate/rank/admissibility signs and shared interval ownership",
+      "Independent geometry, full input permutation and degeneracy coverage",
+      "Browser/output and fresh macOS package gates"
+    ],
+    "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
+    "plan": "progress/m32-plan.json"
+  },
+  "previousSlice": {
     "id": "M31",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -260,34 +296,6 @@
     ],
     "environment": "Host/browser/macOS only; sharedLinuxVM untouched; coordinate resource windows and preserve disk reserve.",
     "plan": "progress/m31-plan.json"
-  },
-  "previousSlice": {
-    "id": "M30",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Expand circle construction to center/diameter, diameter endpoints and three circumference points"
-    ],
-    "contract": [
-      "Keep legacy circle C R and center/radius workflow. Add explicit circle diameter C D, circle 2p P1 P2 and circle 3p P1 P2 P3 forms; toolbar modes expose the same producers.",
-      "Diameter input has one meaning for numeric and pointer construction: D=typedvalue or distance from selected center to diameter-distance point, then R=D/2. The second point is not a rim point in this mode. Prompt this explicitly. Official2027 diagram supports this interpretation.",
-      "Two-point inputs are opposite diameter endpoints. Derive center and radius with existing exact-lattice midpoint/length owners, checking realized diameter and incidence before commit.",
-      "Three-point inputs are circumference constraints. Resolve input semantics before canonical point ordering. Use exact dyadic determinant for repeated/collinear rejection, without arbitrary angular cutoff. Compute rational center from local source deltas before rounding world coordinates; derive nominal radius before world-center rounding.",
-      "Validate achieved source-point incidence and construction geometry at the relevant local scale, including well-conditioned and shallow triangles. Refuse unrepresentable circle construction with actionable recovery; never silently substitute a line or arbitrary radius. Reuse existing radial extent/geometry admission.",
-      "Preview and commit consume the same circle producer. Stage first/second points, retain useful prior picks after invalid later input, and clear drafts on successful unrelated document edits/Open/mode change. Failed previews must not mutate the drawing or erase prior picks.",
-      "Resolve relative coordinates sequentially: second from first, third from second, in both Coordinates and numeric commands. Center/diameter scalar input remains distinct from point input.",
-      "Reuse atomic History add, existing nativeCIRCLE save/reopen, Properties, transforms and SVG/PDF/DXF consumers. Nativev16 and genuine historical fixtures/generators remain unchanged.",
-      "Verify3P(0,0),(4,0),(0,3)=>center(2,1.5),radius2.5; all point permutations; reversed2P; repeated/collinear atomic refusals; shallow accepted/refused working controls; translated geometry; full actual mouse workflow and numeric/relative recovery."
-    ],
-    "deferred": [
-      "Two-object prescribed-radius and three-object tangent circle construction",
-      "Exact AutoCAD ambiguous tangent candidate priorities",
-      "3D/UCS circle construction and associativity"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
-    "plan": "progress/m30-plan.json"
   },
   "pendingPlatformGates": [
     {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-28T22:35:16.277618+00:00",
+  "reviewedAt": "2026-11-29T01:29:27.304927+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -75,7 +75,12 @@
           "path": "verification/research/ocjs-registry.log",
           "sha256": "d5899864b4ab1ca7ffdb6020da194c4914d887271e148c9c5eb2cc29965a2944"
         }
-      ]
+      ],
+      "tangentConstructionEvaluation": {
+        "record": "verification/research/three-tangent-component-review.json",
+        "status": "isolated_node_probe_only",
+        "scope": "Published beta exposes four GccAna triple-tangency constructors; three-line analytic case passes; not integrated."
+      }
     },
     {
       "component": "LibreDWG",
@@ -392,6 +397,10 @@
           "Custom isolated worker probe, not Comlink adapter or application integration",
           "Mid-operation cancellation, WASM trap recovery, sustained memory behavior, WebKit and desktop worker integration unverified"
         ]
+      },
+      "tangentConstructionEvaluation": {
+        "record": "verification/research/occt-wasm-tangent-api.json",
+        "status": "required_binding_absent_in_evaluated_artifact"
       }
     },
     {

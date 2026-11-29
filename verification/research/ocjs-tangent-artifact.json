@@ -1,0 +1,369 @@
+{
+  "version": "2.0.0-beta.b5ff984",
+  "tarball": "https://registry.npmjs.org/opencascade.js/-/opencascade.js-2.0.0-beta.b5ff984.tgz",
+  "integrityVerified": "sha512-4ZIrYrfrCV7SXvQFSmbHlfueSYngQNWGVrRVloVaAEZHDSY+R1k2htdY4AU5axbIGkbWVmrj+M8nmyeMLAelwA==",
+  "bytes": 15625369,
+  "sha256": "ff789c20ff1bc0d7109d2d980fc7d5af68144a0f16f2cf0f8e59f9bc96d1630f",
+  "members": [
+    {
+      "path": "package/LICENSE",
+      "bytes": 26526
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/App.css",
+      "bytes": 398
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/App.css",
+      "bytes": 398
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/App.css",
+      "bytes": 398
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/styles/globals.css",
+      "bytes": 342
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/styles/Home.module.css",
+      "bytes": 1682
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/index.css",
+      "bytes": 366
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/index.css",
+      "bytes": 366
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/index.css",
+      "bytes": 366
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/public/index.html",
+      "bytes": 1721
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/public/index.html",
+      "bytes": 1721
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/public/index.html",
+      "bytes": 1721
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/public/favicon.ico",
+      "bytes": 25931
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/static/favicon.ico",
+      "bytes": 8636
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/public/favicon.ico",
+      "bytes": 3870
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/public/favicon.ico",
+      "bytes": 3870
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/public/favicon.ico",
+      "bytes": 3870
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/pages/_app.js",
+      "bytes": 137
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/App.js",
+      "bytes": 2554
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/App.test.js",
+      "bytes": 246
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/pages/api/hello.js",
+      "bytes": 170
+    },
+    {
+      "path": "package/dist/index.js",
+      "bytes": 779
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/pages/index.js",
+      "bytes": 2585
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/index.js",
+      "bytes": 500
+    },
+    {
+      "path": "package/starter-templates/ocjs-node/index.js",
+      "bytes": 1659
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/next.config.js",
+      "bytes": 441
+    },
+    {
+      "path": "package/dist/node.js",
+      "bytes": 1030
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/nuxt.config.js",
+      "bytes": 1624
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/src/OCJSViewport.js",
+      "bytes": 1964
+    },
+    {
+      "path": "package/dist/opencascade.full.js",
+      "bytes": 404584
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/reportWebVitals.js",
+      "bytes": 362
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/setupTests.js",
+      "bytes": 241
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/src/shapeToUrl.js",
+      "bytes": 1042
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/components/shapeToUrl.js",
+      "bytes": 1041
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/src/shapeToUrl.js",
+      "bytes": 1042
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/.eslintrc.json",
+      "bytes": 40
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/public/manifest.json",
+      "bytes": 492
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/public/manifest.json",
+      "bytes": 492
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/public/manifest.json",
+      "bytes": 492
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/package-lock.json",
+      "bytes": 108017
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/package-lock.json",
+      "bytes": 539976
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/package-lock.json",
+      "bytes": 1119430
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/package-lock.json",
+      "bytes": 1119565
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/package-lock.json",
+      "bytes": 1119565
+    },
+    {
+      "path": "package/starter-templates/ocjs-node/package-lock.json",
+      "bytes": 1843
+    },
+    {
+      "path": "package/package.json",
+      "bytes": 428
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/package.json",
+      "bytes": 495
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/package.json",
+      "bytes": 542
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/package.json",
+      "bytes": 934
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/package.json",
+      "bytes": 1089
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/package.json",
+      "bytes": 1089
+    },
+    {
+      "path": "package/starter-templates/ocjs-node/package.json",
+      "bytes": 358
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/tsconfig.json",
+      "bytes": 587
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/tsconfig.json",
+      "bytes": 587
+    },
+    {
+      "path": "package/README.md",
+      "bytes": 1640
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-next-app-12/README.md",
+      "bytes": 1581
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/README.md",
+      "bytes": 3076
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/store/README.md",
+      "bytes": 400
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/README.md",
+      "bytes": 3359
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/README.md",
+      "bytes": 3359
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/README.md",
+      "bytes": 3359
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/public/logo192.png",
+      "bytes": 5347
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/public/logo192.png",
+      "bytes": 5347
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/public/logo192.png",
+      "bytes": 5347
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/public/logo512.png",
+      "bytes": 9664
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/public/logo512.png",
+      "bytes": 9664
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/public/logo512.png",
+      "bytes": 9664
+    },
+    {
+      "path": "package/dist/index.d.ts",
+      "bytes": 376
+    },
+    {
+      "path": "package/dist/node.d.ts",
+      "bytes": 376
+    },
+    {
+      "path": "package/dist/opencascade.full.d.ts",
+      "bytes": 9374270
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/openCascadeWorker.ts",
+      "bytes": 1638
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/reportWebVitals.ts",
+      "bytes": 370
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/reportWebVitals.ts",
+      "bytes": 370
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/setupTests.ts",
+      "bytes": 241
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/setupTests.ts",
+      "bytes": 241
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/shapeToUrl.ts",
+      "bytes": 1146
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/shapeToUrl.ts",
+      "bytes": 1146
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/App.test.tsx",
+      "bytes": 246
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/App.test.tsx",
+      "bytes": 246
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/App.tsx",
+      "bytes": 2926
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/App.tsx",
+      "bytes": 1454
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/src/index.tsx",
+      "bytes": 500
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/src/index.tsx",
+      "bytes": 500
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-5/public/robots.txt",
+      "bytes": 67
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-typescript/public/robots.txt",
+      "bytes": 67
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-react-app-web-worker/public/robots.txt",
+      "bytes": 67
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/pages/index.vue",
+      "bytes": 160
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/components/OcApp.vue",
+      "bytes": 2578
+    },
+    {
+      "path": "package/starter-templates/ocjs-create-nuxt-app/components/Viewer.vue",
+      "bytes": 457
+    },
+    {
+      "path": "package/dist/opencascade.full.wasm",
+      "bytes": 50305130
+    }
+  ]
+}
