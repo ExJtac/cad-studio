@@ -191,3 +191,18 @@ test("Through distinguishes an oblique arc endpoint from a point beyond a cardin
   assert.deepEqual(offsetRequestGeometry(quadrant, { kind: "through", point: p(12, 0) }),
     [{ ...quadrant, radius: 12 }]);
 });
+
+test("Through coalesces two source corners at an exact round neck contact", () => {
+  const source = polyline([[0, 0], [13, 0], [13, 8], [23, 8], [23, 22], [10, 22], [10, 12], [0, 12]], true);
+  const point = p(11.5, 10);
+  const result = offsetRequestGeometry(source, { kind: "through", point }, 1);
+  assert.equal(result.length, 1);
+  const contour = result[0];
+  assert.ok(contour.kind === "polyline" && contour.closed);
+  assert.equal(contour.vertices.filter(vertex => vertex.point.x === point.x && vertex.point.y === point.y).length, 2);
+  assert.equal(contour.vertices.filter(vertex => vertex.bulge !== 0).length, 4);
+
+  for (const [distance, count] of [[2.499999999, 1], [2.500000001, 2]]) {
+    assert.equal(offsetRequestGeometry(source, { kind: "through", point: p(distance, 4) }, 1).length, count);
+  }
+});

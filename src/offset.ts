@@ -88,21 +88,14 @@ function polylineThroughDistances(edges: readonly PolylineSegment[], closed: boo
   if (candidates.some(candidate => candidate.ambiguous)) throw new Error(ambiguous);
   const sourceIndexes = [...new Set(candidates.map(candidate => candidate.index))];
   const distances = new Set(sourceIndexes.map(index => curveThroughDistance(edges[index], pick)).filter(Boolean));
-  if (sourceIndexes.length === 2) {
-    const [first, last] = sourceIndexes;
-    const corner = last === first + 1 ? [first, last] : closed && first === 0 && last === edges.length - 1 ? [last, first] : undefined;
-    if (corner) {
-      const [prior, next] = corner;
-      const atCorner = candidates.some(result => result.index === prior && result.parameter === 1) &&
-        candidates.some(result => result.index === next && result.parameter === 0);
-      if (atCorner) {
-        const distance = cornerGapThroughDistance(edges[prior], edges[next], pick, mode);
-        if (distance) distances.add(distance);
-      }
-      return [...distances];
-    }
+  const starts = new Set(candidates.filter(candidate => candidate.parameter === 0).map(candidate => candidate.index));
+  for (const { index: prior, parameter } of candidates) {
+    if (parameter !== 1 || (prior === edges.length - 1 && !closed)) continue;
+    const next = (prior + 1) % edges.length;
+    if (!starts.has(next)) continue;
+    const distance = cornerGapThroughDistance(edges[prior], edges[next], pick, mode);
+    if (distance) distances.add(distance);
   }
-  if (distances.size > 1) throw new Error(ambiguous);
   return [...distances];
 }
 
@@ -152,8 +145,8 @@ function arcMeetsThrough(arc: Extract<Shape, { kind: "arc" }>, point: Point): bo
   });
 }
 
-function countThroughHits(shapes: readonly Shape[], pick: Point): number {
-  return shapes.filter(shape => {
+function containsThroughPoint(shapes: readonly Shape[], pick: Point): boolean {
+  return shapes.some(shape => {
     switch (shape.kind) {
       case "line": return meetsThrough(shape, pick);
       case "arc": return arcMeetsThrough(shape, pick);
@@ -161,14 +154,11 @@ function countThroughHits(shapes: readonly Shape[], pick: Point): number {
       case "circle": return true; // The radius was derived directly from this pick.
       default: return false;
     }
-  }).length;
+  });
 }
 
 function verifyThrough(shapes: readonly Shape[], pick: Point): readonly Shape[] {
-  if (!shapes.length) return shapes;
-  const hits = countThroughHits(shapes, pick);
-  if (!hits) throw new Error(throughMiss);
-  if (hits > 1) throw new Error("Multiple offset contours are indistinguishable at the Through point. Pick nearer the middle of one segment.");
+  if (shapes.length && !containsThroughPoint(shapes, pick)) throw new Error(throughMiss);
   return shapes;
 }
 
@@ -193,11 +183,11 @@ function throughOffset(target: Shape, pick: Point, gapMode: OffsetGapMode): read
       let solution: readonly Shape[] | undefined;
       for (const distance of distances) {
         const shapes = offsetPolyline(target, edges, distance, gapMode);
-        const hits = countThroughHits(shapes, pick);
-        if (hits > 1 || (hits && solution)) {
+        if (!containsThroughPoint(shapes, pick)) continue;
+        if (solution) {
           throw new Error("The Through point admits more than one offset. Pick nearer the middle of one segment.");
         }
-        if (hits) solution = shapes;
+        solution = shapes;
       }
       if (!solution) throw new Error(throughMiss);
       return solution;
