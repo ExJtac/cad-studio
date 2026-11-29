@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M40",
+  "status": "approved_for_implementation",
+  "approvedAt": "2026-11-29T04:13:56.655215+00:00",
+  "scope": "Radius/angle/chord-direction polyline arcs and bounded first-prompt reuse of an authored path endpoint.",
+  "nativeVersion": 16,
+  "contract": [
+    "Add the remaining radius-plus-angle polyline construction and first-prompt endpoint reuse within current native-v16 mixed draft. Preserve historical fixtures, IDs, native geometry and source authority. No schema migration or new dependency.",
+    "Radius/angle takes current accepted start S, finite positive radiusR, finite nonzero signed included angle with absolute value below360, and finite chord-direction pointD distinct fromS. Positive angle selectsCCW, negativeCW; magnitude selects minor/major. D supplies the positive ray of the chord S\u2192E and need not equal the new endpoint. Negative radius refuses clearly in this mode; the existing signed endpoint-radius mode retains its separate meaning.",
+    "Derive the new endpoint from original exact direction/radius and included-angle facts, combining base and displacement before rounding. Construct native bulge directly without canonical ARC. Validate actual encoded circle radius, signed angle/branch, forward chord direction, endpoint realization and finite locus. Reuse the owning included-angle, endpoint-bounds and radius proof helpers where they describe these facts; rename an overly center-specific helper when broadening its actual use instead of duplicating geometry. Preserve local components and explicit actionable precision failure with working controls.",
+    "Numeric clause: arc radius-angle POSITIVE_R SIGNED_DEGREES D inside existing polyline mixed grammar. RelativeD anchors to current acceptedS; following clauses anchor to actual derivedE. Counts/types and branch constraints are strict, and every failure preserves document/History/IDs/selection and existing valid draft.",
+    "Add Radius/Angle Arc toolbar mode with radius and angle fields together, an explicit positive-radius label, and a chord-direction pick that appends the segment. Preview and commit share one constructor. Parameter-field ownership must now represent both required values rather than retain a single-field assumption. Existing signed-radius/angle/center mode labels and orientation behavior remain correct; hidden orientation state cannot override signed angle.",
+    "First-prompt Enter and a clearly labeled Use latest endpoint action may initialize a PolylineDraft from the existing AuthoredContinuation owner and continuationFrame actual terminal point. Default mode remainsLine; preserve an explicitly selected segment mode. Reuse only the point, not an implicit tangent seed. A first inherited tangent/length still requires a segment within the new polyline. Starting the draft does not alter document History, IDs, selection or source authority.",
+    "Expose polyline continue with no further arguments for the same interactive start action, and polyline mixed continue CLAUSES... for one completed numeric mixed entity seeded from current authored source. The start-only action refuses if a polyline draft already exists, preserving it. Existing active-draft Enter/Finish behavior stays unchanged. Complete numeric creation uses normal shared transaction/completion behavior.",
+    "Endpoint reuse must read existing session authority, not scan IDs, infer from imported/copied geometry, use canonical ARC end for clockwise source, or persist a new LASTPOINT field. Closed source, missing/hidden/deleted/replaced source follows existing refusal/invalidation policy; locked visible source is readable. Preserve exact native terminal and existing monotonic History-based draft invalidation on effective edits/New/Open/Undo/Redo. Failed/no-op operations preserve valid draft. A successful new polyline Finish records its own source normally.",
+    "Independent coverage: radius-angle\u00b130/90/180/270/near-full, multiple chord directions, first arc and mixed continuations, minor/major/diagonal and zero/nonfinite/negative-radius cases, relativeD and derived next anchor, large/tiny/translated and cancellation controls. Measure actual native radius/angle/chord/locus; replay M37\u2013M39 numerical siblings if shared owners change.",
+    "Independently verify endpoint reuse from authored line, clockwise/counterclockwise ARC and publicly authored straight/curved open polyline; missing/closed/imported-only/hidden/replaced sources, locked source vs locked destination, active draft protection, no implicit tangent, one Finish transaction and native save/reopen session reset. Browser pointer/coordinate/numeric/Enter/button flows must reach the same owner.",
+    "Complete source tests/build, Chrome/Firefox, fresh macOS package parity/smoke/real IPC, independent DXF and scaled SVG/PDF, historical fixture preservation and final source-hash hold. Retain M39 smoke diagnostics; if the unclassified correct-hit selection observation recurs, investigate the captured events before claiming it fixed. No automatic repeated smoke runs absent new concern, no forced selection or product suppression. Coordinate expensive gates and preserve disk reserve; no shared LinuxVM repair/mutation."
+  ],
+  "deferred": [
+    "Width/halfwidth/tapered joins and PLINEGEN",
+    "Closed/imported source inference, full LASTPOINT/UCS semantics and implicit cross-entity starting tangent",
+    "3D and exact proprietary runtime prompt/lifecycle parity"
+  ],
+  "reference": "verification/research/m40-polyline-reference.json",
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

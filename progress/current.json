@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T04:10:36.703819+00:00",
+  "updatedAt": "2026-11-29T04:13:56.655215+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M39 centered polyline arcs verified; remaining radius/angle and endpoint reuse under review",
+  "currentMilestone": "M40 radius/angle polyline arcs and authored endpoint reuse",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -249,7 +249,7 @@
     "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression."
   ],
   "next": [
-    "Specify and implement remaining radius/angle/chord-direction polyline mode and bounded first-prompt authored endpoint reuse",
+    "Implement and independently verify M40 radius-angle/chord-direction arc and first-prompt authored endpoint reuse",
     "Continue feature inventory and bounded releases; full parity remains unproven"
   ],
   "resumeInstructions": [
@@ -259,8 +259,14 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "74c5f28",
+  "lastCheckpoint": "8053ccf",
   "activeSlice": {
+    "milestone": "M40",
+    "status": "implementation_and_verification",
+    "plan": "progress/m40-plan.json",
+    "nativeVersion": 16
+  },
+  "previousSlice": {
     "milestone": "M39",
     "status": "verified_browser_macos_linux_pending",
     "plan": "progress/m39-plan.json",
@@ -268,15 +274,6 @@
     "review": "progress/m39-review.json",
     "checkpoint": "progress/m39-checkpoint.json",
     "combinedTests": 507
-  },
-  "previousSlice": {
-    "milestone": "M38",
-    "status": "verified_browser_macos_linux_pending",
-    "plan": "progress/m38-plan.json",
-    "nativeVersion": 16,
-    "review": "progress/m38-review.json",
-    "checkpoint": "progress/m38-checkpoint.json",
-    "combinedTests": 498
   },
   "pendingPlatformGates": [
     {
