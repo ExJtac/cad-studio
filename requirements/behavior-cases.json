@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T06:58:50.488631+00:00",
+  "reviewedAt": "2026-11-29T07:14:24.918146+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5342,9 +5342,17 @@
         "Concentric circles and finite arcs prove point incidence, preserving original orientation/span",
         "Mixed signed/shallow/major bulges use original local source facts; no large rounded center/radius subtraction",
         "Corner ties or multiple contour results preserve explicit caller choice",
-        "Gap geometry and width lineage remain from the same operation owner"
+        "Gap geometry and width lineage remain from the same operation owner",
+        "Adjacent corner hypotheses are resolved by finite output incidence: L through(12,-2) gives sharp2, round/chamfer sqrt8; through(13,-2) gives sharp3,round sqrt13,chamfer5/sqrt2.",
+        "Shared distance at multiple touching corners is one solution; preserve entire contour set and require explicit selection only when continuing a multi-contour chain."
       ],
-      "status": "planned"
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/offset.numeric.py",
+        "acceptance/offset.test.ts",
+        "src/offset.browser.mjs",
+        "verification/status.json#m48"
+      ]
     },
     {
       "id": "offset.options-atomic-history",
@@ -5357,7 +5365,13 @@
         "Local session Undo restores previous offset/source choice; external document/history changes invalidate stale session",
         "Through Multiple, fixed Multiple, Exit, Escape and retry all work through pointer and numeric routes"
       ],
-      "status": "planned"
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/offset.numeric.py",
+        "acceptance/offset.test.ts",
+        "src/offset.browser.mjs",
+        "verification/status.json#m48"
+      ]
     }
   ]
 }

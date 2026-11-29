@@ -1744,7 +1744,7 @@
       {
         "area": "combined source and fixtures",
         "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m48-combined-exchange-final.log",
-        "details": "606 tests passed, including 456 independent; 19 historical native fixtures retained."
+        "details": "606 combined tests and a separate 456-case independent geometry corpus passed; 19 historical native fixtures retained."
       },
       {
         "area": "browser and native IPC",

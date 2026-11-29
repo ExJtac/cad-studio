@@ -692,9 +692,10 @@
         "verification/status.json#m47",
         "src/offset.numeric.py",
         "acceptance/offset.test.ts",
-        "tests/offset.test.ts"
+        "tests/offset.test.ts",
+        "verification/status.json#m48"
       ],
-      "implementedScope": "Fixed-distance explicit-side line/circle/arc and mixed straight/curved open/closed polyline offsets. Atomic one/many/empty contours, source retained, source layer, signed editable arcs, width lineage and native17. Sharp/round/chamfer joins available in pointer and numeric UI. Near-collapse, split, shallow, major, scaled and translated cases verified. Precision/ambiguous junction refusals remain explicit. Through/repeated-chain/erase/current-layer options pending."
+      "implementedScope": "Fixed-distance explicit-side line/circle/arc and mixed straight/curved open/closed polyline offsets. Atomic one/many/empty contours, source retained, source layer, signed editable arcs, width lineage and native17. Sharp/round/chamfer joins available in pointer and numeric UI. Near-collapse, split, shallow, major, scaled and translated cases verified. Precision/ambiguous junction refusals remain explicit. Through/repeated-chain/erase/current-layer options implemented in M48; see edit.offset-options."
     },
     {
       "id": "edit.fillet-chamfer",
@@ -2272,8 +2273,8 @@
     {
       "id": "edit.offset-options",
       "milestone": "M48",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Through-point, repeated/chained, source erase and source/current-layer offset options preserve explicit caller choices.",
       "referenceCommands": [
         {
@@ -2282,9 +2283,16 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
-      "implementationStatus": "in_progress",
-      "plannedScope": "Through, repeated/Multiple chaining with Undo/Exit, successful source erase and source/current-layer policy through one atomic core and session owner. Through proves finite output incidence; split chains require explicit contour choice."
+      "acceptanceEvidence": [
+        "verification/status.json#m48",
+        "src/offset.numeric.py",
+        "src/offset.browser.mjs",
+        "acceptance/offset.test.ts"
+      ],
+      "implementationStatus": "bounded_slice_verified",
+      "plannedScope": "Through, repeated/Multiple chaining with Undo/Exit, successful source erase and source/current-layer policy through one atomic core and session owner. Through proves finite output incidence; split chains require explicit contour choice.",
+      "implementedScope": "Through-point analytic line/circle/arc and mixed polyline offsets with proven finite incidence; repeated source/Multiple chains, explicit split selection, step Undo/Exit, atomic source erase and source/current layer. Adjacent corner and shared touching-gap distance candidates resolved before classifying ambiguity.606 combined/456 independent controls, actual Chrome/Firefox, Through DXF/SVG/PDF and macOS IPC passed.",
+      "remainingScope": "Ellipse/spline and3D offsets, exact AutoCAD option/session equivalence and unverified platforms."
     },
     {
       "id": "edit.offset-joins",
@@ -3683,5 +3691,5 @@
       ]
     }
   ],
-  "reviewedAt": "2026-11-29T07:00:14.122173+00:00"
+  "reviewedAt": "2026-11-29T07:14:24.918146+00:00"
 }
