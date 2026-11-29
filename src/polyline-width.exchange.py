@@ -6,6 +6,16 @@ import ezdxf
 out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+if '--check-trim' in sys.argv:
+    import math
+    items=[e for e in ezdxf.readfile(out / 'm45-trim.dxf').modelspace() if e.dxftype()=='LWPOLYLINE']
+    assert len(items)==4
+    rows=[list(e.get_points('xyseb')) for e in items]
+    for row,expected in zip(rows,[(2,2.8),(5.2,6),(2,2.5),(3.5,4)]):
+        assert all(math.isclose(x,y,abs_tol=1e-8) for x,y in zip(row[0][2:4],expected)),(row,expected)
+    for row in rows[2:]: assert math.isclose(row[0][4],math.tan(math.pi/32),abs_tol=1e-8)
+    print('PASS ezdxf Trim fragments width pairs and sliced bulges')
+    sys.exit()
 if '--check-join' in sys.argv:
     import math
     items=list(ezdxf.readfile(out / 'm44-joined.dxf').modelspace())

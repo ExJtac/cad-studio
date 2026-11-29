@@ -5040,6 +5040,145 @@
         "src/join-width.browser.mjs",
         "verification/status.json#m44"
       ]
+    },
+    {
+      "id": "trim-polyline.retained-intervals",
+      "feature": "edit.trim-extend",
+      "basis": "Autodesk2027 wide polyline centerline/square-cap rule and exact authored width interpolation",
+      "inputs": {
+        "line": [
+          0,
+          10
+        ],
+        "width": [
+          2,
+          6
+        ],
+        "cuts": [
+          2,
+          8
+        ],
+        "pick": 5
+      },
+      "oracle": "Retain two open polylines with active widths2\u21922.8 and5.2\u21926; preserve original terminal only on surviving original end. Curve cuts retain source arclength taper and signed slicedbulge. Closed target retains wrapped complement with no invented terminal facts.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-trim.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "verification/status.json#m45"
+      ]
+    },
+    {
+      "id": "trim-polyline.exact-stations",
+      "feature": "edit.trim-extend",
+      "basis": "Independent Fraction determinant and Decimal rational-bulge circle controls",
+      "inputs": {
+        "tinyTarget": [
+          0,
+          "1e308"
+        ],
+        "tinyCut": "1e-308",
+        "shallowBulges": [
+          "+/-2^-40",
+          "+/-2^-80"
+        ],
+        "translationX": [
+          "0",
+          "2^40"
+        ]
+      },
+      "oracle": "Representable exact tiny line cuts survive without t underflow or rounded endpoint identity; curved cutpoints match independent Decimal coordinates and retain signed curvature. Shared path owner preserves Break behavior.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-trim.numeric.py",
+        "src/break-width.numeric.py",
+        "tests/edge-edits.test.ts"
+      ]
+    },
+    {
+      "id": "trim-polyline.cut-identity",
+      "feature": "edit.trim-extend",
+      "basis": "Observed duplicate irrational intersections and on-cut station mismatch; exact source predicates",
+      "inputs": {
+        "semicircle": [
+          [
+            -5,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "duplicateCutters": [
+          [
+            [
+              -9,
+              -2
+            ],
+            [
+              9,
+              -2
+            ]
+          ],
+          [
+            [
+              -5,
+              -2
+            ],
+            [
+              9,
+              -2
+            ]
+          ]
+        ],
+        "onCut": [
+          [
+            -4,
+            -3
+          ],
+          [
+            -8,
+            -6
+          ]
+        ]
+      },
+      "oracle": "Equivalent supports produce identical cuts independent of boundary order. Tangencies/shared endpoints deduplicate by source station. Actual cut point/ray refuses, while nearby distinct picks select intended adjacent interval. Finite misses and overlap remain explicit errors.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-trim.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "tests/edge-edits.test.ts"
+      ]
+    },
+    {
+      "id": "trim-polyline.precision-atomicity",
+      "feature": "edit.trim-extend",
+      "basis": "Existing shared retained-width and cap-direction fidelity rules",
+      "inputs": {
+        "translatedSource": [
+          [
+            1e+16,
+            0
+          ],
+          [
+            1.00000000000001e+16,
+            100
+          ]
+        ],
+        "horizontalCutY": 0.5,
+        "subnormalWidth": [
+          "0",
+          "2*MIN_VALUE"
+        ],
+        "subnormalCut": 0.75
+      },
+      "oracle": "Unrepresentable retained direction or material width distortion refuses with document/revision/redo unchanged. Midpoint translated cut and exactly representable subnormal width are working controls.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/polyline-trim.numeric.py",
+        "src/polyline-width.acceptance.test.ts"
+      ]
     }
   ]
 }

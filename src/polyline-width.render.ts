@@ -49,3 +49,7 @@ const joined=new History();joined.execute([{type:'add',entity:{id:'seed',layerId
 writeFileSync(join(dir,'m44-join.svg'),plotSvg(joined.document,1));writeFileSync(join(dir,'m44-join.pdf'),await plotPdf(joined.document,1));
 const jb=bounds(joined.document.entities)!;const jp=(x:number,y:number)=>p((x-jb.minX+10)*10,(jb.maxY-y+10)*10);
 writeFileSync(join(dir,'m44-join-samples.json'),JSON.stringify({inside:jp(5,1),endInside:jp(15,-5),outside:jp(15,5),endOutside:jp(15,-10)}));
+const trim=new History();trim.execute([{type:'add',entity:{id:'trim-taper',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:6}},{point:p(10,0),bulge:0}]}},{type:'add',entity:{id:'cut-a',layerId:'0',kind:'line',start:p(2,-5),end:p(2,5)}},{type:'add',entity:{id:'cut-b',layerId:'0',kind:'line',start:p(8,-5),end:p(8,5)}}]);trim.execute({type:'trim',targetId:'trim-taper',boundaryIds:['cut-a','cut-b'],pick:p(5,0),splitId:'trim-second'});
+const trimPlot=new History();for(const entity of trim.document.entities.filter(e=>e.kind==='polyline'))trimPlot.execute({type:'add',entity});
+writeFileSync(join(dir,'m45-trim.svg'),plotSvg(trimPlot.document,1));writeFileSync(join(dir,'m45-trim.pdf'),await plotPdf(trimPlot.document,1));const tb=bounds(trimPlot.document.entities)!;const tp=(x:number,y:number)=>p((x-tb.minX+10)*10,(tb.maxY-y+10)*10);
+writeFileSync(join(dir,'m45-trim-samples.json'),JSON.stringify({inside:tp(1,.8),endInside:tp(9,2.5),outside:tp(5,0),endOutside:tp(9,4)}));

@@ -646,12 +646,17 @@
         {
           "name": "TRIM",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         },
         {
           "name": "EXTEND",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
           "lookupStatus": "indexed"
+        },
+        {
+          "name": "About Trimming and Extending Objects",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm",
+          "lookupStatus": "behavior_reviewed"
         }
       ],
       "acceptanceEvidence": [
@@ -659,9 +664,14 @@
         "progress/m6-checkpoint.json",
         "acceptance/trim-extend.test.ts",
         "acceptance/trim-browser.mjs",
-        "acceptance/external_trim.py"
+        "acceptance/external_trim.py",
+        "src/polyline-trim.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "src/polyline-width.browser.mjs",
+        "verification/status.json#m45"
       ],
-      "implementedScope": "Planar Standard-style finite line/circle/arc and straight or curved polyline boundaries; line/arc trim and extension, circle-to-arc trim, picked intervals and split identity with atomic history. Unresolved canonical curved-boundary precision refuses explicitly while the source remains drawable. Polyline targets, Quick mode, extrapolation and 3D projection remain pending."
+      "implementedScope": "Planar Standard-style finite boundaries; primitive line/arc Trim and Extend, circle-to-arc Trim and atomic split identity. M45 adds open/closed straight and curved polyline Trim targets, with centerline cuts, square caps, tapered widths, signed bulges and retained terminal facts. Shared exact path slicing with Break; rational support intersections preserve shallow/translated curves without standalone ARC conversion. Existing primitive-target curved boundary conversion still has explicit precision limits. Polyline Extend targets, Quick/Fence/Crossing modes, extrapolation and 3D projection remain pending.",
+      "reviewedAt": "2026-11-29T05:55:30.451662+00:00"
     },
     {
       "id": "edit.offset",
@@ -2349,13 +2359,15 @@
         "src/polyline-width-curve.numeric.py",
         "src/join-width.numeric.py",
         "verification/status.json#m43",
-        "verification/status.json#m44"
+        "verification/status.json#m44",
+        "src/polyline-trim.numeric.py",
+        "verification/status.json#m45"
       ],
-      "implementationStatus": "M44_targeted_verification",
+      "implementationStatus": "M45_targeted_verification",
       "plan": "progress/current.json#activeSlice",
-      "reviewedAt": "2026-11-29T05:43:25.465623+00:00",
-      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified. Break preserves widths in M43; Join in M44. Exact reference-runtime width/terminal policies remain unverified.",
-      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break and Join and complete reference join/linetype exceptions remain unfinished."
+      "reviewedAt": "2026-11-29T05:55:30.451662+00:00",
+      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified. Break preserves widths in M43; Join in M44. Exact reference-runtime width/terminal policies remain unverified. M45 adds width-preserving polyline Trim under current finite-boundary workflow.",
+      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; edge reconstruction beyond Break, Join and Trim and complete reference join/linetype exceptions remain unfinished."
     },
     {
       "id": "appearance.polyline-pattern",

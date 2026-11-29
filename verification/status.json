@@ -1631,5 +1631,39 @@
       "Native OS picker and production readiness."
     ],
     "temporaryEvidence": "Cleaned after public checkpoint 20795fd4cbd3e996c4ebd9bc916392abb9211b1e. Source, summaries and inspected digests retained in progress/current.json and Git history; prior paths identify runs, not retained artifacts."
+  },
+  "m45": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "polyline Trim geometry and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-width-curves.log",
+        "details": "Open and closed tapered paths, exact station width slices, signed major/shallow curved targets, duplicate tangent cuts, closed seam/steps, finite miss and coincident/on-cut failures; atomic Undo/Redo."
+      },
+      {
+        "area": "DXF and output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-exchange.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-ezdxf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-svg.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-pdf.log",
+        "details": "Independent ezdxf confirms straight/curved fragment width pairs and sliced bulges. SVG/PDF contain retained tapered ink and an empty removed interval."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-chrome-curved.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-firefox-curved.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m45-desktop.log",
+        "details": "Chrome/Firefox actual selected boundaries and filled-ink pointer Trim for straight and curved targets; curved output width pairs and bulges asserted. External packaged native v17 actual IPC save/reopen/session reset, OS save dialog stubbed."
+      },
+      {
+        "area": "combined and fixtures",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/",
+        "details": "566 combined tests passed; all19 previous native fixture SHA-256 values match. Package parity402 including389 decoder assets."
+      }
+    ],
+    "verificationNotes": [
+      "External temporary output is inspected and digests recorded by coordinator before cleanup.",
+      "M39 separate correct-hit to Window-selection observation remains unresolved; M45 does not claim it fixed."
+    ],
+    "unverified": [
+      "Linux/Windows/current WebKit M45 unverified.",
+      "Polyline Extend, Trim Quick/Fence/Crossing/projected modes and full proprietary runtime equivalence remain outside slice.",
+      "Native OS picker and production readiness."
+    ]
   }
 }

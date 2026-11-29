@@ -22,7 +22,12 @@ try {
   const m42 = process.env.CAD_M42 === '1';
   const m43 = process.env.CAD_M43 === '1';
   const m44 = process.env.CAD_M44 === '1';
-  if (m44) {
+  const m45 = process.env.CAD_M45 === '1';
+  if (m45) {
+    await command('polyline mixed 0,0 width 2 6 line 10,0');
+    await command('line 2,-5 2,5'); await command('line 8,-5 8,5');
+    await command('trim entity-1 5,0 entity-2 entity-3');
+  } else if (m44) {
     await command('polyline mixed 0,0 width 2 6 line 10,0');
     await command('polyline mixed 20,0 width 8 4 line 10,0');
     await command('join entity-1 entity-2');
@@ -42,18 +47,21 @@ try {
     await command('arc continue @5,5');
     await command('polyline mixed 30,0 arc center-chord @-10,0 -14.142135623730951 cw');
   }
-  if ((m40 || m41 || m42 || m43 || m44) && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
+  if ((m40 || m41 || m42 || m43 || m44 || m45) && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
   const target = resolve(process.env.CAD_SAVE_PATH || 'verification/m39-desktop-save.cadstudio');
-  if ((m40 || m41 || m42 || m43 || m44) && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
+  if ((m40 || m41 || m42 || m43 || m44 || m45) && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
   await app.evaluate(({ dialog }, target) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: target });
   }, target);
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   const saved = JSON.parse(await readFile(target, 'utf8'));
-  assert.equal(saved.version, (m41 || m42 || m43 || m44) ? 17 : 16);
+  assert.equal(saved.version, (m41 || m42 || m43 || m44 || m45) ? 17 : 16);
   const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,(m41 || m42 || m44) ? 1 : 2);
-  if (m44) {
+  if (m45) {
+    assert.ok(Math.abs(poly[0].vertices[0].width.end-2.8)<1e-10);
+    assert.ok(Math.abs(poly[1].vertices[0].width.start-5.2)<1e-10);
+  } else if (m44) {
     assert.deepEqual(poly[0].vertices[0].width,{start:2,end:6});
     assert.deepEqual(poly[0].vertices[1].width,{start:4,end:8});
   } else if (m43) {
@@ -84,7 +92,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   assert.deepEqual(JSON.parse(await readFile(target, 'utf8')), saved);
-  console.log(`PASS packaged ${m44 ? 'width-preserving Join' : m43 ? 'width-preserving Break' : m42 ? 'curved taper' : m41 ? 'tapered widths' : m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, native IPC save/reopen (OS save dialog stubbed)`);
+  console.log(`PASS packaged ${m45 ? 'width-preserving Trim' : m44 ? 'width-preserving Join' : m43 ? 'width-preserving Break' : m42 ? 'curved taper' : m41 ? 'tapered widths' : m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, native IPC save/reopen (OS save dialog stubbed)`);
 } finally {
   await app.close();
 }

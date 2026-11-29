@@ -300,3 +300,61 @@ test('Join exact endpoint gap and locked connected candidate preserve document a
   const no=h.joinEntities('seed',['gap']);assert.equal(no.changed,false);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
   assert.throws(()=>h.joinEntities('seed',['locked-line']),/lock/i);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
 });
+
+test('Trim wide straight target retains interpolated widths and original identity', () => {
+  const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'target',layerId:'0',closed:false,vertices:[vertex(0,0,2,6),{point:p(10,0),bulge:.5,width:{start:7,end:9}}]}},
+    {type:'add',entity:{kind:'line',id:'a',layerId:'0',start:p(2,-10),end:p(2,10)}},{type:'add',entity:{kind:'line',id:'b',layerId:'0',start:p(8,-10),end:p(8,10)}}]);
+  const before=h.document;h.execute({type:'trim',targetId:'target',boundaryIds:['b','a'],pick:p(5,1),splitId:'second'});
+  const a=h.document.entities.find(e=>e.id==='target'),b=h.document.entities.find(e=>e.id==='second');assert.ok(a?.kind==='polyline'&&b?.kind==='polyline');if(a?.kind!=='polyline'||b?.kind!=='polyline')throw new Error('expected polyline');
+  near(a.vertices[0].width!.start,2);near(a.vertices[0].width!.end,2.8);near(b.vertices[0].width!.start,5.2);near(b.vertices[0].width!.end,6);assert.deepEqual(b.vertices.at(-1),{point:p(10,0),bulge:.5,width:{start:7,end:9}});
+  const after=h.document;h.undo();assert.deepEqual(h.document,before);h.redo();assert.deepEqual(h.document,after);
+});
+
+test('Trim quarter-arc taper at two analytic angular cuts preserves curved width channels', async () => {
+  const {selectInRegion}=await import('./selection.ts');const h=new History(),a=Math.PI/8,b=3*Math.PI/8;
+  h.execute([{type:'add',entity:{kind:'polyline',id:'arc',layerId:'0',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:p(0,5),bulge:0}]}},
+   {type:'add',entity:{kind:'line',id:'a',layerId:'0',start:p(5*Math.cos(a),0),end:p(5*Math.cos(a),10)}},{type:'add',entity:{kind:'line',id:'b',layerId:'0',start:p(5*Math.cos(b),0),end:p(5*Math.cos(b),10)}}]);
+  h.execute({type:'trim',targetId:'arc',boundaryIds:['a','b'],pick:p(5*Math.SQRT1_2,5*Math.SQRT1_2),splitId:'second'});
+  const first=h.document.entities.find(e=>e.id==='arc'),second=h.document.entities.find(e=>e.id==='second');assert.ok(first?.kind==='polyline'&&second?.kind==='polyline');if(first?.kind!=='polyline'||second?.kind!=='polyline')throw new Error('expected polyline');
+  near(first.vertices[0].width!.end,2.5);near(second.vertices[0].width!.start,3.5);near(first.vertices[0].bulge,Math.tan(Math.PI/32));near(second.vertices[0].bulge,Math.tan(Math.PI/32));
+  const q=5*Math.SQRT1_2;assert.ok(!selectInRegion(h.document,p(q-.01,q-.01),p(q+.01,q+.01),'crossing').includes('arc'));
+});
+
+test('Trim closed wide path keeps wrapped complement, original step and cut terminal', () => {
+  const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'square',layerId:'0',closed:true,vertices:[vertex(0,0,2,6),vertex(10,0,10,10),vertex(10,10,4,4),vertex(0,10,8,8)]}},
+   {type:'add',entity:{kind:'line',id:'a',layerId:'0',start:p(2,-3),end:p(2,3)}},{type:'add',entity:{kind:'line',id:'b',layerId:'0',start:p(8,-3),end:p(8,3)}}]);
+  h.execute({type:'trim',targetId:'square',boundaryIds:['a','b'],pick:p(5,0)});const e=h.document.entities.find(e=>e.id==='square');assert.equal(e?.kind,'polyline');if(e?.kind!=='polyline')throw new Error('expected polyline');
+  assert.equal(e.closed,false);assert.deepEqual(e.vertices.map(v=>v.point),[p(8,0),p(10,0),p(10,10),p(0,10),p(0,0),p(2,0)]);
+  near(e.vertices[0].width!.start,5.2);near(e.vertices[4].width!.end,2.8);assert.deepEqual(e.vertices[1].width,{start:10,end:10});assert.equal(e.vertices[5].width,undefined);
+});
+
+test('Trim invalid cut, finite miss and coincident overlap fail without losing redo', () => {
+  const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'target',layerId:'0',closed:false,vertices:[vertex(0,0,2,6),vertex(10,0)]}},
+   {type:'add',entity:{kind:'line',id:'cut',layerId:'0',start:p(2,-2),end:p(2,2)}},
+   {type:'add',entity:{kind:'line',id:'miss',layerId:'0',start:p(5,2),end:p(5,3)}},
+   {type:'add',entity:{kind:'line',id:'overlap',layerId:'0',start:p(3,0),end:p(7,0)}}]);
+  h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+  for(const [boundary,pick] of [['cut',p(2,0)],['miss',p(5,0)],['overlap',p(5,0)]] as const){
+    assert.throws(()=>h.execute({type:'trim',targetId:'target',boundaryIds:[boundary],pick,splitId:'new'}));assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+  }
+});
+
+test('Trim tangent duplicate station and signed major arcs keep one precise cut', () => {
+  for(const sign of [1,-1]){
+    const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'curve',layerId:'0',closed:false,vertices:[{point:p(0,0),bulge:sign,width:{start:2,end:6}},{point:p(10,0),bulge:0}]}},
+     {type:'add',entity:{kind:'line',id:'a',layerId:'0',start:p(0,-5*sign),end:p(10,-5*sign)}},{type:'add',entity:{kind:'line',id:'b',layerId:'0',start:p(-10,-5*sign),end:p(20,-5*sign)}}]);
+    h.execute({type:'trim',targetId:'curve',boundaryIds:['a','b'],pick:p(1,-3*sign)});const out=h.document.entities.find(e=>e.id==='curve');assert.equal(out?.kind,'polyline');if(out?.kind!=='polyline')throw new Error('expected polyline');
+    near(out.vertices[0].point.x,5);near(out.vertices[0].point.y,-5*sign);near(out.vertices[0].width!.start,4);near(out.vertices[0].width!.end,6);near(out.vertices[0].bulge,sign*(Math.SQRT2-1));
+    const major=new History();major.execute([{type:'add',entity:{kind:'polyline',id:'m',layerId:'0',closed:false,vertices:[{point:p(0,0),bulge:2*sign,width:{start:12,end:16}},{point:p(10,0),bulge:0}]}},
+     {type:'add',entity:{kind:'line',id:'cut',layerId:'0',start:p(5,-20*sign),end:p(5,0)}}]);
+    major.execute({type:'trim',targetId:'m',boundaryIds:['cut'],pick:p(0,0)});const piece=major.document.entities.find(e=>e.id==='m');assert.equal(piece?.kind,'polyline');if(piece?.kind!=='polyline')throw new Error('expected polyline');
+    near(piece.vertices[0].point.x,5);near(piece.vertices[0].point.y,-10*sign);near(piece.vertices[0].width!.start,14);near(piece.vertices[0].width!.end,16);
+  }
+});
+
+test('Trim shallow curved source keeps its signed bulge and interpolated width', () => {
+  const h=new History();h.execute([{type:'add',entity:{kind:'polyline',id:'shallow',layerId:'0',closed:false,vertices:[{point:p(0,0),bulge:1e-8,width:{start:2,end:6}},{point:p(10,0),bulge:0}]}},
+   {type:'add',entity:{kind:'line',id:'cut',layerId:'0',start:p(5,-1),end:p(5,1)}}]);
+  h.execute({type:'trim',targetId:'shallow',boundaryIds:['cut'],pick:p(1,0)});const e=h.document.entities.find(e=>e.id==='shallow');assert.equal(e?.kind,'polyline');if(e?.kind!=='polyline')throw new Error('expected polyline');
+  assert.ok(e.vertices[0].bulge>0);near(e.vertices[0].point.x,5,1e-7);near(e.vertices[0].width!.start,4,1e-7);near(e.vertices[0].width!.end,6);
+});

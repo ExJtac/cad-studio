@@ -40,3 +40,14 @@ test('Join exports reversed taper and curved widths with correct outgoing channe
   {type:'add',entity:{kind:'polyline',id:'reverse',layerId:'0',closed:false,vertices:[{point:{x:20,y:0},bulge:-1,width:{start:8,end:4}},{point:{x:10,y:0},bulge:0}]}}]);
  h.joinEntities('seed',['reverse']);writeFileSync(join(dir,'m44-joined.dxf'),writeDxf(h.document).source);
 });
+
+test('Trim exports straight and curved retained taper widths and bulges', async()=>{
+ const {History}=await import('./cad.ts');const h=new History(),a=Math.PI/8,b=3*Math.PI/8;
+ h.execute([{type:'add',entity:{kind:'polyline',id:'straight',layerId:'0',closed:false,vertices:[{point:{x:0,y:0},bulge:0,width:{start:2,end:6}},{point:{x:10,y:0},bulge:0}]}},
+  {type:'add',entity:{kind:'line',id:'s1',layerId:'0',start:{x:2,y:-2},end:{x:2,y:2}}},{type:'add',entity:{kind:'line',id:'s2',layerId:'0',start:{x:8,y:-2},end:{x:8,y:2}}}]);
+ h.execute({type:'trim',targetId:'straight',boundaryIds:['s1','s2'],pick:{x:5,y:0},splitId:'straight-second'});
+ h.execute([{type:'add',entity:{kind:'polyline',id:'arc',layerId:'0',closed:false,vertices:[{point:{x:5,y:20},bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:{x:0,y:25},bulge:0}]}},
+  {type:'add',entity:{kind:'line',id:'a1',layerId:'0',start:{x:5*Math.cos(a),y:20},end:{x:5*Math.cos(a),y:30}}},{type:'add',entity:{kind:'line',id:'a2',layerId:'0',start:{x:5*Math.cos(b),y:20},end:{x:5*Math.cos(b),y:30}}}]);
+ h.execute({type:'trim',targetId:'arc',boundaryIds:['a1','a2'],pick:{x:5*Math.SQRT1_2,y:20+5*Math.SQRT1_2},splitId:'arc-second'});
+ writeFileSync(join(dir,'m45-trim.dxf'),writeDxf(h.document).source);
+});
