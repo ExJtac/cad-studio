@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:13:48.140705+00:00",
+  "updatedAt": "2026-11-29T06:19:22.855760+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -281,7 +281,7 @@
   "lastCheckpoint": "ef64896267a5a76f9a00b7ef3e33a64a0c2ad848",
   "activeSlice": {
     "milestone": "M47",
-    "status": "component_evaluation_and_design_in_progress",
+    "status": "labelled_analytic_offset_implementation_in_progress",
     "nativeVersionTarget": 17,
     "scope": "Extend Offset to editable mixed straight/curved open/closed polylines, topology-changing and multiple-contour outputs, explicit sharp/fillet/chamfer gap modes and correctly owned widths. Evaluate suitable open-source analytic bulge topology components before integration; do not claim completion from a narrower rounded-only or straight-only subset.",
     "references": [
@@ -298,12 +298,12 @@
       {
         "url": "https://github.com/msurguy/cavalier-contours-js",
         "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
-        "facts": "Candidate TypeScript port describes editable bulge offsets and booleans; source package0.1.1, exact pin/artifact verification pending. Upstream claims are not integration proof."
+        "facts": "Pinned JS0.1.1 commit52d14324a7fc7053c6587a4a0b74fe49c1698861/artifact/licenses inspected and native probes run; public API has observed numeric, gap-mode and lineage gaps. See component-candidates.json."
       },
       {
         "url": "https://docs.rs/cavalier_contours/latest/cavalier_contours/polyline/struct.PlineOffsetOptions.html",
         "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
-        "facts": "Rust0.9.0 documented options include self-intersection handling, positional/distance epsilons, touching loops and coincident spans. Compare against older JS port before deciding."
+        "facts": "Pinned Rust0.9.0 commit22887a824d22cd8ab50968a551f34cdb4508127f/artifact/licenses inspected and native public API probe run; explicit touching/coincident options help but numeric/gap-mode/lineage gaps remain."
       }
     ],
     "contract": [
@@ -324,7 +324,13 @@
       "Offset Through/chained/erase/current-layer workflow options unless directly needed by topology integration",
       "Remaining original CAD feature inventory and platform verification",
       "Proprietary runtime equivalence and unresolved M39/M46 generic selection observations"
-    ]
+    ],
+    "componentDecision": {
+      "record": "requirements/component-candidates.json",
+      "outcome": "Neither pinned public offset API satisfies full M47 requirements. Reuse suitable spatial indexing and explicit traversal relations with owned analytic construction/contact/provenance. Do not adopt rounded-only output as sharp mode or lose shallow/surviving geometry.",
+      "next": "Sol implementing atomic result sets and labelled analytic parallel/gap edges; Terra preserving independent candidate controls; coordinator reviewing achieved geometry and gap semantics.",
+      "widthPolicyEvidence": "Published reference search establishes gap modes but not complete variable-width carry through split/generated edges. Any declared width policy must be explicit; proprietary runtime equivalence remains unverified."
+    }
   },
   "previousSlice": {
     "milestone": "M46",
@@ -729,7 +735,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/width-preserving-break",
+    "branch": "feat/polyline-offset-topology",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -741,6 +747,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed task-created external M42 cad-studio-work output after checkpoint8dc4944; repository artifacts preserved."
+    "lastTemporaryCleanup": "Removed task-created external M46 cad-studio-work output after verified checkpoint ef64896267a5a76f9a00b7ef3e33a64a0c2ad848; M47 external workspace recreated for ongoing component/implementation work. Repository artifacts preserved."
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T06:11:16.044204+00:00",
+  "reviewedAt": "2026-11-29T06:19:22.855760+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -706,33 +706,96 @@
       "component": "cavalier-contours-js",
       "purpose": "Evaluate editable line/bulge offset topology and multi-contour operations for browser/desktop reuse",
       "source": "https://github.com/msurguy/cavalier-contours-js",
-      "candidateVersion": "0.1.1 observed in current source package.json; exact commit/artifact pending",
+      "candidateVersion": "0.1.1",
       "versionSource": "https://raw.githubusercontent.com/msurguy/cavalier-contours-js/main/package.json",
-      "documentedLicense": "MIT OR Apache-2.0 in package metadata; complete artifact/license audit pending",
-      "integrationStatus": "research_only_not_integrated",
+      "documentedLicense": "MIT OR Apache-2.0; package and pinned source contain both license texts",
+      "integrationStatus": "evaluated_public_api_unsuitable_for_full_scope_not_integrated",
       "coverageObservation": "Upstream describes pure TypeScript offset/boolean operations and a translated Rust0.7.0 test suite. This is an upstream claim, not CAD Studio verification.",
       "remainingChecks": [
-        "Pin source commit, artifact digest, licenses and provenance of port",
-        "Review numeric tolerances/coordinate scaling and preservation of editable arcs and source segment provenance",
-        "Independent line/arc mixed offset, collapse, split and self-intersection controls",
-        "Do not equate rounded constant-distance joins with sharp/chamfer OFFSETGAPTYPE modes",
-        "Audit width and dormant-channel mapping; do not guess source correspondence from display tessellation",
-        "Measure bounded browser/desktop tasks and verify cancellation/resources before integration"
+        "Adapt suitable indexing/traversal machinery only after explicit analytic contacts, overlap occurrences and source lineage are established.",
+        "Build labelled parallel(source segment, parameter interval) and gap(source corner) edges through slicing/stitching; preserve editable arcs and original-space achieved geometry.",
+        "Implement and independently verify all gap modes, mixed topology, widths and native/history/UI/output consumers.",
+        "Retain exact upstream notices for any adapted code; full production and platform gates remain pending."
+      ],
+      "pin": {
+        "sourceCommit": "52d14324a7fc7053c6587a4a0b74fe49c1698861",
+        "tarball": "https://registry.npmjs.org/cavalier-contours-js/-/cavalier-contours-js-0.1.1.tgz",
+        "tarballSha256": "64dddc20858007b2b0a494320444ca5170f7fa4cf0afa5a95bbeff06c0a9b564",
+        "sourceArchiveSha256": "0faa37cbb82309a3b43aa794aa33f9aa7160cd88cac830b9c6d9b96726105da8",
+        "licenseSha256": {
+          "LICENSE-MIT": "e4799d23b484d76b287c665880b93917ae875afc08fb00559da2d66de1e0b816",
+          "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        "provenanceScope": "Registry integrity and SLSA subject/commit inspected; cryptographic attestation signature verification not performed."
+      },
+      "observed": [
+        "Outside L offset produces a circular gap; no gap0 sharp or gap2 chamfer selection in public API.",
+        "Both tested implementations flatten authored bulge1e-9 to zero through default fuzzy classification.",
+        "Square side4 inward1.99999999 incorrectly produces no contour although a representable side2e-8 survivor exists; tighter public tolerances cause JS exception and Rust debug panic.",
+        "Returned geometry has no source segment lineage; polyline-level userdata cannot own sliced widths or generated-corner widths.",
+        "Working controls include ordinary tangent mixed line/arc paths, signed major samples and a split dumbbell. These do not establish all signed-major or topology behavior.",
+        "Independent tiny dumbbell scaled1e-8 returns zero contours instead of two; explicit epsilons1e-14 through1e-20 throw rather than recover it.",
+        "Touching dumbbell produces a repeated-position contour at neck collapse; topology relations need explicit ownership.",
+        "PlineVertex declaration states arcs do not exceed pi; a passing major control does not override that documented constraint."
+      ],
+      "verifier": "src/offset.component.mjs",
+      "probeEvidence": [
+        {
+          "name": "m47-cavalier-js-probes.log",
+          "sha256": "df9080432e0e8783736d64d9ee301bd305d16b8b90bdf8f27d0ddd7b0fd2c17b",
+          "storage": "external temporary cad-studio-work; digest retained after cleanup"
+        },
+        {
+          "name": "m47-js-topology-probe.log",
+          "sha256": "64bdcb88741337fd9bdadbe992884641fa4e5108cc837ed5d7fe61f898f605a3",
+          "storage": "external temporary cad-studio-work; digest retained after cleanup"
+        },
+        {
+          "name": "m47-js-epsilon-probe.log",
+          "sha256": "6c19ab35dde5ef1a70fbad32e491265c3a89179a6f2dbec1e830a62c082b74a1",
+          "storage": "external temporary cad-studio-work; digest retained after cleanup"
+        }
       ]
     },
     {
       "component": "cavalier_contours (Rust)",
       "purpose": "Compare maintained analytic bulge offset implementation to TypeScript port for reusable topology core",
       "source": "https://github.com/jbuckmccready/cavalier_contours",
-      "candidateVersion": "0.9.0 observed in docs.rs; source/build pin pending",
+      "candidateVersion": "0.9.0",
       "versionSource": "https://docs.rs/cavalier_contours/latest/cavalier_contours/polyline/struct.PlineOffsetOptions.html",
-      "integrationStatus": "research_only_not_integrated",
+      "integrationStatus": "evaluated_public_api_unsuitable_for_full_scope_not_integrated",
       "coverageObservation": "Documented options separately control self intersections, fuzzy position/distance tests, touching loops and coincident spans. C++ predecessor uses rounded joins; exact Rust mode behavior requires pinned source review.",
       "remainingChecks": [
-        "Pin source/license/build and compare current0.9 behavior with JS0.7 port",
-        "Evaluate WASM/browser build only if it improves verified behavior over direct TypeScript",
-        "Independent topology/source-provenance and precision controls",
-        "Complete license notices and reproducible build if integrated"
+        "Reuse explicit touch/cross/coincident relation ideas when implementing owned analytic topology.",
+        "No Rust/WASM dependency chosen: observed native numeric failures need resolution before such integration.",
+        "Production license/rebuild/resource/cancellation gates apply if any Rust code is later integrated."
+      ],
+      "documentedLicense": "MIT OR Apache-2.0; pinned repository license texts inspected",
+      "pin": {
+        "sourceCommit": "22887a824d22cd8ab50968a551f34cdb4508127f",
+        "crateSha256": "85e06038a969c5e4d93565f12b044814d3b1a48d50c4ef868d588e79956fea51",
+        "licenseSha256": {
+          "LICENSE-MIT": "e4799d23b484d76b287c665880b93917ae875afc08fb00559da2d66de1e0b816",
+          "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        "probeToolchain": "Checksum-verified Rust1.88.0 aarch64-apple-darwin installed only under external temporary CAD home; native public API debug probe."
+      },
+      "observed": [
+        "Outside L offset produces a circular gap; no gap0 sharp or gap2 chamfer selection in public API.",
+        "Both tested implementations flatten authored bulge1e-9 to zero through default fuzzy classification.",
+        "Square side4 inward1.99999999 incorrectly produces no contour although a representable side2e-8 survivor exists; tighter public tolerances cause JS exception and Rust debug panic.",
+        "Returned geometry has no source segment lineage; polyline-level userdata cannot own sliced widths or generated-corner widths.",
+        "Working controls include ordinary tangent mixed line/arc paths, signed major samples and a split dumbbell. These do not establish all signed-major or topology behavior.",
+        "Separate and Discard policies improve touching/overlap controls; topology decisions remain distinct from geometric tolerance.",
+        "Tested shallow bulge1e-5 returns empty with tight settings where JS keeps a curve.",
+        "Major arc split-at-midpoint probe displaces one endpoint by approximately3e-8; direct and reverse major samples alone do not prove fidelity."
+      ],
+      "probeEvidence": [
+        {
+          "name": "m47-cavalier-rust-probes.log",
+          "sha256": "3db4055484aa9c4b3278f242a0132a1fdc0bb568275854f2522f71bd4585e9dc",
+          "storage": "external temporary cad-studio-work; digest retained after cleanup"
+        }
       ]
     }
   ]
