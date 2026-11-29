@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:41:02.113719+00:00",
+  "updatedAt": "2026-11-29T06:45:03.587123+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -344,19 +344,20 @@
     "inProgressEvidence": {
       "numericVerifier": {
         "source": "src/offset.numeric.py",
-        "cases": 178,
-        "coverage": "Independent Decimal180 original-space locus and gap geometry, whole width/dormant preservation, source/native/atomic history;24 lines72 arcs36 corners10 square threshold36 dumbbell threshold controls across all three gap modes and scales1e-8/1/1e8. Neck checks include original-path clearance at vertices and midpoints and both lobe extents.",
-        "status": "178 cases pass with stable source fingerprint; no final full-feature or platform gate claim.",
+        "cases": 184,
+        "coverage": "Independent Decimal180 original-space locus and gap geometry, whole width/dormant preservation, source/native/atomic history;24 lines72 arcs36 corners10 square threshold36 dumbbell threshold controls across all three gap modes and scales1e-8/1/1e8. Neck checks include original-path clearance at vertices and midpoints and both lobe extents. Six convex polygon controls derive sharp intersections independently from original binary64 coordinates using Decimal normals (16/32/64 sides, scaled/rotated pairs).",
+        "status": "183 of184 pass with stable source; regular32-gon inward offset incorrectly returns empty. Production fix pending. Previous178 threshold/locus cases still pass.",
         "passed": {
           "parallel-line": 24,
           "parallel-arc": 72,
           "corner": 36,
           "square": 10,
-          "neck": 36
+          "neck": 36,
+          "convex": 5
         },
         "evidence": {
-          "name": "m47-offset-neck-corpus.log",
-          "sha256": "a6f5d6c8eadc2289a280b704c3f623aed7093a7d3dcf31c32b591d71470e0ebe"
+          "name": "m47-offset-convex-corpus.log",
+          "sha256": "b00bee6ae2511fa0dc56f81035f6140393c04614998c76ba5bfe5685bc1aa767"
         },
         "harnessCorrection": "First integrated run assumed current revision+1 after creating and undoing a redo witness. History revisions are monotonically allocated across Undo. Corrected assertion uses last assigned revision+1 and independently verifies one Undo/Redo restores whole transaction."
       },
@@ -469,7 +470,18 @@
         "Dumbbell width1 corridor d=.5+1e-9 initially retained below-distance neck bridges or extra loops. Exact finite source-distance comparison replaces a distance-relative clipping band; angular subspans use paired rays when rounded scalar stations coincide. All36 root multi-scale/mode controls pass.",
         "If distinct analytic opposing rails round to the same native line, exact original support separation distinguishes true coincident collapse from unresolved topology. nextDown(.5) and nominal scaled.5 that lies slightly past the actual binary64 threshold explicitly refuse rather than silently changing contour connectivity. Terra has paired working controls.",
         "A closed retraced bridge is still a path with authored spans. No implicit filled-region cancellation is introduced merely because it is closed. Exact AutoCAD bridge behavior remains unverified; hole/region semantics need distinct evidence and ownership."
-      ]
+      ],
+      "remainingConcreteFindings": [
+        "Regular32-gon vertices(100*cos(2*pi*i/32),100*sin(2*pi*i/32)), inward pick(0,0),distance1,gap0 incorrectly returns no contour; 16/64 and scaled/rotated32 working controls pass. Discovered during bounded size probe; correctness takes priority over timing.",
+        "Independent ordinary source(0,0,b0),(10,0,b=-(sqrt2-1)),(15,5,b0),distance2,pick(5,-3): outside round mode refuses boundary precision while sharp/chamfer and opposite-side controls work. Terra preserved analytic regression.",
+        "Diagonal dumbbell near sqrt2 exposes round-gap native approximation versus ideal source-corner support ownership; Sol is repairing exact support use, not merging fuzzy nodes.",
+        "Final combined source suite, output/exchange, exact candidate browser/package validation still pending after these fixes. Initial candidate Chrome/Firefox workflows passed but do not verify newer source fixes."
+      ],
+      "boundedSizeProbe": {
+        "name": "m47-offset-bounded-size.json",
+        "sha256": "b318d3578ea858c49d70fd7a14a19993efcb3e68dee398f1a1f0d92f06e5ac24",
+        "scope": "Single32/64/128-gon runs,10second per-child deadline.32 result incorrect;64/128 returnedone contour. Operation times81/503/703ms are observations, not a comparative speedup/regression or validated complete-task performance claim. No input limit introduced."
+      }
     }
   },
   "previousSlice": {

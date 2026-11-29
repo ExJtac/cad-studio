@@ -135,6 +135,25 @@ def generate():
             {'kind': 'neck', 'count': 1 if amount < .5 else 2, 'scale': scale, 'amount': amount, 'gap': gap}, gap)
 
 
+    for n, scale, rotation in [(16, 1., 0.), (32, 1., 0.), (64, 1., 0.), (32, 1e-8, 0.), (32, 1e8, 0.), (32, 1., .123)]:
+        points = [point(100*scale*math.cos(2*math.pi*i/n+rotation), 100*scale*math.sin(2*math.pi*i/n+rotation)) for i in range(n)]
+        original = list(map(dec, points))
+        distance = D(scale)
+        normals = []
+        for a, b in zip(original, original[1:]+original[:1]):
+            dx, dy = b[0]-a[0], b[1]-a[1]
+            norm = length(dx, dy)
+            normals.append((-dy/norm, dx/norm))
+        expected = []
+        for i, vertex in enumerate(original):
+            a, b = normals[i-1], normals[i]
+            determinant = a[0]*b[1]-a[1]*b[0]
+            expected.append((vertex[0]+distance*(b[1]-a[1])/determinant,
+                             vertex[1]+distance*(a[0]-b[0])/determinant))
+        add(f'convex_{len(SAMPLES)}', shape(points, closed=True), scale, point(0, 0),
+            {'kind': 'convex', 'points': expected})
+
+
 def hashes():
     paths = ['src/cad.ts', 'src/analytic.ts', 'src/polyline.ts', 'src/polyline-width.ts',
              'src/polyline-intersections.ts', 'src/path-slice.ts']
@@ -215,6 +234,15 @@ def verify(sample, target, actual):
     e = actual['output'][0]
     assert e['kind'] == 'polyline' and e['layerId'] == '0' and e['id'] == 'offset1', e
     vertices = e['vertices']
+    if target['kind'] == 'convex':
+        assert e['closed'] and len(vertices) == len(target['points']), e
+        start = min(range(len(vertices)), key=lambda i: sum((D(vertices[0]['point'][axis])-target['points'][i][j])**2 for j, axis in enumerate(('x', 'y'))))
+        expected = target['points'][start:]+target['points'][:start]
+        for v, q in zip(vertices, expected, strict=True):
+            assert v['bulge'] == 0, v
+            for axis, coordinate in zip(('x', 'y'), q, strict=True):
+                near(v['point'][axis], coordinate, sample['distance'], 'convex offset support intersection')
+        return
     if target['kind'] == 'square':
         assert e['closed'] and len(vertices) == 4, e
         expected = {(float(x), float(y)) for x in [target['low'], target['high']] for y in [target['low'], target['high']]}
