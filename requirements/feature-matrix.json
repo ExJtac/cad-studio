@@ -655,7 +655,7 @@
       "id": "edit.trim-extend",
       "milestone": "M58",
       "status": "partial",
-      "verification": "acceptance_in_progress",
+      "verification": "targeted_subcases_passed",
       "requirement": "Compute intersections and retain intended curve intervals; handle tangency and no-intersection cases.",
       "referenceCommands": [
         {
@@ -689,13 +689,16 @@
         "src/ellipse-edge.numeric.py",
         "src/ellipse-trim-extend.acceptance.test.ts",
         "src/ellipse-trim-extend.browser.mjs",
-        "verification/status.json#m57"
+        "verification/status.json#m57",
+        "src/spline-edge.numeric.py",
+        "src/spline-trim-extend.acceptance.test.ts",
+        "src/spline-trim-extend.browser.mjs",
+        "verification/status.json#m58"
       ],
-      "implementedScope": "Planar Standard-style finite boundaries; primitive line/arc Trim and Extend, circle-to-arc Trim and atomic split identity. M45 adds open/closed straight and curved polyline Trim targets, with centerline cuts, square caps, tapered widths, signed bulges and retained terminal facts. Shared exact path slicing with Break; rational support intersections preserve shallow/translated curves without standalone ARC conversion. Existing primitive-target curved boundary conversion still has explicit precision limits. M46 adds open polyline Extend on straight/curved terminal segments, nearest exact forward intersection, width continuation and explicit negative endpoint-width clamp to0 without inserted vertices. Dormant terminal fields move unchanged. Quick/Fence/Crossing modes, boundary extrapolation and 3D projection remain pending. M57 adds analytic full/partial ellipse Trim/Extend and finite ellipse boundaries for line, circular and width-preserving polyline targets. Exact source contacts are ordered before selected native endpoint realization; coincidence, finite endpoints, tangencies, wrapped intervals, duplicate witnesses and genuine precision refusals have independent controls.64 geometry cases,740 combined tests, final Chrome/Firefox, DXF/physical outputs and macOS native19 IPC passed.",
-      "reviewedAt": "2026-11-29T11:02:01.193507+00:00",
-      "implementationStatus": "implementation_in_progress",
-      "remainingScope": "Native spline edge operations, ellipse Offset/Fillet, Quick/Fence/Crossing/extrapolated boundaries, 3D/UCS/view modes, current unverified platforms and exact proprietary runtime equivalence remain unfinished.",
-      "plannedScope": "Native rational spline Trim/Extend targets against current finite line/circle/arc/polyline/ellipse boundaries, and native spline boundaries for current non-spline targets."
+      "implementedScope": "Planar Standard-style finite boundaries; primitive line/arc Trim and Extend, circle-to-arc Trim and atomic split identity. M45 adds open/closed straight and curved polyline Trim targets, with centerline cuts, square caps, tapered widths, signed bulges and retained terminal facts. Shared exact path slicing with Break; rational support intersections preserve shallow/translated curves without standalone ARC conversion. Existing primitive-target curved boundary conversion still has explicit precision limits. M46 adds open polyline Extend on straight/curved terminal segments, nearest exact forward intersection, width continuation and explicit negative endpoint-width clamp to0 without inserted vertices. Dormant terminal fields move unchanged. Quick/Fence/Crossing modes, boundary extrapolation and 3D projection remain pending. M57 adds analytic full/partial ellipse Trim/Extend and finite ellipse boundaries for line, circular and width-preserving polyline targets. Exact source contacts are ordered before selected native endpoint realization; coincidence, finite endpoints, tangencies, wrapped intervals, duplicate witnesses and genuine precision refusals have independent controls.64 geometry cases,740 combined tests, final Chrome/Firefox, DXF/physical outputs and macOS native19 IPC passed. M58 adds native rational spline Trim with original-domain retention and straight tangent Extend; splines are finite boundaries for current non-spline targets. Original intervals, cyclic/disconnected topology, first nonzero endpoint direction, metadata notices and native history are independently verified.71 original-space cases,748 combined tests, final browsers, DXF/physical outputs and macOS IPC passed.",
+      "reviewedAt": "2026-11-29T11:27:06.430546+00:00",
+      "implementationStatus": "bounded_slice_verified",
+      "remainingScope": "Spline/spline finite pair intersections, Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view modes, current unverified platforms and exact proprietary runtime equivalence remain unfinished."
     },
     {
       "id": "edit.offset",
@@ -2864,7 +2867,7 @@
       "implementationStatus": "bounded_slice_verified",
       "implementedScope": "M55 elliptical source Join/Close and connected mixed spline output. M56 adds analytic ellipse Break: certified global-nearest finite original support, open prefix/suffix/point split, full ellipse directed CCW complement, same/distinct/unknown station proof and atomic native parameter/sweep refusals.40 independent geometry cases,42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, original ELLIPSE DXF and physical retained-ink/gap, plus macOS native19 IPC passed. M57 adds analytic full/partial ellipse Trim/Extend and finite ellipse boundaries for line, circular and width-preserving polyline targets. Exact source contacts are ordered before selected native endpoint realization; coincidence, finite endpoints, tangencies, wrapped intervals, duplicate witnesses and genuine precision refusals have independent controls.64 geometry cases,740 combined tests, final Chrome/Firefox, DXF/physical outputs and macOS native19 IPC passed.",
       "reviewedAt": "2026-11-29T10:58:05.394089+00:00",
-      "remainingScope": "Native spline edge operations, ellipse Offset/Fillet, Quick/Fence/Crossing/extrapolated boundaries, 3D/UCS/view modes, current unverified platforms and exact proprietary runtime equivalence remain unfinished."
+      "remainingScope": "Ellipse Offset/Fillet, Quick/Fence/Crossing/extrapolated boundaries,3D/UCS/view modes, current unverified platforms and exact proprietary runtime equivalence remain unfinished. Native spline boundary support is recorded in M58 edit.trim-extend."
     },
     {
       "id": "blocks.nested",
@@ -3879,5 +3882,5 @@
       "implementedScope": "Explicit open elliptical source extends same-support arcs counterclockwise from source start across gaps, including antipodal axes and ratio1 rotated circular axes. Full ellipse requires explicit Close. Source-less disconnected ellipse groups stay separate; connected groups output native spline. Source/Undo/native19/DXF and browser/macOS workflows passed."
     }
   ],
-  "reviewedAt": "2026-11-29T11:02:01.193507+00:00"
+  "reviewedAt": "2026-11-29T11:27:06.430546+00:00"
 }

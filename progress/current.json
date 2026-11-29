@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T11:02:01.193507+00:00",
+  "updatedAt": "2026-11-29T11:27:43.163406+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -262,7 +262,10 @@
     "M56 independent40 cases plus42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, independent ELLIPSE DXF/physical gap and macOS native19 IPC passed;402 packaged inputs match and34 tracked fixtures remain unchanged.",
     "M57 analytic ellipse Trim/Extend and elliptical finite boundaries preserve original support, target contact order and tapered polyline widths.",
     "Review fixes preserve exact wrapped phases and original contact certificates, distinguish finite endpoint contact/real gaps and same-support touch/overlap, and select exact nearest/neighbor contacts before native realization.",
-    "M57 passes740 combined tests,64 independent geometry controls,10 existing numeric regressions, final Chrome/Firefox pointer workflows, independent DXF and physical ink/gap checks, and macOS native19 IPC/package parity."
+    "M57 passes740 combined tests,64 independent geometry controls,10 existing numeric regressions, final Chrome/Firefox pointer workflows, independent DXF and physical ink/gap checks, and macOS native19 IPC/package parity.",
+    "M58 native spline Trim retains exact rational intervals; straight tangent Extend preserves the original curve, including stationary endpoints and wide-domain affine recovery.",
+    "Native splines serve as finite boundaries for existing non-spline targets with proven duplicate identity, target order, widths and history; disconnected cyclic paths retain their actual component topology.",
+    "M58 passes748 combined tests,71 independent geometry cases,11 older numerical suites, final Chrome/Firefox, original-space DXF/physical ink/gap/tangent and macOS native19 IPC/package gates."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -300,8 +303,8 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Complete M58 native spline edge edits with independent source geometry and tangent extension evidence.",
-    "Implement spline/spline pair intersections and remaining full CAD inventory."
+    "Publish M58 and remove only its task-created external outputs after digest validation.",
+    "Implement spline/spline finite pair intersections and remaining full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -313,7 +316,7 @@
   "lastCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
   "activeSlice": {
     "milestone": "M58",
-    "status": "implementation_in_progress",
+    "status": "verified_pending_public_main",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -338,7 +341,227 @@
       "Spline and ellipse Offset/Fillet, spline-fit polyline semantics",
       "Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view modes",
       "DWG/3D/kernel/toolsets, full original inventory and unverified platform/OS-picker/proprietary-runtime coverage"
-    ]
+    ],
+    "producerCommit": "b79626bdd34e2d6af217ee5e452b3336b45b88b7",
+    "independentNumerics": {
+      "cases": 71,
+      "passed": {
+        "cases": 71,
+        "coordinates": 2052,
+        "derivatives": 2704,
+        "intervals": 73,
+        "extensions": 10,
+        "refusals": 13,
+        "widths": 16
+      },
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/bernstein.ts": "0a5671767397b530ff0e58f390507197e26d7fc2b5bf9c0910309cf8f07cef69",
+        "src/cad.ts": "aa59836ab18a93cd950820c7ba1f22f922a5bf1f25664eb035a8b446afa8efc4",
+        "src/edge-edits.ts": "675b8da189ddff7031d5cc3a7141edf2c0d2decea4729f26d35424b66c7bc64c",
+        "src/ellipse-chart.ts": "5454c6b0a3139850163b06d69f1424765a1f3a346dba06ee54b575e0bb99a7df",
+        "src/ellipse-contacts.ts": "07225c57e7d8446ca7946af91a6d49f74d80497436dc72b06fff86d4b8584111",
+        "src/ellipse-edge-edits.ts": "9f5d9ca8f672c6c6739a4f55e2d8f11a5b4f8ab1a1c164a7f707651f629572bc",
+        "src/ellipse-projection.ts": "2136a715c8322dfa2249bb8481a8f0cf986f75da0e60827f420430b450114922",
+        "src/ellipse-slice.ts": "579173b0a5a1412626cfd48da0e023da179ce772cff9b0f914bfc343a79a98f7",
+        "src/ellipse.ts": "c337b6c56a89fb3c49ca21e0c15abc837032948a480104e678c84b5cf2ca2542",
+        "src/geometry.ts": "045672df850b68bcba7af87c10a48e33ed4e41ecf5311ee86ce86940f77d7343",
+        "src/polyline-conversion.ts": "814252b97130c5dbd2da3677e92c788594cde1128ed6133b99991321c392a1e3",
+        "src/polyline-corner.ts": "7a4bcb224f3f75f231b67d546859802c0662a86d45b106a0d529a5f227279de5",
+        "src/polyline-draft.ts": "a6f7f53232e9c1daba76e02d0511713ff29b1d6b3b231e764d045fcbe64d6823",
+        "src/polyline-extend.ts": "f8ad2f3d06334b746f2791a465bb33e45cb977fffac30b1e788360eeeffd8f6e",
+        "src/polyline-intersections.ts": "6feb8ea907bdfa8594cb12d30647b9b2fb8d63f51ceb0f68c6df492326866e3d",
+        "src/polyline-trim.ts": "82b5ff2f0728ef98c551bab9c0a0ec86653c816cee287b9e28aca783d5c1f2d2",
+        "src/polyline-width-curve.ts": "02cac9415b0e323245d74c2c325ceaa3203fe466372d8cb4d3a5c07c9b383487",
+        "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+        "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+        "src/spline-contacts.ts": "315992596d5a103ab9fbc273ba3c4be40a22991091cf12c6a78e752caf8013b6",
+        "src/spline-edge-edits.ts": "c73257d2864a19ef3d33fc74b412b02bcb7add2deda4ab66195e9dabb5f317f4",
+        "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+        "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+        "src/spline-input.ts": "a973b2a9d12d63e2dcde1ba3689da10861dc03ffa302bee11cc4f6a52b1f0e88",
+        "src/spline-projection.ts": "1f410a0a8c1131c31d4861f076557f63c56505dde8ed1d656ea409dbac3fd3bb",
+        "src/spline-slice.ts": "42fecfc1ccba030419d9cc633ae35b8b8fa554dcb46f7734e943b519a0a349aa",
+        "src/spline.ts": "7a7c254cd1765ecef87cd88ee532ef05bad678e9c8991f50ccff909073ca8e44"
+      },
+      "failures": [],
+      "verifier": "src/spline-edge.numeric.py"
+    },
+    "reviewFixes": [
+      "Shared exact native spline slicing/metadata owner retains source interval mapping across Trim, Break and tangent Extend; disconnected cyclic components preserve seams and jumps without connectors.",
+      "Degree-dependent finite ARC endpoint identity uses exact modular complex powers; a degree7 integer-control Chebyshev case proves an11.25-degree endpoint and nearby real gap independently.",
+      "Prime-reduction coprimality is a one-sided exact certificate before integer polynomial GCD fallback, resolving a measured degree25 bottleneck without replacing repeated-root proof.",
+      "Mixed native/spline contacts prove shared original support and target-chart location; identical, reversed and common-weight-scaled spline charts retain root identity. No rounded-point deduplication.",
+      "Synthetic tangent intervals can independently reframe via the verified affine owner when a global knot mapping cannot preserve both source and extension. Full original source mapping and Break policy remain explicit."
+    ],
+    "remainingLimitations": [
+      "Spline/spline finite pair intersections remain upcoming work; no approximation is silently substituted.",
+      "A2^-35 near-full ellipse gap fails the declared chord fidelity policy: both enclosing native sweeps exceed its relative error budget. Wider2^-18 gap works; refusal is atomic.",
+      "Current Linux/Windows/WebKit/native Safari, real OS picker, historical gesture observations and full proprietary runtime equivalence remain unverified."
+    ],
+    "regressionNumerics": {
+      "spline-join": {
+        "cases": 23,
+        "passed": {
+          "cases": 23,
+          "intervals": 71,
+          "coordinates": 2414,
+          "derivatives": 2244,
+          "conicSupport": 646,
+          "noOps": 1,
+          "ellipseSources": 4,
+          "precisionRefusals": 1
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline": {
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-extend": {
+        "passed": {
+          "lines": 158,
+          "arcs": 74,
+          "widthValues": 464,
+          "clamps": 83,
+          "extendedInk": 208,
+          "nativeHistory": 232,
+          "precisionRefusals": 2
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-conversion": {
+        "cases": 51,
+        "passed": {
+          "curves": 47,
+          "precisionRefusals": 2,
+          "isolatedPointRefusals": 2,
+          "intervals": 530,
+          "arcSegments": 143,
+          "lineSegments": 379,
+          "vertexIntervals": 2,
+          "geometricProbes": 4716
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "ellipse-break": {
+        "cases": 40,
+        "passed": {
+          "cases": 40,
+          "projectionCoordinates": 110,
+          "sliceCoordinates": 1224,
+          "sliceJets": 2448,
+          "stationaryRoots": 278,
+          "ambiguities": 6,
+          "precisionRefusals": 2,
+          "closedRefusals": 2,
+          "noOps": 3
+        },
+        "trigEnclosures": 42,
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-break": {
+        "cases": 34,
+        "passed": {
+          "cases": 34,
+          "projectionCoordinates": 90,
+          "sliceCoordinates": 2512,
+          "sliceDerivatives": 5024,
+          "stationaryRoots": 74,
+          "ambiguities": 2,
+          "precisionRefusals": 3
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-fit": {
+        "cases": 63,
+        "passed": {
+          "curves": 63,
+          "polynomialCoordinates": 4806,
+          "reverseCoordinates": 11196,
+          "openCoordinates": 3636,
+          "toleranceSites": 45,
+          "reducedCurves": 5,
+          "seamConstraints": 16
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-trim": {
+        "passed": {
+          "lines": 168,
+          "arcs": 130,
+          "fragments": 402,
+          "widthValues": 804,
+          "inkSelections": 180,
+          "nativeHistory": 298,
+          "precisionRefusals": 2
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-form": {
+        "cases": 94,
+        "passed": {
+          "operations": 94,
+          "noOps": 29,
+          "pointCoordinates": 5316,
+          "derivativeCoordinates": 10632,
+          "periodicSeams": 9
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-edit": {
+        "cases": 193,
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "ellipse-edge": {
+        "cases": 64,
+        "passed": {
+          "cases": 64,
+          "retainedIntervals": 54,
+          "coordinates": 1306,
+          "widths": 16,
+          "refusals": 18
+        },
+        "sourceStable": true,
+        "failures": []
+      }
+    },
+    "verification": {
+      "record": "verification/status.json#m58",
+      "combinedTests": 748,
+      "independentAcceptanceTests": 7,
+      "independentGeometryCases": 71,
+      "nativeVersion": 19,
+      "nativeFixtures": 20,
+      "allTrackedFixtures": 34,
+      "packageSha256": "80f9e2d0dbc752309f09745cd451bcb5a9a2f3d715a3fb6892282f0d4f28ff32",
+      "evidenceDigestCount": 52
+    }
   },
   "previousSlice": {
     "milestone": "M57",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T10:58:05.394089+00:00",
+  "reviewedAt": "2026-11-29T11:27:06.430546+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5629,6 +5629,26 @@
         "src/ellipse-trim-extend.browser.mjs",
         "verification/status.json#m57"
       ]
+    },
+    {
+      "id": "spline.trim-extend-original-domain-and-tangent",
+      "feature": "edit.trim-extend",
+      "status": "bounded_acceptance_passed",
+      "basis": "Independent exact Fraction Cox/power/Sturm contacts, original-domain Decimal Cox locus/jets, and exact one-sided endpoint displacement polynomials.",
+      "checks": [
+        "Native spline target and finite-boundary roles, selected original contacts, tangent/miss/multiplicity, finite ARC11.25-degree degree7 endpoint and real gap.",
+        "Open/closed/periodic retained domains and disconnected cyclic component ownership preserve original intervals with no connectors; fit/tolerance loss notices and Undo retain provenance.",
+        "Straight tangent Extend preserves every original interval; even-order stationary endpoints, constant terminal refusal and wide-domain independent affine recovery are explicit.",
+        "Mixed native/spline and identical/reversed/common-weight-scaled spline duplicate witnesses stay distinct from real gaps; target polyline widths interpolate/extrapolate with zero clamp.",
+        "Native coordinate/near-full ellipse representation refusals have paired working controls. Final71 independent cases,748 combined,11 older numerical suites, Chrome/Firefox, original-space DXF and physical ink/gap/tangent, macOS native19 IPC and402-file package parity passed."
+      ],
+      "evidence": [
+        "src/spline-edge.numeric.py",
+        "src/spline-trim-extend.acceptance.test.ts",
+        "src/spline-trim-extend.browser.mjs",
+        "verification/status.json#m58"
+      ],
+      "remaining": "Spline/spline finite pair intersections are upcoming work; no proprietary runtime equivalence claim."
     }
   ]
 }

@@ -243,8 +243,8 @@ console.log(JSON.stringify(JSON.parse(readFileSync(0,'utf8')).map(s=>{
 '''
 
 
-def expected_intervals(s):
-    target=target_definition(s['target']);cuts=ordered_cuts(s['target'],s['boundaries'],s['mode'])
+def expected_intervals(s,cuts=None):
+    target=target_definition(s['target']);cuts=ordered_cuts(s['target'],s['boundaries'],s['mode']) if cuts is None else cuts
     linear=target['kind'] in ['line','bulge'];closed=target['kind']=='circle' or target['kind']=='ellipse' and target['sweepParameter']==TAU
     e=None if linear else support_as_ellipse(target);start=D(0) if linear else angle(e['startParameter']);sweep=D(1) if linear else angle(e['sweepParameter']);end=start+sweep
     if not linear:cuts=[u+2*PI if u<start else u for u in cuts]
