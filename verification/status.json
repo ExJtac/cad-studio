@@ -2698,8 +2698,8 @@
     "verificationNotes": [
       "Translated alias and ordinary periodic projection regressions were repaired before final browser and source checks.",
       "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
-      "External evidence remains until coordinator records digests and cleans task-owned workspace.",
-      "One early legacy acceptance command rewrote pre-existing ignored deterministic verification/break-control.dxf. It remains ignored and preserved; all subsequent new output went to the task temporary home."
+      "One early legacy acceptance command rewrote pre-existing ignored deterministic verification/break-control.dxf. It remains ignored and preserved; all subsequent new output went to the task temporary home.",
+      "External raw logs/generated artifacts were removed after verified publication; committed verifiers,39 evidence digests and package/fixture hashes remain."
     ],
     "unverified": [
       "Linux, Windows and current WebKit.",
@@ -3113,6 +3113,8 @@
         "maximumRssBytes": 133742592
       },
       "limitations": "Single diagnostic process; warm/cold not controlled, process-family peak and agent tokens unmeasured. Later precision-guard changes covered by correctness gates, no new final latency claim."
-    }
+    },
+    "commit": "defa4f8999c150c512f75ab9f6f4c433a4e157bc",
+    "temporaryCleanup": "Removed only task-created M54 external workspace after public main checkpoint and validating39 evidence digests plus exact ASAR. All owned runtimes ended.20 historical fixtures and reproducible verifiers retained; pre-existing checkout outputs preserved."
   }
 }
