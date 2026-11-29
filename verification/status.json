@@ -1702,5 +1702,40 @@
       "Native OS picker and production readiness."
     ],
     "temporaryEvidence": "Cleaned after public checkpoint ef64896267a5a76f9a00b7ef3e33a64a0c2ad848. Existing current record and Git history retain source/package and failed/passing log digests. Prior paths identify runs, not retained artifacts."
+  },
+  "m47": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "Offset geometry, topology and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-combined-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-offset-final-carrier.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-width-lineage.log",
+        "details": "596 combined tests, no skips; independent 192-case original-source numeric review. Three gap modes, editable signed curves, both sides, source width lineage, near-collapse/multiple contours, no-result, IDs and atomic Undo."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-exchange.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-ezdxf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-svg-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-pdf-final.log",
+        "details": "Independent ezdxf confirms editable mixed line/arc offset and width/dormant channels. SVG/PDF show line and arc locus with wrong chord and outside empty."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-chrome-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-firefox-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-desktop.log",
+        "details": "Chrome/Firefox actual source/side pointer workflows, all three gap modes and split contours with one Undo. External macOS native v17 actual IPC save/reopen and session reset; OS save dialog stubbed."
+      },
+      {
+        "area": "fixtures and packaging",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m47-package-parity-final.log",
+        "details": "All19 historical native fixture hashes match. Package parity402 including389 decoder assets."
+      }
+    ],
+    "verificationNotes": [
+      "Pinned Cavalier Contours JS/Rust were evaluated; observed shallow/scale/provenance gaps meant candidate outputs were not accepted as production proof.",
+      "External temporary output is inspected and digests recorded by coordinator before cleanup.",
+      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved; M47 does not claim either fixed."
+    ],
+    "unverified": [
+      "Linux/Windows/current WebKit M47 unverified.",
+      "Offset Through/chained/erase/current-layer variants and full proprietary runtime equivalence remain outside slice.",
+      "Native OS picker and production readiness."
+    ]
   }
 }
