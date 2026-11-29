@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M27",
-  "updatedAt": "2026-11-29T00:07:59.271697+00:00",
+  "updatedAt": "2026-11-29T00:11:12.311274+00:00",
   "status": "implementation_and_review_in_progress",
   "baselineCheckpoint": "c5b329a",
   "contractCommit": "9527bf9",
@@ -80,7 +80,7 @@
     },
     {
       "id": "readable-label-arc-collision",
-      "status": "fix_in_progress",
+      "status": "fixed_independently_raster_verified",
       "rootCause": "Readable tangent orientation can reverse180degrees while baseline offset still uses fixed outward0.35capheight; actual glyph ink then lies across the dimension arc. Fixed inward offsets can also collide.",
       "reproduction": {
         "center": [
@@ -104,7 +104,16 @@
         "southwestArcLengthAboveOutside": 62,
         "southwestAngular": 18
       },
-      "requiredFix": "Shared placement must use actual oriented ink extent including arc cap and keep own arc clear. A consistent outside-of-displayarc default is approved; retain chosen displayradius and document this declared policy. No blanket inner-fit refusal."
+      "fix": "Shared placedArcLabel uses exact projected B\u00e9zier ink bounds, including technicalcap. Outside offset clears minimum radialink. Inboard placement proves the full radial/tangent boundingrectangle fits using stablecircle sagitta; otherwise falls back outside without changing displayradius. Angular and arc-length labels share the fix.",
+      "ownership": "Extracted existing glyph edge interpreter to ink-geometry; selection and label bound projection reuse the same path semantics.",
+      "after": {
+        "zeroOverlapCases": 40,
+        "beforeFailingCasesAmongInitial28": 17,
+        "log": "verification/m27-label-overlap-tiny.log",
+        "visualPreview": "verification/coordinator/m27-label-southwest-fixed.png",
+        "capModesSvg": "verification/m27-cap-svg-initial.log",
+        "capModesPdf": "verification/m27-cap-pdf-initial.log"
+      }
     }
   ],
   "validationSoFar": {
@@ -113,15 +122,35 @@
       "failed": 0,
       "record": "verification/coordinator/m27-source-projection-review.json",
       "scope": "Source station roundtrip for signed minor/major bulges\u00b1.01/\u00b1.5/\u00b12/\u00b110, source translations0/1e6 and9stations each. This validates shared finiteedge picker; integrated M27 source and UI remain pending."
+    },
+    "finalCoordinatorControls": {
+      "passed": 193,
+      "reflectedPhysicalSpans": 108,
+      "rotatedScaledSpans": 72,
+      "independentRadiusMeasurements": 12,
+      "finiteSelectedLengthDespiteOverflowingFullLength": 1,
+      "script": "verification/coordinator/m27-final-controls.mjs",
+      "record": "verification/coordinator/m27-final-controls.json"
+    },
+    "combinedTests": {
+      "passed": 387,
+      "producer": 102,
+      "independent": 285,
+      "failed": 0,
+      "log": "verification/programmer/m27-macos-combined-tests.log"
+    },
+    "browsers": {
+      "scope": "FinalChrome/Firefox actualARC sourcepick, reversed partialCoordinates interval, polyline1basedsegment/namedoptions, symbolselection andProperties edit/undo.",
+      "logs": [
+        "verification/m27-chrome-final.log",
+        "verification/m27-firefox-final.log"
+      ]
     }
   },
   "pending": [
-    "Fix and independently verify label/arc clearance acrossquadrants, symbols, source/display radius relations andangularsibling",
-    "Review shared arc layout and source parameter ownership",
-    "Validate source-length arithmetic and full/partial physicalspan throughsimilarities",
-    "Validate technicalarc cap ink/bounds/cost andsymbolplacements",
-    "Independent native/history/selection/SVG/PDF andactualbrowserflows",
-    "FreshmacOS package parity andactualIPC; Linuxgap retained"
+    "Final sourcehold includinggenuinev15fixture andgenerator",
+    "FreshmacOS packageparity andactualIPC",
+    "Linux/WebKit/runtimegap remains retained"
   ],
   "limitations": [
     "FullAutoCAD parity notestablished",

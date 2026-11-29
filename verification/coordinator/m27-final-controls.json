@@ -1,0 +1,35 @@
+{
+  "passed": {
+    "reflected": 108,
+    "scaled": 72,
+    "measurements": 12,
+    "finiteSelectedLength": 1
+  },
+  "failed": 0,
+  "sourceFiles": [
+    {
+      "path": "src/dimensions.ts",
+      "sha256": "2cfd239a140abd4cf34f9fbee6209f2b81f128366f000cba6b03270b9292f434"
+    },
+    {
+      "path": "src/radial-source.ts",
+      "sha256": "9cb941d4469fe60b9f5e6c12cb02b9a312bbcef6475ccfb032d827a23be4ae9d"
+    },
+    {
+      "path": "src/arc-cap-label.ts",
+      "sha256": "a0fed43205442bba97ea6064d801f7c09ff2094634129eee6c992616098a05bb"
+    },
+    {
+      "path": "src/ink-geometry.ts",
+      "sha256": "503e1e579347aa1fcd964e3e095e1c7f81fe24f64897590f5fdbe12dd56fd850"
+    },
+    {
+      "path": "src/transform.ts",
+      "sha256": "21b945f50ea518d812a8cb0a9c845b6fead57f4ac66b981fa85f2037d1051b50"
+    },
+    {
+      "path": "src/curve-projection.ts",
+      "sha256": "9d10619f18d160350d8bcb0d61e1b278cfbbdb9b4bf642fca4634370ea53d91c"
+    }
+  ]
+}
