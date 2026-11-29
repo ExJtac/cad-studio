@@ -2443,7 +2443,7 @@
       "plannedScope": "Exact line/arc conversion and bounded rational spline-to-polyline in line and arc modes; precision0\u201399/explicit tolerance, source keep/replace and atomic public workflows.",
       "reviewedAt": "2026-11-29T09:09:37.820866+00:00",
       "implementedScope": "M52 exact line/arc and certified rational spline-to-polyline line/arc modes, integer precision0\u201399(default10) and explicit model tolerance, keep/replace ID/layer policy, shared prepared preview and atomic history. Full source interval/output correspondence retained, cyclic gaps and constant/cusp coverage handled explicitly.680 combined;51 independent cases plus16384-segment precision99 analytic gate; Chrome/Firefox, DXF/SVG/PDF and macOS native19 IPC passed.",
-      "remainingScope": "Bounded planar conversion group only: isolated point components cannot be encoded by current native polyline and refuse explicitly. Exact proprietary precision/command equivalence,3D and other platforms remain unverified. Spline-fit polylines, raw spline Open/Close and spline edge operations remain separate scope."
+      "remainingScope": "Bounded planar conversion group only: isolated point components cannot be encoded by current native polyline and refuse explicitly. Exact proprietary precision/command equivalence,3D and other platforms remain unverified. Spline-fit polylines, spline edge operations remain separate scope."
     },
     {
       "id": "edit.fillet-polyline",
@@ -2717,7 +2717,8 @@
         "src/break-width.numeric.py"
       ],
       "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically.",
-      "reviewedAt": "2026-11-29T05:31:51.555162+00:00"
+      "reviewedAt": "2026-11-29T09:28:28.362197+00:00",
+      "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses."
     },
     {
       "id": "edit.break-at-point",
@@ -2740,7 +2741,8 @@
         "src/break-width.numeric.py"
       ],
       "implementedScope": "Finite nearest-path projection for current line/arc/circle and straight/signed-bulge polyline paths; open point split or sorted interval removal, directed circle CCW and closed-polyline stored-traversal gaps, identity/layer retention and atomic undo. Single-point cuts require open paths. Ambiguous projections and unrepresentable slices refuse without mutation. Actual first-point override, retry and revision-sensitive draft reset verified. Broader geometry and reference-runtime equivalence remain pending. M43 preserves constant/tapered straight and curved polyline widths, wrapped closed seams and dormant terminal fields. Exact line station ratios retain distant-pick projection and tiny representable cuts; width or cap-direction distortion refuses atomically.",
-      "reviewedAt": "2026-11-29T05:31:51.555162+00:00"
+      "reviewedAt": "2026-11-29T09:28:28.362197+00:00",
+      "plannedScope": "M54 native rational spline Break, exact model-space nearest projection and retained prefix/suffix or wrapped closed complement. Open-spline point split is a declared extension; closed single-point operation refuses."
     },
     {
       "id": "blocks.redefine",
@@ -3775,5 +3777,5 @@
       "remainingScope": "Exact shape-preserving closed-to-periodic reexpression is distinct from implemented rebuilding; proprietary runtime equivalence and unverified platforms remain outside this bounded requirement."
     }
   ],
-  "reviewedAt": "2026-11-29T09:23:41.527056+00:00"
+  "reviewedAt": "2026-11-29T09:28:28.362197+00:00"
 }
