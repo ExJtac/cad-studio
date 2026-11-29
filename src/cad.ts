@@ -1,3 +1,5 @@
+import { checkSplineControl, type Spline, type SplineFit, type SplineExchange } from "./spline.ts";
+import { checkSplineFit } from "./spline-fit.ts";
 import { defaultRadialExtension, type RadialSource } from "./radial-source.ts";
 import { validateDwgReport, type DwgImportReport } from "./dwg-report.ts";
 import { affectedBlockIds, validateBlockGraph } from "./block-graph.ts";
@@ -28,6 +30,7 @@ export type Shape =
   | Readonly<{ kind: "line"; start: Point; end: Point }>
   | Polyline
   | Ellipse
+  | Spline
   | Readonly<{ kind: "circle"; center: Point; radius: number }>
   | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>
   | (Readonly<{ kind: "text" }> & TextStyle)
@@ -38,9 +41,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 17;
+const currentDocumentVersion = 18;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -246,6 +249,56 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
       if (samePoint(start, end)) throw new Error("Arc ends coincide at the available coordinate precision.");
       return Object.freeze(arc);
     }
+    case "spline": {
+      if (version < 18) throw new Error("Splines require CAD Studio document version 18.");
+      if (data.form !== "open" && data.form !== "closed" && data.form !== "periodic") throw new Error("Invalid spline form.");
+      if (!Array.isArray(data.controlPoints) || !Array.isArray(data.knots) || !Array.isArray(data.weights)) {
+        throw new Error("A spline needs control points, knots and weights.");
+      }
+      let fit: SplineFit | undefined;
+      if (data.fit !== undefined) {
+        const input = record(data.fit, "spline fit");
+        if (!Array.isArray(input.points) ||
+            (input.parameterization !== "chord" && input.parameterization !== "centripetal" && input.parameterization !== "uniform")) {
+          throw new Error("A spline fit needs points and a supported parameterization.");
+        }
+        fit = Object.freeze({
+          points: Object.freeze(input.points.map(point)), parameterization: input.parameterization,
+          tolerance: number(input.tolerance, "spline fit tolerance"),
+          ...(input.startTangent === undefined ? {} : { startTangent: point(input.startTangent) }),
+          ...(input.endTangent === undefined ? {} : { endTangent: point(input.endTangent) }),
+        });
+      }
+      let exchange: SplineExchange | undefined;
+      if (data.exchange !== undefined) {
+        const input = record(data.exchange, "spline exchange facts");
+        if (!Array.isArray(input.fitPoints)) throw new Error("Invalid spline exchange fit points.");
+        const tolerance = (raw: unknown, name: string) => {
+          const parsed = number(raw, name);
+          if (parsed < 0) throw new Error(`${name} cannot be negative.`);
+          return parsed;
+        };
+        exchange = Object.freeze({
+          fitPoints: Object.freeze(input.fitPoints.map(point)),
+          ...(input.fitTolerance === undefined ? {} : { fitTolerance: tolerance(input.fitTolerance, "spline fit tolerance") }),
+          ...(input.controlTolerance === undefined ? {} : { controlTolerance: tolerance(input.controlTolerance, "spline control tolerance") }),
+          ...(input.knotTolerance === undefined ? {} : { knotTolerance: tolerance(input.knotTolerance, "spline knot tolerance") }),
+          ...(input.startTangent === undefined ? {} : { startTangent: point(input.startTangent) }),
+          ...(input.endTangent === undefined ? {} : { endTangent: point(input.endTangent) }),
+        });
+      }
+      const spline = Object.freeze({
+        ...identity, kind: "spline" as const, form: data.form, degree: number(data.degree, "spline degree"),
+        controlPoints: Object.freeze(data.controlPoints.map(point)),
+        knots: Object.freeze(data.knots.map(knot => number(knot, "spline knot"))),
+        weights: Object.freeze(data.weights.map(weight => number(weight, "spline weight"))),
+        ...(fit ? { fit } : {}),
+        ...(exchange ? { exchange } : {}),
+      });
+      checkSplineControl(spline);
+      checkSplineFit(spline);
+      return spline;
+    }
     case "ellipse": {
       if (version < 6) throw new Error("Ellipses require CAD Studio document version 6.");
       fields(data, [...common, "center", "majorAxis", "ratio", "startParameter", "sweepParameter"], "ellipse");
@@ -422,7 +475,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== 17 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;

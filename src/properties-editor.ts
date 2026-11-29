@@ -1,3 +1,6 @@
+import { createControlSpline } from "./spline.ts";
+import { createFitSpline } from "./spline-fit.ts";
+import { splineForm, splineNumbers, splineParameterization, splineTangent } from "./spline-input.ts";
 import { normalizePolylineWidth } from "./polyline-width.ts";
 import type { RadialExtensionStyle, RadialSource } from "./radial-source.ts";
 import { arcLengthDimensionFromSource, joggedRadiusDimensionFromLocal, ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
@@ -124,6 +127,54 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         });
         return { kind: "polyline", vertices: edited, closed: closed.checked };
       };
+      break;
+    }
+    case "spline": {
+      const formControl = document.createElement("select");
+      formControl.append(new Option("Open", "open"), new Option("Periodic", "periodic"), new Option("Closed, nonperiodic", "closed"));
+      const form = addField("spline-form", "Spline form", formControl, item.form);
+      const pointsControl = document.createElement("textarea");
+      pointsControl.rows = 5;
+      pointsControl.title = "One point per line. Enter X,Y or @dx,dy.";
+      const originalPoints = item.fit?.points ?? item.controlPoints;
+      const points = addField("spline-points", item.fit ? "Fit points" : "Control vertices",
+        pointsControl, originalPoints.map(displayPoint).join("\n"));
+      const readPoints = () => {
+        let previous = originalPoints[0];
+        return points.value.trim().split(/\r?\n/).filter(row => row.trim()).map(row => previous = resolvePoint(row, previous));
+      };
+      if (item.fit) {
+        const methodControl = document.createElement("select");
+        methodControl.append(new Option("Chord length", "chord"), new Option("Centripetal", "centripetal"), new Option("Uniform", "uniform"));
+        const method = addField("spline-parameterization", "Fit parameters", methodControl, item.fit.parameterization);
+        const tolerance = number("spline-tolerance", "Fit tolerance", item.fit.tolerance);
+        const start = input("spline-start-tangent", "Start tangent vector", item.fit.startTangent ? displayPoint(item.fit.startTangent) : "");
+        const end = input("spline-end-tangent", "End tangent vector", item.fit.endTangent ? displayPoint(item.fit.endTangent) : "");
+        const syncTangents = () => { start.disabled = end.disabled = form.value === "periodic"; };
+        form.addEventListener("change", syncTangents);
+        syncTangents();
+        readGeometry = () => {
+          const nextForm = splineForm(form.value);
+          const fit = {
+            points: readPoints(), parameterization: splineParameterization(method.value), tolerance: tolerance(),
+            ...(nextForm === "periodic" ? {} : { startTangent: splineTangent(start.value), endTangent: splineTangent(end.value) }),
+          };
+          if (nextForm === item.form && JSON.stringify(fit) === JSON.stringify(item.fit)) return item;
+          return createFitSpline(fit, nextForm);
+        };
+      } else {
+        const degree = number("spline-degree", "Degree", item.degree);
+        const knots = input("spline-knots", "Knots", item.knots.join(" "));
+        const weights = input("spline-weights", "Weights", item.weights.join(" "));
+        readGeometry = () => {
+          const next = createControlSpline(readPoints(), degree(), {
+            form: splineForm(form.value), knots: splineNumbers(knots.value), weights: splineNumbers(weights.value),
+          });
+          const { form: oldForm, controlPoints, weights: oldWeights, knots: oldKnots, degree: oldDegree } = item;
+          if (JSON.stringify(next) === JSON.stringify({ kind: "spline", form: oldForm, degree: oldDegree, controlPoints, knots: oldKnots, weights: oldWeights })) return item;
+          return next;
+        };
+      }
       break;
     }
     case "ellipse": {

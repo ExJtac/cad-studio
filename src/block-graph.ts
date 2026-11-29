@@ -22,6 +22,7 @@ function primitiveCost(item: PrimitiveEntity): number {
     // separate zero-width edge also has a rendered node and a hit target.
     return cappedAdd(leafCost, 768 * item.vertices.length + pathCost + leafCost * centerlinePieces);
   }
+  if (item.kind === "spline") return cappedAdd(leafCost, 768 * (item.controlPoints.length + (item.fit?.points.length ?? 0)) + 32 * item.knots.length);
   if (item.kind === "text") return cappedAdd(leafCost, glyphPathCost(layoutText(item).paths));
   if (item.kind === "dimension") return cappedAdd(leafCost, dimensionCost());
   return leafCost;

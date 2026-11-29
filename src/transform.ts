@@ -46,6 +46,33 @@ export function transformPrimitive(
       }
       return polyline;
     }
+    case "spline": {
+      const { x: cos, y: sin } = angleComponents(angle);
+      const vector = (point: Point): Point => reflection ? reflection.vector(point) : {
+        x: factor * (point.x * cos - handedness * point.y * sin),
+        y: factor * (point.x * sin + handedness * point.y * cos),
+      };
+      const controlPoints = item.controlPoints.map(project);
+      for (let i = 1; i < controlPoints.length; i++) {
+        reflection?.verifySegment(item.controlPoints[i - 1], item.controlPoints[i], controlPoints[i - 1], controlPoints[i]);
+        if (!samePoint(item.controlPoints[i - 1], item.controlPoints[i]) && samePoint(controlPoints[i - 1], controlPoints[i])) {
+          throw new Error("The transform cannot preserve the spline control frame at available coordinate precision.");
+        }
+      }
+      const fit = item.fit && {
+        ...item.fit, points: item.fit.points.map(project), tolerance: item.fit.tolerance * factor,
+        ...(item.fit.startTangent ? { startTangent: vector(item.fit.startTangent) } : {}),
+        ...(item.fit.endTangent ? { endTangent: vector(item.fit.endTangent) } : {}),
+      };
+      const exchange = item.exchange && {
+        ...item.exchange, fitPoints: item.exchange.fitPoints.map(project),
+        ...(item.exchange.fitTolerance !== undefined ? { fitTolerance: item.exchange.fitTolerance * factor } : {}),
+        ...(item.exchange.controlTolerance !== undefined ? { controlTolerance: item.exchange.controlTolerance * factor } : {}),
+        ...(item.exchange.startTangent ? { startTangent: vector(item.exchange.startTangent) } : {}),
+        ...(item.exchange.endTangent ? { endTangent: vector(item.exchange.endTangent) } : {}),
+      };
+      return { ...item, controlPoints, ...(fit ? { fit } : {}), ...(exchange ? { exchange } : {}) };
+    }
     case "ellipse": {
       const { x, y } = item.majorAxis;
       const { x: cos, y: sin } = angleComponents(angle);

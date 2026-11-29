@@ -1,3 +1,4 @@
+import { splineRegionHit } from "./spline.ts";
 import { widthPatchContains, widthRailPoint } from "./polyline-width-curve.ts";
 import { includesArcAngle } from "./angles.ts";
 import { ellipseAxisIntersections, ellipsePointAt, type Ellipse } from "./ellipse.ts";
@@ -218,6 +219,7 @@ function outlineCrosses(box: Box, item: OutlinePrimitive): boolean {
         (inner !== undefined && sampledCurveCrosses(box, t => widthRailPoint(inner, t), inner.stops));
     });
     case "ellipse": return ellipseCrosses(box, item);
+    case "spline": return splineRegionHit(item, box, false, segmentCrosses);
     case "circle": return circleCrosses(box, item.center, item.radius);
     case "arc": return arcCrosses(box, item);
     case "curve-path": return item.segments.some(segment => segment.kind === "line"
@@ -235,8 +237,10 @@ export function selectInRegion(document: CadDocument, first: Point, second: Poin
   const selected: string[] = [];
   for (const group of visibleProjectedEntities(document)) {
     const extent = bounds(group.members.map(member => member.entity))!;
-    if (containsBox(box, extent) || (mode === "crossing" && overlaps(box, extent) &&
-        group.members.some(member => shapeOutline(member.entity).some(primitive => outlineCrosses(box, primitive))))) {
+    if (containsBox(box, extent) || (overlaps(box, extent) && (mode === "crossing"
+      ? group.members.some(member => shapeOutline(member.entity).some(primitive => outlineCrosses(box, primitive)))
+      : group.members.every(({ entity }) => entity.kind === "spline"
+        ? splineRegionHit(entity, box, true, segmentCrosses) : containsBox(box, bounds([entity])!))))) {
       selected.push(group.owner.id);
     }
   }

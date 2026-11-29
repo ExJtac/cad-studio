@@ -120,6 +120,14 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
         if (Math.abs(placed.arc.radius / (source.arc.radius * scale) - 1) > relativePrecision) throw new BlockPlacementError(precisionError);
       }
     }
+  } else if (original.kind === "spline" && member.kind === "spline") {
+    const count = original.controlPoints.length;
+    for (let i = 1; i < count; i++) {
+      vector(original.controlPoints[i - 1], original.controlPoints[i], member.controlPoints[i - 1], member.controlPoints[i]);
+    }
+    if (original.form === "periodic") {
+      vector(original.controlPoints[count - 1], original.controlPoints[0], member.controlPoints[count - 1], member.controlPoints[0]);
+    }
   } else if (original.kind === "arc" && member.kind === "arc") {
     const a = arcPointAt(original, 0);
     const b = arcPointAt(member, sourceFraction(0));

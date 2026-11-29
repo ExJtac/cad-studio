@@ -1,9 +1,12 @@
+import { svgSplinePath } from "./spline.ts";
 import { ellipseLocalCubics, isFullEllipse } from "./ellipse.ts";
 import { PDFDocument, rgb } from "pdf-lib";
 import { bounds, unitMillimetres, type CadDocument, type Point } from "./cad.ts";
 import { visibleProjectedEntities } from "./blocks.ts";
 import { shapeOutline, svgArcPath, svgCurvePath, svgEllipsePath, svgWidthInkPath } from "./geometry.ts";
 import { projectTextPaths } from "./typography.ts";
+
+const splinePlotErrorMillimetres = 0.02;
 
 function plot(document: CadDocument, denominator: number) {
   if (!Number.isFinite(denominator) || denominator <= 0) throw new Error("Scale denominator must be positive.");
@@ -25,6 +28,11 @@ export function plotSvg(document: CadDocument, denominator: number): string {
   const { entities, width, height, scale, x, y } = plot(document, denominator);
   const position = (p: Point) => ({ x: x(p.x), y: height - y(p.y) });
   const shapes = entities.flatMap(shapeOutline).map(outline => {
+    if (outline.kind === "spline") {
+      const path = svgSplinePath(outline, position, splinePlotErrorMillimetres);
+      if (!path) throw new Error("Spline projection exceeds the numeric range.");
+      return `<path d="${path}"/>`;
+    }
     if (outline.kind === "ellipse") {
       const path = svgEllipsePath(outline, position, scale);
       if (!path) throw new Error("Ellipse projection exceeds the numeric range.");
@@ -75,7 +83,11 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
   const color = rgb(0, 0, 0);
   const thickness = 0.25 * pointsPerMm;
   for (const outline of entities.flatMap(shapeOutline)) {
-    if (outline.kind === "ellipse") {
+    if (outline.kind === "spline") {
+      const path = svgSplinePath(outline, svgPosition, splinePlotErrorMillimetres * pointsPerMm);
+      if (!path) throw new Error("Spline projection exceeds the numeric range.");
+      page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
+    } else if (outline.kind === "ellipse") {
       // PDF has no ellipse path operator. Use tangent cubics from the exact
       // parameterization, avoiding SVG's endpoint-to-center reconstruction.
       const segments = ellipseLocalCubics(outline);

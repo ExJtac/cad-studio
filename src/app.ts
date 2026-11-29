@@ -1,3 +1,6 @@
+import { createControlSpline, svgSplinePath, type Spline } from "./spline.ts";
+import { createFitSpline } from "./spline-fit.ts";
+import { splineCommandSyntax, splineForm, splineFromCommand, splineNumbers, splineParameterization, splineTangent } from "./spline-input.ts";
 import type { OffsetGapMode, OffsetOptions, OffsetRequest } from "./offset.ts";
 import { arcLengthParameterAtPick, pickProjectedSegment } from "./curve-projection.ts";
 import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
@@ -85,6 +88,11 @@ const rectangleRadius = html<HTMLInputElement>("rectangle-radius");
 const rectangleChamferX = html<HTMLInputElement>("rectangle-chamfer-x");
 const rectangleChamferY = html<HTMLInputElement>("rectangle-chamfer-y");
 type ArcMode = "center" | "3p" | "angle" | "chord" | "radius" | "end-angle" | "tangent";
+const splineMethod = html<HTMLSelectElement>("spline-method");
+const splineFormInput = html<HTMLSelectElement>("spline-form");
+const splineControls = [...html("spline-settings").querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")];
+let splinePreview: Spline | undefined;
+let splineDraftSerial: number | undefined;
 const polylineMode = html<HTMLSelectElement>("polyline-mode");
 const polylineStartWidth = html<HTMLInputElement>("polyline-start-width");
 const polylineEndWidth = html<HTMLInputElement>("polyline-end-width");
@@ -152,6 +160,7 @@ const toolDefinitions = {
   select: ["Select", "V", "M5 3l13 10-6 1-2 6z"],
   line: ["Line", "L", "M5 18L18 5M4 18h2m11-13h2"],
   polyline: ["Polyline", "P", "M3 16l5-9 7 10 6-10"],
+  spline: ["Spline", "S", "M2 18c6 0 3-12 10-12s4 12 10 12"],
   circle: ["Circle", "C", "M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM12 12h.1"],
   ellipse: ["Ellipse", "Y", "M22 12c0 4-4 6-10 6S2 16 2 12s4-6 10-6 10 2 10 6z"],
   ellipticalarc: ["Elliptical Arc", "N", "M2 13c0-4 4-7 10-7s10 3 10 7"],
@@ -324,6 +333,7 @@ function instructions() {
     select: "Click to select. Drag right for Window or left for Crossing. Hold Shift to toggle matches.",
     line: count > 1 ? `Line · ${count - 1} ${count === 2 ? "segment" : "segments"}. Add a point, press Enter to finish, or use “undo”${count > 2 ? " or “close”" : ""}.`
       : count ? "Line · Specify the first endpoint." : "Line · Specify start point or continue the latest path.",
+    spline: splineInstructions(),
     ellipse: ellipseInstructions("Ellipse", count),
     ellipticalarc: ellipseInstructions("Elliptical Arc", count),
     arc: arcInstructions(count),
@@ -415,6 +425,8 @@ function arcInstructions(count: number) {
 
 function resetDraft() {
   points = [];
+  splineDraftSerial = undefined;
+  splinePreview = undefined;
   if (polylineDraft) coordinateInput.value = "";
   polylineDraft = undefined;
   showPolylineWidths(zeroPolylineWidth);
@@ -448,6 +460,7 @@ function setTool(next: Tool, announce = true) {
   html("chamfer-settings").hidden = tool !== "chamfer";
   html("circle-settings").hidden = tool !== "circle";
   html("polyline-settings").hidden = tool !== "polyline";
+  updateSplineControls();
   updateRectangleControls();
   updateArcControls();
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
@@ -574,6 +587,10 @@ const toModel = (x: number, y: number): Point => ({ x: center.x + (x - width / 2
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function projectPrimitive(shape: OutlinePrimitive): SVGElement | undefined {
+  if (shape.kind === "spline") {
+    const path = svgSplinePath(shape, toScreen, 0.25);
+    return path ? svg("path", { d: path }) : undefined;
+  }
   if (shape.kind === "ellipse") {
     const path = svgEllipsePath(shape, toScreen, scale);
     return path ? svg("path", { d: path }) : undefined;
@@ -936,6 +953,21 @@ function renderPreview() {
       }
     }
   }
+  if (tool === "spline") {
+    const guide = points.map(toScreen);
+    if (guide.length > 1) preview.append(svg("polyline", {
+      points: guide.map(({ x, y }) => `${x},${y}`).join(" "), class: "preview-geometry", "data-testid": "spline-guide",
+    }));
+    const node = splinePreview && geometry(splinePreview);
+    if (node) {
+      node.setAttribute("class", "preview-geometry");
+      node.setAttribute("data-testid", "spline-preview");
+      preview.append(node);
+    }
+    for (const { x, y } of guide) preview.append(svg("circle", {
+      cx: x, cy: y, r: 4, class: "break-indicator", "data-testid": "spline-draft-point",
+    }));
+  }
   const activeBreak = isBreakTool(tool) ? breakDraft : undefined;
   html<HTMLButtonElement>("break-first").disabled = !activeBreak?.first || activeBreak.replaceFirst === true;
   if (activeBreak?.first) {
@@ -1047,6 +1079,10 @@ function renderProperties() {
         pairs.set("Derived radius",`${source.radius} ${history.document.units}`);
       }
     }
+  } else if (item.kind === "spline") {
+    pairs.set("Spline source", item.fit ? "Authored fit" : "Control vertices");
+    pairs.set("Degree", String(item.degree));
+    if (item.exchange?.fitPoints.length) pairs.set("DXF fit points", String(item.exchange.fitPoints.length));
   } else if (item.kind === "polyline") {
     pairs.set("Vertex count", String(item.vertices.length));
   } else if (item.kind === "insert") {
@@ -1112,6 +1148,12 @@ function updateSelection() {
 }
 
 function render() {
+  if (splineDraftSerial !== undefined && splineDraftSerial !== history.changeSerial) {
+    points = [];
+    splineDraftSerial = undefined;
+    splinePreview = undefined;
+    updateCoordinatePlaceholder();
+  }
   authoredContinuation.current(history.document);
   const stalePolyline = polylineDraft !== undefined && polylineDraft.serial !== history.changeSerial;
   if (stalePolyline) {
@@ -1690,9 +1732,70 @@ function stageDimensionPoint(position: Point) {
   points.push(position);
 }
 
+function splineInstructions(): string {
+  const pointKind = splineMethod.value === "cv" ? "control vertices" : "fit points";
+  const count = points.length ? ` ${points.length} added.` : "";
+  return `Spline · Pick ${pointKind}.${count} Choose Finish spline when ready.`;
+}
+
+function updateSplineControls() {
+  html("spline-settings").hidden = tool !== "spline";
+  html("spline-cv-settings").hidden = splineMethod.value !== "cv";
+  html("spline-fit-settings").hidden = splineMethod.value !== "fit";
+  for (const name of ["start", "end"]) {
+    html(`spline-${name}-tangent`).parentElement!.hidden = splineFormInput.value === "periodic";
+  }
+  html<HTMLButtonElement>("spline-undo-point").disabled = !points.length;
+}
+
+function splineFromDraft(): Spline {
+  const form = splineForm(splineFormInput.value);
+  const value = (key: string) => html<HTMLInputElement>(`spline-${key}`).value;
+  if (splineMethod.value === "cv") {
+    const degree = scalar(value("degree"));
+    if (degree > 10) throw new Error("Control-vertex spline creation supports degree 1 through 10.");
+    return createControlSpline(points, degree, { form, knots: splineNumbers(value("knots")), weights: splineNumbers(value("weights")) });
+  }
+  return createFitSpline({
+    points, parameterization: splineParameterization(value("parameterization")), tolerance: scalar(value("tolerance")),
+    ...(form === "periodic" ? {} : {
+      startTangent: splineTangent(value("start-tangent")), endTangent: splineTangent(value("end-tangent")),
+    }),
+  }, form);
+}
+
+function showSplineDraft() {
+  updateSplineControls();
+  try { splinePreview = splineFromDraft(); }
+  catch { splinePreview = undefined; } // An incomplete draft still keeps its points and control guide.
+  updateCoordinatePlaceholder();
+  renderPreview();
+  message(splineInstructions());
+}
+
+function finishSplineDraft() {
+  const spline = splineFromDraft();
+  appendShape(spline);
+  setTool("select", false);
+  message("Spline created.");
+}
+
+function undoSplinePoint() {
+  if (!points.length) throw new Error("There is no spline point to undo.");
+  points = points.slice(0, -1);
+  if (!points.length) splineDraftSerial = undefined;
+  showSplineDraft();
+}
+
 function pointInput(position: Point) {
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error("Coordinates exceed the numeric range.");
   const first = points[0];
+  if (tool === "spline") {
+    splineDraftSerial ??= history.changeSerial;
+    points = [...points, position];
+    showSplineDraft();
+    return;
+  }
   if (tool === "text") {
     textAnchor = position;
     textPosition.value = formatPoint(position);
@@ -2701,6 +2804,16 @@ function coordinate(source: string) {
     finishStagedTangentLine(source, draft);
     return;
   }
+  if (tool === "spline") {
+    if (source === "u" || source === "undo") undoSplinePoint();
+    else if (!source || source === "finish") finishSplineDraft();
+    else if (source === "close") {
+      if (splineFormInput.value === "open") splineFormInput.value = "periodic";
+      updateSplineControls();
+      finishSplineDraft();
+    } else pointInput(resolvePoint(source, points.at(-1)));
+    return;
+  }
   if (tool === "polyline") {
     const path = polylineDraft?.path;
     if (source === "u" || source === "undo") undoPolylineSegment();
@@ -2751,6 +2864,12 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (keyword === "spline" && tokens.length) {
+    appendShape(splineFromCommand(tokens));
+    setTool("select", false);
+    message("Spline created.");
+    return;
+  }
   if (isEllipseTool(keyword) && tokens.length) {
     if (tokens.length !== (keyword === "ellipse" ? 3 : 5) || tokens.some(token => token.quoted)) {
       throw new Error("Use ellipse C majorEndpoint minorRadius or ellipticalarc C majorEndpoint minorRadius startParamDeg endParamDeg.");
@@ -3029,7 +3148,7 @@ function command(source: string) {
     return;
   }
   if (keyword === "help") {
-    message(`${pointHelp} ${commandHelp}`);
+    message(`${pointHelp} ${commandHelp} · ${splineCommandSyntax}`);
     return;
   }
   if (Object.hasOwn(toolDefinitions, keyword) && !args.length) { setTool(keyword as Tool); return; }
@@ -3191,6 +3310,10 @@ html("break-first").addEventListener("click", () => {
   message(instructions());
 });
 html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
+
+for (const control of splineControls) control.addEventListener("change", showSplineDraft);
+html("spline-undo-point").addEventListener("click", () => run(undoSplinePoint));
+html("spline-finish").addEventListener("click", () => run(finishSplineDraft));
 
 offsetMode.addEventListener("change", () => {
   updateOffsetControls();
@@ -3872,6 +3995,9 @@ window.addEventListener("keydown", event => {
       const active = tool;
       run(() => beginContinuation(active));
     } else if (tool === "line") finishLine(false);
+  } else if (key === "enter" && tool === "spline" && !(event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    run(finishSplineDraft);
   } else if (key === "enter" && tool === "polyline" && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     run(() => coordinate(""));
@@ -3885,6 +4011,11 @@ window.addEventListener("keydown", event => {
     event.preventDefault();
     spaceHeld = true;
   } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (key === "u" && tool === "spline") {
+      event.preventDefault();
+      run(undoSplinePoint);
+      return;
+    }
     if (key === "u" && tool === "polyline") {
       event.preventDefault();
       undoPolylineSegment();

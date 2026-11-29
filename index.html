@@ -115,6 +115,22 @@
         </div>
       </div>
       <button type="button" id="continue-latest" data-testid="continue-latest" hidden>Continue latest</button>
+      <div id="spline-settings" hidden>
+        <div class="setting"><label for="spline-method">Spline method</label><select id="spline-method" data-testid="spline-method"><option value="fit">Fit points</option><option value="cv">Control vertices</option></select></div>
+        <div class="setting"><label for="spline-form">Spline form</label><select id="spline-form" data-testid="spline-form"><option value="open">Open</option><option value="periodic">Periodic</option><option value="closed">Closed, nonperiodic</option></select></div>
+        <div id="spline-cv-settings" hidden>
+          <div class="setting"><label for="spline-degree">Degree (1–10)</label><input id="spline-degree" data-testid="spline-degree" type="number" min="1" max="10" value="3"></div>
+          <div class="setting"><label for="spline-knots">Knots (optional)</label><input id="spline-knots" data-testid="spline-knots"></div>
+          <div class="setting"><label for="spline-weights">Weights (optional)</label><input id="spline-weights" data-testid="spline-weights"></div>
+        </div>
+        <div id="spline-fit-settings">
+          <div class="setting"><label for="spline-parameterization">Fit parameters</label><select id="spline-parameterization" data-testid="spline-parameterization"><option value="chord">Chord length</option><option value="centripetal">Centripetal</option><option value="uniform">Uniform</option></select></div>
+          <div class="setting"><label for="spline-tolerance">Fit tolerance</label><input id="spline-tolerance" data-testid="spline-tolerance" value="0" inputmode="decimal"></div>
+          <div class="setting"><label for="spline-start-tangent">Start tangent vector</label><input id="spline-start-tangent" data-testid="spline-start-tangent" placeholder="Optional X,Y"></div>
+          <div class="setting"><label for="spline-end-tangent">End tangent vector</label><input id="spline-end-tangent" data-testid="spline-end-tangent" placeholder="Optional X,Y"></div>
+        </div>
+        <div class="setting"><button id="spline-undo-point" data-testid="spline-undo-point" type="button">Undo point</button><button id="spline-finish" data-testid="spline-finish" type="button">Finish spline</button></div>
+      </div>
       <div id="polyline-settings" hidden>
         <div class="setting"><label for="polyline-mode">Segment mode</label><select id="polyline-mode" data-testid="polyline-mode">
           <option value="line">Line</option>

@@ -1,3 +1,4 @@
+import { splineDomain, splineExtentPoints, splinePoint, type Spline } from "./spline.ts";
 import { ellipseExtentPoints, ellipseMidpoint, ellipsePointAt, ellipseQuadrants, ellipseRelativePointAt, isFullEllipse, type Ellipse } from "./ellipse.ts";
 import { widthRailCommands } from "./polyline-width-curve.ts";
 import { polylineWidthExtentPoints, polylineWidthInk, type WidthInkPatch } from "./polyline-width.ts";
@@ -59,6 +60,7 @@ function curveExtrema(shape: Extract<Shape, { kind: "arc" | "circle" }>): readon
 
 export type OutlinePrimitive =
   | Ellipse
+  | Spline
   | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean; filled?: true }>
   | Readonly<{ kind: "width-ink"; patches: readonly WidthInkPatch[] }>
   | Extract<Shape, { kind: "circle" }>
@@ -87,7 +89,8 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
         : [{ kind: "path", points: shape.vertices.map(vertex => vertex.point), closed: shape.closed }];
     }
     case "circle":
-    case "ellipse": return [shape];
+    case "ellipse":
+    case "spline": return [shape];
     case "text": return [{ kind: "glyphs", paths: layoutText(shape).paths }];
     case "arc": {
       const [start, end] = arcEndpoints(shape);
@@ -117,6 +120,7 @@ export function extentPoints(shape: Shape): readonly Point[] {
   switch (shape.kind) {
     case "line": return [shape.start, shape.end];
     case "ellipse": return ellipseExtentPoints(shape);
+    case "spline": return splineExtentPoints(shape);
     case "polyline": return [
       ...polylineWidthExtentPoints(shape),
       ...shape.vertices.map(vertex => vertex.point),
@@ -171,6 +175,12 @@ export function shapeSnapCandidates(shape: Shape): readonly SnapCandidate[] {
         { mode: "midpoint", point: ellipseMidpoint(shape) },
       );
       return snap;
+    }
+    case "spline": {
+      const [first, last] = splineDomain(shape);
+      return [...(shape.form === "open" ? candidates("endpoint", [splinePoint(shape, first), splinePoint(shape, last)]) : []),
+        { mode: "midpoint", point: splinePoint(shape, first / 2 + last / 2) },
+        ...candidates("node", shape.fit?.points ?? shape.controlPoints)];
     }
     case "circle":
       return [{ mode: "center", point: shape.center }, ...candidates("quadrant", quadrantPositions(shape))];

@@ -1,3 +1,5 @@
+import { createControlSpline, expandPeriodicSpline, type Spline, type SplineExchange, type SplineForm } from "./spline.ts";
+import { createFitSpline } from "./spline-fit.ts";
 import { drawingUnitCodes as units, indexedLayerColors as palette, usesDxfTextCodes } from "./exchange-facts.ts";
 import { signedBasis } from "./orientation.ts";
 import { propagateBlockOmissions } from "./block-graph.ts";
@@ -14,7 +16,7 @@ import type { Polyline } from "./polyline.ts";
 import { normalizePolylineWidth, polylineWidthInk } from "./polyline-width.ts";
 
 type Pair = readonly [code: number, text: string];
-export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, ELLIPSE, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
+export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, ELLIPSE, SPLINE, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 function scan(source: string): Pair[] {
@@ -140,6 +142,97 @@ function readEllipse(groups: Pair[]): Ellipse {
     sweepParameter: delta === fullTurn ? fullTurn : normalizeEllipseParameter(delta) };
 }
 
+function splinePoints(groups: readonly Pair[], xCode: number): Point[] {
+  const result: Point[] = [];
+  let x: number | undefined;
+  let y: number | undefined;
+  let zSeen = false;
+  const finish = () => {
+    if (x === undefined) return;
+    if (y === undefined) throw new GeometryDomainError("SPLINE point has incomplete coordinates.");
+    result.push({ x, y });
+  };
+  for (const [code, raw] of groups) {
+    if (code === xCode) {
+      finish();
+      x = value(raw, code);
+      y = undefined;
+      zSeen = false;
+    } else if (code === xCode + 10) {
+      if (x === undefined || y !== undefined) throw new GeometryDomainError("SPLINE coordinate groups are out of order.");
+      y = value(raw, code);
+    } else if (code === xCode + 20) {
+      if (x === undefined || y === undefined || zSeen) throw new GeometryDomainError("SPLINE coordinate groups are out of order.");
+      if (value(raw, code) !== 0) throw new GeometryDomainError("Nonplanar SPLINE geometry.");
+      zSeen = true;
+    }
+  }
+  finish();
+  return result;
+}
+
+function readSpline(groups: Pair[]): Spline {
+  const flags = integer(text(groups, 70), 70, 0);
+  if (flags < 0 || (flags & ~31) !== 0) throw new GeometryDomainError("Unsupported SPLINE flags.");
+  const degree = integer(text(groups, 71), 71);
+  const form: SplineForm = flags & 2 ? "periodic" : flags & 1 ? "closed" : "open";
+  const controls = splinePoints(groups, 10);
+  const fitPoints = splinePoints(groups, 11);
+  const start = splinePoints(groups, 12);
+  const end = splinePoints(groups, 13);
+  if (start.length > 1 || end.length > 1) throw new GeometryDomainError("SPLINE has duplicate endpoint tangents.");
+  const startTangent = start[0];
+  const endTangent = end[0];
+  const values = (code: number) => groups.filter(pair => pair[0] === code).map(pair => value(pair[1], code));
+  const knots = values(40);
+  const weights = values(41);
+  for (const [code, count] of [[72, knots.length], [73, controls.length], [74, fitPoints.length]]) {
+    if (integer(text(groups, code), code) !== count) throw new GeometryDomainError("SPLINE count does not match its supplied data.");
+  }
+  const tolerance = (code: number): number | undefined => {
+    const raw = text(groups, code);
+    if (raw === undefined) return;
+    const parsed = value(raw, code);
+    if (parsed < 0) throw new GeometryDomainError("SPLINE tolerance cannot be negative.");
+    return parsed;
+  };
+  const fitTolerance = tolerance(44);
+  const knotTolerance = tolerance(42);
+  const controlTolerance = tolerance(43);
+  const exchange: SplineExchange = {
+    fitPoints,
+    ...(startTangent ? { startTangent } : {}), ...(endTangent ? { endTangent } : {}),
+    ...(fitTolerance === undefined ? {} : { fitTolerance }),
+    ...(knotTolerance === undefined ? {} : { knotTolerance }),
+    ...(controlTolerance === undefined ? {} : { controlTolerance }),
+  };
+  if (!controls.length) {
+    if (degree !== 3 || knots.length || weights.length) throw new GeometryDomainError("Only cubic fit-only SPLINE geometry can be constructed from DXF.");
+    const constructed = createFitSpline({ points: fitPoints, parameterization: "chord", tolerance: fitTolerance ?? 0,
+      ...(startTangent ? { startTangent } : {}), ...(endTangent ? { endTangent } : {}) }, form);
+    const { fit: _constructionPolicy, ...geometry } = constructed;
+    return { ...geometry, exchange };
+  }
+  const sourceWeights = weights.length ? weights : controls.map(() => 1);
+  const count = controls.length;
+  if (form !== "periodic" || knots.length === count + 1) {
+    return { ...createControlSpline(controls, degree, { form, knots, weights: sourceWeights }), exchange };
+  }
+  const unique = count - degree;
+  if (unique < 2 || knots.length !== count + degree + 1 || sourceWeights.length !== count) {
+    throw new GeometryDomainError("Unsupported expanded periodic SPLINE knot encoding.");
+  }
+  const compact = createControlSpline(controls.slice(0, unique), degree, {
+    form, knots: knots.slice(degree, count + 1), weights: sourceWeights.slice(0, unique),
+  });
+  const expanded = expandPeriodicSpline(compact);
+  if (knots.some((knot, i) => knot !== expanded.knots[i]) || controls.some(({ x, y }, i) =>
+      x !== expanded.controlPoints[i].x || y !== expanded.controlPoints[i].y || sourceWeights[i] !== expanded.weights[i])) {
+    throw new GeometryDomainError("The expanded periodic SPLINE does not match its repeated knots, controls and weights.");
+  }
+  return { ...compact, exchange };
+}
+
 export function readDxf(source: string, name = "Imported DXF"): { document: CadDocument; warnings: string[] } {
   const sets = sections(scan(source));
   const body = sets.get("ENTITIES");
@@ -219,7 +312,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
   const usedHandles = new Set<string>();
   function readEntity(type: string, groups: Pair[], recordOmission: (reason: string) => void): Entity | undefined {
     const omit = (reason: string): undefined => { recordOmission(reason); return undefined; };
-    if (!["LINE", "CIRCLE", "ARC", "ELLIPSE", "LWPOLYLINE", "TEXT", "INSERT"].includes(type)) return omit(type || "unnamed entity");
+    if (!["LINE", "CIRCLE", "ARC", "ELLIPSE", "LWPOLYLINE", "TEXT", "INSERT", "SPLINE"].includes(type)) return omit(type || "unnamed entity");
     if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { return omit("paper-space entities"); }
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
       return omit(`non-planar ${type} geometry`);
@@ -232,6 +325,16 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
         return omit(`LWPOLYLINE: ${error.message}`);
       }
       if (integer(text(groups, 70), 70, 0) & ~1) warnings.add("Polyline linetype flags were omitted.");
+    }
+
+    let importedSpline: Spline | undefined;
+    if (type === "SPLINE") {
+      try { importedSpline = readSpline(groups); }
+      catch (error) {
+        if (!(error instanceof Error)) throw error;
+        return omit(`SPLINE: ${error.message}`);
+      }
+      if (integer(text(groups, 73), 73) === 0) warnings.add("Fit-only DXF SPLINE geometry was constructed using CAD Studio’s cubic fit policy.");
     }
 
     let insertion: Omit<BlockInstance, "id" | "layerId"> | undefined;
@@ -297,7 +400,7 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     const id = handle ? `dxf-h-${handle.toUpperCase()}` : `dxf-entity-${nextEntity++}`;
     if (usedHandles.has(id)) throw new Error("Duplicate DXF entity handle.");
     usedHandles.add(id);
-    const shape = insertion ?? importedText ?? importedPolyline ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
+    const shape = insertion ?? importedText ?? importedPolyline ?? importedSpline ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
       type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } :
       type === "ARC" ? arcFromAngles(coordinate(groups, 10, 20), value(text(groups, 40), 40), value(text(groups, 50), 50), value(text(groups, 51), 51)) :
       readEllipse(groups));
@@ -522,6 +625,26 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
       add(100, "AcDbEllipse"); coords(item.center); add(30, 0); coords(item.majorAxis, 1);
       add(31, 0, 40, item.ratio, 41, item.startParameter, 42,
         isFullEllipse(item) ? fullTurn : normalizeEllipseParameter(item.startParameter + item.sweepParameter));
+    } else if (item.kind === "spline") {
+      const { knots, weights, controlPoints } = expandPeriodicSpline(item);
+      const fit = item.exchange;
+      const fitPoints = item.fit?.points ?? fit?.fitPoints ?? [];
+      const startTangent = item.fit?.startTangent ?? fit?.startTangent;
+      const endTangent = item.fit?.endTangent ?? fit?.endTangent;
+      const rational = weights.some(weight => weight !== 1);
+      const flags = (item.form === "open" ? 0 : item.form === "closed" ? 1 : 3) | (rational ? 4 : 0) | 8;
+      add(100, "AcDbSpline", 210, 0, 220, 0, 230, 1, 70, flags, 71, item.degree, 72, knots.length,
+        73, controlPoints.length, 74, fitPoints.length);
+      const fitTolerance = item.fit?.tolerance ?? fit?.fitTolerance;
+      if (fit?.knotTolerance !== undefined) add(42, fit.knotTolerance);
+      if (fit?.controlTolerance !== undefined) add(43, fit.controlTolerance);
+      if (fitTolerance !== undefined) add(44, fitTolerance);
+      if (startTangent) add(12, startTangent.x, 22, startTangent.y, 32, 0);
+      if (endTangent) add(13, endTangent.x, 23, endTangent.y, 33, 0);
+      for (const knot of knots) add(40, knot);
+      if (rational) for (const weight of weights) add(41, weight);
+      for (const point of controlPoints) { coords(point); add(30, 0); }
+      for (const point of fitPoints) { coords(point, 1); add(31, 0); }
     } else if (item.kind === "text") {
       add(100, "AcDbText"); coords(item.position);
       add(30, 0, 40, item.height, 1, item.text, 50, item.rotation, 7, "STANDARD", 71, item.handedness === -1 ? 4 : 0, 100, "AcDbText", 73, 0);
