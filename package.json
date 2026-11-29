@@ -13,8 +13,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.ts src/polyline-width.test.ts src/polyline-width.acceptance.test.ts acceptance/polyline-radius-angle.pending.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts src/polyline-width.test.ts src/polyline-width.acceptance.test.ts src/spline.test.ts src/spline.acceptance.test.ts acceptance/polyline-radius-angle.pending.ts",
     "test:exchange": "node --experimental-strip-types --test src/polyline-width.exchange.test.ts",
+    "test:spline-exchange": "node --experimental-strip-types --test src/spline.exchange.test.ts",
     "desktop": "electron .",
     "build:desktop": "npm run build && electron-packager . 'CAD Studio' --out=release --overwrite --ignore='^/(src|tests|requirements|progress|acceptance|verification|release|scripts|public|index.html|tsconfig.json|vite.config.mjs)(/|$)'"
   },

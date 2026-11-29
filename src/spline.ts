@@ -80,15 +80,22 @@ function homogeneous(point: Point, weight: number, origin?: Point): HomogeneousP
     ? scaledSum(scaled(point[axis]), scaled(-origin[axis])) : scaled(point[axis]), mass);
   return { x: component("x"), y: component("y"), weight: mass };
 }
-function blend(a: HomogeneousPoint, b: HomogeneousPoint, numerator: bigint, denominator: bigint): HomogeneousPoint {
-  if (numerator === 0n) return a;
-  if (numerator === denominator) return b;
-  const alpha = scaledRatio(numerator, denominator);
-  const beta = scaledRatio(denominator - numerator, denominator);
+type BlendWeights = "first" | "last" | Readonly<{ alpha: Scaled; beta: Scaled }>;
+function blendWeights(numerator: bigint, denominator: bigint): BlendWeights {
+  if (numerator === 0n) return "first";
+  if (numerator === denominator) return "last";
+  return { alpha: scaledRatio(numerator, denominator), beta: scaledRatio(denominator - numerator, denominator) };
+}
+function blend(a: HomogeneousPoint, b: HomogeneousPoint, weights: BlendWeights): HomogeneousPoint {
+  if (weights === "first") return a;
+  if (weights === "last") return b;
+  const { alpha, beta } = weights;
   const coordinate = (key: keyof HomogeneousPoint) =>
     scaledSum(scaledProduct(a[key], beta), scaledProduct(b[key], alpha));
   return { x: coordinate("x"), y: coordinate("y"), weight: coordinate("weight") };
 }
+const midpointWeights = blendWeights(1n, 2n);
+
 function cartesian(point: HomogeneousPoint): Point {
   return { x: scaledQuotient(point.x, point.weight), y: scaledQuotient(point.y, point.weight) };
 }
@@ -148,29 +155,40 @@ function splineSpanIndex(spline: Spline, parameter: number, side?: "left" | "rig
   return lo - offset + spline.degree;
 }
 
-// The active homogeneous de Boor recurrence is adapted from
-// b-spline 2.0.2 (Thibaut Séguy, MIT). See THIRD_PARTY_NOTICES.md.
-function spanBlossom(spline: Spline, span: number, parameter: (level: number) => bigint, origin?: Point): HomogeneousPoint {
+function spanData(spline: Spline, span: number, origin?: Point) {
   const { degree, controlPoints, weights } = spline;
   const count = controlPoints.length;
-  const work = Array.from({ length: degree + 1 }, (_, j) => {
+  const controls = Array.from({ length: degree + 1 }, (_, j) => {
     const index = (span - degree + j) % count;
     return homogeneous(controlPoints[index], weights[index], origin);
   });
   const knots = Array.from({ length: 2 * degree }, (_, j) => expandedKnot(spline, span - degree + 1 + j));
+  return { controls, knots };
+}
+
+function spanRow(degree: number, level: number, knots: readonly bigint[], u: bigint): readonly BlendWeights[] {
+  return Array.from({ length: degree - level + 1 }, (_, i) => {
+    const j = degree - i;
+    return blendWeights(u - knots[j - 1], knots[j + degree - level] - knots[j - 1]);
+  });
+}
+
+// The active homogeneous de Boor recurrence is adapted from
+// b-spline 2.0.2 (Thibaut Séguy, MIT). See THIRD_PARTY_NOTICES.md.
+function spanBlossom(data: ReturnType<typeof spanData>,
+    row: (level: number) => readonly BlendWeights[]): HomogeneousPoint {
+  const work = data.controls.slice();
+  const degree = work.length - 1;
   for (let level = 1; level <= degree; level++) {
-    const u = parameter(level);
-    for (let j = degree; j >= level; j--) {
-      const left = knots[j - 1];
-      const right = knots[j + degree - level];
-      work[j] = blend(work[j - 1], work[j], u - left, right - left);
-    }
+    const weights = row(level);
+    for (let j = degree; j >= level; j--) work[j] = blend(work[j - 1], work[j], weights[degree - j]);
   }
   return work[degree];
 }
 
 function evaluateSpan(spline: Spline, span: number, parameter: bigint): Point {
-  return cartesian(spanBlossom(spline, span, () => parameter));
+  const data = spanData(spline, span);
+  return cartesian(spanBlossom(data, level => spanRow(spline.degree, level, data.knots, parameter)));
 }
 
 export type SplineSide = "left" | "right";
@@ -248,8 +266,13 @@ export function createControlSpline(controlPoints: readonly Point[], degree: num
 }
 
 function spanControl(spline: Spline, index: number, first: bigint, last: bigint, origin?: Point): readonly HomogeneousPoint[] {
-  return Array.from({ length: spline.degree + 1 }, (_, j) =>
-    spanBlossom(spline, index, level => level <= spline.degree - j ? first : last, origin));
+  const data = spanData(spline, index, origin);
+  const { degree } = spline;
+  const rows = (u: bigint) => Array.from({ length: degree }, (_, i) => spanRow(degree, i + 1, data.knots, u));
+  const left = rows(first);
+  const right = rows(last);
+  return Array.from({ length: degree + 1 }, (_, j) =>
+    spanBlossom(data, level => (level <= degree - j ? left : right)[level - 1]));
 }
 
 export type SplineJet = Readonly<{ point: Point; first: Point; second: Point }>;
@@ -262,7 +285,7 @@ export function splineJet(spline: Spline, parameter: number, side?: SplineSide):
   const start = expandedKnot(spline, index);
   const end = expandedKnot(spline, index + 1);
   const delta = end - start;
-  const numerator = lattice(sample) - start;
+  const weights = blendWeights(lattice(sample) - start, delta);
   const origin = spline.controlPoints[(index - degree) % spline.controlPoints.length];
   let level = spanControl(spline, index, start, end, origin);
   let penultimate: readonly HomogeneousPoint[] = [];
@@ -270,7 +293,7 @@ export function splineJet(spline: Spline, parameter: number, side?: SplineSide):
   while (level.length > 1) {
     if (level.length === 2) penultimate = level;
     if (level.length === 3) antepenultimate = level;
-    level = level.slice(1).map((point, i) => blend(level[i], point, numerator, delta));
+    level = level.slice(1).map((point, i) => blend(level[i], point, weights));
   }
   const [h] = level;
   const point = cartesian(h);
@@ -311,7 +334,7 @@ function splitPatch(patch: SplinePatch): readonly [SplinePatch, SplinePatch] {
   const left = [level[0]];
   const right = [level.at(-1)!];
   while (level.length > 1) {
-    level = level.slice(1).map((control, i) => blend(level[i], control, 1n, 2n));
+    level = level.slice(1).map((control, i) => blend(level[i], control, midpointWeights));
     left.push(level[0]);
     right.push(level.at(-1)!);
   }
@@ -388,7 +411,10 @@ function hullBox(points: readonly Point[]): SplineBox {
   };
 }
 
+const cachedExtents = new WeakMap<Spline, readonly Point[]>();
 export function splineExtentPoints(spline: Spline): readonly Point[] {
+  const prior = cachedExtents.get(spline);
+  if (prior) return prior;
   const origin = spline.controlPoints[0];
   const difference = (p: Point, factor: number) => ({ x: p.x / factor - origin.x / factor, y: p.y / factor - origin.y / factor });
   const factor = spline.controlPoints.every(p => finitePoint(difference(p, 1))) ? 1 : 2;
@@ -423,7 +449,9 @@ export function splineExtentPoints(spline: Spline): readonly Point[] {
     x: roundLatticeRatio(lattice(origin.x) + BigInt(factor) * lattice(point.x), 1n),
     y: roundLatticeRatio(lattice(origin.y) + BigInt(factor) * lattice(point.y), 1n),
   });
-  return [world({ x: total.minX, y: total.minY }), world({ x: total.maxX, y: total.maxY })];
+  const result = [world({ x: total.minX, y: total.minY }), world({ x: total.maxX, y: total.maxY })];
+  if (Object.isFrozen(spline)) cachedExtents.set(spline, result);
+  return result;
 }
 
 export function splineRegionHit(spline: Spline, box: SplineBox, window: boolean,
