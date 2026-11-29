@@ -1796,5 +1796,33 @@
       "DWG SPLINE import, Linux, Windows and current WebKit.",
       "Complete proprietary runtime equivalence, native OS picker and production readiness."
     ]
+  },
+  "m50": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source acceptance",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m50-acceptance-final.log",
+        "details": "641 combined tests passed; 10/10 independent focused editing controls separately. Public History and all eight edit operations, fit provenance, native/DXF and periodic/closed seams covered."
+      },
+      {
+        "area": "browser and package",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m50-chrome-final.log",
+        "details": "Chrome and Firefox actual pointer Add/Move preview, cancel and apply, control navigation, numeric edits and imported Properties provenance. macOS native18 IPC save/reopen passed with OS save dialog stubbed; package ASAR 6a72908262d4321cb18a4f9b3529b375563559c11eb9b882aec1b95dff2e46c1, parity 402."
+      },
+      {
+        "area": "exchange and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m50-ezdxf.log",
+        "details": "Independent ezdxf analytic rational quarter sample after insertion/elevation. SVG full-quarter chord sagitta 0.014897 mm and PDF physical ink/void checks passed."
+      }
+    ],
+    "verificationNotes": [
+      "External temporary evidence is retained until coordinator records digests and cleans task-owned workspace.",
+      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved."
+    ],
+    "unverified": [
+      "Linux, Windows, current WebKit and DWG spline editing.",
+      "Complete proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }

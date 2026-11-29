@@ -26,6 +26,16 @@ if '--check' in sys.argv:
         right = spline.construction_tool().derivative(last, 2)
         for a, b in zip(left, right):
             assert (a-b).magnitude < 1e-9, (a, b)
+    edited_path = out / 'm50-edited.dxf'
+    if '--m50' in sys.argv:
+        edited = next(iter(ezdxf.readfile(edited_path).modelspace()))
+        assert edited.dxf.degree == 4
+        for parameter in [0, .1, .25, .5, .75, .9, 1]:
+            point = edited.construction_tool().point(parameter)
+            w = math.sqrt(.5); a = 1-parameter; denominator = a*a + 2*w*a*parameter + parameter*parameter
+            x = (a*a + 2*w*a*parameter)/denominator; y = (2*w*a*parameter + parameter*parameter)/denominator
+            assert abs(point.x-x) < 1e-12 and abs(point.y-y) < 1e-12
+        print('PASS edited rational quarter via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

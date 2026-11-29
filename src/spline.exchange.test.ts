@@ -40,3 +40,8 @@ test('unrepresentable periodic extension reports omission and retains exchangeab
  const h=new History();const points=[p(0,0),p(3,0),p(1,2)];const extreme=createControlSpline(points,2,{form:'periodic',knots:[-1e308,-1,1,1e308]});const valid=createControlSpline(points,2,{form:'periodic'});
  h.execute({type:'add-many',entities:[{...extreme,id:'extreme',layerId:'0'},{...valid,id:'valid',layerId:'0'}]});const out=writeDxf(h.document);assert.ok(out.warnings.some(w=>/extension knots/i.test(w)));assert.equal(h.document.entities.length,2);const round=readDxf(out.source);assert.equal(round.document.entities.length,1);assert.equal(round.document.entities[0].kind,'spline');
 });
+test('edited rational spline exports its preserved quarter-circle locus',()=>{
+ const h=new History();const shape=createControlSpline([p(1,0),p(1,1),p(0,1)],2,{weights:[1,Math.SQRT1_2,1]});
+ h.execute({type:'add',entity:{...shape,id:'edited',layerId:'0'}});h.editSpline('edited',{kind:'insert-knot',parameter:.5});h.editSpline('edited',{kind:'elevate',degree:4});
+ writeFileSync(join(dir,'m50-edited.dxf'),writeDxf(h.document).source);
+});
