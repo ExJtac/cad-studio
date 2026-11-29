@@ -11,7 +11,8 @@ import { enclosedDegreeDirections, trigScale, type Fixed } from "./fixed-trig.ts
 type Patch = readonly ExactBezierPole[];
 type Line = Readonly<{ kind: "line"; start: Point; end: Point }>;
 export type ExactCircleSupport = Readonly<{ center: ExactVector; denominator: bigint; squaredRadius: bigint }>;
-export type EllipseContactSupport = Line | Ellipse | Readonly<{ kind: "circle-support"; circle: ExactCircleSupport }>;
+export type ExactLineConstraint = Readonly<{ kind: "exact-line"; origin: ExactBezierPole; direction: ExactVector }>;
+export type EllipseContactSupport = Line | Ellipse | ExactLineConstraint | Readonly<{ kind: "circle-support"; circle: ExactCircleSupport }>;
 
 export type ConicContactCell = Readonly<{
   bounds: readonly [Fraction, Fraction]; patch: Patch; original: Patch; polynomial: readonly bigint[]; isolation?: BernsteinRootCell;
@@ -36,6 +37,11 @@ export function contactPolynomial(support: EllipseContactSupport, patch: Patch):
     const dx = lattice(support.end.x) - sx;
     const dy = lattice(support.end.y) - sy;
     return primitive(patch.map(p => dx * (p.y - sy * p.w) - dy * (p.x - sx * p.w)));
+  }
+  if (support.kind === "exact-line") {
+    const { origin, direction } = support;
+    return primitive(patch.map(p =>
+      direction.x * (p.y * origin.w - origin.y * p.w) - direction.y * (p.x * origin.w - origin.x * p.w)));
   }
   const weightSquared = bernsteinProduct(patch.map(p => p.w), patch.map(p => p.w));
   if (support.kind === "circle-support") {

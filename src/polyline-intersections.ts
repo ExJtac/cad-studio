@@ -691,9 +691,44 @@ function splineBulgeCuts(target: Bulged, spline: Spline, span: TargetSpan): read
 export function nearestRayContact(origin: ExactBezierPole, direction: Vector, inputs: readonly Shape[]): ConicContactCell | undefined {
   const line: LineSupport = { origin: polePoint(origin), direction };
   const original = [origin, { x: origin.x + direction.x, y: origin.y + direction.y, w: origin.w }];
-  const candidates: ConicContactCell[] = [];
-  for (const boundary of finiteBoundaries(inputs)) {
-    const polynomial = contactPolynomial(boundaryContactSupport(boundary), original);
+  type Candidate = { cell: ConicContactCell; support?: EllipseContactSupport };
+  const candidates: Candidate[] = [];
+  const squared = dot(direction, direction);
+  const along = (pole: ExactBezierPole) => dot(direction, {
+    x: pole.x * origin.w - origin.x * pole.w, y: pole.y * origin.w - origin.y * pole.w,
+  });
+  const admit = (cell: ConicContactCell) => {
+    const sign = contactLinearSign(cell, along);
+    return sign === undefined ? undefined : sign > 0 ? { cell } : null;
+  };
+  for (const boundary of editingBoundaries(inputs)) {
+    if (boundary.kind === "spline") {
+      candidates.push(...splineSupportContacts<Candidate>(boundary, { kind: "exact-line", origin, direction }, ({ cell }) => admit(cell),
+        (_span, patch) => {
+          if (patch.every(pole => sameExactBezierPoint(patch[0], pole))) {
+            const pole = patch[0];
+            if (along(pole) <= 0n) return [];
+            const at = { n: 0n, d: 1n };
+            return [{ cell: { bounds: [at, at], patch: [pole], original: patch, polynomial: [] } }];
+          }
+          const values = patch.map(along);
+          if (values.every(value => value <= 0n)) return [];
+          if (values[0] > 0n || values.at(-1)! > 0n) throw new Error(overlap);
+          // Numerator sign alone determines which side of the ray origin
+          // is occupied, even when the positive weights vary along the span.
+          const derivative = values.slice(1).map((value, i) => value - values[i]);
+          patchSupportContacts(patch, derivative, cell => {
+            const sign = contactLinearSign(cell, along);
+            if (sign === undefined) return;
+            if (sign > 0) throw new Error(overlap);
+            return null;
+          });
+          return [];
+        }));
+      continue;
+    }
+    const support = boundaryContactSupport(boundary);
+    const polynomial = contactPolynomial(support, original);
     let roots: readonly LineRoot[];
     if (polynomial.length === 2) {
       const [a, b] = polynomial;
@@ -721,16 +756,45 @@ export function nearestRayContact(origin: ExactBezierPole, direction: Vector, in
       const contact: ConicContactCell = { original, polynomial, bounds: [lo, hi], patch };
       const finite = finiteContactAdmission(boundary, contact);
       if (finite === "unresolved") throw new Error(precision);
-      if (finite === "inside") candidates.push(contact);
+      if (finite === "inside") candidates.push({ cell: contact, support });
     }
   }
-  const [first] = candidates.sort((a, b) => {
-    if (sameContactRoot(a, b)) return 0;
-    if (compareFraction(a.bounds[1], b.bounds[0]) <= 0n) return -1;
-    if (compareFraction(b.bounds[1], a.bounds[0]) <= 0n) return 1;
-    throw new Error(precision);
-  });
-  return first;
+  const parameter = (pole: ExactBezierPole): Fraction => ({ n: along(pole), d: pole.w * squared });
+  const bounds = (candidate: Candidate): readonly [Fraction, Fraction] => {
+    if (candidate.support) return candidate.cell.bounds;
+    const ordered = candidate.cell.patch.map(parameter).sort((a, b) => Math.sign(Number(compareFraction(a, b))));
+    return [ordered[0], ordered.at(-1)!];
+  };
+  const knownSame = (a: Candidate, b: Candidate) => {
+    if (a.support && b.support) return sameContactRoot(a.cell, b.cell);
+    if (!a.support && !b.support) return sameParameterizedContact(a.cell, b.cell);
+    const ordinary = a.support ? a : b;
+    const spline = a.support ? b : a;
+    const [lo, hi] = ordinary.cell.bounds;
+    const signAt = (t: Fraction) => contactLinearSign(spline.cell,
+      pole => along(pole) * t.d - t.n * pole.w * squared);
+    if (compareFraction(lo, hi) === 0n) return signAt(lo) === 0;
+    const polynomial = contactPolynomial(ordinary.support!, spline.cell.original);
+    return (polynomial.every(value => value === 0n) ||
+      commonBernsteinRoot(spline.cell.polynomial, polynomial, ...spline.cell.bounds)) &&
+      signAt(lo) === 1 && signAt(hi) === -1;
+  };
+  const compare = (a: Candidate, b: Candidate) => {
+    for (;;) {
+      const [lo, hi] = bounds(a);
+      const [nextLo, nextHi] = bounds(b);
+      if (compareFraction(hi, nextLo) < 0n) return -1;
+      if (compareFraction(nextHi, lo) < 0n) return 1;
+      if (compareFraction(lo, hi) === 0n && compareFraction(nextLo, nextHi) === 0n) return 0;
+      if (knownSame(a, b)) return 0;
+      if (!a.cell.isolation && !b.cell.isolation) throw new Error(precision);
+      if (a.cell.isolation) a.cell = refineConicContact(a.cell);
+      if (b.cell.isolation) b.cell = refineConicContact(b.cell);
+    }
+  };
+  const first = candidates.reduce<Candidate | undefined>((best, candidate) =>
+    !best || compare(candidate, best) < 0 ? candidate : best, undefined);
+  return first ? resolveContact(first.cell, cell => contactPoint(cell) ? cell : undefined)[0] : undefined;
 }
 
 function bulgeConicFrame(target: Bulged, circle: CircleSupport): RationalConicFrame {
