@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { History } from "./cad.ts";
 import { readDxf, writeDxf } from "./dxf.ts";
-import { planSplineEdit, replaceSplineFrame } from "./spline-edit.ts";
+import { planSplineEdit, replaceSplineFrame, splineEditNotice } from "./spline-edit.ts";
 import { checkSplineFit, createFitSpline } from "./spline-fit.ts";
 import { createControlSpline, splineDomain, splineJet, splinePoint, svgSplinePath } from "./spline.ts";
 
@@ -161,6 +161,11 @@ test("reversing and opening a fit retain the evaluated kink parameter rather tha
   assert.deepEqual(splinePoint(reversed, site, "left"), points[1]);
   assert.deepEqual(splinePoint(reversed, site, "right"), points[1]);
   const closed = createFitSpline({ points, parameterization: "chord", tolerance: 0, kinks: [1] }, "periodic");
+  const { sites: _sites, kinks: _kinks, ...legacyFit } = closed.fit!;
+  const legacySource = createFitSpline(legacyFit, "periodic");
+  const a = planSplineEdit({ ...legacySource, fit: legacyFit }, { kind: "reverse" }).spline;
+  assert.equal(a.fit!.sites![1], 1 - legacySource.fit!.sites!.at(-1)!);
+  assert.deepEqual(splinePoint(a, a.fit!.sites![1]), points.at(-1));
   const cut = planSplineEdit(closed, { kind: "open-fit" }).spline;
   assert.deepEqual(cut.fit!.sites, closed.fit!.sites);
   assert.deepEqual(splineDomain(cut), [0, closed.fit!.sites!.at(-1)!]);
@@ -179,4 +184,34 @@ test("inserting before a closed fit seam preserves it while deleting it clears i
   assert.deepEqual(removed.fit!.points, [...points.slice(1), extra]);
   assert.equal(removed.fit!.seamTangent, undefined);
   assert.deepEqual(removed.fit!.kinks, [1]);
+  assert.match(splineEditNotice(inserted, removed)!, /closure tangent was cleared/);
+  const opened = planSplineEdit(source, { kind: "open-fit" }).spline;
+  assert.match(splineEditNotice(source, opened)!, /closure tangent was cleared.*Kink markers/);
+
+});
+
+test("conversion distinguishes coincident sides of a full knot from a true disconnected source", () => {
+  const start = { x: 0, y: 0 };
+  const joint = { x: 1, y: 0 };
+  const end = { x: 2, y: 1 };
+  const knots = [0, 0, .5, .5, 1, 1];
+  const joined = createControlSpline([start, joint, joint, end], 1, { knots });
+  const converted = planSplineEdit(joined, { kind: "convert-fit" }).spline;
+  assert.equal(converted.degree, 3);
+  assert.ok(converted.fit!.points.some(point => point.x === joint.x && point.y === joint.y));
+  const split = createControlSpline([start, joint, { x: 1, y: .5 }, end], 1, { knots });
+  assert.throws(() => planSplineEdit(split, { kind: "convert-fit" }), /disconnected/);
+});
+
+test("tolerance thinning preserves closure speed from the original adjacent fit sites", () => {
+  const points = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 6, y: 3 }, { x: 5, y: 6 }, { x: 2, y: 5 }, { x: 0, y: 4 }];
+  const fit = { points, parameterization: "uniform" as const, seamTangent: { x: 1, y: 0 } };
+  for (const form of ["closed", "periodic"] as const) {
+    const full = createFitSpline({ ...fit, tolerance: 0 }, form);
+    const thinned = createFitSpline({ ...fit, tolerance: 10 }, form);
+    assert.ok(thinned.controlPoints.length < full.controlPoints.length);
+    for (const jet of [splineJet(thinned, 0, "right").first, splineJet(thinned, 1, "left").first]) {
+      assert.ok(Math.abs(jet.x - 6) < 1e-12 && Math.abs(jet.y) < 1e-12);
+    }
+  }
 });

@@ -138,7 +138,7 @@ function solveCurvatures(points: readonly Point[], parameters: readonly number[]
 
 /** Each span owns both one-sided curvatures. Marked sites may break smoothness. */
 function fitCurvatures(points: readonly Point[], parameters: readonly number[], fit: SplineFit,
-    periodic: boolean, indices: readonly number[]): readonly (readonly [Point, Point])[] {
+    periodic: boolean, indices: readonly number[], seamSpeed?: number): readonly (readonly [Point, Point])[] {
   const spanCount = parameters.length - 1;
   const kinkIndices = new Set(fit.kinks);
   const breaks = indices.flatMap((index, i) => kinkIndices.has(index) ? [i] : []);
@@ -150,10 +150,6 @@ function fitCurvatures(points: readonly Point[], parameters: readonly number[], 
   const boundaries = periodic ? [...breaks, breaks[0] + spanCount]
     : [...new Set([0, ...breaks, spanCount])];
   const result: (readonly [Point, Point])[] = Array(spanCount);
-  const seamSpeed = fit.seamTangent
-    ? Math.min(length(subtract(points[1], points[0])) / parameters[1],
-      length(subtract(points[0], points[spanCount - 1])) / (1 - parameters[spanCount - 1]))
-    : undefined;
   for (let run = 1; run < boundaries.length; run++) {
     const begin = boundaries[run - 1];
     const end = boundaries[run];
@@ -185,14 +181,19 @@ function fitCandidate(fit: SplineFit, form: SplineForm, parameters: readonly num
     if (abs(y) > frame) frame = abs(y);
   }
   if (!frame) throw new GeometryDomainError("The spline fit points do not define a curve.");
-  const relative = arms.map(({ x, y }) => ({
+  const relativeVector = ({ x, y }: ReturnType<typeof exactDelta>) => ({
     x: roundLatticeRatio(x * unit, frame), y: roundLatticeRatio(y * unit, frame),
-  }));
+  });
+  const relative = arms.map(relativeVector);
+  const seamSpeed = fit.seamTangent ? Math.min(
+    length(relativeVector(exactDelta(fit.points[1], fit.points[0]))) / parameters[1],
+    length(relativeVector(exactDelta(fit.points[0], fit.points.at(-1)!))) / (1 - parameters.at(-2)!),
+  ) : undefined;
   const addArm = (point: number, arm: number) => {
     if (!Number.isFinite(arm)) throw new GeometryDomainError(numericPrecision);
     return roundLatticeRatio(lattice(point) * unit + frame * lattice(arm), unit);
   };
-  const curvatures = fitCurvatures(relative, selected, fit, periodic, indices);
+  const curvatures = fitCurvatures(relative, selected, fit, periodic, indices, seamSpeed);
   const controls: Point[] = [];
   const knots: number[] = [];
   for (let i = 0; i < selected.length - 1; i++) {

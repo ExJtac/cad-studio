@@ -113,6 +113,40 @@ export function hasSplineFitData(spline: Spline): boolean {
     exchange?.startTangent || exchange?.endTangent);
 }
 
+/** Describe facts that a committed or previewed edit actually stops retaining. */
+export function splineEditNotice(before: Spline, after: Spline): string | undefined {
+  if (before === after) return undefined;
+  const notes: string[] = [];
+  if (!before.fit && after.fit) notes.push("Converted to a cubic fit with zero tolerance. The shape may have changed.");
+  if ((before.fit && !after.fit) || (hasSplineFitData(before) && !hasSplineFitData(after))) notes.push("Fit data was removed.");
+  if (before.fit && after.fit) {
+    if (before.form === "open" && after.form !== "open" && (before.fit.startTangent || before.fit.endTangent)) {
+      notes.push("Endpoint tangents were cleared.");
+    }
+    if (before.fit.seamTangent && !after.fit.seamTangent && (before.form !== after.form ||
+        !samePoint(before.fit.points[0], after.fit.points[0]))) {
+      notes.push("The closure tangent was cleared.");
+    }
+    if (before.form !== "open" && after.form === "open" &&
+        before.fit.kinks?.some(index => index === 0 || index === before.fit!.points.length - 1)) {
+      notes.push("Kink markers at the new endpoints were removed.");
+    }
+  }
+  if (before.exchange) {
+    if (before.exchange.fitPoints.length && !after.exchange?.fitPoints.length && after.fit) {
+      notes.push("Imported fit points were removed.");
+    } else if (after.fit && (["fitTolerance", "startTangent", "endTangent"] as const).some(field =>
+        before.exchange?.[field] !== undefined && after.exchange?.[field] === undefined)) {
+      notes.push("Imported fit constraints were removed.");
+    }
+    if ((["knotTolerance", "controlTolerance"] as const).some(field =>
+        before.exchange?.[field] !== undefined && after.exchange?.[field] === undefined)) {
+      notes.push("Imported control or knot tolerance was removed.");
+    }
+  }
+  return notes.length ? notes.join(" ") : undefined;
+}
+
 function pruneFit(spline: Spline): SplineEditResult {
   const { fit: _priorFit, exchange, ...core } = spline;
   const removedFitData = hasSplineFitData(spline);
@@ -175,15 +209,16 @@ function reverseSpline(spline: Spline): Spline {
   const order = controlPoints.map((_, i) => form === "periodic"
     ? ((degree - 1 - i) % count + count) % count : count - 1 - i);
   const keepSeam = form !== "open";
+  const sites = spline.fit ? ownedFitSites(spline, spline.fit) : undefined;
   return {
     ...spline, knots, controlPoints: order.map(i => controlPoints[i]), weights: order.map(i => weights[i]),
     ...(spline.fit ? { fit: { ...reverseTangents(spline.fit), points: reverseSiteOrder(spline.fit.points, keepSeam),
       ...(spline.fit.seamTangent ? { seamTangent: negate(spline.fit.seamTangent) } : {}),
       ...(spline.fit.kinks ? { kinks: spline.fit.kinks.map(i => keepSeam
         ? (spline.fit!.points.length - i) % spline.fit!.points.length : spline.fit!.points.length - 1 - i).sort((a, b) => a - b) } : {}),
-      ...(spline.fit.sites ? { sites: [
+      ...(sites ? { sites: [
         ...(keepSeam ? [start] : []),
-        ...(keepSeam ? spline.fit.sites.slice(1) : spline.fit.sites).toReversed()
+        ...(keepSeam ? sites.slice(1) : sites).toReversed()
           .map(site => roundLatticeRatio(center - lattice(site), 1n)),
       ] } : {}),
     } } : {}),
@@ -234,10 +269,17 @@ function fitSite(spline: Spline, fraction: number): number {
   return roundLatticeRatio(lattice(start) * lattice(1) + (lattice(end) - lattice(start)) * lattice(fraction), lattice(1));
 }
 
+function ownedFitSites(spline: Spline, fit: SplineFit): readonly number[] {
+  return fit.sites ?? fitParameters(fit, spline.form).slice(0, fit.points.length).map(value => fitSite(spline, value));
+}
+
 function conversionSites(spline: Spline): readonly Point[] {
   const [start, end] = splineDomain(spline);
   const spans = splineSpans(spline);
-  if (spans.some(span => span.breakBefore)) throw new GeometryDomainError("A disconnected control spline cannot convert to one fit spline.");
+  if (spans.some(span => span.breakBefore &&
+      !samePoint(splinePoint(spline, span.start, "left"), splinePoint(spline, span.start, "right")))) {
+    throw new GeometryDomainError("A disconnected control spline cannot convert to one fit spline.");
+  }
   const sites = new Set([start, end]);
   for (const span of spans) {
     sites.add(span.start);
@@ -254,8 +296,7 @@ function conversionSites(spline: Spline): readonly Point[] {
   }
   const ordered = [...sites].sort((a, b) => a - b);
   if (spline.form !== "open") ordered.pop();
-  const spansAt = splineSpans(spline);
-  const coincident = (point: Point, a: number, b: number) => spansAt.every(span =>
+  const coincident = (point: Point, a: number, b: number) => spans.every(span =>
     span.end <= a || span.start >= b || Array.from({ length: spline.degree + 1 }, (_, index) =>
       spline.controlPoints[(span.index - spline.degree + index) % spline.controlPoints.length]).every(p => samePoint(p, point)));
   const points: Point[] = [];
@@ -306,7 +347,7 @@ function planFitEdit(spline: Spline, operation: SplineFitEdit): SplineEditResult
   };
   const unchanged = { spline, removedFitData: false };
   const closed = spline.form !== "open";
-  const sites = () => fit.sites ?? fitParameters(fit, spline.form).slice(0, count).map(value => fitSite(spline, value));
+  const sites = () => ownedFitSites(spline, fit);
   if (operation.kind === "open-fit") {
     if (!closed) return unchanged;
     const retained = sites();

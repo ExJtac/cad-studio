@@ -1,4 +1,4 @@
-import { hasSplineFitData, planSplineEdit, type SplineEdit } from "./spline-edit.ts";
+import { planSplineEdit, splineEditNotice, type SplineEdit } from "./spline-edit.ts";
 import { createControlSpline, svgSplinePath, type Spline } from "./spline.ts";
 import { createFitSpline } from "./spline-fit.ts";
 import { splineCommandSyntax, splineEditFromCommand, splineEditSyntax, splineForm, splineFromCommand, splineNumbers, splineParameterization, splineTangent } from "./spline-input.ts";
@@ -1869,16 +1869,16 @@ function previewSplineEdit(position?: Point) {
   if (!draft || !source || draft.serial !== history.changeSerial) throw new Error("Pick a spline to edit.");
   if (position) draft.position = position;
   draft.preview = undefined;
-  let removedFitData: boolean;
+  let notice: string | undefined;
   try {
     const result = planSplineEdit(source, splineEditOperation());
     draft.preview = result.spline;
-    removedFitData = result.removedFitData;
+    notice = splineEditNotice(source, result.spline);
   } finally {
     updateSplineEditControls();
     renderPreview();
   }
-  message(removedFitData ? `${splineEditInstructions()} Applying this edit removes fit data.` : splineEditInstructions());
+  message(notice ? `${splineEditInstructions()} Preview: ${notice}` : splineEditInstructions());
 }
 
 function renderSplineEditPreview(preview: Element) {
@@ -1888,7 +1888,8 @@ function renderSplineEditPreview(preview: Element) {
   const activePoints = splineEditPoints(source);
   const isFit = activePoints !== source.controlPoints;
   const frame = activePoints.map(toScreen);
-  const polyline = source.form !== "open" && frame.length ? [...frame, frame[0]] : frame;
+  const closeGuide = source.form === "periodic" || (isFit && source.form === "closed");
+  const polyline = closeGuide && frame.length ? [...frame, frame[0]] : frame;
   if (polyline.every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
     preview.append(svg("polyline", { class: "preview-geometry", "data-testid": isFit ? "spline-fit-frame" : "spline-control-frame",
       points: polyline.map(({ x, y }) => `${x},${y}`).join(" ") }));
@@ -1948,15 +1949,11 @@ function commitSplineEdit(targetId: string, operation: SplineEdit) {
     render();
   }
   updateSplineEditControls();
-  if (result.changed) {
-    if (operation.kind === "convert-fit") message("Converted to a cubic fit with zero tolerance. The shape may have changed; Undo restores the source.");
-    else if (operation.kind === "close-fit" && (priorFit?.startTangent || priorFit?.endTangent)) {
-      message("Closed spline fit. Endpoint tangents were cleared; Undo restores them.");
-    } else if (priorFit?.seamTangent && (operation.kind === "open-fit" || (operation.kind === "delete-fit" && operation.index === 1))) {
-      message("Spline updated. The prior closure tangent was cleared; Undo restores it.");
-    } else message(result.removedFitData ? "Spline updated. Imported or authored fit data was removed; Undo restores it." : "Spline updated.");
-  }
-  else message("The spline is unchanged.");
+  const updated = history.document.entities.find(item => item.id === targetId);
+  const notice = result.changed && target?.kind === "spline" && updated?.kind === "spline"
+    ? splineEditNotice(target, updated) : undefined;
+  message(notice ? `Spline updated. ${notice} Undo restores the original.`
+    : result.changed ? "Spline updated." : "The spline is unchanged.");
 }
 
 function splineInstructions(): string {
@@ -2437,9 +2434,8 @@ function createText(position: Point, height: number, rotation: number, content: 
 function applyGeometry(item: Entity, geometry: Shape | InsertShape, label = "Geometry") {
   if (!selected.has(item.id) || !history.document.entities.includes(item)) throw new Error("The selection changed. Edit the current Properties fields.");
   const changed = execute({ type: "edit-geometry", id: item.id, geometry });
-  const removedFit = changed && item.kind === "spline" && geometry.kind === "spline" &&
-    hasSplineFitData(item) && !hasSplineFitData(geometry);
-  message(removedFit ? `${label} updated. Fit data was removed; Undo restores it.`
+  const notice = changed && item.kind === "spline" && geometry.kind === "spline" ? splineEditNotice(item, geometry) : undefined;
+  message(notice ? `${label} updated. ${notice} Undo restores the original.`
     : changed ? `${label} updated.` : `${label} is unchanged.`);
 }
 
