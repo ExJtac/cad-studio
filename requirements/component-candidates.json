@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T07:52:51.796434+00:00",
+  "reviewedAt": "2026-11-29T08:05:22.873387+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -899,6 +899,76 @@
       "observed": "C kernel and bindings; fixed TS_KNOT_EPSILON1e-4 aliases distinct knots. No releasedJS/WASM asset at inspectedtag observed by programmer. Root inspected source/header/license; did not compile kernel.",
       "remainingChecks": [
         "Build/independent runtime verification if reconsidered"
+      ]
+    },
+    {
+      "component": "ezdxf spline editing algorithms",
+      "purpose": "Scoped static rational knot insertion reuse and independent clamped elevation oracle",
+      "candidateVersion": "1.4.3",
+      "source": "https://github.com/mozman/ezdxf",
+      "sourceCommit": "df5ef277fcc674d77580143212ec63dd981cc2b3",
+      "documentedLicense": "MIT",
+      "integrationStatus": "m50_narrow_boehm_adaptation_in_progress",
+      "observed": "Installed clamped rational degree elevation to25 passes selected locus controls; both programmer and independent tester reproduce broadcast ValueError on valid unclamped data. Expanded periodic elevation also fails programmer probe. Whole package not an all-form implementation or sole oracle. Narrow _insert_knot_rational adaptation uses existing scaled homogeneous and exact-knot owner with full notice.",
+      "evidence": [
+        {
+          "name": "m50-ezdxf-elevation-probe.log",
+          "sha256": "a8ceb7cd0bf8de7a52dbf6b50c627d5d5ec943867fc917e3a7af14fd142f7d55"
+        }
+      ]
+    },
+    {
+      "component": "geomdl spline editing algorithms",
+      "purpose": "Degree elevation architecture and Bernstein coefficient reference",
+      "candidateVersion": "5.5.1",
+      "source": "https://github.com/orbingol/NURBS-Python",
+      "sourceCommit": "2d19713a5e097ae99fda38b02b9b35d58c2aeb13",
+      "documentedLicense": "MIT",
+      "artifactSHA256": "d3e910da7d50fb3e145c87cdd56e752606602e645b175271e6d75233535f4a61",
+      "integrationStatus": "reference_inspected_wholesale_not_selected",
+      "observed": "Source decomposes to Bernstein pieces, elevates and recombines/removes knots. Exact extracted find_multiplicity function returns2 for distinct .5/.500000001 with default1e-7 equality, versus1 with explicit zero tolerance. Not a whole-package runtime test. Knot-removal default1e-3 source-observed. Full MIT license inspected.",
+      "evidence": [
+        {
+          "name": "m50-component-boundaries.log",
+          "sha256": "3e4b718960339d42131722ab8d63ac49312e9152c620e69a466d85bcfc3f74a9"
+        },
+        {
+          "name": "m50-component-pins.log",
+          "sha256": "326a1756531203072571dc619eafa811474bfadc9d3629959a2c65029722683f"
+        }
+      ]
+    },
+    {
+      "component": "curvo spline editing algorithms",
+      "purpose": "Degree elevation candidate audit",
+      "candidateVersion": "0.3.3",
+      "source": "https://github.com/mattatz/curvo",
+      "sourceCommit": "ceb9ec6a96eb1b831aede654784d0ed918edec51",
+      "documentedLicense": "MIT",
+      "artifactSHA256": "dc2d62b61a1e04b5c064cb11815cc85dcf14532b7028b355fcfa31fdeac7a796",
+      "integrationStatus": "source_audited_not_selected",
+      "observed": "Source uses usize i-degree_inc range start with i initially1, indicating underflow for large degree jumps; not compiled/executed in this audit. Do not infer broad elevation support from API alone. Actual crate MIT license and git source metadata inspected.",
+      "evidence": [
+        {
+          "name": "m50-component-pins.log",
+          "sha256": "326a1756531203072571dc619eafa811474bfadc9d3629959a2c65029722683f"
+        }
+      ]
+    },
+    {
+      "component": "OCCT BSplCLib",
+      "purpose": "Periodic and unclamped rational degree elevation reference",
+      "candidateVersion": "8.0.2",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT",
+      "sourceCommit": "83f9abe9477af36e4ca218e1468068aed052779f",
+      "documentedLicense": "LGPL-2.1 with OCCT exception",
+      "integrationStatus": "source_reference_only_not_transplanted",
+      "observed": "Pinned source header/license reviewed; programmer inspected padded periodic knot ownership. No standalone OCCT runtime elevation claim from this review. Existing separate OCCT WASM candidate evidence remains separately scoped.",
+      "evidence": [
+        {
+          "name": "m50-component-pins.log",
+          "sha256": "326a1756531203072571dc619eafa811474bfadc9d3629959a2c65029722683f"
+        }
       ]
     }
   ]

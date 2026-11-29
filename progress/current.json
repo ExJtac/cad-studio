@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:52:51.796434+00:00",
+  "updatedAt": "2026-11-29T08:09:08.000320+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -333,8 +333,83 @@
       "3D/kernel/surface operations, DWG SPLINE mapping and complete original feature inventory"
     ],
     "algorithmCandidates": {
-      "decision": "Read-only candidate audit before source adaptation; reuse scaled homogeneous and exact original-knot owner already present.",
+      "decision": "Narrow MIT ezdxf Boehm update adapted with complete packaged notice. Bernstein elevation/re-expression uses existing exact-knot/scaled homogeneous owner and coefficient reconstruction with whole-span verification. Other candidate source limitations retained in component-candidates.",
       "observedLimit": "Sol and Terra independently reproduced ezdxf1.4.3 elevate success for clamped weighted curves but broadcast ValueError on valid unclamped data. Root Decimal and separate locus/jet comparisons required for broader forms."
+    },
+    "inProgressEvidence": {
+      "publicImplementation": "e0d0f6632c80856f4a5331482ab735f2a3dc595b; coherent UI/core WIP, not a verified milestone",
+      "independentEdits": {
+        "cases": 193,
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "737b87664369b25fe80d60c98781a518355b90b52f3a40eb9a13a5309d6e67a6",
+          "src/spline-edit.ts": "a923496c9ed3752f0e3dd62091f4a73304bc8f1b3d42c0713e1dfaa81016a1ed",
+          "src/spline-fit.ts": "2c43e422efba228c83c493631fbcd427448f1323730e843ed2361ffc1104dea1",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        }
+      },
+      "editEvidence": {
+        "name": "m50-edits-repaired.log",
+        "sha256": "99c61103e5eb2604eddbf8d13dd2370ff7ee85363fc663b18cc1d7829a1e3b5f"
+      },
+      "existingEvaluator": {
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "sourceStable": true,
+        "evidence": {
+          "name": "m50-evaluator-final.log",
+          "sha256": "d49c4f5f808119863e3f960993810f0e18d58bba271e9e112af3698822a8a74b"
+        }
+      },
+      "oracleMethod": "Decimal750 independent Cox basis evaluates original and returned control definitions; no production evaluator reused for edit fidelity. Compare positions and first/second derivatives in each original local knot interval, both sides, full original domain and multiplicity increments.39 double reversals.187 admitted edits and6 declared precision refusals, not193 successful geometry edits.",
+      "harnessCorrections": [
+        "Periodic repeated domain-end basis chooses actual last positive left interval; old count-1 shortcut was incomplete. Exact wide-domain endpoints retained instead of rounded Decimal arithmetic. Existing32 evaluator controls still pass.",
+        "New control rounding is conditioned by local positive knot span, not complete-domain derivative powers; normalized local-jet comparison avoids false failure for tiny spans.",
+        "750-digit context required for cancellation in second derivatives with1e300 weight ratio; explicit independent canonical-control checks establish precision boundaries. Later proof helper was separately executed successfully."
+      ],
+      "findings": [
+        {
+          "status": "fixed_independent_numeric_passed",
+          "owner": "spline refinement producer",
+          "finding": "Generic basis reconstruction falsely refused degree25 rational Bernstein knot insertion. Direct local Boehm preserves unaffected controls/weights and passes independent shape/jet checks."
+        },
+        {
+          "status": "fixed_independent_numeric_passed",
+          "owner": "scaled homogeneous encoding and whole-span refinement verification",
+          "finding": "Weights[1e-12,1,1e12] quarter at knot.375 falsely refused; reconstructing tiny positive X by cancellation around first pole(1,0) loses useful digits. Raw scaled homogeneous blend yields independently verified small X1.666666666663889e-12. Whole-span mass/axis proof plus original-domain scaled one-sided jets distinguish physical rounding from meaningful loss."
+        },
+        {
+          "status": "verified_boundary_refusal_with_working_controls",
+          "finding": "X1e16 translated controls require sub-cell derived fractions; weight ratio1e300 canonical refined/elevated controls erase source endpoint X second derivative(-2\u21920). Explicit refusals retain original; X1024 and moderateweight working controls pass. Refusals are not counted as successful edits.",
+          "evidence": {
+            "name": "m50-refine-encoding.log",
+            "sha256": "21a5b25c2c5454e6944371b8be3e9a88e75c7556268910cf65f048130310eee9"
+          }
+        },
+        {
+          "status": "fixed_targeted_owner_test_pending_independent_ui",
+          "owner": "Properties geometry producer",
+          "finding": "Raw control Properties replacement dropped independent imported normal/tolerances. Shared fit-pruning owner now retains independent exchange facts and reports stale fit loss, with no-op preservation."
+        }
+      ],
+      "remainingConcreteWork": [
+        "Complete independent public History and actual UI coverage of all eight operations including locked layers, no-op and stale preview recovery",
+        "Independent edited DXF/output and native18 packaged IPC",
+        "Final combined suite, exact final build/package parity, public bounded checkpoint and task-output cleanup"
+      ]
     }
   },
   "previousSlice": {

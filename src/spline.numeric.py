@@ -85,7 +85,7 @@ def rational(sample, parameter, side='right'):
         if level == 0:
             # Domain end is a left limit, including unclamped periodic knots.
             if u == end:
-                return D(int(i == count-1))
+                return D(int(knots[i] < u <= knots[i+1]))
             return D(int(knots[i] < u <= knots[i+1])) if side == 'left' else D(int(knots[i] <= u < knots[i+1]))
         first = knots[i+level]-knots[i]
         last = knots[i+level+1]-knots[i+1]
