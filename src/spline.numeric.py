@@ -137,58 +137,59 @@ def source_hashes():
     return {path: hashlib.sha256((ROOT/path).read_bytes()).hexdigest() for path in paths}
 
 
-with localcontext() as context:
-    context.prec = 220
-    samples = cases()
-    before = source_hashes()
-    run = subprocess.run([os.environ.get('CAD_NODE', 'node'), '--experimental-strip-types', '--input-type=module', '--eval', JS],
-                         cwd=ROOT, input=json.dumps(samples), text=True, capture_output=True, check=True)
-    actual = json.loads(run.stdout)
-    failures, counts = [], {'curves': 0, 'coordinates': 0, 'derivativeCoordinates': 0, 'sidedKnotCoordinates': 0, 'periodicSeams': 0}
-    for sample, output in zip(samples, actual, strict=True):
-        try:
-            assert 'error' not in output, output
-            assert output['inputUnchanged'], output
-            for parameter, point, jet in zip(sample['parameters'], output['points'], output['jets'], strict=True):
-                expected, first, second = rational(sample, parameter)
-                for axis, value in zip(('x', 'y'), expected):
-                    # Componentwise forward-error allowance: a large X never
-                    # grants an unrelated tolerance to a small Y coordinate.
-                    scale = max(abs(D(point[axis])) for point in sample['points'])
-                    allowance = scale*D('2e-14')+D(math.ulp(float(value)))*32
-                    assert abs(D(point[axis])-value) <= allowance, (parameter, axis, point[axis], str(value))
-                    counts['coordinates'] += 1
-                domain = output['domain']
-                span = D(domain[1])-D(domain[0])
-                for order, expected_derivative, name in [(1,first,'first'),(2,second,'second')]:
-                    for axis, value in zip(('x','y'),expected_derivative):
-                        coordinates = [D(point[axis]) for point in sample['points']]
-                        variation = max(coordinates)-min(coordinates)
-                        allowance = variation/span**order*D('2e-12')+D(math.ulp(float(value)))*128
-                        assert abs(D(jet[name][axis])-value) <= allowance, ('derivative',order,parameter,axis,jet[name][axis],str(value))
-                        counts['derivativeCoordinates'] += 1
-            for pair in output['sides']:
-                for side in ('left','right'):
-                    for order, expected_values in enumerate(rational(sample, pair['parameter'], side)):
-                        name = ['point','first','second'][order]
-                        for axis, expected_value in zip(('x','y'),expected_values):
+if __name__ == '__main__':
+    with localcontext() as context:
+        context.prec = 220
+        samples = cases()
+        before = source_hashes()
+        run = subprocess.run([os.environ.get('CAD_NODE', 'node'), '--experimental-strip-types', '--input-type=module', '--eval', JS],
+                             cwd=ROOT, input=json.dumps(samples), text=True, capture_output=True, check=True)
+        actual = json.loads(run.stdout)
+        failures, counts = [], {'curves': 0, 'coordinates': 0, 'derivativeCoordinates': 0, 'sidedKnotCoordinates': 0, 'periodicSeams': 0}
+        for sample, output in zip(samples, actual, strict=True):
+            try:
+                assert 'error' not in output, output
+                assert output['inputUnchanged'], output
+                for parameter, point, jet in zip(sample['parameters'], output['points'], output['jets'], strict=True):
+                    expected, first, second = rational(sample, parameter)
+                    for axis, value in zip(('x', 'y'), expected):
+                        # Componentwise forward-error allowance: a large X never
+                        # grants an unrelated tolerance to a small Y coordinate.
+                        scale = max(abs(D(point[axis])) for point in sample['points'])
+                        allowance = scale*D('2e-14')+D(math.ulp(float(value)))*32
+                        assert abs(D(point[axis])-value) <= allowance, (parameter, axis, point[axis], str(value))
+                        counts['coordinates'] += 1
+                    domain = output['domain']
+                    span = D(domain[1])-D(domain[0])
+                    for order, expected_derivative, name in [(1,first,'first'),(2,second,'second')]:
+                        for axis, value in zip(('x','y'),expected_derivative):
                             coordinates = [D(point[axis]) for point in sample['points']]
-                            scale = max(map(abs,coordinates)) if order == 0 else max(coordinates)-min(coordinates)
-                            span = D(output['domain'][1])-D(output['domain'][0])
-                            allowance = scale/span**order*D('2e-12')+D(math.ulp(float(expected_value)))*128
-                            assert abs(D(pair[side][name][axis])-expected_value) <= allowance, ('sided knot',side,order,axis)
-                            counts['sidedKnotCoordinates'] += 1
-            if sample['options']['form'] == 'periodic':
-                for axis in ('x', 'y'):
-                    first, last = output['points'][0][axis], output['points'][-1][axis]
-                    assert abs(first-last) <= max(math.ulp(first), math.ulp(last))*32
-                counts['periodicSeams'] += 1
-            counts['curves'] += 1
-        except Exception as error:
-            failures.append({'id': sample['id'], 'error': repr(error)})
-    after = source_hashes()
-    if after != before:
-        failures.append({'id': 'source-stability', 'error': 'Source changed during evaluation; not a final held-source gate.'})
-    print(json.dumps({'method': __doc__, 'cases': len(samples), 'passed': counts, 'failures': failures,
-                      'sourceStable': before == after, 'sourceFiles': before}, indent=2))
-    raise SystemExit(bool(failures))
+                            variation = max(coordinates)-min(coordinates)
+                            allowance = variation/span**order*D('2e-12')+D(math.ulp(float(value)))*128
+                            assert abs(D(jet[name][axis])-value) <= allowance, ('derivative',order,parameter,axis,jet[name][axis],str(value))
+                            counts['derivativeCoordinates'] += 1
+                for pair in output['sides']:
+                    for side in ('left','right'):
+                        for order, expected_values in enumerate(rational(sample, pair['parameter'], side)):
+                            name = ['point','first','second'][order]
+                            for axis, expected_value in zip(('x','y'),expected_values):
+                                coordinates = [D(point[axis]) for point in sample['points']]
+                                scale = max(map(abs,coordinates)) if order == 0 else max(coordinates)-min(coordinates)
+                                span = D(output['domain'][1])-D(output['domain'][0])
+                                allowance = scale/span**order*D('2e-12')+D(math.ulp(float(expected_value)))*128
+                                assert abs(D(pair[side][name][axis])-expected_value) <= allowance, ('sided knot',side,order,axis)
+                                counts['sidedKnotCoordinates'] += 1
+                if sample['options']['form'] == 'periodic':
+                    for axis in ('x', 'y'):
+                        first, last = output['points'][0][axis], output['points'][-1][axis]
+                        assert abs(first-last) <= max(math.ulp(first), math.ulp(last))*32
+                    counts['periodicSeams'] += 1
+                counts['curves'] += 1
+            except Exception as error:
+                failures.append({'id': sample['id'], 'error': repr(error)})
+        after = source_hashes()
+        if after != before:
+            failures.append({'id': 'source-stability', 'error': 'Source changed during evaluation; not a final held-source gate.'})
+        print(json.dumps({'method': __doc__, 'cases': len(samples), 'passed': counts, 'failures': failures,
+                          'sourceStable': before == after, 'sourceFiles': before}, indent=2))
+        raise SystemExit(bool(failures))

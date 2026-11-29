@@ -3693,7 +3693,7 @@
     },
     {
       "id": "edit.spline-control-frame",
-      "milestone": "backlog",
+      "milestone": "M50",
       "status": "partial",
       "verification": "some_subcases_tested",
       "requirement": "Add/delete/move weighted spline control vertices and elevate degree while preserving the applicable geometric contract; distinguish exact control-frame edits from lossy polyline conversion.",
@@ -3708,14 +3708,15 @@
         "verification/status.json#m49",
         "src/spline.browser.mjs"
       ],
-      "implementationStatus": "properties_subset_verified",
+      "implementationStatus": "control_operations_in_progress",
       "reviewedAt": "2026-11-29T07:45:15.904767+00:00",
       "limitations": [
         "Public reference reviewed; no reference-runtime equivalence test."
       ],
       "implementedScope": "M49 whole control/weight/knot arrays and degree/form can be edited as a consistent Properties definition; rational weight edit and history independently exercised.",
-      "remainingScope": "Dedicated control insertion/deletion/movement tools, shape-preserving degree elevation and polyline conversion remain pending. Raw definition replacement does not establish those operations."
+      "remainingScope": "Dedicated control insertion/deletion/movement tools, shape-preserving degree elevation and polyline conversion remain pending. Raw definition replacement does not establish those operations.",
+      "plannedScope": "CV add/delete/move/weight with useful default local knot policy; exact knot insertion and shape-preserving degree elevation through25; reverse and fit-data purge; pointer/numeric workflows, periodic and unclamped coverage with independent oracles."
     }
   ],
-  "reviewedAt": "2026-11-29T07:45:15.904767+00:00"
+  "reviewedAt": "2026-11-29T07:52:51.796434+00:00"
 }

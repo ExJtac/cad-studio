@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:48:05.717180+00:00",
+  "updatedAt": "2026-11-29T07:52:51.796434+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M49 native spline and NURBS authoring",
+  "currentMilestone": "M50 spline control editing and exact refinement",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -280,8 +280,8 @@
     "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified."
   ],
   "next": [
-    "Continue advanced spline editing and original CAD feature inventory without reducing goal.",
-    "Retain DWG SPLINE, platform and proprietary runtime gaps until separately implemented and verified."
+    "Implement and independently verify complete M50 control-editing contract.",
+    "Continue all remaining original CAD inventory and platform gates after bounded checkpoint."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -292,6 +292,52 @@
   ],
   "lastCheckpoint": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f",
   "activeSlice": {
+    "milestone": "M50",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 18,
+    "scope": "CV add/delete/move/weight, shape-preserving knot insertion/refinement and degree elevation, direction reversal and fit-data purge, with public pointer/numeric editing and atomic history for supported planar native NURBS.",
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "references": [
+      {
+        "name": "SPLINEDIT",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm",
+        "reviewedAt": "2026-11-29T07:52:51.796434+00:00"
+      },
+      {
+        "name": "About Modifying Splines",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-71F69647-809E-42BA-B65B-357F3FFD0CAA.htm",
+        "reviewedAt": "2026-11-29T07:52:51.796434+00:00"
+      },
+      {
+        "name": "ezdxf BSpline math contract",
+        "url": "https://ezdxf.readthedocs.io/en/stable/math/core.html",
+        "reviewedAt": "2026-11-29T07:52:51.796434+00:00"
+      }
+    ],
+    "contract": [
+      "One typed edit owner validates and produces authoritative NURBS; public History replacement retains entity/layer identity, is atomic, restores complete representation with Undo and preserves redo/source on invalid or no-op requests.",
+      "CV add/delete/move/weight changes the control definition intentionally. Add/Delete have deterministic local knot policies and advanced overrides; never silently reset all knots to uniform or require complete raw-vector editing. Positive weights and native degree/domain/form constraints remain explicit.",
+      "Add defaults to a representable midpoint of adjacent exact Greville stations, with nearest positive support fallback and periodic cycle folding. Delete selects nearest removable original knot preserving domain/form/minimum count, ties by original index. Other knot values remain unchanged. These are declared CAD Studio policies, not verified proprietary runtime equivalence.",
+      "Exact refinement inserts original-domain knots using rational homogeneous ownership; elevate increases degree up to25 while preserving curve shape, parameter domain, original interior knot continuity and periodic form. It is not raw degree replacement or persisted tessellation. Repeated knots, unclamped data, cyclic frames with fewer controls than degree+1, and nonunit weights remain in scope.",
+      "Derive periodic edits from cyclic ownership including seam-translated knots; never edit one expanded ghost copy independently. Exact representation changes preserve applicable fit facts. Reverse reflects parameter direction and remaps controls, knots, fit sequence and endpoint tangents coherently; double reverse restores geometry and source domain.",
+      "Purge removes authored and imported fit channels without changing resolved geometry; retain independent exchange normal/appropriate numeric tolerance facts. Shape-changing CV edits remove stale fit claims in the same transaction with visible feedback and full Undo restoration.",
+      "Closed clamped seam point moves preserve explicit endpoint correspondence without coupling unrelated coincident controls. Generalized closure validity and actual precision failures reject atomically with specific recovery. Separately authored unequal endpoint weights are not implicitly equated.",
+      "Provide selected control frame/point feedback and functional pointer plus numeric editing, preview/cancel/retry, selected index navigation, no-op/history/locked-layer handling. Shared geometry remains authoritative for selection/snaps/transforms/blocks/native/DXF/plot after edits.",
+      "Adapt suitable licensed component algorithm material with exact source pins and full packaged attribution. Audit mathematical applicability before reuse; installed ezdxf1.4.3 degree elevation has independently reproduced unclamped failure and cannot prove all forms.",
+      "Independent original-space Decimal/analytic and ezdxf controls check locus, derivatives, knot sides, repeated/discontinuous spans and periodic seams before/after. Confirm actual final Chrome/Firefox, native18 packaged IPC, DXF and physical output, preserving existing platform and intermittent-gesture limitations."
+    ],
+    "remainingOutsideSlice": [
+      "Dedicated fit point insertion/deletion/kinks, control-to-fit conversion and open/close workflow refinements",
+      "Spline Join/Trim/Extend/Break/Offset, polyline conversion and spline-fit polylines",
+      "3D/kernel/surface operations, DWG SPLINE mapping and complete original feature inventory"
+    ],
+    "algorithmCandidates": {
+      "decision": "Read-only candidate audit before source adaptation; reuse scaled homogeneous and exact original-knot owner already present.",
+      "observedLimit": "Sol and Terra independently reproduced ezdxf1.4.3 elevate success for clamped weighted curves but broadcast ValueError on valid unclamped data. Root Decimal and separate locus/jet comparisons required for broader forms."
+    }
+  },
+  "previousSlice": {
     "milestone": "M49",
     "status": "verified_bounded_slice",
     "nativeVersionTarget": 18,
@@ -647,253 +693,6 @@
     "verificationCommit": "fdef6e555406667b5765f4a103cf977c8fb68098",
     "commit": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f"
   },
-  "previousSlice": {
-    "milestone": "M48",
-    "status": "bounded_milestone_verified",
-    "nativeVersionTarget": 17,
-    "scope": "Through-point offsets of supported analytic primitives and mixed polylines; repeated/Multiple chained offsets with Undo/Exit; source erase and source/current-layer output policy. Preserve M47 gaps, topology, width and atomic result-set behavior.",
-    "reference": {
-      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C0E4246D-C420-42BD-A6FC-8B1852EFD005.htm",
-      "reviewedAt": "2026-11-29T07:00:14.122173+00:00",
-      "facts": "Through output passes through specified point; polyline corner guidance recommends points near segment middle. Both distance and Through offer Multiple/Undo/Exit. Erase removes source after offset; Layer chooses source or current."
-    },
-    "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester",
-    "contract": [
-      "One tagged request and one planning/application owner for fixed distance and Through, optional erase and destination layer. Preserve existing fixed syntax via minimal compatibility adapter, not duplicated semantics.",
-      "Through derives source-local signed distance and proves actual finite output incidence. Avoid rounded center/radius subtraction or source-span tolerance as sole proof. Accept valid endpoints when ownership/incidence can be proven; reject impossible beyond-end or truly ambiguous cases explicitly with paired controls.",
-      "Do not select one arbitrary split contour. Retain all result contours atomically, then require explicit choice for further chaining if more than one exists. Each successful step has one history revision.",
-      "Empty/failure preserves source, IDs, selection/history and redo; successful erase and creation occur in same transaction. Source and chosen destination visibility/lock semantics are validated before allocation.",
-      "Multiple session is separate from document geometry and pinned to authoritative revision/serial. Local Undo restores prior operation/source choice; external history or source changes invalidate stale session. Enter/Escape exit, failures permit meaningful recovery.",
-      "Actual browser and desktop workflows, independent geometry/width/native checks, source erase/undo/redo, layer visibility/locks, split choice and output/exchange. Fresh exact package and source verification; no claims for unverified platforms or proprietary runtime equivalence."
-    ],
-    "remainingOutsideSlice": [
-      "Other original full CAD inventory",
-      "Unverified Linux/Windows/current WebKit and native Safari",
-      "M39 and M46 generic desktop gesture observations"
-    ],
-    "implementationCommit": "25f34e70399f7495f93edd48dcda5121a3ded170",
-    "verificationEvidence": {
-      "rootNumeric": {
-        "source": "src/offset.numeric.py",
-        "cases": 456,
-        "passed": {
-          "parallel-line": 24,
-          "parallel-arc": 72,
-          "corner": 36,
-          "square": 10,
-          "neck": 36,
-          "convex": 6,
-          "miter": 4,
-          "precisionRefusals": 4,
-          "through-parallel-line": 48,
-          "through-parallel-arc": 144,
-          "through-corner": 72
-        },
-        "failed": 0,
-        "sourceStable": true,
-        "sourceFiles": {
-          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
-          "src/cad.ts": "eeefa611f90eb905619bc8f33f232cb3b5fe947fe5ef4d667a70d1a031901154",
-          "src/offset-edges.ts": "3706a500636bc6a5428005a66cede4ea16d9ebe4e0a324afb35960be185ba230",
-          "src/offset-topology.ts": "5153bf4a0da0ca2430533a248ec9f69a8e3f25aacf998b98302364792da106dc",
-          "src/offset.ts": "e542da1ab3860d18f12fa16de14c5e4adc3e2d52870c98a5cf6addf1c4ff245c",
-          "src/path-slice.ts": "eed216916155dd8ab44ac873c0087d2bcde3acbdc321b62e74a543f98e010da4",
-          "src/polyline-intersections.ts": "c9a6877f28677bb5e75ca1619a8ced5f1b70e87a3c705f11d4147e521cb7c792",
-          "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
-          "src/polyline.ts": "990f0812c9b7c4bed0a2bcde7893cb629e689a95251e866be10e2c8b0e549236"
-        },
-        "evidence": {
-          "name": "m48-through-final.log",
-          "sha256": "06b20bb057f8a47b276a1b4cd47e1d4e1794a8eb03131c54334ebcf5634f0393"
-        },
-        "scope": "456 original-space cases: prior192 fixed Offset,48Through line,144Through signed/shallow/major arc interior/endpoint and72 symmetric/asymmetric corner cases across all gap modes, rotations, reversal and scales. Independent finite incidence, full geometry, source/width/dormant/native/atomic history. Final UI and package verification passed separately. Final production core source hashes matched after touching-corner repair."
-      },
-      "independentAcceptance": "Final606 combined tests, actual Chrome/Firefox strengthened native-entity checks, independent Through-generated DXF, SVG/PDF physical ink, and packaged macOS native17 IPC save/reopen passed.",
-      "reviewRepairs": [
-        "Nearest segment ties incorrectly rejected valid shared miter Through points. Agreeing source distances and distinct adjacent hypotheses are now validated against actual finite output before classifying ambiguity.",
-        "Outer-corner Through requires gap-owned distance candidates: L(12,-2) sharp2, round/chamfer sqrt8; asymmetric(13,-2) sharp3,round sqrt13,chamfer5/sqrt2. Shared source tangent/bisector owner constructs candidate; 72 independent transformed/scaled cases pass.",
-        "Global Undo/Redo explicitly exits Offset so stale selected contour cannot masquerade as a live chain. Final browser lifecycle checks passed.",
-        "Exact3-4-5neckThrough at(11.5,10) now derives candidates from actual adjacent source corners and coalesces the same signed2.5 distance. Any incidence within one same-distance result set suffices; multiple contours do not imply multiple solved distances. Below/exact/above controls pass.",
-        "Independent browser assertions strengthened to inspect actual native entity/source identities before each Undo and after one-shot erase, preventing generic status matches from passing on errors."
-      ]
-    },
-    "validation": {
-      "combinedTests": 606,
-      "failures": 0,
-      "skipped": 0,
-      "typecheck": "passed",
-      "productionBuild": "passed",
-      "rootOffsetCases": 456,
-      "sourceHashesMatched": true,
-      "browser": [
-        "Chrome final renderer",
-        "Firefox final renderer"
-      ],
-      "exchange": "Through-produced mixed curved tapered width result verified by independent ezdxf",
-      "output": "Through+erase SVG/PDF straight/arc interior and two exterior physical pixel controls; root visually inspected PDF. Radius3 fullwidth6-to8 produces folded inner rail; no separate lobe/cap raster claim.",
-      "macOS": "Fresh arm64 package smoke and Through erase/current-layer native17 IPC save/reopen/session reset; OS save dialog stubbed",
-      "package": {
-        "files": 402,
-        "rendererFiles": 397,
-        "decoderAssets": 389,
-        "asarBytes": 68645413,
-        "asarSHA256": "d7a9833079ce93963c1b6b88a5ab076d345c5f66ec2c8069e6091648365bb243"
-      },
-      "unverified": [
-        "Linux current package",
-        "Windows",
-        "current WebKit/native Safari",
-        "proprietary runtime equivalence"
-      ]
-    },
-    "historicalFixtures": [
-      {
-        "path": "acceptance/fixtures/m1-v1.cadstudio",
-        "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
-      },
-      {
-        "path": "acceptance/fixtures/m10-produced-v4.cadstudio",
-        "sha256": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3"
-      },
-      {
-        "path": "acceptance/fixtures/m10-rounded-v4.cadstudio",
-        "sha256": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08"
-      },
-      {
-        "path": "acceptance/fixtures/m16-produced-v4.cadstudio",
-        "sha256": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a"
-      },
-      {
-        "path": "acceptance/fixtures/m17-produced-v5.cadstudio",
-        "sha256": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835"
-      },
-      {
-        "path": "acceptance/fixtures/m18-produced-v6.cadstudio",
-        "sha256": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2"
-      },
-      {
-        "path": "acceptance/fixtures/m19-produced-v7.cadstudio",
-        "sha256": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df"
-      },
-      {
-        "path": "acceptance/fixtures/m2-v2.cadstudio",
-        "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
-      },
-      {
-        "path": "acceptance/fixtures/m20-produced-v8.cadstudio",
-        "sha256": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e"
-      },
-      {
-        "path": "acceptance/fixtures/m21b-produced-v9.cadstudio",
-        "sha256": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb"
-      },
-      {
-        "path": "acceptance/fixtures/m22-produced-v10.cadstudio",
-        "sha256": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755"
-      },
-      {
-        "path": "acceptance/fixtures/m23-produced-v11.cadstudio",
-        "sha256": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9"
-      },
-      {
-        "path": "acceptance/fixtures/m24-produced-v12.cadstudio",
-        "sha256": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3"
-      },
-      {
-        "path": "acceptance/fixtures/m25-produced-v13.cadstudio",
-        "sha256": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734"
-      },
-      {
-        "path": "acceptance/fixtures/m26-produced-v14.cadstudio",
-        "sha256": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314"
-      },
-      {
-        "path": "acceptance/fixtures/m27-produced-v15.cadstudio",
-        "sha256": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f"
-      },
-      {
-        "path": "acceptance/fixtures/m28-produced-v16.cadstudio",
-        "sha256": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd"
-      },
-      {
-        "path": "acceptance/fixtures/m7-v3.cadstudio",
-        "sha256": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
-      },
-      {
-        "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
-        "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2"
-      }
-    ],
-    "inspectedTemporaryEvidence": [
-      {
-        "name": "m48-build-final.log",
-        "sha256": "5ae3913c27b64e1e28b0d76b1746b16fc15e18323074e659f0ab1bd21729c9e2",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-combined-exchange-final.log",
-        "sha256": "12fdcea45fef596e523bcbd94dfc6ab61a3a9bb6f7e759b65f2873bc2f832679",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-through-final.log",
-        "sha256": "06b20bb057f8a47b276a1b4cd47e1d4e1794a8eb03131c54334ebcf5634f0393",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-chrome-final.log",
-        "sha256": "14fac94f802bb0f35cd119b2150a42ad4e7f7535eca3dd50f915153ce3ee6692",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-firefox-final.log",
-        "sha256": "14fac94f802bb0f35cd119b2150a42ad4e7f7535eca3dd50f915153ce3ee6692",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-ezdxf.log",
-        "sha256": "2a2e9d1c2bcabd689313303b4751fb8cee87908bf16c7e3f828b1f09f5f09362",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-svg-physical.log",
-        "sha256": "930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-pdf-physical.log",
-        "sha256": "de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-package-verified.log",
-        "sha256": "08993ecbad605a26722ce07b7d3c65691a0ce60c33a6b5c0a9218c4bd5883fa5",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-package-parity-final.log",
-        "sha256": "2eca3075f1ab70dc5f3a978b96fc7620e043c02a45747e306e1b9532b86641d2",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-desktop-smoke.log",
-        "sha256": "ea8a90549e427d8c6f32468c5129cf51d7af2b80752bb56e9e4fa301d43049a4",
-        "status": "inspected"
-      },
-      {
-        "name": "m48-ipc.log",
-        "sha256": "75ea18b5447c019766e54457f1c24c333d86afc68817e924ba0081cda3a3099e",
-        "status": "inspected"
-      }
-    ],
-    "verificationNotes": [
-      "Package parity first detected stale README from documentation change during first packager copy. Fresh final package passed all402 file comparisons.",
-      "Initial browser statuses were strengthened to native result/source facts before each Undo and after one-shot; final exact browser logs captured.",
-      "No provider or platform claims inferred from passing desktop/browser source tests."
-    ],
-    "commit": "2b70386269690752a006428cb15e02be22ab1c9a"
-  },
   "pendingPlatformGates": [
     {
       "milestone": "M21b",
@@ -1044,7 +843,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/native-splines",
+    "branch": "feat/spline-control-editing",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -1056,6 +855,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M49 cad-studio-work after verified public checkpoint a5d692f44a09b2e4e186831a0a2b0c778c85ce5f. All owned runtimes ended;15 inspected evidence digests,19 immutable fixture hashes and reproducible verifiers retained. Pre-existing repository outputs preserved."
+    "lastTemporaryCleanup": "Removed only task-created external M49 cad-studio-work after verified public checkpoint a5d692f44a09b2e4e186831a0a2b0c778c85ce5f. All owned runtimes ended;15 inspected evidence digests,19 immutable fixture hashes and reproducible verifiers retained. Pre-existing repository outputs preserved. External temporary home recreated for M50 research and verification."
   }
 }

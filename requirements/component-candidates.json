@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T07:22:36.117372+00:00",
+  "reviewedAt": "2026-11-29T07:52:51.796434+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -814,16 +814,22 @@
         "publisherSignatureVerified": false
       },
       "artifactLicenseObservation": "Actual extracted MIT copyright and permission text inspected; full notices required for reused material.",
-      "integrationStatus": "static_algorithm_adaptation_selected_not_yet_integrated",
+      "integrationStatus": "m49_static_algorithm_adaptation_verified",
       "observed": "Static no-dependency MIT evaluator; ordinary rationalquartercircle works. Actual published code produces Infinity for finite weighted combination and throws for finite overflowing knot-domain subtraction. Linear span scan chooses lower side at repeated knots and copies all controls per evaluation. Reuse scoped deBoor material with owning numerical fixes.",
       "probeEvidence": {
         "name": "m49-nurbs-components.log",
         "sha256": "6b11d54b118ea7d6d13c6db627a882c908a900856e3caf5e8014d51822f4a190"
       },
       "remainingChecks": [
-        "Production precision/fit/periodic and all-consumer integration",
-        "Independent browser/DXF/native/output/package checks"
-      ]
+        "Full CAD parity and additional platforms remain outside bounded M49 evidence."
+      ],
+      "integrationEvidence": [
+        "src/spline.ts",
+        "THIRD_PARTY_NOTICES.md",
+        "verification/status.json#m49",
+        "src/spline.numeric.py"
+      ],
+      "integrationNotes": "Native rational evaluation, fit/periodic consumers and named browser/macOS/output gates completed at checkpoint a5d692f; source includes repaired boundary ownership rather than wholesale dependency."
     },
     {
       "component": "nurbs",
