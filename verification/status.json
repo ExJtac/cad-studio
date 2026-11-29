@@ -2113,5 +2113,33 @@
       }
     },
     "commit": "fcd75acaba4da33bacaaad2d58575e2435127b1f"
+  },
+  "m52": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source and numerical",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m52-acceptance-final.log",
+        "details": "680 combined tests passed; independent conversion acceptance 15/15. Rational circle, inflected cubic, stationary reversal, open loop, periodic seam, constant spans, prepared-state stale/locks and History covered."
+      },
+      {
+        "area": "browser and native IPC",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m52-chrome-runtime.log",
+        "details": "Chrome and Firefox actual source hit, preview/apply/cancel, changed-settings invalidation, numeric replace and Undo. macOS native19 packaged IPC conversion, Undo/redo and save/reopen passed with OS dialog stubbed. ASAR 7e57589c9bf8077d275c3bacd07187a63c86e90e2f50c23412212c2cd140b31c."
+      },
+      {
+        "area": "exchange and plots",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m52-ezdxf.log",
+        "details": "Independent ezdxf LWPOLYLINE endpoints and bulge samples match quarter-circle locus; SVG/PDF ink/void raster checks passed."
+      }
+    ],
+    "verificationNotes": [
+      "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
+      "External evidence remains until coordinator records digests and cleans task-owned workspace."
+    ],
+    "unverified": [
+      "Linux, Windows and current WebKit.",
+      "Full proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }

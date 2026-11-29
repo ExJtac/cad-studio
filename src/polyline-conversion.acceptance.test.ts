@@ -152,3 +152,50 @@ test('stationary reversal and open loop retain their covered source path',()=>{
     assert.ok(error<=.0101,`loop error ${error}`);
   }
 });
+
+test('prepared conversion snapshots options and rejects stale History without allocating',()=>{
+  const history=new History();history.execute({type:'add',entity:{...quarter(),id:'source',layerId:'0'}});
+  const request:{mode:'line'|'arc';tolerance:number;source:'keep'|'replace'}={mode:'line',tolerance:.01,source:'keep'};
+  const prepared=history.preparePolylineConversion('source',request);
+  request.mode='arc';request.source='replace';
+  const original=history.document;
+  assert.equal(history.execute({type:'rename',name:original.name}),false);
+  const result=prepared.commit(()=> 'kept');assert.deepEqual(result.ids,['kept']);
+  const output=history.document.entities.find(e=>e.id==='kept');assert.equal(output?.kind,'polyline');
+  if(output?.kind==='polyline')assert.ok(output.vertices.every(v=>v.bulge===0));
+  history.undo();const again=history.preparePolylineConversion('source',request);
+  history.execute({type:'rename',name:'Changed'});history.undo();const before=history.document,revision=history.revision;let count=0;
+  assert.throws(()=>again.commit(()=>`id-${++count}`),/changed|preview/i);assert.equal(count,0);assert.equal(history.document,before);assert.equal(history.revision,revision);assert.equal(history.canRedo,true);
+  const locked=history.preparePolylineConversion('source',request);
+  history.execute({type:'put-layer',layer:{id:'0',name:'0',color:'#b5d9e8',visible:true,locked:true}});
+  const lockedDocument=history.document;assert.throws(()=>locked.commit(()=>`id-${++count}`),/changed|preview/i);assert.equal(count,0);assert.equal(history.document,lockedDocument);
+});
+
+test('periodic discontinuity stitches the true seam and leaves the break open',async()=>{
+  const {splineJet}=await import('./spline.ts');
+  const spline=createControlSpline([p(0,0),p(2,0),p(2,2),p(0,2),p(-1,1)],2,
+    {form:'periodic',knots:[0,1,1,1,2,3]});
+  const left=splineJet(spline,1,'left').point,right=splineJet(spline,1,'right').point,seam=splineJet(spline,0,'right').point;
+  assert.ok(Math.hypot(left.x-right.x,left.y-right.y)>1);
+  for(const mode of ['line','arc'] as const){
+    const result=polylineConversion(spline,{mode,tolerance:.02});assert.equal(result.length,1);const path=result[0];assert.equal(path.closed,false);
+    assert.ok(Math.hypot(path.vertices[0].point.x-right.x,path.vertices[0].point.y-right.y)<1e-10);
+    assert.ok(Math.hypot(path.vertices.at(-1)!.point.x-left.x,path.vertices.at(-1)!.point.y-left.y)<1e-10);
+    assert.ok(path.vertices.some(v=>Math.hypot(v.point.x-seam.x,v.point.y-seam.y)<1e-10));
+  }
+});
+
+test('isolated constant span refuses atomically while connected constant span is retained',()=>{
+  const isolated=createControlSpline([p(100,100),p(100,100),p(0,0),p(1,0)],1,
+    {knots:[0,0,.5,.5,1,1]});
+  const history=new History();history.execute({type:'add',entity:{...isolated,id:'source',layerId:'0'}});
+  history.execute({type:'rename',name:'Changed'});history.undo();const before=history.document,revision=history.revision;let count=0;
+  assert.throws(()=>history.convertToPolyline('source',{mode:'line',tolerance:.01,source:'replace'},()=>`id-${++count}`),/constant|point|represent|precision/i);
+  assert.equal(count,0);assert.equal(history.document,before);assert.equal(history.revision,revision);assert.equal(history.canRedo,true);
+  const connected=createControlSpline([p(0,0),p(0,0),p(1,0)],1,{knots:[0,0,.5,1,1]});
+  const result=polylineConversion(connected,{mode:'line',tolerance:.01});assert.equal(result.length,1);
+  assert.deepEqual(result[0].vertices[0].point,p(0,0));assert.deepEqual(result[0].vertices.at(-1)!.point,p(1,0));
+  const periodic=createControlSpline([p(0,0),p(1,0),p(0,0)],1,{form:'periodic',knots:[0,1,2,3]});
+  const cyclic=polylineConversion(periodic,{mode:'line',tolerance:.01});assert.equal(cyclic.length,1);assert.equal(cyclic[0].closed,true);
+  assert.ok(cyclic[0].vertices.some(v=>v.point.x===0&&v.point.y===0));assert.ok(cyclic[0].vertices.some(v=>v.point.x===1&&v.point.y===0));
+});
