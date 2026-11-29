@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:12:15.953618+00:00",
+  "updatedAt": "2026-11-29T06:13:48.140705+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M46 polyline Extend targets",
+  "currentMilestone": "M47 curved polyline Offset and topology",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -278,59 +278,53 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "ac99f19ed879161149b748e7fb0433d1a50982e6",
+  "lastCheckpoint": "ef64896267a5a76f9a00b7ef3e33a64a0c2ad848",
   "activeSlice": {
-    "milestone": "M46",
-    "status": "targeted_verification_passed_with_known_observation",
+    "milestone": "M47",
+    "status": "component_evaluation_and_design_in_progress",
     "nativeVersionTarget": 17,
-    "scope": "Extend the selected terminal straight or curved segment of an open polyline to the nearest forward finite boundary; retain source geometry, tapered widths and dormant terminal facts, with explicit reference-defined zero endpoint-width clamp.",
+    "scope": "Extend Offset to editable mixed straight/curved open/closed polylines, topology-changing and multiple-contour outputs, explicit sharp/fillet/chamfer gap modes and correctly owned widths. Evaluate suitable open-source analytic bulge topology components before integration; do not claim completion from a narrower rounded-only or straight-only subset.",
     "references": [
       {
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm",
-        "reviewedAt": "2026-11-29T05:59:11.530903+00:00",
-        "facts": "Wide polylines extend at centerlines with square caps; taper continues to the new endpoint where possible, otherwise ending width becomes0. Literal endpoint clamp is used, not an invented zero-crossing vertex; exact proprietary runtime geometry remains unverified."
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-EB2A74E1-E6C8-4690-9658-7F731AB7FD84.htm",
+        "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
+        "facts": "Gap0 uses projected sharp intersections; gap1 uses fillet radius equal to offset distance; gap2 uses chamfer whose perpendicular distance from original vertex equals offset distance."
       },
       {
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm",
-        "reviewedAt": "2026-11-29T05:59:11.530903+00:00",
-        "facts": "Standard mode uses selected boundary objects; No Extend uses finite boundaries. Quick, Fence/Crossing, projected/extrapolated edges and Shift mode switching are separate requirements."
+        "url": "https://help.autodesk.com/view/ACAD_E/2027/ENU/index.html?guid=GUID-704C1ADE-A4AE-4A85-8822-454ACAC1345A&p=ACD",
+        "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
+        "facts": "Offsets parallel/concentric geometry; polyline segments may trim, disappear or extend as distance changes. Exact width mapping and all topology choices require further source/runtime evidence."
+      },
+      {
+        "url": "https://github.com/msurguy/cavalier-contours-js",
+        "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
+        "facts": "Candidate TypeScript port describes editable bulge offsets and booleans; source package0.1.1, exact pin/artifact verification pending. Upstream claims are not integration proof."
+      },
+      {
+        "url": "https://docs.rs/cavalier_contours/latest/cavalier_contours/polyline/struct.PlineOffsetOptions.html",
+        "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
+        "facts": "Rust0.9.0 documented options include self-intersection handling, positional/distance epsilons, touching loops and coincident spans. Compare against older JS port before deciding."
       }
     ],
     "contract": [
-      "One checkout feat/polyline-extend. Sol6.2 implementation, Terra6.1 independent verification, coordinator requirements/numeric review. Meaningful WIP public GitHub; Bidlark private. No per-task report/plan/hold files. Generated outputs external cad-studio-work; preserve19fixtures and existing repo output. Cleanup task outputs at checkpoint.",
-      "Implement open polyline targets with straight and signed minor/major/shallow curved terminal segments, widthless or wide. Numeric start/end choice and pointer nearest-end selection use actual authored endpoints. Closed targets refuse; ambiguous endpoint pick explains recovery. Keep other active segments and existing primitive Extend behavior unchanged except directly shared fixes.",
-      "Factor M45 exact support intersection facts into one owning module shared by Trim/Extend. Separate candidate generation, finite-boundary admission and target-span admission. Keep determinant fractions, rational bulge circle facts, canonical line equations, exact discriminant/tangency classification, enclosed output rounding and shared endpoint identity. Do not fork a second approximate intersection implementation or silently canonicalize a source curve.",
-      "Line extension selects nearest exact station t<0 at start or t>1 at end. Curved extension follows source supported circle in outward traversal through the complementary arc, choosing nearest positive angular increment from actual selected endpoint. Keep signed orientation and original opposite endpoint; reject full-turn/opposite-end closure and unresolvable station ordering with actionable precision recovery. No fixed tolerance absorbs distinct forward intersections.",
-      "Boundaries are current finite LINE/ARC/CIRCLE/polyline centerlines. Finite misses, backward/interior hits, duplicate tangencies/supports, endpoint hits and coincident-forward overlap follow explicit existing finite-boundary policy. Distinct branch/precision ambiguity cannot be resolved by input order. Boundary facts and locked boundary entities remain unchanged; participating target layer must be editable.",
-      "Extend terminal active segment in place: move first or last point, update only that segment bulge and relevant endpoint width. Preserve original opposite width exactly. Reconstruct larger circular sweep from source facts and verify radius, original retained path and tangent fidelity; preserve line direction against translated rounding. Do not add synthetic old-end or zero-crossing vertices to hide fidelity problems.",
-      "Compute signed width extrapolation W0+(W1-W0)t once at width owner, exact for rational line stations and checked for arc-arclength factor. Positive representable continuation preserves original taper. If extrapolated endpoint is negative, set that endpoint width to0 as reference specifies; this explicitly changes the resulting whole segment gradient and can change prior ink. Do not claim old positive ink invariant in the clamped case. Positive overflow/material rounding loss refuses instead of becoming0.",
-      "Original final dormant bulge and width move verbatim with the terminal point when extending the end; never become active. Extending start leaves terminal facts unchanged. Zero omission normalization, width-step ownership on neighboring segments and square-cap/bevel policy stay with existing owners. One same-ID/layer result and one transaction; failed/no-hit/locked/cancelled operations retain history, redo and pending UI state as appropriate.",
-      "Independent controls: 0..10 width2..6 extended end to15 gives2..8, start to-5 gives0..6; taper6..2 extended to20 clamps end0 and intentionally changes old gradient. Test unclamped and clamped start/end, exact zero, no widths and dormant-only width. Quarter/major arcs extend by known angles; preserve source-supported circle and changed bulge. Cover translated/shallow cases, boundary order/reversal, tiny representable forward stations, finite ARC/polyline boundaries, full-turn refusal and atomic precision failure with paired valid controls.",
-      "Run public History/commands, actual straight+curved filled-hit pointer Extend in Chrome/Firefox, native17/DXF values and independent consumer, SVG/PDF extended ink/caps including clamp effect, fresh macOS package parity/smoke/real IPC. Run source/typecheck/build and relevant M43/M45 shared-owner numeric siblings; coordinate costly gates. Preserve19fixture hashes. Linux/Windows/current WebKit and complete AutoCAD runtime parity remain unverified until real evidence."
+      "One checkout feat/polyline-offset-topology. Sol6.2 programming, Terra6.1 independent verification, coordinator feature/source/numeric review. Latest meaningful source public; Bidlark private. No per-task report/plan/hold files. Reuse component-candidates/current/feature/behavior/status records. All downloads/probes/builds/logs external cad-studio-work, cleanup at checkpoint; preserve existing repository output and19 fixtures.",
+      "Start by pinning and inspecting CavalierContours JS and current Rust source/artifacts/licenses. Compare actual outputs to independent analytic line/arc and topology controls before adding production dependency. Reuse suitable components as user requested; reject or patch demonstrated shortcomings at the owning boundary. Do not replace editable arcs with display tessellation or blindly trust advertised test counts.",
+      "Audit candidate numeric tolerances, scaling, signed bulges, major arcs, open/closed/self-intersecting paths, collapse/split/empty results, touching loops and coincident spans. Trace result segment provenance and topology ownership. Uniform normalization is not proof of geometry fidelity; verify original-space distances, endpoints, source facts and completeness after conversion.",
+      "Keep explicit gap modes0 sharp,1 circular fillet,2 defined chamfer distinct. A component offering only rounded constant-distance joins cannot silently implement default sharp mode. Preserve current primitive offsets and existing source/side/distance intent; add product controls and contracts only for implemented modes.",
+      "Implement topology-changing result sets with deterministic source-layer and identity allocation, retained source and one atomic transaction. Source remains on no-result/failure; zero contours require explicit meaningful result, not a fabricated line. New result ownership must support multiple contours through UI, native storage, DXF, bounds/picking and output.",
+      "Preserve source-relative line/arc geometry and widths through retained, sliced, extended and inserted segments using explicit provenance owned by the topology operation. Investigate primary behavior for width carry/taper/dormant facts; label declared policy versus runtime equivalence honestly. Do not infer channel ownership from tessellated output positions or silently discard widths.",
+      "Keep resource ownership, cancellation and meaningful bounds if external/WASM/worker code is introduced. Pin dependency source, versions, artifact digests and complete license/rebuild material. Browser and desktop must share same semantic core; final package must include required notices/assets.",
+      "Independent fixtures must cover mixed line/arc corner combinations and both sides/traversals; convex/concave open and closed loops; near-collapse, disappearing segments, split contours, holes/self-intersections; gap mode distance/radius oracles; translated/scaled/shallow and signed-major arcs; widths/dormant facts and exact source preservation. Separate real unsupported cases from component numeric bugs and pair failures with valid controls.",
+      "Progress evaluation, implementation and integration without routine user questions, but do not narrow this approved milestone merely to obtain green tests. Record concrete blockers/remaining gaps in existing current record and continue the next useful component or structural task. Full goal still includes all original feature groups beyond this milestone.",
+      "Before verified checkpoint run source/typecheck/build, independent numeric/topology and DXF/output checks, Chrome/Firefox actual pointer and numeric workflows, native17 roundtrip (version only changes for real representation), fresh macOS package parity/smoke/IPC. Coordinate heavy work. Preserve M39 and M46 unclassified selection observations and collect bounded failure diagnostics on recurrence. Linux/Windows/current WebKit and proprietary runtime equivalence remain unverified."
     ],
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
     "remainingOutsideSlice": [
-      "Width-preserving Offset/Fillet/Chamfer and Explode semantics",
-      "Quick/Fence/Crossing/projected/extrapolated edge-edit modes beyond current finite-boundary workflow",
-      "Full original feature parity and remaining platform verification"
-    ],
-    "reviewProgress": {
-      "source": "src/polyline-extend.numeric.py",
-      "rootControls": {
-        "lines": 158,
-        "arcs": 74,
-        "widthValues": 464,
-        "clamps": 83,
-        "extendedInk": 208,
-        "nativeHistory": 232,
-        "precisionRefusals": 2
-      },
-      "sourceReview": "One shared exact intersection owner separates finite-boundary and target-span admission. Curved forward candidate ordering uses enclosed exact rays, not rounded trig parameters. Actual distinct endpoint movement admits sub-ULP sweep extensions while radius/tangent checks preserve source. Signed width owner extrapolates exactly for line fractions; negative endpoint clamp is explicit and preserves dormant terminal facts. Positive overflow and changed line direction fail atomically.",
-      "remaining": "M46 initial generic smoke Trim observation remains unclassified; older M39 selection observation and platform/full-parity gaps remain.",
-      "gates": "576 combined after explicit lock regression; Chrome/Firefox straight+curved pointer Extend; independent DXF and SVG/PDF clamp ink; package parity402 and native IPC; passing instrumented smoke replays, initial failure retained separately. All19 fixture hashes unchanged.",
-      "visualReview": "1200px PDF inspected: single6\u21920 tapered extended strip, endpoint at zero width, no inserted old-end vertex; physical samples verify changed old-body ink."
-    }
+      "Offset Through/chained/erase/current-layer workflow options unless directly needed by topology integration",
+      "Remaining original CAD feature inventory and platform verification",
+      "Proprietary runtime equivalence and unresolved M39/M46 generic selection observations"
+    ]
   },
   "previousSlice": {
     "milestone": "M46",
@@ -367,7 +361,7 @@
     },
     "review": "One shared exact intersection owner separates finite-boundary and target-span admission. Curved forward candidate ordering uses enclosed exact rays, not rounded trig parameters. Actual distinct endpoint movement admits sub-ULP sweep extensions while radius/tangent checks preserve source. Signed width owner extrapolates exactly for line fractions; negative endpoint clamp is explicit and preserves dormant terminal facts. Positive overflow and changed line direction fail atomically.",
     "knownObservation": "M39 correct-hit-to-Window observation remains unclassified; no recurrence in ordinary M43 smoke. M46 first generic desktop smoke reported successful one-sided plain LINE Trim with count6 instead of expected7. Initial boundary selection evidence missing; no root cause established. One instrumented replay proved both boundaries selected and passed; updated failure-only diagnostic verifier also passed. No product fix claimed.",
-    "temporaryEvidencePolicy": "M46-created external output pending cleanup after public checkpoint. Recorded hashes identify inspected bytes, not retained downloadable artifacts.",
+    "temporaryEvidencePolicy": "M46-created external workspace cleaned after public checkpoint. Summaries, original failure and replay log digests, source and package digests remain; raw logs/package are not retained artifacts. Pre-existing repository outputs preserved.",
     "package": {
       "platform": "darwin-arm64",
       "electron": "45.5.0",
@@ -597,7 +591,8 @@
         "sha256": "9843ed6dbbea9b3c02ecaa58521cfec8f1534105acddeeff7de5c0fb886589e4",
         "status": "inspected"
       }
-    ]
+    ],
+    "commit": "ef64896267a5a76f9a00b7ef3e33a64a0c2ad848"
   },
   "pendingPlatformGates": [
     {
