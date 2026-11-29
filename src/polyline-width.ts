@@ -1,16 +1,20 @@
 import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
-import type { Polyline } from "./polyline.ts";
+import { polylineSegments, polylineSegmentTangent, type Polyline } from "./polyline.ts";
+import { curvedWidthPatches, widthRailExtrema, type RadialWidthPatch } from "./polyline-width-curve.ts";
+import { maximumExpansionCost, vectorPathCommandCost } from "./ink-geometry.ts";
+
+export type WidthInkPatch = Readonly<{kind: "polygon"; points: readonly Point[]}> | RadialWidthPatch;
 
 export type PolylineWidth = Readonly<{ start: number; end: number }>;
 
 export const zeroPolylineWidth: PolylineWidth = Object.freeze({ start: 0, end: 0 });
 type WidthOffset = Readonly<{ center: Point; left: Point; right: Point }>;
 type WidthGeometry = Readonly<{
-  polygons: readonly (readonly Point[])[]; offsets: readonly WidthOffset[];
-  centerlinePieces: number; contourPoints: number;
+  patches: readonly WidthInkPatch[]; extentPoints: readonly Point[]; offsets: readonly WidthOffset[];
+  centerlinePieces: number; pathCost: number;
 }>;
-const emptyGeometry: WidthGeometry = Object.freeze({ polygons: Object.freeze([]), offsets: Object.freeze([]), centerlinePieces: 0, contourPoints: 0 });
+const emptyGeometry: WidthGeometry = Object.freeze({ patches: Object.freeze([]), extentPoints: Object.freeze([]), offsets: Object.freeze([]), centerlinePieces: 0, pathCost: 0 });
 const cachedGeometry = new WeakMap<Polyline, WidthGeometry>();
 const sublattice = 1n << 128n;
 const accuracy = 1n << 26n;
@@ -19,7 +23,7 @@ const precision = "The polyline width cannot be represented at these coordinates
 type Vector = ReturnType<typeof exactDelta>;
 type Cap = Readonly<{ left: Point; right: Point }>;
 type Strip = Readonly<{
-  direction: Vector; start: Cap; end: Cap; startWidth: number; endWidth: number;
+  startDirection: Vector; endDirection: Vector; start: Cap; end: Cap; startWidth: number; endWidth: number;
 }>;
 
 const dot = (a: Vector, b: Vector) => a.x * b.x + a.y * b.y;
@@ -49,7 +53,7 @@ export function requireWidthlessPolyline(shape: Shape | Entity, operation: strin
   }
 }
 
-function cap(center: Point, width: number, direction: Vector, normSquared: bigint): Cap {
+function cap(center: Point, width: number, direction: Vector, normSquared: bigint, curved = false): Cap {
   if (width === 0) return { left: center, right: center };
   const full = lattice(width);
   const denominatorSquared = 4n * normSquared;
@@ -64,6 +68,15 @@ function cap(center: Point, width: number, direction: Vector, normSquared: bigin
       const value = roundLatticeRatio(base + sign * lo, sublattice);
       if (value !== roundLatticeRatio(base + sign * hi, sublattice)) throw new GeometryDomainError(precision);
       const actual = sign * (lattice(value) - centerUnits);
+      if (curved) {
+        // A circular tangent can be nearly cardinal even for ordinary
+        // authored arcs. Test absolute component error against the local
+        // half-width, so near-zero normal projections need not move a full ULP.
+        const actualScaled = actual * sublattice;
+        if (2n * accuracy * (hi - actualScaled) > full * sublattice ||
+            2n * accuracy * (actualScaled - lo) > full * sublattice) throw new GeometryDomainError(precision);
+        return value;
+      }
       const scaledSquared = (actual * accuracy) ** 2n * denominatorSquared;
       if ((component !== 0n && actual <= 0n) ||
           scaledSquared < (component * (accuracy - 1n)) ** 2n ||
@@ -87,14 +100,15 @@ function strip(start: Point, end: Point, width: PolylineWidth): Strip {
     const error = (along - squared) * accuracy;
     if (error < -squared || error > squared) throw new GeometryDomainError(precision);
   }
-  return { direction, start: first, end: last, startWidth: width.start, endWidth: width.end };
+  return { startDirection: direction, endDirection: direction, start: first, end: last, startWidth: width.start, endWidth: width.end };
 }
 
-export const polylineWidthInk = (polyline: Polyline) => widthGeometry(polyline).polygons;
+export const polylineWidthInk = (polyline: Polyline) => widthGeometry(polyline).patches;
+export const polylineWidthExtentPoints = (polyline: Polyline) => widthGeometry(polyline).extentPoints;
 export const polylineWidthOffsets = (polyline: Polyline) => widthGeometry(polyline).offsets;
 export function polylineWidthComplexity(polyline: Polyline) {
-  const { polygons, centerlinePieces, contourPoints } = widthGeometry(polyline);
-  return { contourCount: polygons.length, centerlinePieces, contourPoints };
+  const { centerlinePieces, pathCost } = widthGeometry(polyline);
+  return { centerlinePieces, pathCost };
 }
 
 function widthGeometry(polyline: Polyline): WidthGeometry {
@@ -108,24 +122,45 @@ function widthGeometry(polyline: Polyline): WidthGeometry {
   }
 
   const strips = new Map<number, Strip>();
-  const polygons: (readonly Point[])[] = [];
+  const patches: WidthInkPatch[] = [];
+  let pathCost = 0;
+  const record = (patch: WidthInkPatch) => {
+    // Budget the actual compound serializer command stream before retaining
+    // additional patches or computing their analytic extent points.
+    pathCost += patch.kind === "polygon"
+      ? vectorPathCommandCost(0) + patch.points.length * vectorPathCommandCost(2)
+      : vectorPathCommandCost(0) + 2 * vectorPathCommandCost(2)
+        + (patch.outer.subdivisions + (patch.inner?.subdivisions ?? 0)) * vectorPathCommandCost(6);
+    if (pathCost > maximumExpansionCost) throw new GeometryDomainError("The polyline width path exceeds the geometry planning budget. Use fewer segments or a broader taper.");
+    patches.push(patch);
+  };
+  const polygon = (points: Point[]) => record(Object.freeze({ kind: "polygon", points: Object.freeze(points) }));
   const offsets: WidthOffset[] = [];
+  const segments = polylineSegments(polyline);
   for (const [index, vertex] of vertices.entries()) {
     if (index >= count) break;
     const width = vertex.width && normalizePolylineWidth(vertex.width.start, vertex.width.end);
     if (!width) continue;
-    if (vertex.bulge !== 0) {
-      throw new GeometryDomainError("Curved polyline segments only support zero width. Set both widths to zero.");
-    }
     const next = vertices[(index + 1) % vertices.length];
-    const piece = strip(vertex.point, next.point, width);
+    const arc = segments[index];
+    let piece: Strip;
+    if (arc.kind === "arc") {
+      const startDirection = polylineSegmentTangent(arc, 0);
+      const endDirection = polylineSegmentTangent(arc, 1);
+      const start = cap(vertex.point, width.start, startDirection, dot(startDirection, startDirection), true);
+      const end = cap(next.point, width.end, endDirection, dot(endDirection, endDirection), true);
+      piece = { startDirection, endDirection, start, end, startWidth: width.start, endWidth: width.end };
+      const curved = curvedWidthPatches(arc, width, [start, end]);
+      curved.patches.forEach(record);
+      offsets.push(...curved.sections);
+    } else {
+      piece = strip(vertex.point, next.point, width);
+      const { start, end } = piece;
+      polygon([start.right, end.right, ...(width.end > 0 ? [end.left] : []), ...(width.start > 0 ? [start.left] : [])]);
+    }
     strips.set(index, piece);
-    const { start, end } = piece;
-    if (width.start > 0) offsets.push(Object.freeze({ center: vertex.point, ...start }));
-    if (width.end > 0) offsets.push(Object.freeze({ center: next.point, ...end }));
-    polygons.push(Object.freeze([
-      start.right, end.right, ...(width.end > 0 ? [end.left] : []), ...(width.start > 0 ? [start.left] : []),
-    ]));
+    if (width.start > 0) offsets.push(Object.freeze({ center: vertex.point, ...piece.start }));
+    if (width.end > 0) offsets.push(Object.freeze({ center: next.point, ...piece.end }));
   }
 
   // Each strip is butt capped. Only an actual turn with two nonzero
@@ -134,21 +169,29 @@ function widthGeometry(polyline: Polyline): WidthGeometry {
     if (index === 0 && !closed) continue;
     const prior = strips.get((index - 1 + count) % count);
     if (!prior || prior.endWidth === 0 || next.startWidth === 0) continue;
-    const turn = cross(prior.direction, next.direction);
+    const turn = cross(prior.endDirection, next.startDirection);
     if (turn === 0n) continue;
     const center = vertices[index].point;
     const side = turn > 0n ? "right" : "left";
     const first = prior.end[side];
     const last = next.start[side];
-    if (cross(exactDelta(first, center), exactDelta(last, center)) * turn <= 0n) throw new GeometryDomainError(precision);
+    const firstOffset = exactDelta(first, center);
+    const lastOffset = exactDelta(last, center);
+    const wedge = cross(firstOffset, lastOffset);
+    // Nearly tangent curved joins can share one realized cap ray when the
+    // tiny transverse displacement rounds away within the cap's width budget.
+    if (wedge === 0n && dot(firstOffset, lastOffset) > 0n) continue;
+    if (wedge * turn <= 0n) throw new GeometryDomainError(precision);
     // Every contour winds like the strips. A single nonzero fill is a
     // union even when the bevel overlaps a nonadjacent strip.
-    polygons.push(Object.freeze(turn > 0n ? [center, first, last] : [center, last, first]));
+    polygon(turn > 0n ? [center, first, last] : [center, last, first]);
   }
-  const contourPoints = polygons.reduce((total, points) => total + points.length, 0);
+  const extentPoints = patches.flatMap(patch => patch.kind === "polygon" ? patch.points : [
+    ...widthRailExtrema(patch.outer), ...(patch.inner ? widthRailExtrema(patch.inner) : [patch.center!]),
+  ]);
   const result = Object.freeze({
-    polygons: Object.freeze(polygons), offsets: Object.freeze(offsets),
-    centerlinePieces: count - strips.size, contourPoints,
+    patches: Object.freeze(patches), extentPoints: Object.freeze(extentPoints), offsets: Object.freeze(offsets),
+    centerlinePieces: count - strips.size, pathCost,
   });
   if (Object.isFrozen(polyline)) cachedGeometry.set(polyline, result);
   return result;

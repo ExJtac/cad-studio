@@ -22,3 +22,14 @@ test('v1 rejects future arc and v2 rejects unknown fields and legacy rectangles'
  assert.throws(()=>parseDocument(JSON.stringify({...v2,unknown:'important data'})));
  assert.throws(()=>parseDocument(JSON.stringify({...v2,entities:[JSON.parse(source).entities[0]]})));
 });
+test('genuine M41 v17 widths and block instance remain native facts',()=>{
+ const source=readFileSync('acceptance/fixtures/m41-produced-v17.cadstudio','utf8');
+ const d=parseDocument(source);assert.equal(d.version,17);
+ const tapered=d.entities.find(e=>e.id==='taper');assert.equal(tapered?.kind,'polyline');
+ if(tapered?.kind!=='polyline')throw new Error('Expected tapered polyline');
+ assert.deepEqual(tapered.vertices[0].width,{start:2,end:6});
+ assert.deepEqual(tapered.vertices[1],{point:{x:10,y:0},bulge:2,width:{start:4,end:8}});
+ assert.equal(d.blocks.length,1);const instance=d.entities.find(e=>e.id==='instance');
+ assert.equal(instance?.kind,'insert');if(instance?.kind==='insert')assert.equal(instance.blockId,'width-block');
+ assert.deepEqual(parseDocument(serializeDocument(d)),d);
+});

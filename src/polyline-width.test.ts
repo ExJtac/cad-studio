@@ -14,12 +14,14 @@ const strip = (y: number, width: number): Polyline => ({
 test("translated widths refuse collapsed cap sides and retain the nearby representable pair", () => {
   const height = 2 ** 53;
   assert.throws(() => polylineWidthInk(strip(height, 2)), /width.*represent/);
-  assert.deepEqual(polylineWidthInk(strip(height, 4)), [[
+  assert.deepEqual(polylineWidthInk(strip(height, 4)), [{kind: "polygon", points: [
     { x: 0, y: height - 2 }, { x: 10, y: height - 2 },
     { x: 10, y: height + 2 }, { x: 0, y: height + 2 },
-  ]]);
+  ]}]);
   const subnormal = 2 * Number.MIN_VALUE;
-  assert.equal(polylineWidthInk(strip(0, subnormal))[0][2].y, Number.MIN_VALUE);
+  const patch = polylineWidthInk(strip(0, subnormal))[0];
+  assert.equal(patch.kind, "polygon");
+  assert.equal(patch.kind === "polygon" && patch.points[2].y, Number.MIN_VALUE);
 });
 
 test("a valid block width survives a nearby placement and refuses an unrepresentable world placement atomically", () => {
@@ -70,4 +72,44 @@ test("block expansion preflights additional width polygons without materializing
   assert.throws(() => history.replace(fixture(true, 11)), /Block expansion costs.*weighted bytes/);
   assert.equal(history.document, before);
   assert.equal(history.canRedo, true);
+});
+
+test("wide line to nearly tangent quarter arc keeps adjoining caps without inventing a bevel", () => {
+  const start = { x: 10.000000291337262, y: 2.0000000728343155 };
+  const width = { start: 6, end: 6 };
+  const path: Polyline = {
+    kind: "polyline", closed: false,
+    vertices: [
+      { point: { x: 1.4566863e-7, y: start.y }, bulge: 0, width },
+      { point: start, bulge: Math.tan(Math.PI / 8), width },
+      { point: { x: start.x + 5, y: start.y + 5 }, bulge: 0 },
+    ],
+  };
+  const [line, arc, ...joins] = polylineWidthInk(path);
+  assert.equal(line.kind, "polygon");
+  assert.equal(arc.kind, "radial");
+  assert.equal(joins.length, 0);
+  if (line.kind === "polygon" && arc.kind === "radial") {
+    assert.deepEqual(arc.outer.first, line.points[1]);
+    assert.deepEqual(arc.inner?.first, line.points[2]);
+  }
+});
+
+test("curved cap admits a deliberate translated near-axis normal and refuses genuine interior collapse", () => {
+  const width = { start: 2, end: 2 };
+  const curve = (x: number, y: number, dx: number, dy: number, bulge: number): Polyline => ({
+    kind: "polyline", closed: false,
+    vertices: [{ point: { x, y }, bulge, width }, { point: { x: x + dx, y: y + dy }, bulge: 0 }],
+  });
+  const nearAxis = Math.tan(Math.PI / 8) + 1e-9;
+  const startX = 100_000;
+  const patch = polylineWidthInk(curve(startX, 200_000, 5, 5, nearAxis))[0];
+  assert.equal(patch.kind, "radial");
+  if (patch.kind === "radial") {
+    const intended = Math.sin(Math.PI / 4 - 2 * Math.atan(nearAxis));
+    assert.notEqual(patch.outer.first.x, startX);
+    assert.ok(Math.abs((patch.outer.first.x - startX) - intended) < 1.5e-8);
+  }
+  assert.throws(() => polylineWidthInk(curve(-10, 2 ** 53, 20, 0, 1)), /curved polyline width cannot be represented/);
+  assert.equal(polylineWidthInk(curve(-10, 2 ** 25, 20, 0, 1)).length, 1);
 });

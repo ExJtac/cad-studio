@@ -581,7 +581,7 @@ function projectPrimitive(shape: OutlinePrimitive): SVGElement | undefined {
     return path ? svg("path", { d: path }) : undefined;
   }
   if (shape.kind === "width-ink") {
-    const path = svgWidthInkPath(shape.polygons, toScreen);
+    const path = svgWidthInkPath(shape.patches, toScreen);
     return path ? svg("path", { d: path, "fill-rule": "nonzero", "data-filled": "", "data-width-ink": "" }) : undefined;
   }
   if (shape.kind === "glyphs") {

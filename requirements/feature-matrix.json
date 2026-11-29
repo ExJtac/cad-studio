@@ -2323,7 +2323,7 @@
       ],
       "plan": "progress/m40-plan.json",
       "implementationStatus": "bounded_mixed_radius_angle_and_endpoint_reuse_verified",
-      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius, center/ray/angle/chord and positive-radius/signed-angle/chord-direction mixed drafts, inherited tangent length, segment Undo and straight/tangent closure. First-prompt authored endpoint reuse shares the session owner, without implicit tangent. Pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Straight widths/taper are available in M41; curved widths, PLINEGEN and complete LASTPOINT/UCS/runtime equivalence remain unfinished."
+      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius, center/ray/angle/chord and positive-radius/signed-angle/chord-direction mixed drafts, inherited tangent length, segment Undo and straight/tangent closure. First-prompt authored endpoint reuse shares the session owner, without implicit tangent. Pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Straight and curved widths/taper are available in M42; PLINEGEN and complete LASTPOINT/UCS/runtime equivalence remain unfinished."
     },
     {
       "id": "draw.polyline-widths",
@@ -2344,13 +2344,15 @@
         "src/polyline-width.exchange.test.ts",
         "src/polyline-width.numeric.py",
         "src/polyline-width.browser.mjs",
-        "src/polyline-width.measure.py"
+        "src/polyline-width.measure.py",
+        "verification/status.json#m42",
+        "src/polyline-width-curve.numeric.py"
       ],
-      "implementationStatus": "M41_targeted_verification",
+      "implementationStatus": "M42_targeted_verification",
       "plan": "progress/current.json#activeSlice",
-      "reviewedAt": "2026-11-29T05:00:06.605279+00:00",
-      "scopeNotes": "M41 targets straight active widths, taper, explicit CAD Studio bevel policy, native17/DXF and shared visible ink. Curved widths and full proprietary join exceptions remain later work.",
-      "implementedScope": "Straight per-segment full widths and taper, halfwidth input, carry/Undo/Properties, native17 migration and DXF; shared compound ink for visible picking/bounds/SVG/PDF and block transforms. Explicit CAD Studio bevel policy; curved width and complete reference join exceptions remain unfinished."
+      "reviewedAt": "2026-11-29T05:20:47.085199+00:00",
+      "scopeNotes": "M41 straight and M42 curved width checkpoints verified in browser/macOS. Full proprietary runtime equivalence remains unverified.",
+      "implementedScope": "Native17 straight and curved full widths/taper with width/halfwidth carry/Undo/Properties and DXF. Analytic source-relative circular-normal rails, major and center-crossing union, shared bounds/picking, transformed blocks and bounded cubic SVG/PDF. Declared bevel and linear-arclength taper policy; complex edge reconstruction and complete reference join/linetype exceptions remain unfinished."
     },
     {
       "id": "appearance.polyline-pattern",

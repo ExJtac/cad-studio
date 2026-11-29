@@ -26,3 +26,18 @@ for(const [name,points] of [['m41-overlap',[p(0,0),p(10,0),p(4,0)]],['m41-overla
  const extent=bounds(overlap.document.entities)!;const px=(x:number,y:number)=>p((x-extent.minX+10)*10,(extent.maxY-y+10)*10);
  writeFileSync(join(dir,name+'-samples.json'),JSON.stringify({inside:px(5,.5),endInside:px(6,.5),outside:px(5,2),endOutside:px(6,2)}));
 }
+for(const [name,width] of [['m42-taper',{start:2,end:4}],['m42-center',{start:12,end:12}]] as const){
+ const curve=new History();curve.execute({type:'add',entity:{id:name,layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width},{point:p(0,5),bulge:0}]}});
+ writeFileSync(join(dir,name+'.svg'),plotSvg(curve.document,1));writeFileSync(join(dir,name+'.pdf'),await plotPdf(curve.document,1));
+ const extent=bounds(curve.document.entities)!;const px=(x:number,y:number)=>p((x-extent.minX+10)*10,(extent.maxY-y+10)*10);const q=Math.SQRT1_2;
+ const samples=name==='m42-taper'?{inside:px(5*q,5*q),endInside:px(6*q,6*q),outside:px(3*q,3*q),endOutside:px(7*q,7*q)}:{inside:px(.2,.2),endInside:px(-.35,-.35),outside:px(-2,-2),endOutside:px(-3,-3)};
+ writeFileSync(join(dir,name+'-samples.json'),JSON.stringify(samples));
+}
+const major=new History();major.execute({type:'add',entity:{id:'major',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(5,0),bulge:1+Math.SQRT2,width:{start:8,end:12}},{point:p(0,-5),bulge:0}]}});
+writeFileSync(join(dir,'m42-major.svg'),plotSvg(major.document,1));writeFileSync(join(dir,'m42-major.pdf'),await plotPdf(major.document,1));
+const mb=bounds(major.document.entities)!;const mp=(x:number,y:number)=>p((x-mb.minX+10)*10,(mb.maxY-y+10)*10);
+writeFileSync(join(dir,'m42-major-samples.json'),JSON.stringify({inside:mp(-.5,-.5),endInside:mp(-5*Math.SQRT1_2,5*Math.SQRT1_2),outside:mp(-10,-10),endOutside:mp(10,10)}));
+const mixed=new History();mixed.execute({type:'add',entity:{id:'mixed',layerId:'0',kind:'polyline',closed:false,vertices:[{point:p(0,0),bulge:0,width:{start:2,end:2}},{point:p(10,0),bulge:Math.SQRT2-1,width:{start:2,end:2}},{point:p(15,5),bulge:0}]}});
+writeFileSync(join(dir,'m42-mixed.svg'),plotSvg(mixed.document,1));writeFileSync(join(dir,'m42-mixed.pdf'),await plotPdf(mixed.document,1));
+const xb=bounds(mixed.document.entities)!;const xp=(x:number,y:number)=>p((x-xb.minX+10)*10,(xb.maxY-y+10)*10);
+writeFileSync(join(dir,'m42-mixed-samples.json'),JSON.stringify({inside:xp(9.5,.5),endInside:xp(10.5,.5),outside:xp(8,2),endOutside:xp(12,-2),join:xp(10,.5)}));

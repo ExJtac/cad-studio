@@ -2,6 +2,7 @@ import { Bezier } from "bezier-js";
 import type { Point } from "./cad.ts";
 import type { InkPath } from "./typography.ts";
 
+export const maximumExpansionCost = 64 * 1024 * 1024;
 export const vectorPathCommandCost = (argumentCount: number): number => 128 + 48 * argumentCount;
 
 type InkEdge = Readonly<{kind:"line";start:Point;end:Point}> | Readonly<{kind:"bezier";curve:Bezier}>;

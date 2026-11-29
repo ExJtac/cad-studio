@@ -8,10 +8,11 @@ if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
 if '--check' in sys.argv:
     items = list(ezdxf.readfile(out / 'm41-export.dxf').modelspace())
-    assert len(items) == 2
+    assert len(items) == 3
     assert [tuple(v[2:4]) for v in items[0].get_points('xyseb')] == [(2, 2), (2, 2)]
     assert [tuple(v[2:4]) for v in items[1].get_points('xyseb')] == [(2, 6), (4, 8), (1, 3)]
     assert items[1].closed
+    assert tuple(items[2].get_points('xyseb')[0][2:]) == (2, 2, 1)
     print('PASS ezdxf export widths and closing pair')
     sys.exit()
 doc = ezdxf.new('R2010')

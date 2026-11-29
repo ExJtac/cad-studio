@@ -1524,5 +1524,41 @@
       "provenance": "Real History and serializeDocument output, source revision 49f13b6; src/cad.ts sha256 af7052add2a1f5bf4c11dffbe0aa1309c9852f2cd15b25e7b151bfe3c3daedab; src/polyline-width.ts sha256 d2646f6ee30121a8ee297210125994035af53b0a1e8abdc18f9a2ff21030f93e. Inline producer adds a tapered open polyline with dormant terminal bulge/width, defines a block from it and inserts a rotated, scaled instance. Reopened and asserted through current parser."
     },
     "temporaryEvidence": "External M41 task output cleaned after checkpoint48c4071. Inspected log/source/package digests retained in progress/current.json and Git history; source verifiers retained for reproduction."
+  },
+  "m42": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "curved width geometry, selection and migration",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-width-block.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-migration.log",
+        "details": "537 combined tests; independent quarter 2\u21924 radial membership, CW quarter/CCW major hole and center crossing, reflected rotated scaled block ink, genuine v17 fixture migration. Original19 fixtures match recorded hashes."
+      },
+      {
+        "area": "independent DXF and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-exchange.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-exchange-consumer.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-taper-area.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-major-svg-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-major-pdf-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-mixed-seam.log",
+        "details": "ezdxf curved width/bulge import and exact export; 254dpi taper area 23.666 mm\u00b2 versus analytic 7.5\u03c0; major center-crossing taper SVG/PDF; tangent line/arc shared seam 48 pixels max gray0 at scale-to1200; retained straight-width seam control."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-chrome-final-fixed.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-firefox-final.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-desktop.log",
+        "details": "Chrome/Firefox actual curved ink hit and center hole, pointer straight\u2192curved width draft/closure and invalid recovery, Properties and straight-width regression. External macOS v17 actual IPC save/reopen/session reset, OS save dialog stubbed; package parity 402 including389 decoder assets."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "straight-to-curve cap coincidence",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-chrome-append-status.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m42-chrome-cap.log",
+        "details": "Ordinary pointer-authored straight\u219290\u00b0 width arc was spuriously refused; shared cap handling corrected and exact public workflow passes."
+      }
+    ],
+    "verificationNotes": [
+      "External temporary output is inspected and digests are retained by coordinator before cleanup.",
+      "M39 separate correct-hit to Window-selection observation remains unresolved; M42 does not claim it fixed."
+    ],
+    "unverified": [
+      "Linux M42 package and WebKit; prior shared VM I/O failure unresolved.",
+      "Complex width-preserving edge edits, complete AutoCAD join/linetype/runtime equivalence and full UCS/3D.",
+      "Native OS picker, Windows/other architectures and production readiness."
+    ]
   }
 }

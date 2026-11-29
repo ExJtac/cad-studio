@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T05:00:06.605279+00:00",
+  "reviewedAt": "2026-11-29T05:20:47.085199+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4745,7 +4745,7 @@
           "Join"
         ]
       },
-      "oracle": "Unsupported width reconstruction refuses before mutation and preserves document identity, revision and redo. Active curved widths explicitly refuse; dormant fields remain valid.",
+      "oracle": "Unsupported width reconstruction refuses before mutation and preserves document identity, revision and redo. Curved widths became supported in M42; dormant fields remain valid.",
       "status": "bounded_acceptance_passed",
       "evidence": [
         "verification/status.json#m41",
@@ -4797,6 +4797,89 @@
         "src/polyline-width.acceptance.test.ts",
         "src/polyline-width.render.ts",
         "verification/status.json#m41"
+      ]
+    },
+    {
+      "id": "polyline-width.arc-taper",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "radius": 5,
+        "sweep": 90,
+        "widths": [
+          2,
+          4
+        ]
+      },
+      "oracle": "Radial intervals at start/middle/end are4..6,3.5..6.5,3..7; analytic area7.5pi. Bounds include tapered-rail extrema, not just centerline quadrants.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m42",
+        "src/polyline-width-curve.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "src/polyline-width.render.ts"
+      ]
+    },
+    {
+      "id": "polyline-width.center-crossing",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "cases": [
+          "halfwidth equals radius",
+          "halfwidth greater than radius",
+          "major taper8 to12"
+        ]
+      },
+      "oracle": "Split signed radii into consistently wound primary and opposite-angle patches. Union preserves center coverage, real holes and self-overlap without cancellation.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m42",
+        "src/polyline-width-curve.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "src/polyline-width.render.ts"
+      ]
+    },
+    {
+      "id": "polyline-width.curved-precision",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "cases": [
+          "pointer quarter arc",
+          "shallow bulges +/-2^-40",
+          "translated near-axis",
+          "unrepresentable cap and interior"
+        ]
+      },
+      "oracle": "Curved cap/component error is bounded relative to local half/full width. Ordinary near-cardinal arcs admit; genuine collapsed ink refuses atomically. Straight component-relative checks remain intact.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m42",
+        "src/polyline-width-curve.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "src/polyline-width.render.ts"
+      ]
+    },
+    {
+      "id": "polyline-width.mixed-output",
+      "feature": "draw.polyline-widths",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "inputs": {
+        "cases": [
+          "line to curved width",
+          "reflected scaled block",
+          "native save/reopen",
+          "DXF curved pair/bulge"
+        ]
+      },
+      "oracle": "Shared analytic model drives selection/bounds; one compound bounded-cubic serializer supplies viewport/SVG/PDF. Tangent line/arc seam remains solid; transforms and exchange preserve authored facts.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m42",
+        "src/polyline-width-curve.numeric.py",
+        "src/polyline-width.acceptance.test.ts",
+        "src/polyline-width.render.ts"
       ]
     }
   ]

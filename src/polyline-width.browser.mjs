@@ -60,14 +60,25 @@ try {
   const line=await fresh.getByTestId('entity-reference').locator('.geometry').evaluate(e=>{const a=e.points.getItem(0),b=e.points.getItem(1),m=e.getScreenCTM();return[new DOMPoint(a.x,a.y).matrixTransform(m),new DOMPoint(b.x,b.y).matrixTransform(m)];});
   const scale2=(line[1].x-line[0].x)/10,at=(x,y)=>({x:line[0].x+x*scale2,y:line[0].y-y*scale2});let q=at(0,2);await fresh.mouse.click(q.x,q.y);q=at(10,2);await fresh.mouse.move(q.x,q.y);
   const preview=fresh.getByTestId('polyline-preview');await preview.waitFor();assert.equal(await preview.getAttribute('data-width-ink'),'');await fresh.mouse.click(q.x,q.y);
-  await fresh.getByTestId('polyline-mode').selectOption('angle');await fresh.getByTestId('polyline-angle').fill('90');await fp('@5,5');assert.match(await fresh.locator('#status').innerText(),/curv|width/i);await fresh.getByTestId('polyline-start').waitFor();
+  await fresh.getByTestId('polyline-mode').selectOption('angle');await fresh.getByTestId('polyline-angle').fill('0');await fp('@5,5');assert.match(await fresh.locator('#status').innerText(),/angle|zero/i);await fresh.getByTestId('polyline-start').waitFor();
+  await fresh.getByTestId('polyline-angle').fill('90');await fp('@5,5');console.log('curved append status',await fresh.locator('#status').innerText());
   await fresh.getByTestId('polyline-mode').selectOption('line');await fresh.getByTestId('polyline-start-width').fill('4');await fresh.getByTestId('polyline-end-width').fill('8');await fp('@0,5');
   await fresh.getByTestId('polyline-start-width').fill('1');await fresh.getByTestId('polyline-end-width').fill('3');await fresh.getByTestId('polyline-close-straight').click();await fresh.getByText('Closed polyline created.',{exact:true}).waitFor();
   await fresh.locator('#save-native').click();await fresh.getByText('Drawing saved.',{exact:true}).waitFor();const stored=JSON.parse(await fresh.evaluate(()=>window.testSaved)),items=stored.entities.filter(e=>e.kind==='polyline');
-  assert.deepEqual(items[0].vertices[0].width,{start:2,end:6});const authored=items.at(-1);assert.deepEqual(authored.vertices.at(-1).width,{start:1,end:3});assert.equal(authored.closed,true);assert.deepEqual(authored.vertices[0].width,{start:2,end:6});
-  console.log('PASS halfwidth strict failures, pointer width preview/commit, curved refusal and closing widths');
+  assert.deepEqual(items[0].vertices[0].width,{start:2,end:6});const authored=items.at(-1);assert.deepEqual(authored.vertices.at(-1).width,{start:1,end:3});assert.equal(authored.closed,true);assert.deepEqual(authored.vertices[0].width,{start:2,end:6});console.log('curved draft vertices',JSON.stringify(authored.vertices));assert.deepEqual(authored.vertices[1].width,{start:6,end:6});assert.ok(authored.vertices[1].bulge>0);
+  console.log('PASS halfwidth strict failures, pointer width preview/commit, curved-width retry and closing widths');
   await fresh.getByTestId('layer-0').getByRole('button',{name:/Lock layer/}).click();await fresh.getByTestId('tool-polyline').click();await fresh.getByTestId('polyline-start-width').fill('2');await fresh.getByTestId('polyline-end-width').fill('2');await fp('0,0');await fp('5,0');await fresh.getByTestId('polyline-finish').click();assert.match(await fresh.locator('#status').innerText(),/locked/i);await fresh.getByTestId('polyline-start').waitFor();
   await fresh.getByTestId('layer-0').getByRole('button',{name:/Unlock layer/}).click();assert.equal(await fresh.getByTestId('polyline-start').count(),0);await fresh.getByTestId('tool-polyline').click();await fp('0,0');await fp('5,0');await fresh.getByTestId('polyline-finish').click();await fresh.getByText('Polyline created.',{exact:true}).waitFor();
   console.log('PASS locked Finish retains draft; unlocking is an effective edit and retry succeeds');await fresh.close();
+  const curved=await context.newPage();curved.setDefaultTimeout(8000);await curved.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5179/');
+  await curved.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seed))});await curved.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();
+  await curved.locator('#command-input').fill('polyline mixed 5,0 width 2 4 arc angle 90 0,5');await curved.locator('#command-input').press('Enter');await curved.getByText('Polyline created.',{exact:true}).waitFor();
+  await curved.locator('#fit').click();await curved.getByTestId('tool-select').click();await curved.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const lineRef=await curved.getByTestId('entity-reference').locator('.geometry').evaluate(e=>{const a=e.points.getItem(0),b=e.points.getItem(1),m=e.getScreenCTM();return[new DOMPoint(a.x,a.y).matrixTransform(m),new DOMPoint(b.x,b.y).matrixTransform(m)];});
+  const curveScale=(lineRef[1].x-lineRef[0].x)/10,world=(x,y)=>({x:lineRef[0].x+x*curveScale,y:lineRef[0].y-y*curveScale});
+  const ownerAt=async v=>curved.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-entity-id]')?.getAttribute('data-entity-id'),v);
+  const ink=world(6*Math.SQRT1_2,6*Math.SQRT1_2), hole=world(0,0); const curveOwner=await ownerAt(ink);assert.ok(curveOwner && curveOwner!=='reference');assert.notEqual(await ownerAt(hole),curveOwner);
+  await curved.mouse.click(ink.x,ink.y);await curved.getByTestId('edit-vertices').waitFor();
+  console.log('PASS curved taper physical pointer hit and center hole');await curved.close();
   assert.deepEqual(errors,[]);await context.close();
 } finally {await browser.close();}

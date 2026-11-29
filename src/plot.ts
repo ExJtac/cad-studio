@@ -41,7 +41,7 @@ export function plotSvg(document: CadDocument, denominator: number): string {
       return `<path d="${path}"/>`;
     }
     if (outline.kind === "width-ink") {
-      const path = svgWidthInkPath(outline.polygons, position);
+      const path = svgWidthInkPath(outline.patches, position);
       if (!path) throw new Error("Polyline width projection exceeds the numeric range.");
       return `<path d="${path}" fill="#000" fill-rule="nonzero" stroke="none"/>`;
     }
@@ -100,7 +100,7 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
       if (!path) throw new Error("Polyline projection exceeds the numeric range.");
       page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
     } else if (outline.kind === "width-ink") {
-      const path = svgWidthInkPath(outline.polygons, svgPosition);
+      const path = svgWidthInkPath(outline.patches, svgPosition);
       if (!path) throw new Error("Polyline width projection exceeds the numeric range.");
       page.drawSvgPath(path, { x: 0, y: 0, color });
     } else if (outline.kind === "glyphs") {

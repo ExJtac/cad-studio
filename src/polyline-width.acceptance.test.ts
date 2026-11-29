@@ -7,21 +7,22 @@ import {History, parseDocument, serializeDocument} from './cad.ts';
 const p = (x: number, y: number) => ({x, y});
 const vertex = (x: number, y: number, start = 0, end = 0) => ({point:p(x,y), bulge:0, width:{start,end}});
 const near = (actual: number, expected: number, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
+const polygonInk = (shape: Parameters<typeof polylineWidthInk>[0]) => polylineWidthInk(shape).filter(patch => patch.kind === 'polygon').map(patch => patch.points);
 const hasPoint = (points: readonly {x:number;y:number}[], x:number, y:number) => points.some(point => Math.abs(point.x-x)<1e-9 && Math.abs(point.y-y)<1e-9);
 
 test('straight full-width taper produces physical trapezoid and reversed geometry', () => {
   const forward = {kind:'polyline' as const, closed:false, vertices:[vertex(0,0,2,6),vertex(10,0)]};
-  const polygons = polylineWidthInk(forward);
+  const polygons = polygonInk(forward);
   assert.equal(polygons.length,1);
   for (const [x,y] of [[0,1],[0,-1],[10,3],[10,-3]]) assert.ok(hasPoint(polygons[0],x,y));
-  const reverse = polylineWidthInk({kind:'polyline',closed:false,vertices:[vertex(10,0,6,2),vertex(0,0)]});
+  const reverse = polygonInk({kind:'polyline',closed:false,vertices:[vertex(10,0,6,2),vertex(0,0)]});
   assert.deepEqual(new Set(reverse[0].map(q=>`${q.x},${q.y}`)),new Set(polygons[0].map(q=>`${q.x},${q.y}`)));
 });
 
 test('zero-to-positive taper and closed strips preserve empty interior', () => {
-  const triangle=polylineWidthInk({kind:'polyline',closed:false,vertices:[vertex(0,0,0,4),vertex(10,0)]});
+  const triangle=polygonInk({kind:'polyline',closed:false,vertices:[vertex(0,0,0,4),vertex(10,0)]});
   assert.ok(hasPoint(triangle[0],0,0)); assert.ok(hasPoint(triangle[0],10,2)); assert.ok(hasPoint(triangle[0],10,-2));
-  const closed=polylineWidthInk({kind:'polyline',closed:true,vertices:[vertex(0,0,2,2),vertex(10,0,2,2),vertex(10,10,2,2),vertex(0,10,2,2)]});
+  const closed=polygonInk({kind:'polyline',closed:true,vertices:[vertex(0,0,2,2),vertex(10,0,2,2),vertex(10,10,2,2),vertex(0,10,2,2)]});
   assert.ok(closed.length>=4); assert.ok(closed.every(poly=>poly.every(q=>q.x!==5 || q.y!==5)));
 });
 
@@ -35,7 +36,7 @@ test('draft width carry and local Undo restore authored widths; one History tran
 });
 
 test('oblique strip has Euclidean full-width offsets', () => {
-  const ink=polylineWidthInk({kind:'polyline',closed:false,vertices:[vertex(0,0,2,2),vertex(3,4)]});
+  const ink=polygonInk({kind:'polyline',closed:false,vertices:[vertex(0,0,2,2),vertex(3,4)]});
   assert.equal(ink.length,1);for(const [x,y] of [[-.8,.6],[.8,-.6],[2.2,4.6],[3.8,3.4]]) assert.ok(hasPoint(ink[0],x,y));
   near(Math.hypot(ink[0][0].x,ink[0][0].y),1);
 });
@@ -64,26 +65,26 @@ test('genuine v16 fixture migrates without width invention; older wrapper reject
   item.vertices[0].width={start:2,end:2}; assert.throws(()=>parseDocument(JSON.stringify(malformed)));
 });
 
-test('active curved width refuses but dormant terminal widths survive native roundtrip', () => {
+test('dormant terminal widths survive native roundtrip; negative widths refuse atomically', () => {
   const history=new History();
   const entity={kind:'polyline' as const,id:'dormant',layerId:'0',closed:false,vertices:[vertex(0,0),{point:p(10,0),bulge:2,width:{start:4,end:6}}]};
   history.execute({type:'add',entity}); const restored=parseDocument(serializeDocument(history.document));
   const saved=restored.entities[0]; assert.equal(saved.kind,'polyline'); if(saved.kind!=='polyline') throw new Error('Expected polyline');
   assert.deepEqual(saved.vertices[1],entity.vertices[1]); assert.equal(saved.vertices[0].width,undefined);
-  const curved={...entity,id:'bad',vertices:[{point:p(0,0),bulge:1,width:{start:2,end:2}},vertex(10,0)]};
-  const revision=history.revision, before=history.document; assert.throws(()=>history.execute({type:'add',entity:curved}));
+  const invalid={...entity,id:'bad',vertices:[{point:p(0,0),bulge:1,width:{start:-2,end:2}},vertex(10,0)]};
+  const revision=history.revision, before=history.document; assert.throws(()=>history.execute({type:'add',entity:invalid}));
   assert.equal(history.document,before); assert.equal(history.revision,revision);
 });
 
 test('width projection retains near-axis components or refuses lost lattice precision', () => {
   const nearAxis={kind:'polyline' as const,closed:false,vertices:[vertex(0,0,2,2),vertex(10,0.000001)]};
-  const ink=polylineWidthInk(nearAxis); assert.ok(ink[0].some(q=>q.x < -9.9e-8 && q.y > .99));
+  const ink=polygonInk(nearAxis); assert.ok(ink[0].some(q=>q.x < -9.9e-8 && q.y > .99));
   const tinyNormal={kind:'polyline' as const,closed:false,vertices:[vertex(0,0,2,2),vertex(1e308,1e-100)]};
-  assert.throws(()=>polylineWidthInk(tinyNormal),/precision|represent|nearer/i);
+  assert.throws(()=>polygonInk(tinyNormal),/precision|represent|nearer/i);
   const translated={kind:'polyline' as const,closed:false,vertices:[vertex(1e16,0,2,2),vertex(1e16+10,10)]};
-  assert.throws(()=>polylineWidthInk(translated),/precision|represent|nearer/i);
+  assert.throws(()=>polygonInk(translated),/precision|represent|nearer/i);
   const working={kind:'polyline' as const,closed:false,vertices:[vertex(100,0,2,2),vertex(110,10)]};
-  assert.equal(polylineWidthInk(working).length,1);
+  assert.equal(polygonInk(working).length,1);
 });
 
 test('width-sensitive editing refuses atomically with retained redo', () => {
@@ -110,7 +111,7 @@ test('scaled and reflected nested block preserves transformed ink, not just scal
   const group=projectedEntities(h.document).find(item=>item.owner.id==='instance')!;
   const member=group.members[0].entity;assert.equal(member.kind,'polyline');if(member.kind!=='polyline')throw new Error('expected polyline');
   assert.deepEqual(member.vertices[0].width,{start:4,end:12});
-  const ink=polylineWidthInk(member).flat();for(const [x,y] of [[98,200],[102,200],[94,220],[106,220]])assert.ok(hasPoint(ink,x,y),`${x},${y}`);
+  const ink=polygonInk(member).flat();for(const [x,y] of [[98,200],[102,200],[94,220],[106,220]])assert.ok(hasPoint(ink,x,y),`${x},${y}`);
 });
 
 test('acute and reflex bevels and region hits use outside wedge in both traversal directions', async () => {
@@ -119,11 +120,11 @@ test('acute and reflex bevels and region hits use outside wedge in both traversa
   for(const sign of [1,-1]) for(const dx of [5,-5]) {
     const end=p(10+dx,5*sign);
     const forward={kind:'polyline' as const,closed:false,vertices:[vertex(0,0,2,2),vertex(10,0,2,2),{point:end,bulge:0}]};
-    const polygons=polylineWidthInk(forward);assert.equal(polygons.length,3);
+    const polygons=polygonInk(forward);assert.equal(polygons.length,3);
     const wedge=polygons[2], outerY=-sign*Math.sign(dx)*root;
     assert.ok(hasPoint(wedge,10,0));assert.ok(hasPoint(wedge,10,-sign));assert.ok(hasPoint(wedge,10+root,outerY));
     const reverse={kind:'polyline' as const,closed:false,vertices:[vertex(end.x,end.y,2,2),vertex(10,0,2,2),vertex(0,0)]};
-    const reversed=polylineWidthInk(reverse);assert.equal(reversed.length,3);
+    const reversed=polygonInk(reverse);assert.equal(reversed.length,3);
     assert.deepEqual(new Set(reversed[2].map(q=>`${q.x.toFixed(8)},${q.y.toFixed(8)}`)),new Set(wedge.map(q=>`${q.x.toFixed(8)},${q.y.toFixed(8)}`)));
     for(const shape of [forward,reverse]) {
       const h=new History();h.execute({type:'add',entity:{...shape,id:'join',layerId:'0'}});
@@ -137,7 +138,7 @@ test('acute and reflex bevels and region hits use outside wedge in both traversa
 test('collinear width steps and exact reversals retain butt caps without added wedges', () => {
   for(const end of [p(20,0),p(0,0)]) {
     const shape={kind:'polyline' as const,closed:false,vertices:[vertex(0,0,2,2),vertex(10,0,6,6),{point:end,bulge:0}]};
-    const ink=polylineWidthInk(shape);assert.equal(ink.length,2);assert.ok(hasPoint(ink[0],10,1));assert.ok(hasPoint(ink[1],10,3));
+    const ink=polygonInk(shape);assert.equal(ink.length,2);assert.ok(hasPoint(ink[0],10,1));assert.ok(hasPoint(ink[1],10,3));
   }
 });
 
@@ -148,4 +149,42 @@ test('self-overlapping strips remain selectable as filled union in both directio
     const h=new History();h.execute({type:'add',entity:{id:'overlap',layerId:'0',kind:'polyline',closed:false,vertices:points.map((q,i)=>({point:q,bulge:0,...(i<2?{width:{start:2,end:2}}:{})}))}});
     assert.deepEqual(selectInRegion(h.document,p(4,.4),p(6,.6),'crossing'),['overlap']);
   }
+});
+
+test('curved 2→4 taper has analytic radial interior and exterior at endpoints and midpoint', async () => {
+  const {selectInRegion}=await import('./selection.ts');
+  const q=Math.SQRT1_2, h=new History();
+  h.execute({type:'add',entity:{kind:'polyline',id:'curve',layerId:'0',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:p(0,5),bulge:0}]}});
+  const hit=(x:number,y:number)=>selectInRegion(h.document,p(x-.002,y-.002),p(x+.002,y+.002),'crossing').includes('curve');
+  for(const radius of [3.6,5,6.4])assert.equal(hit(radius*q,radius*q),true,`r=${radius}`);
+  for(const radius of [3.4,6.6])assert.equal(hit(radius*q,radius*q),false,`r=${radius}`);
+  assert.equal(hit(0,2.9),false);assert.equal(hit(0,3.1),true);assert.equal(hit(0,6.9),true);assert.equal(hit(0,7.1),false);
+});
+
+test('center-crossing width fills center without introducing false outer ink', async () => {
+  const {selectInRegion}=await import('./selection.ts');
+  const h=new History();h.execute({type:'add',entity:{kind:'polyline',id:'wide-arc',layerId:'0',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width:{start:12,end:12}},{point:p(0,5),bulge:0}]}});
+  assert.deepEqual(selectInRegion(h.document,p(-.02,-.02),p(.02,.02),'crossing'),['wide-arc']);
+  assert.deepEqual(selectInRegion(h.document,p(-5,-5),p(-4.9,-4.9),'crossing'),[]);
+});
+
+test('clockwise quarter and CCW major width bands preserve actual angular sectors and holes', async () => {
+  const {selectInRegion}=await import('./selection.ts');const q=Math.SQRT1_2;
+  for(const [bulge,end,inside,outside] of [
+    [-(Math.SQRT2-1),p(0,-5),p(5*q,-5*q),p(-5*q,5*q)],
+    [1+Math.SQRT2,p(0,-5),p(-5*q,5*q),p(5*q,-5*q)],
+  ] as const){
+    const h=new History();h.execute({type:'add',entity:{kind:'polyline',id:'band',layerId:'0',closed:false,vertices:[{point:p(5,0),bulge,width:{start:2,end:2}},{point:end,bulge:0}]}});
+    const hit=(v:{x:number;y:number})=>selectInRegion(h.document,p(v.x-.01,v.y-.01),p(v.x+.01,v.y+.01),'crossing');
+    assert.deepEqual(hit(inside),['band']);assert.deepEqual(hit(outside),[]);assert.deepEqual(hit(p(0,0)),[]);
+  }
+});
+
+test('reflected rotated nested curved width preserves actual radial ink and hole', async () => {
+  const {selectInRegion}=await import('./selection.ts');const h=new History();
+  h.execute({type:'add',entity:{kind:'polyline',id:'member',layerId:'0',closed:false,vertices:[{point:p(5,0),bulge:Math.SQRT2-1,width:{start:2,end:4}},{point:p(0,5),bulge:0}]}});
+  h.execute({type:'define-block',blockId:'curved',name:'Curved',basePoint:p(0,0),sourceIds:['member']});
+  h.execute({type:'add',entity:{kind:'insert',id:'instance',layerId:'0',blockId:'curved',position:p(100,200),rotation:90,scale:2,handedness:-1}});
+  const q=10*Math.SQRT1_2,hit=(x:number,y:number)=>selectInRegion(h.document,p(x-.01,y-.01),p(x+.01,y+.01),'crossing');
+  assert.ok(hit(100+q,200+q).includes('instance'));assert.ok(!hit(100,200).includes('instance'));
 });

@@ -1,10 +1,10 @@
 import { dimensionLabelGlyphBudget } from "./dimensions.ts";
 import type { BlockDefinition, CadDocument, PrimitiveEntity } from "./cad.ts";
-import { vectorPathCommandCost } from "./ink-geometry.ts";
+import { maximumExpansionCost } from "./ink-geometry.ts";
 import { polylineWidthComplexity } from "./polyline-width.ts";
 import { glyphPathCost, layoutText } from "./typography.ts";
 
-export const maximumExpansionCost = 64 * 1024 * 1024;
+export { maximumExpansionCost };
 const leafCost = 8192;
 const occurrenceCost = 2048;
 const saturation = maximumExpansionCost + 1;
@@ -17,11 +17,10 @@ function dimensionCost(): number {
 
 function primitiveCost(item: PrimitiveEntity): number {
   if (item.kind === "polyline") {
-    const { contourCount, contourPoints, centerlinePieces } = polylineWidthComplexity(item);
-    const widthPathCost = contourCount * vectorPathCommandCost(0) + contourPoints * vectorPathCommandCost(2);
+    const { pathCost, centerlinePieces } = polylineWidthComplexity(item);
     // The filled compound path is the leaf's primary primitive. Any
     // separate zero-width edge also has a rendered node and a hit target.
-    return cappedAdd(leafCost, 768 * item.vertices.length + widthPathCost + leafCost * centerlinePieces);
+    return cappedAdd(leafCost, 768 * item.vertices.length + pathCost + leafCost * centerlinePieces);
   }
   if (item.kind === "text") return cappedAdd(leafCost, glyphPathCost(layoutText(item).paths));
   if (item.kind === "dimension") return cappedAdd(leafCost, dimensionCost());

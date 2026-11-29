@@ -1,3 +1,4 @@
+import { widthPatchContains, widthRailPoint } from "./polyline-width-curve.ts";
 import { includesArcAngle } from "./angles.ts";
 import { ellipseAxisIntersections, ellipsePointAt, type Ellipse } from "./ellipse.ts";
 import { Bezier } from "bezier-js";
@@ -132,7 +133,7 @@ function pointAtAxis(sample: SampleCurve, axis: Axis, value: number, start: numb
 function sampledCurveCrosses(
   box: Box, sample: SampleCurve, stops: AxisStops, constantSpan?: (axis: Axis, boundary: number) => Interval | undefined,
 ): boolean {
-  if (containsPoint(box, sample(0)) || containsPoint(box, sample(1))) return true;
+  if (containsPoint(box, sample(stops.x[0])) || containsPoint(box, sample(stops.x.at(-1)!))) return true;
   for (const axis of axes) {
     const other = otherAxis(axis);
     const [low, high] = axisBounds(box, other);
@@ -207,7 +208,15 @@ export function inkCrosses(box: Box, paths: readonly InkPath[]): boolean {
 function outlineCrosses(box: Box, item: OutlinePrimitive): boolean {
   switch (item.kind) {
     case "path": return pathCrosses(box, item.points, item.closed, item.filled);
-    case "width-ink": return item.polygons.some(points => pathCrosses(box, points, true, true));
+    case "width-ink": return item.patches.some(patch => {
+      if (patch.kind === "polygon") return pathCrosses(box, patch.points, true, true);
+      const { outer, inner, center } = patch;
+      return widthPatchContains(patch, { x: box.minX, y: box.minY }) ||
+        segmentCrosses(box, outer.first, inner?.first ?? center!) ||
+        segmentCrosses(box, outer.last, inner?.last ?? center!) ||
+        sampledCurveCrosses(box, t => widthRailPoint(outer, t), outer.stops) ||
+        (inner !== undefined && sampledCurveCrosses(box, t => widthRailPoint(inner, t), inner.stops));
+    });
     case "ellipse": return ellipseCrosses(box, item);
     case "circle": return circleCrosses(box, item.center, item.radius);
     case "arc": return arcCrosses(box, item);

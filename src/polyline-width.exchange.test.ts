@@ -8,13 +8,13 @@ if (!output) throw new Error('Set CAD_OUTPUT_DIR to an external directory with m
 const dir=resolve(output);
 if(dir===process.cwd()||dir.startsWith(process.cwd()+'/')) throw new Error('CAD_OUTPUT_DIR must be outside the checkout.');
 
-test('independent ezdxf constant, variable, closing widths and curved omission',()=>{
+test('independent ezdxf constant, variable, closing and curved widths',()=>{
  const result=readDxf(readFileSync(join(dir,'m41-independent.dxf'),'utf8'));
- const polylines=result.document.entities.filter(e=>e.kind==='polyline');assert.equal(polylines.length,2);
+ const polylines=result.document.entities.filter(e=>e.kind==='polyline');assert.equal(polylines.length,3);
  assert.deepEqual(polylines[0].vertices.map(v=>v.width),[{start:2,end:2},{start:2,end:2}]);
  assert.equal(polylines[1].closed,true);
  assert.deepEqual(polylines[1].vertices.map(v=>v.width),[{start:2,end:6},{start:4,end:8},{start:1,end:3}]);
- assert.ok(result.warnings.some(w=>/width|curved/i.test(w)));
+ assert.deepEqual(polylines[2].vertices[0].width,{start:2,end:2});assert.equal(polylines[2].vertices[0].bulge,1);
  const exported=writeDxf(result.document);writeFileSync(join(dir,'m41-export.dxf'),exported.source);
  const round=readDxf(exported.source);assert.deepEqual(round.document.entities.map(e=>e.kind==='polyline'?e.vertices:[]),polylines.map(e=>e.vertices));
 });

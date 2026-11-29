@@ -84,8 +84,9 @@ import {selectInRegion} from './src/selection.ts';
 const inputs=JSON.parse(readFileSync(0,'utf8'));
 console.log(JSON.stringify(inputs.map(sample=>{try{
  const h=new History();h.execute({type:'add',entity:{kind:'polyline',id:'p',layerId:'0',closed:false,vertices:[{point:sample.start,bulge:0,width:sample.width},{point:sample.end,bulge:0}]}});
- const entity=h.document.entities[0],ink=polylineWidthInk(entity),outline=shapeOutline(entity);
- return {id:sample.id,ink,bounds:bounds([entity]),outline,
+ const entity=h.document.entities[0],patches=polylineWidthInk(entity),outline=shapeOutline(entity);
+ if(patches.some(p=>p.kind!=='polygon')) throw Error('Straight strip acquired a curved patch');
+ return {id:sample.id,ink:patches.map(p=>p.points),bounds:bounds([entity]),outline,
  inside:sample.inside?selectInRegion(h.document,...sample.inside,'crossing'):undefined,
  outside:sample.outside?selectInRegion(h.document,...sample.outside,'crossing'):undefined};
 }catch(error){return {id:sample.id,error:String(error)};}})));
@@ -129,7 +130,7 @@ with localcontext() as ctx:
                 assert abs(D(actual['bounds'][key])-target) <= feature * Decimal(2)**-24
                 counts['bounds'] += 1
             assert len(actual['outline']) == 1 and actual['outline'][0]['kind'] == 'width-ink'
-            assert actual['outline'][0]['polygons'] == actual['ink']
+            assert actual['outline'][0]['patches'] == [{'kind': 'polygon', 'points': points} for points in actual['ink']]
             if 'inside' in sample:
                 assert actual['inside'] == ['p'], actual['inside']
                 assert actual['outside'] == [], actual['outside']
