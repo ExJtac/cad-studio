@@ -1760,7 +1760,7 @@
     "verificationNotes": [
       "Chrome and Firefox logs SHA-256 14fac94f802bb0f35cd119b2150a42ad4e7f7535eca3dd50f915153ce3ee6692; IPC 75ea18b5447c019766e54457f1c24c333d86afc68817e924ba0081cda3a3099e; ezdxf 2a2e9d1c2bcabd689313303b4751fb8cee87908bf16c7e3f828b1f09f5f09362.",
       "PDF physical log de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12; SVG physical log 930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8.",
-      "External evidence is retained until coordinator records digests and cleans the task-owned workspace.",
+      "Task-created external evidence removed after public checkpoint; digests and reproducible verifiers retained in progress/current.json and this record.",
       "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved."
     ],
     "unverified": [

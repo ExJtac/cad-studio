@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:14:24.918146+00:00",
+  "updatedAt": "2026-11-29T07:15:13.230918+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -285,7 +285,7 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "89b2e388de8fe50c25f7397f64fd9902725f342b",
+  "lastCheckpoint": "2b70386269690752a006428cb15e02be22ab1c9a",
   "activeSlice": {
     "milestone": "M48",
     "status": "bounded_milestone_verified",
@@ -530,7 +530,8 @@
       "Package parity first detected stale README from documentation change during first packager copy. Fresh final package passed all402 file comparisons.",
       "Initial browser statuses were strengthened to native result/source facts before each Undo and after one-shot; final exact browser logs captured.",
       "No provider or platform claims inferred from passing desktop/browser source tests."
-    ]
+    ],
+    "commit": "2b70386269690752a006428cb15e02be22ab1c9a"
   },
   "previousSlice": {
     "milestone": "M47",
@@ -1097,6 +1098,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M47 outputs after verified public checkpoint89b2e388de8fe50c25f7397f64fd9902725f342b; recreated same external temporary home for M48. Pre-existing repository outputs preserved."
+    "lastTemporaryCleanup": "Removed only task-created external M48 cad-studio-work after verified public checkpoint2b70386269690752a006428cb15e02be22ab1c9a. Evidence digests and reproducible verifiers retained in existing records. Pre-existing repository outputs preserved."
   }
 }
