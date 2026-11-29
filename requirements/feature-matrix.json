@@ -3667,7 +3667,7 @@
     },
     {
       "id": "edit.spline-fit-data",
-      "milestone": "backlog",
+      "milestone": "M51",
       "status": "partial",
       "verification": "some_subcases_tested",
       "requirement": "Edit spline fit points, knots/kinks, endpoint tangents and tolerance; purge fit data and define shape changes when switching from control data. Open/close and joined continuity are explicit.",
@@ -3686,13 +3686,14 @@
         "src/spline-edit.acceptance.test.ts",
         "src/spline-edit.browser.mjs"
       ],
-      "implementationStatus": "properties_subset_verified",
-      "reviewedAt": "2026-11-29T08:20:39.303715+00:00",
+      "implementationStatus": "full_fit_operations_in_progress",
+      "reviewedAt": "2026-11-29T08:32:53.156601+00:00",
       "limitations": [
         "Public reference reviewed; no reference-runtime equivalence test."
       ],
       "implementedScope": "M49 Properties refits authored points/parameterization/tangents/tolerance/form. M50 exact geometry-preserving fit-data purge, fit-loss reporting for CV edits and proper compact/explicit-seam reversal with tangents and independent exchange metadata.",
-      "remainingScope": "Dedicated fit-point insertion/deletion/kink and control-to-fit conversion workflows, and explicit open/close editing refinements remain pending."
+      "remainingScope": "Dedicated fit-point insertion/deletion/kink and control-to-fit conversion workflows, and explicit open/close editing refinements remain pending.",
+      "plannedScope": "Dedicated site Add/Delete/Move, fit settings and endpoint/seam tangents, kink markers with segmented solves, exact retained-curve Open and periodic/nonperiodic Close, explicit control-to-fit conversion and native19 parameter provenance."
     },
     {
       "id": "edit.spline-control-frame",
@@ -3725,5 +3726,5 @@
       "plannedScope": "CV add/delete/move/weight with useful default local knot policy; exact knot insertion and shape-preserving degree elevation through25; reverse and fit-data purge; pointer/numeric workflows, periodic and unclamped coverage with independent oracles."
     }
   ],
-  "reviewedAt": "2026-11-29T08:20:39.303715+00:00"
+  "reviewedAt": "2026-11-29T08:32:53.156601+00:00"
 }

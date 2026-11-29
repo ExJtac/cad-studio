@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T08:25:16.784018+00:00",
+  "updatedAt": "2026-11-29T08:32:53.156601+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M50 spline control editing and exact refinement",
+  "currentMilestone": "M51 spline fit editing, kinks and conversion",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -285,8 +285,8 @@
     "M50 control editing/refinement/elevation/reverse/purge is bounded-verified on Chrome/Firefox/macOS arm64. Dedicated fit-point/kink/conversion workflows, spline edge operations,3D, DWG SPLINE and remaining platforms/reference runtime parity stay open. Unrepresentable refined controls refuse explicitly without mutation."
   ],
   "next": [
-    "Continue dedicated fit-point editing, kinks and conversion from the original spline feature inventory.",
-    "Continue remaining CAD feature groups and revalidate outstanding platform gates without modifying shared runtimes without authorization."
+    "Implement and independently verify complete M51 fit-data contract.",
+    "Continue original feature inventory and revalidate outstanding named platform gates after checkpoint."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -297,6 +297,48 @@
   ],
   "lastCheckpoint": "f0c102f407cb626a2c801453f39398c5bc41a53b",
   "activeSlice": {
+    "milestone": "M51",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 19,
+    "scope": "Dedicated fit Add/Delete/Move, parameterization/tolerance/tangent/default/seam editing, authored-fit Open/Close, genuine kink permission with segmented fitting, and explicit control-to-cubic-fit conversion. Preserve exact retained geometry on Open and keep parameter provenance owned.",
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "references": [
+      {
+        "name": "SPLINEDIT",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm",
+        "reviewedAt": "2026-11-29T08:32:53.156601+00:00"
+      }
+    ],
+    "migrationFixture": {
+      "path": "acceptance/fixtures/m51-produced-v18.cadstudio",
+      "sha256": "fbc8c604b726a29fc3c02141ad5669046f1bcba2dbb9f7a1849d02ea18a586a6",
+      "producerCommit": "91b20ddb81204d3f4d092f93d22f509379e97f99",
+      "publicationCommit": "88d4694",
+      "status": "Actual pre-change History/serialize v18 producer; four spline entities, inches, independent layer/metadata. Captured before native19 implementation."
+    },
+    "contract": [
+      "One fit producer and typed edit owner serve History, pointer/numeric tools and Properties. One atomic edit retains entity/layer identity; no-op and failures preserve original/history/redo. Actual fit-point markers, selection and index navigation must use fit sites rather than CV indices.",
+      "Add supports before/after first open point and append after last, and insertion in closing interval. Delete and Move retain surviving ordered site identity and remap kink markers. Preserve user parameterization/tolerance unless operation explicitly changes them.",
+      "Native19 optional sorted unique kink markers attach to ordered fit sites. Kink permits independent smooth solves on either side; it is not merely knot insertion and need not force a visible corner at a straight/accidentally smooth site. Both sides must meet the exact marked anchor. Positive-tolerance thinning never removes or relaxes a kink anchor.",
+      "Create a kink at an existing site or a selected original-curve parameter: sample the current resolved curve, insert in the corresponding owned fit interval, and derive new refit parameters deliberately. Do not pretend the pick parameter is permanent authored provenance.",
+      "Unmarked periodic fitting remains cyclic C2. Marked periodic/closed fits solve independent smooth runs around the cycle, preserving site0 and seam ownership. Endpoint directions, default reset and a named seam direction are explicit constraints. A prescribed seam direction uses one common magnitude for both sides (minimum of the two adjacent secant derivative magnitudes), ensuring C1 without falsely promising C2.",
+      "Authored-fit Open removes the closing interval and preserves every retained resolved span; do not globally refit retained geometry. Exact subcurve extraction owns original knots/domain/degree, including previously elevated fits. Native19 optional sites record actual original-domain fit parameter provenance on new authored fits and retain it through opening, reverse, transform and exact refinement/elevation; legacy absence remains distinct; explicit refit can rederive it. This is our reference-backed interpretation of removing the closing segment.",
+      "Close reuses ordered sites, defaulting to periodic fitting, with explicit nonperiodic closed option. Merge an exactly repeated terminal seam once, transferring its marker without dropping unrelated facts. Report endpoint tangent removal when entering closure. Open clears constraints/markers that no longer have two sides; Undo restores all original facts.",
+      "Explicit control-to-fit conversion rebuilds degree3/tolerance0 from actual curve samples at in-domain Greville sites, active span boundaries and interior midpoint coverage. Preserve source form, use chosen parameterization(default chord), report possible shape change, and retain independent metadata that still applies. No silent conversion of unknown imported fit method or claimed lossless conversion.",
+      "Converter must refuse disconnected source curves and must not erase a nonconstant loop merely because adjacent samples coincide. Prove a constant interval, add informative interior samples or report real unrepresentability. Avoid arbitrary sample caps or world-distance thinning that loses source structure.",
+      "Read validates original controls and fit constraints without refitting. Validate kink indices, sites count/order/domain, seam/endpoint constraints, and both sides of kink anchors. Native18 fixture and all prior fixtures must retain facts. DXF exports actual knot/control geometry and explicitly reports custom native fit/kink semantics it cannot preserve.",
+      "Inspect sibling consumers: reverse remaps sites/kinks and tangent directions, transforms preserve parameter facts, Purge removes all fit channels, raw Properties uses same owners. Structural raw fit-list edits with markers must not guess identity. Form-only Open uses exact Open owner; deliberate refit changes are explicit.",
+      "Independent small-case polynomial/curvature constraints and existing Decimal Cox evaluation verify smooth runs, marked C0 and continuous controls, original parameterization/tolerance and retained Open geometry. Actual Chrome/Firefox point-editing, native19 macOS IPC, edited DXF and physical SVG/PDF, combined tests and final package parity required before checkpoint."
+    ],
+    "remainingOutsideSlice": [
+      "Raw CV-only Open/Close semantics independent of explicit fit conversion",
+      "Spline-to-polyline conversion and spline-fit polylines",
+      "Spline Join/Trim/Extend/Break/Offset/Fillet and general3D/kernel/surface workflows",
+      "DWG SPLINE mapping, unverified platforms and complete original CAD inventory"
+    ]
+  },
+  "previousSlice": {
     "milestone": "M50",
     "status": "verified_bounded_slice",
     "nativeVersionTarget": 18,
@@ -676,7 +718,176 @@
     ],
     "commit": "f0c102f407cb626a2c801453f39398c5bc41a53b"
   },
-  "previousSlice": {
+  "pendingPlatformGates": [
+    {
+      "milestone": "M21b",
+      "scope": "IntegratedLinuxWebKit andLinuxpackage DWGimport",
+      "record": "progress/m21b-review.json"
+    },
+    {
+      "milestone": "M22",
+      "scope": "LinuxWebKit andLinuxpackage radialdimensions",
+      "record": "progress/m22-checkpoint.json"
+    },
+    {
+      "milestone": "M23",
+      "scope": "Linux/WebKit and Linux package arc/polyline radial dimensions",
+      "record": "progress/m23-checkpoint.json"
+    },
+    {
+      "milestone": "M24",
+      "scope": "Linux/WebKit and Linux package angular dimensions",
+      "record": "progress/m24-checkpoint.json"
+    },
+    {
+      "milestone": "M25",
+      "scope": "Linux/WebKit and Linux package circle/line angular dimensions",
+      "record": "progress/m25-checkpoint.json"
+    },
+    {
+      "milestone": "M26",
+      "scope": "Linux/WebKit and Linux package ordinate dimensions",
+      "record": "progress/m26-checkpoint.json"
+    },
+    {
+      "milestone": "M27",
+      "scope": "Linux/WebKit and Linux package arc-length dimensions",
+      "record": "progress/m27-checkpoint.json"
+    },
+    {
+      "milestone": "M28",
+      "scope": "Linux/WebKit and Linux package jogged-radius dimensions",
+      "record": "progress/m28-checkpoint.json"
+    },
+    {
+      "milestone": "M29",
+      "scope": "Linux/WebKit and Linux package linear dimension sequences",
+      "record": "progress/m29-checkpoint.json"
+    },
+    {
+      "milestone": "M30",
+      "scope": "Linux/WebKit and Linux package circle construction",
+      "record": "progress/m30-checkpoint.json"
+    },
+    {
+      "milestone": "M31",
+      "scope": "Linux/WebKit and Linux package tangent-circle construction",
+      "record": "progress/m31-checkpoint.json"
+    },
+    {
+      "milestone": "M32",
+      "scope": "Linux/WebKit and Linux package three-object tangency",
+      "record": "progress/m32-checkpoint.json"
+    },
+    {
+      "milestone": "M33",
+      "scope": "Linux/WebKit and Linux package rectangle construction",
+      "record": "progress/m33-checkpoint.json"
+    },
+    {
+      "milestone": "M34",
+      "scope": "Linux/WebKit and Linux package arc construction",
+      "record": "progress/m34-checkpoint.json"
+    },
+    {
+      "milestone": "M35",
+      "scope": "Linux/WebKit and Linux package endpoint arc construction",
+      "record": "progress/m35-checkpoint.json"
+    },
+    {
+      "milestone": "M36",
+      "scope": "Linux/WebKit and Linux package authored-path continuation",
+      "record": "progress/m36-checkpoint.json"
+    },
+    {
+      "milestone": "M37",
+      "scope": "Linux/WebKit and Linux package mixed polyline authoring",
+      "record": "progress/m37-checkpoint.json"
+    },
+    {
+      "milestone": "M38",
+      "scope": "Linux/WebKit and Linux package direction/radius polyline authoring",
+      "record": "progress/m38-checkpoint.json"
+    },
+    {
+      "milestone": "M39",
+      "scope": "Linux/WebKit and Linux package centered polyline authoring",
+      "record": "progress/m39-checkpoint.json"
+    },
+    {
+      "milestone": "M40",
+      "scope": "Linux/WebKit and Linux package radius-angle/endpoint reuse",
+      "record": "verification/status.json#m40"
+    },
+    {
+      "milestone": "M41",
+      "scope": "Linux/WebKit and Linux package straight polyline widths",
+      "record": "verification/status.json#m41"
+    },
+    {
+      "milestone": "M42",
+      "scope": "Linux/WebKit and Linux package curved polyline widths",
+      "record": "verification/status.json#m42"
+    },
+    {
+      "milestone": "M43",
+      "scope": "Linux/WebKit and Linux package width-preserving Break",
+      "record": "verification/status.json#m43"
+    },
+    {
+      "milestone": "M44",
+      "scope": "Linux/Windows/current WebKit width-preserving Join",
+      "record": "verification/status.json#m44"
+    },
+    {
+      "milestone": "M45",
+      "scope": "Linux/Windows/current WebKit polyline Trim",
+      "record": "verification/status.json#m45"
+    },
+    {
+      "milestone": "M46",
+      "scope": "Linux/Windows/current WebKit polyline Extend",
+      "record": "verification/status.json#m46"
+    },
+    {
+      "milestone": "M47",
+      "scope": "Linux/Windows/current WebKit curved polyline Offset and topology",
+      "record": "verification/status.json#m47"
+    },
+    {
+      "milestone": "M48",
+      "scope": "Linux/Windows/current WebKit Through and repeated Offset workflows",
+      "record": "verification/status.json#m48"
+    },
+    {
+      "milestone": "M49",
+      "scope": "Linux/Windows/current WebKit planar native spline authoring and exchange",
+      "record": "verification/status.json#m49"
+    },
+    {
+      "milestone": "M50",
+      "scope": "Linux/Windows/current WebKit spline control editing/refinement and exchange",
+      "record": "verification/status.json#m50"
+    }
+  ],
+  "fileDiscipline": {
+    "policy": "James global rules 2026-11-28",
+    "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
+    "branch": "feat/spline-fit-editing",
+    "remote": "https://github.com/ExJtac/cad-studio",
+    "visibility": "public",
+    "newPerTaskReports": false,
+    "temporaryOutputHome": "external system temporary directory cad-studio-work",
+    "retainedPrePolicyGeneratedFiles": [
+      "verification/coordinator/m40-radius-angle-controls-initial.json",
+      "verification/coordinator/m40-radius-angle-incidence-initial.json",
+      "verification/coordinator/m40-radius-angle-oracles.json",
+      "verification/m40-radius-angle-samples.json"
+    ],
+    "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
+    "lastTemporaryCleanup": "Removed only task-created external M50 cad-studio-work after verified public checkpoint f0c102f407cb626a2c801453f39398c5bc41a53b. All owned runtimes ended;23 inspected evidence digests,19 unchanged fixture hashes and reproducible verifiers remain. Pre-existing checkout outputs preserved. External task home recreated for M51."
+  },
+  "archivedSliceM49": {
     "milestone": "M49",
     "status": "verified_bounded_slice",
     "nativeVersionTarget": 18,
@@ -1031,174 +1242,5 @@
     ],
     "verificationCommit": "fdef6e555406667b5765f4a103cf977c8fb68098",
     "commit": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f"
-  },
-  "pendingPlatformGates": [
-    {
-      "milestone": "M21b",
-      "scope": "IntegratedLinuxWebKit andLinuxpackage DWGimport",
-      "record": "progress/m21b-review.json"
-    },
-    {
-      "milestone": "M22",
-      "scope": "LinuxWebKit andLinuxpackage radialdimensions",
-      "record": "progress/m22-checkpoint.json"
-    },
-    {
-      "milestone": "M23",
-      "scope": "Linux/WebKit and Linux package arc/polyline radial dimensions",
-      "record": "progress/m23-checkpoint.json"
-    },
-    {
-      "milestone": "M24",
-      "scope": "Linux/WebKit and Linux package angular dimensions",
-      "record": "progress/m24-checkpoint.json"
-    },
-    {
-      "milestone": "M25",
-      "scope": "Linux/WebKit and Linux package circle/line angular dimensions",
-      "record": "progress/m25-checkpoint.json"
-    },
-    {
-      "milestone": "M26",
-      "scope": "Linux/WebKit and Linux package ordinate dimensions",
-      "record": "progress/m26-checkpoint.json"
-    },
-    {
-      "milestone": "M27",
-      "scope": "Linux/WebKit and Linux package arc-length dimensions",
-      "record": "progress/m27-checkpoint.json"
-    },
-    {
-      "milestone": "M28",
-      "scope": "Linux/WebKit and Linux package jogged-radius dimensions",
-      "record": "progress/m28-checkpoint.json"
-    },
-    {
-      "milestone": "M29",
-      "scope": "Linux/WebKit and Linux package linear dimension sequences",
-      "record": "progress/m29-checkpoint.json"
-    },
-    {
-      "milestone": "M30",
-      "scope": "Linux/WebKit and Linux package circle construction",
-      "record": "progress/m30-checkpoint.json"
-    },
-    {
-      "milestone": "M31",
-      "scope": "Linux/WebKit and Linux package tangent-circle construction",
-      "record": "progress/m31-checkpoint.json"
-    },
-    {
-      "milestone": "M32",
-      "scope": "Linux/WebKit and Linux package three-object tangency",
-      "record": "progress/m32-checkpoint.json"
-    },
-    {
-      "milestone": "M33",
-      "scope": "Linux/WebKit and Linux package rectangle construction",
-      "record": "progress/m33-checkpoint.json"
-    },
-    {
-      "milestone": "M34",
-      "scope": "Linux/WebKit and Linux package arc construction",
-      "record": "progress/m34-checkpoint.json"
-    },
-    {
-      "milestone": "M35",
-      "scope": "Linux/WebKit and Linux package endpoint arc construction",
-      "record": "progress/m35-checkpoint.json"
-    },
-    {
-      "milestone": "M36",
-      "scope": "Linux/WebKit and Linux package authored-path continuation",
-      "record": "progress/m36-checkpoint.json"
-    },
-    {
-      "milestone": "M37",
-      "scope": "Linux/WebKit and Linux package mixed polyline authoring",
-      "record": "progress/m37-checkpoint.json"
-    },
-    {
-      "milestone": "M38",
-      "scope": "Linux/WebKit and Linux package direction/radius polyline authoring",
-      "record": "progress/m38-checkpoint.json"
-    },
-    {
-      "milestone": "M39",
-      "scope": "Linux/WebKit and Linux package centered polyline authoring",
-      "record": "progress/m39-checkpoint.json"
-    },
-    {
-      "milestone": "M40",
-      "scope": "Linux/WebKit and Linux package radius-angle/endpoint reuse",
-      "record": "verification/status.json#m40"
-    },
-    {
-      "milestone": "M41",
-      "scope": "Linux/WebKit and Linux package straight polyline widths",
-      "record": "verification/status.json#m41"
-    },
-    {
-      "milestone": "M42",
-      "scope": "Linux/WebKit and Linux package curved polyline widths",
-      "record": "verification/status.json#m42"
-    },
-    {
-      "milestone": "M43",
-      "scope": "Linux/WebKit and Linux package width-preserving Break",
-      "record": "verification/status.json#m43"
-    },
-    {
-      "milestone": "M44",
-      "scope": "Linux/Windows/current WebKit width-preserving Join",
-      "record": "verification/status.json#m44"
-    },
-    {
-      "milestone": "M45",
-      "scope": "Linux/Windows/current WebKit polyline Trim",
-      "record": "verification/status.json#m45"
-    },
-    {
-      "milestone": "M46",
-      "scope": "Linux/Windows/current WebKit polyline Extend",
-      "record": "verification/status.json#m46"
-    },
-    {
-      "milestone": "M47",
-      "scope": "Linux/Windows/current WebKit curved polyline Offset and topology",
-      "record": "verification/status.json#m47"
-    },
-    {
-      "milestone": "M48",
-      "scope": "Linux/Windows/current WebKit Through and repeated Offset workflows",
-      "record": "verification/status.json#m48"
-    },
-    {
-      "milestone": "M49",
-      "scope": "Linux/Windows/current WebKit planar native spline authoring and exchange",
-      "record": "verification/status.json#m49"
-    },
-    {
-      "milestone": "M50",
-      "scope": "Linux/Windows/current WebKit spline control editing/refinement and exchange",
-      "record": "verification/status.json#m50"
-    }
-  ],
-  "fileDiscipline": {
-    "policy": "James global rules 2026-11-28",
-    "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/spline-control-editing",
-    "remote": "https://github.com/ExJtac/cad-studio",
-    "visibility": "public",
-    "newPerTaskReports": false,
-    "temporaryOutputHome": "external system temporary directory cad-studio-work",
-    "retainedPrePolicyGeneratedFiles": [
-      "verification/coordinator/m40-radius-angle-controls-initial.json",
-      "verification/coordinator/m40-radius-angle-incidence-initial.json",
-      "verification/coordinator/m40-radius-angle-oracles.json",
-      "verification/m40-radius-angle-samples.json"
-    ],
-    "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M50 cad-studio-work after verified public checkpoint f0c102f407cb626a2c801453f39398c5bc41a53b. All owned runtimes ended;23 inspected evidence digests,19 unchanged fixture hashes and reproducible verifiers remain. Pre-existing checkout outputs preserved."
   }
 }
