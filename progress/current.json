@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:45:03.587123+00:00",
+  "updatedAt": "2026-11-29T06:58:50.488631+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -233,7 +233,10 @@
     "M43 root169line+128arc cases,1180width values,338projection coordinates,256retained-ink checks,295nativeHistory controls,2endpointnoops and2atomic precision refusals passed; M42/M41 sibling corpora passed.",
     "M44 width-preserving Join verified: outgoing straight/curved channel reversal, dormant-width reports, source-specific skips and closed seams;556 tests plus independent authored-chain/ink corpus, browser/output/macOS checks. Concrete center-crossing reversal precision defect fixed at shared rail-frame owner.",
     "M45 polyline Trim targets verified: open/closed straight+curved paths with retained widths, source-relative exact intersections and shared Break slicing;566 combined,300 independent numeric cases, browser/output/macOS checks.",
-    "M46 open polyline Extend verified: straight/curved endpoints, exact forward order, signed taper/clamp and dormant facts;576 tests,234 independent controls, browser/output/macOS IPC. Initial generic smoke Trim observation remains unresolved; failure-only selection diagnostics added."
+    "M46 open polyline Extend verified: straight/curved endpoints, exact forward order, signed taper/clamp and dormant facts;576 tests,234 independent controls, browser/output/macOS IPC. Initial generic smoke Trim observation remains unresolved; failure-only selection diagnostics added.",
+    "M47 editable mixed curved polyline Offset with sharp/fillet/chamfer gaps, atomic multiple contours and owned width provenance",
+    "M47 596 combined tests,192 independent offset cases and120 shared curve controls passed;19 producer fixture hashes unchanged",
+    "M47 final Chrome/Firefox, ezdxf, SVG/PDF and fresh macOS native17 IPC passed;402 package files matched"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -243,8 +246,8 @@
     "WebKit26.0 build2248 failed before app load with SIGBUS on macOS14.2; root cause unresolved",
     "M5 actual window-blur and physical pointercancel gesture behavior unverified; headless tab switching did not produce blur",
     "Linux test uses Debian12 arm64 container/Xvfb and test-only --no-sandbox; physical desktop/OSsandbox/other architectures unverified",
-    "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending",
-    "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
+    "Trim/Extend support width-preserving polyline targets; unresolved near-parallel/overlapping boundary cases and broader modes remain pending.",
+    "Offset supports mixed curved polylines, multiple contours and three gap modes. Through/chained/erase/current-layer options remain pending; ambiguous topology or unrepresentable geometry explicitly refuses.",
     "Mixed polyline construction and bounded authored endpoint reuse are public. PLINEGEN and complete LASTPOINT/UCS/runtime parity remain unfinished.",
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
     "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
@@ -265,11 +268,12 @@
     "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only.",
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified.",
     "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Public authored curved-polyline continuation is verified in M37.",
-    "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression."
+    "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression.",
+    "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed."
   ],
   "next": [
-    "Evaluate and integrate suitable open-source bulge-preserving offset topology for curved/multi-contour polylines, with explicit sharp/fillet/chamfer gap modes and width provenance.",
-    "Continue original full feature coverage and platform verification; retain unresolved selection observations."
+    "Implement Offset Through, repeated/Multiple and chained operation with Undo/Exit, source erase and source/current layer options.",
+    "Continue full original feature inventory and platform verification; preserve unresolved M39/M46 observations."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -281,7 +285,7 @@
   "lastCheckpoint": "ef64896267a5a76f9a00b7ef3e33a64a0c2ad848",
   "activeSlice": {
     "milestone": "M47",
-    "status": "labelled_analytic_offset_implementation_in_progress",
+    "status": "bounded_milestone_verified",
     "nativeVersionTarget": 17,
     "scope": "Extend Offset to editable mixed straight/curved open/closed polylines, topology-changing and multiple-contour outputs, explicit sharp/fillet/chamfer gap modes and correctly owned widths. Evaluate suitable open-source analytic bulge topology components before integration; do not claim completion from a narrower rounded-only or straight-only subset.",
     "references": [
@@ -338,35 +342,48 @@
     "componentDecision": {
       "record": "requirements/component-candidates.json",
       "outcome": "Neither pinned public offset API satisfies full M47 requirements. Reuse suitable spatial indexing and explicit traversal relations with owned analytic construction/contact/provenance. Do not adopt rounded-only output as sharp mode or lose shallow/surviving geometry.",
-      "next": "Sol implementing atomic result sets and labelled analytic parallel/gap edges; Terra preserving independent candidate controls; coordinator reviewing achieved geometry and gap semantics.",
+      "next": "Owned analytic implementation integrated and verified; pinned candidate limitations remain documented.",
       "widthPolicyEvidence": "Published reference search establishes gap modes but not complete variable-width carry through split/generated edges. Any declared width policy must be explicit; proprietary runtime equivalence remains unverified."
     },
-    "inProgressEvidence": {
+    "verificationEvidence": {
       "numericVerifier": {
         "source": "src/offset.numeric.py",
-        "cases": 184,
-        "coverage": "Independent Decimal180 original-space locus and gap geometry, whole width/dormant preservation, source/native/atomic history;24 lines72 arcs36 corners10 square threshold36 dumbbell threshold controls across all three gap modes and scales1e-8/1/1e8. Neck checks include original-path clearance at vertices and midpoints and both lobe extents. Six convex polygon controls derive sharp intersections independently from original binary64 coordinates using Decimal normals (16/32/64 sides, scaled/rotated pairs).",
-        "status": "183 of184 pass with stable source; regular32-gon inward offset incorrectly returns empty. Production fix pending. Previous178 threshold/locus cases still pass.",
+        "cases": 192,
+        "coverage": "Independent Decimal180 original-space locus and gap geometry, whole width/dormant preservation, source/native/atomic history;24 lines72 arcs36 corners10 square threshold36 dumbbell threshold controls across all three gap modes and scales1e-8/1/1e8. Neck checks include original-path clearance at vertices and midpoints and both lobe extents. Six convex polygon controls derive sharp intersections independently from original binary64 coordinates using Decimal normals (16/32/64 sides, scaled/rotated pairs). Eight near-reversal sharp-miter controls at origin/translated coordinates verify final emitted endpoints against both original supports; four work and four atomically refuse unrepresentable precision.",
+        "status": "192 of192 pass with stable source; original source hashes independently matched at checkpoint.",
         "passed": {
           "parallel-line": 24,
           "parallel-arc": 72,
           "corner": 36,
           "square": 10,
           "neck": 36,
-          "convex": 5
+          "convex": 6,
+          "miter": 4,
+          "precisionRefusals": 4
         },
         "evidence": {
-          "name": "m47-offset-convex-corpus.log",
-          "sha256": "b00bee6ae2511fa0dc56f81035f6140393c04614998c76ba5bfe5685bc1aa767"
+          "name": "m47-offset-final-carrier.log",
+          "sha256": "1dc552f08c0e15dcff515d71d5017ed15f712a0a1283a52c9b4bc5950781ef31"
         },
-        "harnessCorrection": "First integrated run assumed current revision+1 after creating and undoing a redo witness. History revisions are monotonically allocated across Undo. Corrected assertion uses last assigned revision+1 and independently verifies one Undo/Redo restores whole transaction."
+        "harnessCorrection": "First integrated run assumed current revision+1 after creating and undoing a redo witness. History revisions are monotonically allocated across Undo. Corrected assertion uses last assigned revision+1 and independently verifies one Undo/Redo restores whole transaction.",
+        "sourceFiles": {
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+          "src/cad.ts": "7bbcae10add197bd088f10d7aea6ca032cd0d3dccd52e11d9c996f5874323012",
+          "src/offset-edges.ts": "49be2bf19bc839f48c7689d1c76e05a9e339abaf134ce4e2376ad6ad74ca3d65",
+          "src/offset-topology.ts": "5153bf4a0da0ca2430533a248ec9f69a8e3f25aacf998b98302364792da106dc",
+          "src/offset.ts": "73714f463d07e4073b9615a0c36d31d536dac8377c503c9c71450e9fc9243de9",
+          "src/path-slice.ts": "eed216916155dd8ab44ac873c0087d2bcde3acbdc321b62e74a543f98e010da4",
+          "src/polyline-intersections.ts": "c9a6877f28677bb5e75ca1619a8ced5f1b70e87a3c705f11d4147e521cb7c792",
+          "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+          "src/polyline.ts": "990f0812c9b7c4bed0a2bcde7893cb629e689a95251e866be10e2c8b0e549236"
+        }
       },
-      "resultSets": "Integrated core and UI in public WIP ebc43d7: one/many/empty atomic outputs, explicit pointer gap selector and optional numeric mode. Source/native/history assertions pass bounded root corpus; final builds and browser/package gates pending.",
-      "nativeCurveFinding": "Repaired authoritative chord-local geometry instead of relaxing a world-sagitta tolerance. Targeted independent numeric checks pass; remaining Offset topology/UI/output/build/platform integration still pending.",
-      "contactReview": "Shared paired-support contacts added in working tree. Root review requested explicit line-only unlimited span semantics and retained root/angle ordering so rounded parameters cannot merge distinct intersections.",
-      "publicState": "Producer integration WIP ebc43d7 and root shared-curve verifier/evidence dddebe1 public. Additional source/test fixes remain in progress; final M47 verification pending.",
+      "resultSets": "Public core, numeric and pointer UI support one/many/empty contours, three gap modes, retained source, delayed identities and one atomic history transaction; verified in final source/browser/native package checks.",
+      "nativeCurveFinding": "Exact chord-local geometry repair verified by120-curve independent corpus and affected sibling checks.",
+      "contactReview": "Paired support rays and ordering own contact identity; final source review covers ideal round-gap support and original-carrier output validation.",
+      "publicState": "Final production commit30eedc4879ce9f746116a82495d32e4221a3d7da; final review records follow on same public branch.",
       "sharedCurveRepair": {
-        "status": "implemented_in_working_tree_targeted_numeric_checks_pass",
+        "status": "implemented_and_targeted_numeric_verified",
         "owner": "Exact chord/bulge frame owns midpoint, forward point and inverse projection; only final world coordinates round. Standalone ARC midpoint fidelity checks use continuous local error. No provisional fast/exact branching retained.",
         "verifier": "src/polyline.numeric.py",
         "scope": "120 signed/shallow/minor/major curves across three scales, origin/translated and axis/oblique chords;1200 point coordinates,360 inverse projections,480 bounds,native and shared snap midpoint. This is not full Offset topology or platform verification.",
@@ -469,20 +486,209 @@
         "Square side4 d=nextUp2 and2+1e-9 incorrectly emitted inverted tiny contours. Owner now excludes reversed source-station spans from surviving forward parallels; paired nextDown2 and2-1e-9 survive without changing a collapse epsilon.",
         "Dumbbell width1 corridor d=.5+1e-9 initially retained below-distance neck bridges or extra loops. Exact finite source-distance comparison replaces a distance-relative clipping band; angular subspans use paired rays when rounded scalar stations coincide. All36 root multi-scale/mode controls pass.",
         "If distinct analytic opposing rails round to the same native line, exact original support separation distinguishes true coincident collapse from unresolved topology. nextDown(.5) and nominal scaled.5 that lies slightly past the actual binary64 threshold explicitly refuse rather than silently changing contour connectivity. Terra has paired working controls.",
-        "A closed retraced bridge is still a path with authored spans. No implicit filled-region cancellation is introduced merely because it is closed. Exact AutoCAD bridge behavior remains unverified; hole/region semantics need distinct evidence and ownership."
+        "A closed retraced bridge is still a path with authored spans. No implicit filled-region cancellation is introduced merely because it is closed. Exact AutoCAD bridge behavior remains unverified; hole/region semantics need distinct evidence and ownership.",
+        "Regular32-gon false-empty fixed by distinguishing verified own carrier from other-source clearance; AABB pruning preserves exact candidate predicates. All six independent convex controls pass.",
+        "Round gaps use ideal original-corner radius support and paired endpoint rays for contacts, avoiding tiny retraced loops and false precision refusals in ordinary line/arc and diagonal near-collapse cases.",
+        "Final sliced/extended parallel endpoints and arc midpoint are checked against original exact source support; raw construction fidelity cannot prove long-miter output fidelity. Near-reversal unrepresentable cases refuse atomically with representable paired controls."
       ],
-      "remainingConcreteFindings": [
-        "Regular32-gon vertices(100*cos(2*pi*i/32),100*sin(2*pi*i/32)), inward pick(0,0),distance1,gap0 incorrectly returns no contour; 16/64 and scaled/rotated32 working controls pass. Discovered during bounded size probe; correctness takes priority over timing.",
-        "Independent ordinary source(0,0,b0),(10,0,b=-(sqrt2-1)),(15,5,b0),distance2,pick(5,-3): outside round mode refuses boundary precision while sharp/chamfer and opposite-side controls work. Terra preserved analytic regression.",
-        "Diagonal dumbbell near sqrt2 exposes round-gap native approximation versus ideal source-corner support ownership; Sol is repairing exact support use, not merging fuzzy nodes.",
-        "Final combined source suite, output/exchange, exact candidate browser/package validation still pending after these fixes. Initial candidate Chrome/Firefox workflows passed but do not verify newer source fixes."
-      ],
+      "remainingConcreteFindings": [],
       "boundedSizeProbe": {
         "name": "m47-offset-bounded-size.json",
         "sha256": "b318d3578ea858c49d70fd7a14a19993efcb3e68dee398f1a1f0d92f06e5ac24",
         "scope": "Single32/64/128-gon runs,10second per-child deadline.32 result incorrect;64/128 returnedone contour. Operation times81/503/703ms are observations, not a comparative speedup/regression or validated complete-task performance claim. No input limit introduced."
       }
-    }
+    },
+    "implementationCommit": "30eedc4879ce9f746116a82495d32e4221a3d7da",
+    "widthPolicy": "Retained/sliced source stations preserve width channels; extension extrapolates and clamps negative endpoint widths to zero as Extend does. Gap edges interpolate adjacent resulting widths. Surviving original open terminal retains dormant facts. Declared CAD Studio policy; exact AutoCAD width equivalence unverified.",
+    "validation": {
+      "combinedTests": 596,
+      "failures": 0,
+      "skipped": 0,
+      "typecheck": "passed",
+      "productionBuild": "passed",
+      "rootOffsetCases": 192,
+      "rootSharedCurveCases": 120,
+      "browser": [
+        "Chrome final held renderer",
+        "Firefox final held renderer"
+      ],
+      "exchange": "Independent ezdxf editable curve and width provenance",
+      "output": "SVG/PDF physical ink checks; coordinator visually inspected final PDF",
+      "macOS": "Fresh arm64 package smoke and independent native17 IPC save/reopen; OS save dialog stubbed",
+      "package": {
+        "files": 402,
+        "rendererFiles": 397,
+        "decoderAssets": 389,
+        "asarBytes": 68635600,
+        "asarSHA256": "b154f0de539dbd83f31b356524637b3e63c00aca67405690f38d538708ab8bdb"
+      },
+      "unverified": [
+        "Linux current package",
+        "Windows",
+        "current WebKit/native Safari",
+        "proprietary runtime equivalence"
+      ]
+    },
+    "historicalFixtures": [
+      {
+        "path": "acceptance/fixtures/m1-v1.cadstudio",
+        "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+      },
+      {
+        "path": "acceptance/fixtures/m10-produced-v4.cadstudio",
+        "sha256": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3"
+      },
+      {
+        "path": "acceptance/fixtures/m10-rounded-v4.cadstudio",
+        "sha256": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08"
+      },
+      {
+        "path": "acceptance/fixtures/m16-produced-v4.cadstudio",
+        "sha256": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a"
+      },
+      {
+        "path": "acceptance/fixtures/m17-produced-v5.cadstudio",
+        "sha256": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835"
+      },
+      {
+        "path": "acceptance/fixtures/m18-produced-v6.cadstudio",
+        "sha256": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2"
+      },
+      {
+        "path": "acceptance/fixtures/m19-produced-v7.cadstudio",
+        "sha256": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df"
+      },
+      {
+        "path": "acceptance/fixtures/m2-v2.cadstudio",
+        "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+      },
+      {
+        "path": "acceptance/fixtures/m20-produced-v8.cadstudio",
+        "sha256": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e"
+      },
+      {
+        "path": "acceptance/fixtures/m21b-produced-v9.cadstudio",
+        "sha256": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb"
+      },
+      {
+        "path": "acceptance/fixtures/m22-produced-v10.cadstudio",
+        "sha256": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755"
+      },
+      {
+        "path": "acceptance/fixtures/m23-produced-v11.cadstudio",
+        "sha256": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9"
+      },
+      {
+        "path": "acceptance/fixtures/m24-produced-v12.cadstudio",
+        "sha256": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3"
+      },
+      {
+        "path": "acceptance/fixtures/m25-produced-v13.cadstudio",
+        "sha256": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734"
+      },
+      {
+        "path": "acceptance/fixtures/m26-produced-v14.cadstudio",
+        "sha256": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314"
+      },
+      {
+        "path": "acceptance/fixtures/m27-produced-v15.cadstudio",
+        "sha256": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f"
+      },
+      {
+        "path": "acceptance/fixtures/m28-produced-v16.cadstudio",
+        "sha256": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd"
+      },
+      {
+        "path": "acceptance/fixtures/m7-v3.cadstudio",
+        "sha256": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
+      },
+      {
+        "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
+        "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2"
+      }
+    ],
+    "inspectedTemporaryEvidence": [
+      {
+        "name": "m47-typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-build-final.log",
+        "sha256": "11676018a9e7bf88c28287f919ff2d9c3516cbb26d8dcafd4ee03b88b2c3905b",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-combined-final.log",
+        "sha256": "c3a571af253bf4ef422c8fa524fefcb2a47d7118c7c2c82db543698b86192500",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-offset-final-carrier.log",
+        "sha256": "1dc552f08c0e15dcff515d71d5017ed15f712a0a1283a52c9b4bc5950781ef31",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-local-curve-final-owner.log",
+        "sha256": "28015e659c2a01e8dbdb1d8ad2c413c9c436fbb1062be9faf3a35e55fa83e7cb",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-chrome-final.log",
+        "sha256": "33aa278e0ce6f4f9876780d78230204fbdba0bf30bd858782ba737f290e660c8",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-firefox-final.log",
+        "sha256": "33aa278e0ce6f4f9876780d78230204fbdba0bf30bd858782ba737f290e660c8",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-exchange.log",
+        "sha256": "cd45c45a70d50a8b5bc40840fb551d86cd321e23bfe024d4e022fb30621d9150",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-ezdxf.log",
+        "sha256": "2a2e9d1c2bcabd689313303b4751fb8cee87908bf16c7e3f828b1f09f5f09362",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-render-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-svg-final.log",
+        "sha256": "930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-pdf-final.log",
+        "sha256": "de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-package-final.log",
+        "sha256": "32ebe9496ac5465e1a557e31bcfa61bc35e20bb43f3a0346f6a1e7beaad6dc31",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-package-parity-final.log",
+        "sha256": "656d24605d5b8b05a5a75f01fb573aa441f30978ea332f2541e41ead393e9e03",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-desktop-smoke.log",
+        "sha256": "39d2d62535fdcb60d06205d1e50d4430efaa39975e8d13f25014938edce6477a",
+        "status": "inspected"
+      },
+      {
+        "name": "m47-desktop.log",
+        "sha256": "ed324fca0df93205a45fba5552ba6d7f95ca36e664d5d6eb4e4d169684bb6bcc",
+        "status": "inspected"
+      }
+    ]
   },
   "previousSlice": {
     "milestone": "M46",
@@ -882,6 +1088,11 @@
       "milestone": "M46",
       "scope": "Linux/Windows/current WebKit polyline Extend",
       "record": "verification/status.json#m46"
+    },
+    {
+      "milestone": "M47",
+      "scope": "Linux/Windows/current WebKit curved polyline Offset and topology",
+      "record": "verification/status.json#m47"
     }
   ],
   "fileDiscipline": {

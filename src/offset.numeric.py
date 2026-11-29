@@ -154,6 +154,12 @@ def generate():
             {'kind': 'convex', 'points': expected})
 
 
+    for base, epsilon in itertools.product([0., 1e6], [1e-4, 1e-6, 1e-8, 1e-10]):
+        source = shape([point(base+3, base+5), point(base+13, base+9), point(base+3, base+5+epsilon)])
+        add(f'miter_{len(SAMPLES)}', source, 1., point(base+8, base+5),
+            {'kind': 'miter', 'mayRefusePrecision': epsilon <= 1e-8})
+
+
 def hashes():
     paths = ['src/cad.ts', 'src/analytic.ts', 'src/polyline.ts', 'src/polyline-width.ts',
              'src/polyline-intersections.ts', 'src/path-slice.ts']
@@ -189,6 +195,10 @@ def near(got, expected, distance, label):
 
 
 def verify(sample, target, actual):
+    if 'error' in actual and target.get('mayRefusePrecision'):
+        assert any(word in actual['error'].lower() for word in ('precision', 'represent')), actual
+        assert actual['inputAccepted'] and actual['unchanged'] and actual['allocated'] == 0, actual
+        return
     assert 'error' not in actual, actual
     assert actual['sameSource'] and actual['native'] and actual['oneRevision'] and actual['undo'] and actual['redo'], actual
     expected_count = target.get('count', 1)
@@ -234,6 +244,18 @@ def verify(sample, target, actual):
     e = actual['output'][0]
     assert e['kind'] == 'polyline' and e['layerId'] == '0' and e['id'] == 'offset1', e
     vertices = e['vertices']
+    if target['kind'] == 'miter':
+        assert not e['closed'] and len(vertices) >= 3 and all(v['bulge'] == 0 for v in vertices), e
+        original = [dec(v['point']) for v in sample['shape']['vertices']]
+        def distances(q):
+            return [((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))/length(b[0]-a[0], b[1]-a[1]) for a, b in zip(original, original[1:])]
+        threshold = D(2)**-26
+        for v in vertices:
+            assert min(abs(d+1) for d in distances(dec(v['point']))) <= threshold, ('vertex left both original offset supports', v)
+        miter = max(vertices, key=lambda v: v['point']['x'])
+        errors = [abs(d+1) for d in distances(dec(miter['point']))]
+        assert max(errors) <= threshold, ('miter exceeds requested-distance precision', list(map(str, errors)))
+        return
     if target['kind'] == 'convex':
         assert e['closed'] and len(vertices) == len(target['points']), e
         start = min(range(len(vertices)), key=lambda i: sum((D(vertices[0]['point'][axis])-target['points'][i][j])**2 for j, axis in enumerate(('x', 'y'))))
@@ -300,7 +322,8 @@ with localcontext() as ctx:
         try:
             assert actual['id'] == sample['id']
             verify(sample, target, actual)
-            counts[target['kind']] = counts.get(target['kind'], 0)+1
+            category = 'precisionRefusals' if 'error' in actual else target['kind']
+            counts[category] = counts.get(category, 0)+1
         except Exception as error:
             failures.append({'id': sample['id'], 'error': repr(error)})
     after = hashes()

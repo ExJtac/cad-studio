@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T05:31:51.555162+00:00",
+  "reviewedAt": "2026-11-29T06:58:50.488631+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -1011,13 +1011,17 @@
             8
           ]
         ],
-        "inward6": "No valid single inward offset loop; refuse current single-result operation without mutation"
+        "inward6": "Explicit empty result; source and history preserved, no identity allocation."
       },
       "checks": [
         "Do not emit inverted2x2loop after source edges reverse",
         "Outward result retains intended winding and constant edge offsets",
-        "Topology-changing split/vanishing results need an explicit broader contract, not silent repair",
+        "Topology-changing split and empty outcomes use atomic result-set contract; no invented inverted loop.",
         "Equivalent reversed vertex order gives the same geometric side result"
+      ],
+      "evidence": [
+        "verification/status.json#m47",
+        "src/offset.numeric.py"
       ]
     },
     {
@@ -4743,7 +4747,7 @@
           "Offset"
         ]
       },
-      "oracle": "Unsupported width reconstruction refuses before mutation and preserves document identity, revision and redo. Curved widths became supported in M42; dormant fields remain valid. Break became width-preserving in M43. Join became width-preserving in M44.",
+      "oracle": "Unsupported width reconstruction refuses atomically. Curved widths M42, Break M43, Join M44, Trim M45, Extend M46 and Offset M47 preserve supported width semantics; widthful Explode remains unsupported. Dormant fields remain valid.",
       "status": "bounded_acceptance_passed",
       "evidence": [
         "verification/status.json#m41",
@@ -5265,6 +5269,22 @@
         "src/polyline-extend.numeric.py",
         "src/polyline-width.acceptance.test.ts",
         "verification/status.json#m46"
+      ]
+    },
+    {
+      "id": "offset.topology-width-gap",
+      "feature": "edit.offset-joins",
+      "basis": "Independent Decimal180 original-space geometry and declared width policy; AutoCAD runtime equivalence unverified",
+      "checks": [
+        "All three gap modes across mixed line/arc, signed major/shallow and reversed/translated/scaled cases",
+        "Near-collapse surviving contours, genuine empty and multi-contour outputs; ambiguous native topology refuses atomically",
+        "Original-carrier distance validation after sharp extension and slicing",
+        "Width source station provenance, gap interpolation and dormant terminal retention",
+        "Atomic source/native/identity/history behavior through UI and package"
+      ],
+      "evidence": [
+        "src/offset.numeric.py",
+        "verification/status.json#m47"
       ]
     }
   ]

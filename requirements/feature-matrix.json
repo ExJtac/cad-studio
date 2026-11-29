@@ -689,11 +689,12 @@
         }
       ],
       "acceptanceEvidence": [
-        "verification/status.json",
-        "verification/m7-regression.log",
-        "verification/external-offset.log"
+        "verification/status.json#m47",
+        "src/offset.numeric.py",
+        "acceptance/offset.test.ts",
+        "tests/offset.test.ts"
       ],
-      "implementedScope": "Fixed-distance, explicit-side offsets of line/circle/arc and simple open/closed straight polylines with miter joins. Source retained; new ID on source layer; atomic undo/redo. Materially unrepresentable distance, ambiguous side, collapse, reversal, self-touch/cross and topology-changing outcomes refuse with recovery. Normal/radial distance relative allowance sqrt(Number.EPSILON), approximately 1.49e-8. Through, chain, erase/current-layer options, curved polyline and multi-contour offsets remain pending."
+      "implementedScope": "Fixed-distance explicit-side line/circle/arc and mixed straight/curved open/closed polyline offsets. Atomic one/many/empty contours, source retained, source layer, signed editable arcs, width lineage and native17. Sharp/round/chamfer joins available in pointer and numeric UI. Near-collapse, split, shallow, major, scaled and translated cases verified. Precision/ambiguous junction refusals remain explicit. Through/repeated-chain/erase/current-layer options pending."
     },
     {
       "id": "edit.fillet-chamfer",
@@ -2297,9 +2298,12 @@
         }
       ],
       "acceptanceEvidence": [
-        "verification/m7-regression.log"
+        "verification/status.json#m47",
+        "src/offset.numeric.py",
+        "acceptance/offset.test.ts",
+        "tests/offset.test.ts"
       ],
-      "implementedScope": "Projected support-line intersections for simple straight polyline miter joins. Circular fillet and chamfer joins remain pending."
+      "implementedScope": "Sharp projected intersections, circular gap radius equal to distance, and defined chamfer gaps for straight/curved mixed polylines. Original support owns contacts; split topology and width lineage remain editable. Verified bounded analytic, browser, DXF and output cases; full proprietary runtime equivalence unverified."
     },
     {
       "id": "draw.polyline-construction",
@@ -3677,5 +3681,5 @@
       ]
     }
   ],
-  "reviewedAt": "2026-11-29T04:38:18.807647+00:00"
+  "reviewedAt": "2026-11-29T06:58:50.488631+00:00"
 }
