@@ -207,6 +207,7 @@ export function inkCrosses(box: Box, paths: readonly InkPath[]): boolean {
 function outlineCrosses(box: Box, item: OutlinePrimitive): boolean {
   switch (item.kind) {
     case "path": return pathCrosses(box, item.points, item.closed, item.filled);
+    case "width-ink": return item.polygons.some(points => pathCrosses(box, points, true, true));
     case "ellipse": return ellipseCrosses(box, item);
     case "circle": return circleCrosses(box, item.center, item.radius);
     case "arc": return arcCrosses(box, item);

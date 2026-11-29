@@ -17,6 +17,7 @@ import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-co
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
 import type { Handedness } from "./orientation.ts";
 import { reflectionFrame } from "./reflection.ts";
+import { normalizePolylineWidth, polylineWidthInk, requireWidthlessPolyline } from "./polyline-width.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
@@ -37,9 +38,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 16;
+const currentDocumentVersion = 17;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -356,8 +357,14 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
         if (!Array.isArray(data.vertices)) throw new Error("Invalid polyline vertex list.");
         vertices = data.vertices.map(value => {
           const vertex = record(value, "polyline vertex");
-          fields(vertex, ["point", "bulge"], "polyline vertex");
-          return Object.freeze({ point: point(vertex.point), bulge: number(vertex.bulge, "polyline bulge") });
+          fields(vertex, version >= 17 ? ["point", "bulge", "width"] : ["point", "bulge"], "polyline vertex");
+          const position = point(vertex.point);
+          const bulge = number(vertex.bulge, "polyline bulge");
+          if (vertex.width === undefined) return Object.freeze({ point: position, bulge });
+          const dimensions = record(vertex.width, "polyline vertex width");
+          fields(dimensions, ["start", "end"], "polyline vertex width");
+          const width = normalizePolylineWidth(number(dimensions.start, "start width"), number(dimensions.end, "end width"));
+          return Object.freeze({ point: position, bulge, ...(width ? { width } : {}) });
         });
       }
       const curvedClosure = version >= 4 && vertices.length === 2 && vertices.some(vertex => vertex.bulge !== 0);
@@ -369,6 +376,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
         throw new Error("Polyline has consecutive duplicate vertices.");
       }
       const polyline = Object.freeze({ ...identity, kind: "polyline" as const, vertices: Object.freeze(vertices), closed });
+      polylineWidthInk(polyline);
       if (vertices.some((vertex, index) => vertex.bulge !== 0 && (closed || index < vertices.length - 1))) polylineSegments(polyline);
       return polyline;
     }
@@ -413,7 +421,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
@@ -785,6 +793,7 @@ export class History {
     const requested = new Set(ids);
     const sources = start.document.entities.filter(item => requested.delete(item.id));
     if (requested.size) throw new Error(`Entity "${requested.values().next().value}" does not exist.`);
+    for (const source of sources) requireWidthlessPolyline(source, "Explode");
     const explodedIds: string[] = [];
     const entities: Entity[] = [];
     const skipped: { id: string; kind: Entity["kind"] }[] = [];

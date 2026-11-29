@@ -1,4 +1,5 @@
 import { ellipseExtentPoints, ellipseMidpoint, ellipsePointAt, ellipseQuadrants, ellipseRelativePointAt, isFullEllipse, type Ellipse } from "./ellipse.ts";
+import { polylineWidthInk } from "./polyline-width.ts";
 import type { Point, Shape } from "./cad.ts";
 import { midpoint } from "./analytic.ts";
 import { angleComponents, cardinalAngles, includesArcAngle, normalizeAngle } from "./angles.ts";
@@ -58,6 +59,7 @@ function curveExtrema(shape: Extract<Shape, { kind: "arc" | "circle" }>): readon
 export type OutlinePrimitive =
   | Ellipse
   | Readonly<{ kind: "path"; points: readonly Point[]; closed: boolean; filled?: true }>
+  | Readonly<{ kind: "width-ink"; polygons: readonly (readonly Point[])[] }>
   | Extract<Shape, { kind: "circle" }>
   | ArcOutline
   | Readonly<{ kind: "glyphs"; paths: ReturnType<typeof layoutText>["paths"] }>
@@ -68,6 +70,17 @@ export function shapeOutline(shape: Shape): readonly OutlinePrimitive[] {
     case "line": return [{ kind: "path", points: [shape.start, shape.end], closed: false }];
     case "polyline": {
       const segments = polylineSegments(shape);
+      const ink = polylineWidthInk(shape);
+      if (ink.length) {
+        const outline: OutlinePrimitive[] = [{ kind: "width-ink", polygons: ink }];
+        for (const [index, segment] of segments.entries()) {
+          const width = shape.vertices[index].width;
+          if (width && (width.start || width.end)) continue;
+          outline.push(segment.kind === "arc" ? { kind: "curve-path", segments: [segment], closed: false }
+            : { kind: "path", points: [segment.start, segment.end], closed: false });
+        }
+        return outline;
+      }
       return segments.some(segment => segment.kind === "arc")
         ? [{ kind: "curve-path", segments, closed: shape.closed }]
         : [{ kind: "path", points: shape.vertices.map(vertex => vertex.point), closed: shape.closed }];
@@ -104,6 +117,7 @@ export function extentPoints(shape: Shape): readonly Point[] {
     case "line": return [shape.start, shape.end];
     case "ellipse": return ellipseExtentPoints(shape);
     case "polyline": return [
+      ...polylineWidthInk(shape).flat(),
       ...shape.vertices.map(vertex => vertex.point),
       ...polylineSegments(shape).flatMap(segment => segment.kind === "arc" ? polylineArcQuadrants(segment).map(item => item.point) : []),
     ];
@@ -207,6 +221,19 @@ function svgArcCommand(end: Point, radius: number, signedSweep: number): string 
 
 export function svgArcPath(start: Point, end: Point, radius: number, sweepAngle: number): string {
   return `M ${start.x} ${start.y} ${svgArcCommand(end, radius, sweepAngle)}`;
+}
+
+export function svgWidthInkPath(
+  polygons: readonly (readonly Point[])[], project: (point: Point) => Point,
+): string | undefined {
+  const contours: string[] = [];
+  for (const polygon of polygons) {
+    const points = polygon.map(project);
+    if (!points.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))) return;
+    const [start, ...rest] = points;
+    contours.push(`M ${start.x} ${start.y} ${rest.map(({ x, y }) => `L ${x} ${y}`).join(" ")} Z`);
+  }
+  return contours.join(" ");
 }
 
 export function svgCurvePath(

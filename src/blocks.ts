@@ -1,4 +1,5 @@
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
+import { polylineWidthOffsets } from "./polyline-width.ts";
 import { affineAdd, affineDelta, affineKey, affinePoint, affineTransformOffset, roundedPoint, type AffinePoint } from "./block-placement.ts";
 import { blockDefinitionById } from "./block-graph.ts";
 import { ellipsePointAt, isFullEllipse } from "./ellipse.ts";
@@ -105,6 +106,12 @@ function memberPrecision(original: PrimitiveEntity, member: PrimitiveEntity, sca
   } else if (original.kind === "polyline" && member.kind === "polyline") {
     const oldSegments = polylineSegments(original);
     const newSegments = polylineSegments(member);
+    const offsets = polylineWidthOffsets(member);
+    for (const [index, source] of polylineWidthOffsets(original).entries()) {
+      const placed = offsets[index];
+      vector(source.center, source.left, placed.center, handedness === 1 ? placed.left : placed.right);
+      vector(source.center, source.right, placed.center, handedness === 1 ? placed.right : placed.left);
+    }
     for (const [index, source] of oldSegments.entries()) {
       const placed = newSegments[index];
       vector(source.start, source.end, placed.start, placed.end);

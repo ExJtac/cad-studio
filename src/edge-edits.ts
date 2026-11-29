@@ -1,3 +1,4 @@
+import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { includesArcAngle, normalizeAngle } from "./angles.ts";
 import { arcEndpoints, direction, samePoint } from "./geometry.ts";
 import type { Point, Shape } from "./cad.ts";
@@ -237,6 +238,7 @@ function circularTrim(target: Circle, hits: readonly number[], pick: number): re
 }
 
 export function trimGeometry(target: Shape, boundaries: readonly Shape[], pick: Point): readonly Shape[] {
+  requireWidthlessPolyline(target, "Trim");
   if (target.kind !== "line" && target.kind !== "arc" && target.kind !== "circle") {
     throw new Error("Trim targets must be lines, arcs or circles.");
   }
@@ -272,6 +274,7 @@ export function chooseExtendEndpoint(target: Shape, pick: Point): ExtendEndpoint
 }
 
 export function extendGeometry(target: Shape, boundaries: readonly Shape[], endpoint: ExtendEndpoint): Shape {
+  requireWidthlessPolyline(target, "Extend");
   if (target.kind !== "line" && target.kind !== "arc") throw new Error("Extend targets must be lines or arcs with endpoints.");
   if (endpoint !== "start" && endpoint !== "end") throw new Error("Choose the start or end endpoint to extend.");
   const edges = boundariesOf(boundaries);

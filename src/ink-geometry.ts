@@ -2,6 +2,8 @@ import { Bezier } from "bezier-js";
 import type { Point } from "./cad.ts";
 import type { InkPath } from "./typography.ts";
 
+export const vectorPathCommandCost = (argumentCount: number): number => 128 + 48 * argumentCount;
+
 type InkEdge = Readonly<{kind:"line";start:Point;end:Point}> | Readonly<{kind:"bezier";curve:Bezier}>;
 
 export function* glyphEdges(

@@ -17,6 +17,7 @@
       "browser"
     ]
   },
+  "exclude": ["src/**/*.test.ts", "src/**/*.render.ts"],
   "include": [
     "src/**/*.ts"
   ]

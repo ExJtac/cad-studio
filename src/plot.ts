@@ -2,7 +2,7 @@ import { ellipseLocalCubics, isFullEllipse } from "./ellipse.ts";
 import { PDFDocument, rgb } from "pdf-lib";
 import { bounds, unitMillimetres, type CadDocument, type Point } from "./cad.ts";
 import { visibleProjectedEntities } from "./blocks.ts";
-import { shapeOutline, svgArcPath, svgCurvePath, svgEllipsePath } from "./geometry.ts";
+import { shapeOutline, svgArcPath, svgCurvePath, svgEllipsePath, svgWidthInkPath } from "./geometry.ts";
 import { projectTextPaths } from "./typography.ts";
 
 function plot(document: CadDocument, denominator: number) {
@@ -39,6 +39,11 @@ export function plotSvg(document: CadDocument, denominator: number): string {
       const path = svgCurvePath(outline, position, scale);
       if (!path) throw new Error("Polyline projection exceeds the numeric range.");
       return `<path d="${path}"/>`;
+    }
+    if (outline.kind === "width-ink") {
+      const path = svgWidthInkPath(outline.polygons, position);
+      if (!path) throw new Error("Polyline width projection exceeds the numeric range.");
+      return `<path d="${path}" fill="#000" fill-rule="nonzero" stroke="none"/>`;
     }
     if (outline.kind === "glyphs") {
       const path = projectTextPaths(outline.paths, position);
@@ -94,6 +99,10 @@ export async function plotPdf(document: CadDocument, denominator: number): Promi
       const path = svgCurvePath(outline, svgPosition, scale * pointsPerMm);
       if (!path) throw new Error("Polyline projection exceeds the numeric range.");
       page.drawSvgPath(path, { x: 0, y: 0, borderWidth: thickness, borderColor: color });
+    } else if (outline.kind === "width-ink") {
+      const path = svgWidthInkPath(outline.polygons, svgPosition);
+      if (!path) throw new Error("Polyline width projection exceeds the numeric range.");
+      page.drawSvgPath(path, { x: 0, y: 0, color });
     } else if (outline.kind === "glyphs") {
       const path = projectTextPaths(outline.paths, svgPosition);
       if (!path) throw new Error("Text projection exceeds the numeric range.");

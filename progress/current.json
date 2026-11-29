@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T04:35:12.487466+00:00",
+  "updatedAt": "2026-11-29T04:45:58.984665+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -24,8 +24,9 @@
       "desktop",
       "browser"
     ],
-    "externalPublication": false,
-    "privateGithubBackup": "https://github.com/ExJtac/cad-studio"
+    "externalPublication": true,
+    "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
+    "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
   "currentMilestone": "M41 straight polyline widths and taper",
   "completed": [
@@ -268,7 +269,7 @@
   "lastCheckpoint": "9ab1cb42d2b7f5e7164ddb23956819855b63bcdd",
   "activeSlice": {
     "milestone": "M41",
-    "status": "approved_for_implementation",
+    "status": "implementation_and_independent_verification",
     "nativeVersionTarget": 17,
     "scope": "Finite nonnegative straight-segment start/end widths, model-space filled strips and declared bevel joins, draft and Properties authoring, native migration, DXF exchange and coherent downstream behavior.",
     "references": [
@@ -304,7 +305,16 @@
       "Full UCS/3D/proprietary runtime equivalence"
     ],
     "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester"
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "reviewProgress": {
+      "initialNumericEvidence": "Final compound geometry replay passed 300 strips,2174 cap-component checks,1208 bounds,600 inside/outside selections and4 precision controls.",
+      "sourceTest": "src/polyline-width.numeric.py",
+      "consumerReview": "Shared width geometry now supplies polygons and offset witnesses for rendering, bounds and transformed-block/reflection correspondence. Existing filled-path winding reused for Crossing selection. DWG still counts unsupported nonzero widths.",
+      "resourceReview": "Compound width contours use existing vector-command cost weights; additional zero-width primitive/hit-target pairs retain existing leaf allowances. Limit unchanged; conservative planning proxy, not measured width heap.",
+      "exchangeScope": "Local unsupported/unrepresentable width entities and dependent definitions are counted omissions. Unrepresentable world-space INSERT placement keeps existing atomic import rejection, with a valid-placement control.",
+      "inventory": "Expanded154 to161 capability groups;173 of5044 indexed topics now link to bounded requirements. Added explicit vertex editing, fuzz joins, arc/spline fitting, reversal policies and spline editing gaps; full discovery remains unproven.",
+      "publicationCheckpoint": "M41 WIP: default131 and combined527 source tests passed with no skips; expanded Chrome/Firefox pointer, width retry, halfwidth, closure and locked Finish gates passed. Compound SVG/PDF seam correction verified. macOS package and real IPC pending; not a release-readiness declaration."
+    }
   },
   "previousSlice": {
     "milestone": "M40",

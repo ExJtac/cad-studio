@@ -40,6 +40,7 @@ main{display:grid;min-height:0;grid-template-columns:66px minmax(0,1fr) 260px}
 .geometry.selected{stroke:#85f3c8;stroke-width:2}
 .geometry.pending-corner{stroke:#ffc78c;stroke-width:2.5;stroke-dasharray:5 3}
 .break-indicator{fill:#182224;stroke:#ffc78c;stroke-width:2}
+.preview-geometry[data-filled],.preview-geometry [data-filled]{fill:#8cdab9}
 .preview-geometry{stroke:#8cdab9;stroke-dasharray:5 4;fill:none;stroke-width:1.5}
 .snap-indicator{stroke:#bcff87;fill:none;stroke-width:1.5}
 .viewport-label{position:absolute;top:15px;left:15px;display:flex;align-items:center;gap:7px;color:#a6bcb7;background:#182527;border:1px solid #2d4041;border-radius:4px;padding:5px 8px;font:10px ui-monospace,monospace;letter-spacing:1px;pointer-events:none}
@@ -96,6 +97,7 @@ dialog p{color:var(--muted);font-size:12px}
 .geometry[data-filled],.geometry [data-filled]{fill:currentColor;stroke:none}
 .geometry.selected[data-filled],.geometry.selected [data-filled]{fill:#85f3c8;stroke:none}
 .hit-target[data-filled],.hit-target [data-filled]{fill:transparent;pointer-events:visiblePainted}
+.hit-target[data-width-ink],.hit-target [data-width-ink]{stroke:none}
 #dimension-settings,#offset-settings,#corner-settings{border-top:1px solid var(--edge);margin-top:4px;padding-top:4px}
 #dimension-settings select,#dimension-settings input,#offset-settings input,#corner-settings input:not([type=checkbox]){width:100px;padding:3px 5px}
 .geometry-editor{margin-top:10px}

@@ -21,7 +21,7 @@ This is a new, independent open source CAD project. CAD Studio is a provisional 
 - Reuse suitable open source dependencies with pinned versions and recorded licenses; do not download proprietary CAD components as a shortcut.
 - Keep tests behavior-focused: geometry facts, document persistence, history, invalid inputs, user workflows, and output scale.
 - Save raw test logs before summaries. Use /Users/jamesai/.local/bin/rtk for routine command summaries; preserve exact evidence unfiltered.
-- Keep important source in Git and back it up to the approved private GitHub repository. Use existing progress and documentation records or the conversation. Do not create reports, plans, lists or audits for individual tasks.
+- Keep the latest intended source committed and pushed to the public open-source GitHub repository https://github.com/ExJtac/cad-studio. James authorized public publication on 2026-11-28; preserve accurate WIP and verification status. Bidlark is the explicit exception and must remain private; never include its proprietary source or data here. Use existing progress and documentation records or the conversation. Do not create reports, plans, lists or audits for individual tasks.
 - Put new logs, builds, screenshots and generated test output under one named temporary folder outside the checkout. Do not create those files in the repository, on the Desktop, at the home directory root or elsewhere outside that folder.
 - Preserve pre-existing files, folders and backups. Deletion or renaming requires James's explicit approval for each item.
 - Never claim work continued while the runtime was stopped.

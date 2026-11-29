@@ -26,9 +26,9 @@ test("DXF preserves supported units, current layer, layer style and precise plan
   const corrupt = exported.source.replace("0\nENDTAB\n0\nTABLE\n2\nBLOCK_RECORD", "0\nBROKEN\n0\nTABLE\n2\nBLOCK_RECORD");
   assert.throws(() => readDxf(corrupt), /table record/);
   const width = exported.source.replace("90\n4\n70\n1", "90\n4\n70\n1\n43\n1");
-  const omission = readDxf(width);
-  assert.equal(omission.document.entities.length, 0);
-  assert.match(omission.warnings.join(" "), /widths/);
+  const wide = readDxf(width).document.entities[0];
+  assert.ok(wide?.kind === "polyline");
+  assert.deepEqual(wide.vertices.map(vertex => vertex.width), Array.from({ length: 4 }, () => ({ start: 1, end: 1 })));
 });
 
 test("SVG dimensions and PDF media box match physical units and selected scale", async () => {

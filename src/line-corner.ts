@@ -1,3 +1,4 @@
+import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { alongAxis, cross, difference, dot, finite, GeometryDomainError, lineFrame, orientation, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
@@ -69,6 +70,8 @@ export function cornerGeometry(
   first: Shape, second: Shape, firstPick: CornerPick, secondPick: CornerPick,
   operation: CornerOperation, trim = true,
 ): CornerGeometry {
+  requireWidthlessPolyline(first, "Fillet and Chamfer");
+  requireWidthlessPolyline(second, "Fillet and Chamfer");
   if (first.kind !== "line" || second.kind !== "line") throw new GeometryDomainError("Fillet and Chamfer currently require two straight line entities.");
   const sizes = cornerSizes(operation);
   if (!trim && sizes[0] === 0 && sizes[1] === 0) return { first, second };

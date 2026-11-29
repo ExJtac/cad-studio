@@ -1,3 +1,4 @@
+import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { alongAxis, cross, difference, dot, exactDelta, finite, lineFrame, orientation, radialSide, roundoff, type LineFrame } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 import { samePoint } from "./geometry.ts";
@@ -202,6 +203,7 @@ function offsetPolyline(target: Polyline, distance: number, pick: Point): Polyli
 }
 
 export function offsetGeometry(target: Shape, distance: number, side: Point): Shape {
+  requireWidthlessPolyline(target, "Offset");
   if (!Number.isFinite(distance) || distance <= 0) throw new Error("Offset distance must be positive and finite.");
   if (!Number.isFinite(side.x) || !Number.isFinite(side.y)) throw new Error("Offset side coordinates must be finite.");
   switch (target.kind) {

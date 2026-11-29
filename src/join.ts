@@ -1,3 +1,4 @@
+import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { lattice, orientation, roundoff } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
 import { arcEndAngle, arcEndpoints, arcPointAt, samePoint, type Arc } from "./geometry.ts";
@@ -11,6 +12,8 @@ type JoinPlan = Readonly<{ shape: Shape; consumedIds: readonly string[]; skipped
 const curvePrecision = Math.sqrt(Number.EPSILON);
 
 export function joinGeometry(source: Entity, candidates: readonly Entity[], close = false): JoinPlan {
+  requireWidthlessPolyline(source, "Join");
+  for (const candidate of candidates) requireWidthlessPolyline(candidate, "Join");
   if (close) {
     if (source.kind !== "arc" || candidates.length) throw new Error("Close requires a source arc and no other objects.");
     return { shape: { kind: "circle", center: source.center, radius: source.radius }, consumedIds: [], skipped: [], lostDormantBulges: [] };
@@ -287,6 +290,7 @@ function encloseArcs(arcs: readonly Arc[]): Extract<Shape, { kind: "arc" | "circ
 }
 
 export function joinMultipleGeometry(inputs: readonly Entity[]) {
+  for (const input of inputs) requireWidthlessPolyline(input, "Join");
   const components = new Map<string, Component>();
   const order = new Map<string, number>();
   const skipped: Skip[] = [];

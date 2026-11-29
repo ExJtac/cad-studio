@@ -171,3 +171,21 @@ python3 acceptance/measure-polyline-radius-angle.py
 The M40 browser and packaged IPC runners construct their simple v16 reference drawing in memory; no generated seed file is required. Serve the externally built production `dist` with Vite preview and run `node acceptance/polyline-radius-angle-browser.pending.mjs`, using `CAD_BASE_URL` for its URL and `CAD_BROWSER=firefox` for Firefox. For packaged IPC, set `CAD_M40=1`, `CAD_DESKTOP_PATH` to the external packaged executable and `CAD_SAVE_PATH` to an external native file, then run `node acceptance/m39-desktop.mjs`. Redirect command logs to the same external workspace. The screenshot used by the SVG check stays in memory; the PDF raster, DXF, SVG and sample JSON are written only under `CAD_OUTPUT_DIR`.
 
 Coordinator geometry replay uses `CAD_VERIFICATION_OUTPUT_DIR` pointing to an existing external temporary directory. From the checkout, run `python3 verification/coordinator/m40-radius-angle-oracles.py`, `node --experimental-strip-types verification/coordinator/m40-radius-angle-controls.mjs --final`, then `python3 verification/coordinator/m40-radius-angle-incidence.py final`. M37/M38/M39 control, precision and incidence runners use the same output directory and their existing committed oracle inputs. Generated reports stay external; summarized counts and inspected input/log digests belong in existing progress records.
+
+M41 straight polyline widths: focused independent source tests live beside the owner in `src/polyline-width.acceptance.test.ts`; `python3 src/polyline-width.numeric.py` runs the independent Fraction/Decimal corpus. The DXF gate deliberately requires external fixtures and is separate from the default self-contained tests. Set `CAD_OUTPUT_DIR` to an existing external directory, then run:
+
+```sh
+acceptance/.venv/bin/python src/polyline-width.exchange.py
+node --experimental-strip-types --test src/polyline-width.exchange.test.ts
+acceptance/.venv/bin/python src/polyline-width.exchange.py --check
+node --experimental-strip-types src/polyline-width.render.ts
+node src/polyline-width.measure.mjs
+pdftoppm -singlefile -r 254 -gray "$CAD_OUTPUT_DIR/m41-width.pdf" "$CAD_OUTPUT_DIR/m41-width"
+python3 src/polyline-width.measure.py
+pdftoppm -singlefile -scale-to 1200 -gray "$CAD_OUTPUT_DIR/m41-square.pdf" "$CAD_OUTPUT_DIR/m41-square-seam"
+CAD_FIXTURE=m41-square-seam python3 src/polyline-width.measure.py
+pdftoppm -singlefile -scale-to 1200 -gray "$CAD_OUTPUT_DIR/m41-square-cw.pdf" "$CAD_OUTPUT_DIR/m41-square-cw-seam"
+CAD_FIXTURE=m41-square-cw-seam python3 src/polyline-width.measure.py
+```
+
+Serve external production `dist` and run `node src/polyline-width.browser.mjs`, optionally with `CAD_BROWSER=firefox` and `CAD_BASE_URL`. Set `TMPDIR` to the external workspace and redirect logs there. Filled strips use CAD Studio's bevel/butt-cap policy; curved widths and unsupported width-sensitive edge edits refuse explicitly. Linux M41 remains unverified, as do complete AutoCAD join and prompt equivalence.

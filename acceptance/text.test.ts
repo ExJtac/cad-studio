@@ -7,7 +7,7 @@ import {plotSvg,plotPdf} from '../src/plot.ts';
 const text={kind:'text',handedness:1 as const,id:'t',layerId:'0',position:{x:2,y:-3},text:'  Café  ',height:10,rotation:90,fontId:'noto-sans-regular-5.3.0'};
 test('v2 drawing migrates with geometry, identity and units intact',()=>{
  const source=JSON.parse(readFileSync('acceptance/fixtures/m2-v2.cadstudio','utf8'));
- const d=parseDocument(JSON.stringify(source));assert.equal(d.version,16);
+ const d=parseDocument(JSON.stringify(source));assert.equal(d.version,17);
  assert.equal(d.units,'mm');assert.deepEqual(d.layers,source.layers);assert.deepEqual(d.entities,source.entities);
  assert.deepEqual(parseDocument(serializeDocument(d)),d);
 });

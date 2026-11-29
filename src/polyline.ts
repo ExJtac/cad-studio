@@ -1,8 +1,9 @@
 import { alongAxis, checkRadialExtent, coordinateStep, dot, exactDelta, finite, GeometryDomainError, lattice, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
+import type { PolylineWidth } from "./polyline-width.ts";
 
-export type PolylineVertex = Readonly<{ point: Point; bulge: number }>;
+export type PolylineVertex = Readonly<{ point: Point; bulge: number; width?: PolylineWidth }>;
 export type Polyline = Readonly<{ kind: "polyline"; vertices: readonly PolylineVertex[]; closed: boolean }>;
 
 type ArcGeometry = Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; sweepAngle: number }>;

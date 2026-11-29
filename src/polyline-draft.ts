@@ -5,6 +5,7 @@ import type { Point } from "./cad.ts";
 import { matchesAtCoordinatePrecision, projectFiniteEdge } from "./curve-projection.ts";
 import { samePoint } from "./geometry.ts";
 import { tangentLineFromSegment } from "./path-continuation.ts";
+import { normalizePolylineWidth, polylineWidthInk, zeroPolylineWidth, type PolylineWidth } from "./polyline-width.ts";
 import { polylineArcFromBulge, polylineSegmentTangent, type CurvedPolylineSegment, type Polyline, type PolylineSegment, type PolylineVertex } from "./polyline.ts";
 
 export type DraftSegment =
@@ -339,6 +340,7 @@ function authoredPoint(point: Point): Point {
 export class PolylineDraft {
   #vertices: PolylineVertex[];
   #pending?: PolylinePendingPick;
+  #width: PolylineWidth = zeroPolylineWidth;
 
   constructor(start: Point) {
     this.#vertices = [Object.freeze({ point: authoredPoint(start), bulge: 0 })];
@@ -349,6 +351,7 @@ export class PolylineDraft {
   get endpoint(): Point { return this.#vertices.at(-1)!.point; }
   get pendingPick(): PolylinePendingPick | undefined { return this.#pending; }
   get inputReference(): Point { return this.#pending?.point ?? this.endpoint; }
+  get width(): PolylineWidth { return this.#width; }
   get hasSegment(): boolean { return this.#vertices.length > 1; }
 
   pickPending(kind: PolylinePendingPick["kind"], point: Point) {
@@ -358,9 +361,14 @@ export class PolylineDraft {
 
   clearIncomplete() { this.#pending = undefined; }
 
+  setWidth(start: number, end: number) {
+    this.#width = normalizePolylineWidth(start, end) ?? zeroPolylineWidth;
+  }
+
   undo() {
     this.clearIncomplete();
     if (!this.hasSegment) return;
+    this.#width = this.#vertices.at(-2)!.width ?? zeroPolylineWidth;
     this.#vertices.pop();
     this.#vertices[this.#vertices.length - 1] = Object.freeze({ point: this.endpoint, bulge: 0 });
   }
@@ -392,36 +400,49 @@ export class PolylineDraft {
     return { kind: "line", start, end };
   }
 
-  #segmentVertices(segment: PolylineSegment): readonly [PolylineVertex, PolylineVertex] {
+  #segmentVertices(segment: PolylineSegment, widths: PolylineWidth): readonly [PolylineVertex, PolylineVertex] {
+    const width = normalizePolylineWidth(widths.start, widths.end);
     return [
-      Object.freeze({ point: segment.start, bulge: segment.kind === "arc" ? segment.bulge : 0 }),
+      Object.freeze({ point: segment.start, bulge: segment.kind === "arc" ? segment.bulge : 0, ...(width ? { width } : {}) }),
       Object.freeze({ point: authoredPoint(segment.end), bulge: 0 }),
     ];
   }
 
-  append(input: DraftSegment) {
-    const next = this.#segmentVertices(this.#segment(input));
+  append(input: DraftSegment, width: PolylineWidth = this.#width) {
+    const next = this.#segmentVertices(this.#segment(input), width);
+    const prior = this.#vertices.at(-2);
+    // Only the new strip and its join with the previous segment can change.
+    polylineWidthInk({ kind: "polyline", vertices: prior ? [prior, ...next] : next, closed: false });
     this.#vertices.splice(-1, 1, ...next);
+    this.setWidth(width.end, width.end);
     this.clearIncomplete();
   }
 
-  preview(input?: DraftSegment): Polyline {
-    const vertices = input ? [...this.#vertices.slice(0, -1), ...this.#segmentVertices(this.#segment(input))] : this.vertices;
-    return { kind: "polyline", vertices, closed: false };
+  preview(input?: DraftSegment, width: PolylineWidth = this.#width): Polyline {
+    const vertices = input ? [...this.#vertices.slice(0, -1), ...this.#segmentVertices(this.#segment(input), width)] : this.vertices;
+    const path: Polyline = Object.freeze({ kind: "polyline", vertices: Object.freeze(vertices), closed: false });
+    if (input) polylineWidthInk(path);
+    return path;
   }
 
-  finish(closure: PolylineClosure = "open"): Polyline {
+  finish(closure: PolylineClosure = "open", widths: PolylineWidth = this.#width): Polyline {
     if (!this.hasSegment) throw new GeometryDomainError("Add at least one polyline segment before finishing.");
     const vertices = this.#vertices.slice();
     if (closure === "open") return { kind: "polyline", vertices, closed: false };
     const first = vertices[0].point;
     if (samePoint(this.endpoint, first)) vertices.pop();
     else if (closure === "tangent") {
-      vertices[vertices.length - 1] = this.#segmentVertices(this.#segment({ kind: "tangent", end: first }))[0];
-    } else lineFrame({ start: this.endpoint, end: first });
+      vertices[vertices.length - 1] = this.#segmentVertices(this.#segment({ kind: "tangent", end: first }), widths)[0];
+    } else {
+      lineFrame({ start: this.endpoint, end: first });
+      const width = normalizePolylineWidth(widths.start, widths.end);
+      vertices[vertices.length - 1] = Object.freeze({ point: this.endpoint, bulge: 0, ...(width ? { width } : {}) });
+    }
     if (vertices.length < 2 || (vertices.length === 2 && vertices.every(vertex => vertex.bulge === 0))) {
       throw new GeometryDomainError("Close needs three vertices, or two vertices with a curved segment.");
     }
-    return { kind: "polyline", vertices, closed: true };
+    const path: Polyline = { kind: "polyline", vertices, closed: true };
+    polylineWidthInk(path);
+    return path;
   }
 }

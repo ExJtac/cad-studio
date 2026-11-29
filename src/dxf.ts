@@ -9,6 +9,10 @@ import { arcEndAngle, arcFromAngles } from "./geometry.ts";
 import { normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, UnsupportedTextError } from "./typography.ts";
 
+import { GeometryDomainError } from "./analytic.ts";
+import type { Polyline } from "./polyline.ts";
+import { normalizePolylineWidth, polylineWidthInk } from "./polyline-width.ts";
+
 type Pair = readonly [code: number, text: string];
 export const dxfImportCoverage = "DXF imports planar LINE, CIRCLE, ARC, ELLIPSE, straight or bulged LWPOLYLINE and basic TEXT in model space, plus named planar blocks and uniform inserts, with supported units and basic layer settings."
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -92,27 +96,36 @@ function headerValue(groups: Pair[], name: string, code: number): string | undef
   for (let j = i + 1; j < groups.length && groups[j][0] !== 9; j++) if (groups[j][0] === code) return groups[j][1].trim();
 }
 
-function polyline(groups: Pair[]): Shape {
-  const vertices: { x: number; y?: number; bulge?: number }[] = [];
+function polyline(groups: Pair[]): Polyline {
+  const constants = groups.filter(([code]) => code === 43);
+  if (constants.length > 1) throw new Error("DXF polyline has duplicate constant widths.");
+  const constant = value(constants[0]?.[1], 43, 0);
+  const vertices: { x: number; y?: number; bulge?: number; start?: number; end?: number }[] = [];
   for (const [code, raw] of groups) {
     if (code === 10) {
       vertices.push({ x: value(raw, code) });
-    } else if (code === 20 || code === 42) {
+    } else if (code === 20 || code === 40 || code === 41 || code === 42) {
       const vertex = vertices.at(-1);
-      const field = code === 20 ? "y" : "bulge";
+      const field = code === 20 ? "y" : code === 40 ? "start" : code === 41 ? "end" : "bulge";
       if (!vertex || vertex[field] !== undefined) throw new Error(`DXF polyline has misplaced or duplicate vertex group ${code}.`);
       vertex[field] = value(raw, code);
     }
   }
   if (integer(text(groups, 90), 90) !== vertices.length) throw new Error("DXF polyline vertex count does not match the data.");
-  return {
+  if (constant !== 0 && vertices.some(({ start, end }) => (start ?? 0) !== 0 || (end ?? 0) !== 0)) {
+    throw new GeometryDomainError("Ambiguous simultaneous constant and variable polyline widths.");
+  }
+  const result: Polyline = {
     kind: "polyline",
-    vertices: vertices.map(({ x, y, bulge }) => {
+    vertices: vertices.map(({ x, y, bulge, start, end }) => {
       if (y === undefined) throw new Error("DXF polyline vertex is missing Y.");
-      return { point: { x, y }, bulge: bulge ?? 0 };
+      const width = normalizePolylineWidth(constant || (start ?? 0), constant || (end ?? 0));
+      return { point: { x, y }, bulge: bulge ?? 0, ...(width ? { width } : {}) };
     }),
     closed: Boolean(integer(text(groups, 70), 70, 0) & 1),
   };
+  polylineWidthInk(result);
+  return result;
 }
 
 function readEllipse(groups: Pair[]): Ellipse {
@@ -211,10 +224,15 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
       return omit(`non-planar ${type} geometry`);
     }
-    if (type === "LWPOLYLINE" && groups.some(([code, raw]) => [40, 41, 43].includes(code) && value(raw, code) !== 0)) {
-      return omit("LWPOLYLINE with widths");
+    let importedPolyline: Polyline | undefined;
+    if (type === "LWPOLYLINE") {
+      try { importedPolyline = polyline(groups); }
+      catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+        return omit(`LWPOLYLINE: ${error.message}`);
+      }
+      if (integer(text(groups, 70), 70, 0) & ~1) warnings.add("Polyline linetype flags were omitted.");
     }
-    if (type === "LWPOLYLINE" && (integer(text(groups, 70), 70, 0) & ~1)) warnings.add("Polyline linetype flags were omitted.");
 
     let insertion: Omit<BlockInstance, "id" | "layerId"> | undefined;
     if (type === "INSERT") {
@@ -279,10 +297,10 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     const id = handle ? `dxf-h-${handle.toUpperCase()}` : `dxf-entity-${nextEntity++}`;
     if (usedHandles.has(id)) throw new Error("Duplicate DXF entity handle.");
     usedHandles.add(id);
-    const shape = insertion ?? importedText ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
+    const shape = insertion ?? importedText ?? importedPolyline ?? (type === "LINE" ? { kind: "line", start: coordinate(groups, 10, 20), end: coordinate(groups, 11, 21) } :
       type === "CIRCLE" ? { kind: "circle", center: coordinate(groups, 10, 20), radius: value(text(groups, 40), 40) } :
       type === "ARC" ? arcFromAngles(coordinate(groups, 10, 20), value(text(groups, 40), 40), value(text(groups, 50), 50), value(text(groups, 51), 51)) :
-      type === "ELLIPSE" ? readEllipse(groups) : polyline(groups));
+      readEllipse(groups));
     if (importedText) warnings.add("DXF text was rendered with the bundled Noto Sans font. Source font metrics may differ.");
     return { ...shape, id, layerId: layer.id };
   }
@@ -515,6 +533,7 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
       add(100, "AcDbPolyline", 90, item.vertices.length, 70, item.closed ? 1 : 0);
       for (const vertex of item.vertices) {
         coords(vertex.point);
+        if (vertex.width) add(40, vertex.width.start, 41, vertex.width.end);
         if (vertex.bulge !== 0) add(42, vertex.bulge);
       }
     }

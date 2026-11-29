@@ -1,3 +1,4 @@
+import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { cross, difference, dot, GeometryDomainError, lineFrame, roundoff } from "./analytic.ts";
 import type { Point, Shape } from "./cad.ts";
 import { samePoint } from "./geometry.ts";
@@ -36,6 +37,7 @@ export function polylineCornerGeometry(
   if (selection !== "all" && (!Number.isSafeInteger(selection) || selection < 1 || selection > count)) {
     throw new Error("Choose an existing one-based polyline vertex or All.");
   }
+  requireWidthlessPolyline(polyline, "Fillet and Chamfer");
   const sizes = cornerSizes(operation);
   const segments = polylineSegments(polyline);
   const candidates = new Map<number, Candidate>();

@@ -5,6 +5,7 @@ import { angleComponents, readableAngle } from "./angles.ts";
 import { combineHandedness, mapOrientation, type Handedness } from "./orientation.ts";
 import type { Entity, Point, PrimitiveEntity } from "./cad.ts";
 import { dimensionFramePoints, dimensionLayout, isRadialDimension, retainedDimensionValue } from "./dimensions.ts";
+import { polylineWidthOffsets, scalePolylineWidth } from "./polyline-width.ts";
 import { arcEndAngle, arcPointAt, samePoint } from "./geometry.ts";
 import { reflectionPrecision, reflectionPrecisionError, type ReflectionFrame } from "./reflection.ts";
 import { layoutText, textFramePoints } from "./typography.ts";
@@ -22,17 +23,28 @@ export function transformPrimitive(
       return { ...item, start, end };
     }
     case "polyline": {
-      const vertices = item.vertices.map(vertex => ({
-        point: project(vertex.point), bulge: reversed ? -vertex.bulge || 0 : vertex.bulge,
-      }));
+      const vertices = item.vertices.map(vertex => {
+        const width = vertex.width && (factor === 1 ? vertex.width : scalePolylineWidth(vertex.width, factor));
+        return {
+          point: project(vertex.point), bulge: reversed ? -vertex.bulge || 0 : vertex.bulge,
+          ...(width ? { width } : {}),
+        };
+      });
+      const polyline = { ...item, vertices };
       if (reflection) {
         const count = item.closed ? vertices.length : vertices.length - 1;
         for (let i = 0; i < count; i++) {
           const next = (i + 1) % vertices.length;
           reflection.verifySegment(item.vertices[i].point, item.vertices[next].point, vertices[i].point, vertices[next].point);
         }
+        const offsets = polylineWidthOffsets(polyline);
+        for (const [index, source] of polylineWidthOffsets(item).entries()) {
+          const placed = offsets[index];
+          reflection.verifySegment(source.center, source.left, placed.center, placed.right);
+          reflection.verifySegment(source.center, source.right, placed.center, placed.left);
+        }
       }
-      return { ...item, vertices };
+      return polyline;
     }
     case "ellipse": {
       const { x, y } = item.majorAxis;

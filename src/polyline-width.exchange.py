@@ -1,0 +1,27 @@
+import os
+import sys
+from pathlib import Path
+import ezdxf
+
+out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
+if out == Path.cwd() or Path.cwd() in out.parents:
+    raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+if '--check' in sys.argv:
+    items = list(ezdxf.readfile(out / 'm41-export.dxf').modelspace())
+    assert len(items) == 2
+    assert [tuple(v[2:4]) for v in items[0].get_points('xyseb')] == [(2, 2), (2, 2)]
+    assert [tuple(v[2:4]) for v in items[1].get_points('xyseb')] == [(2, 6), (4, 8), (1, 3)]
+    assert items[1].closed
+    print('PASS ezdxf export widths and closing pair')
+    sys.exit()
+doc = ezdxf.new('R2010')
+space = doc.modelspace()
+space.add_lwpolyline([(0,0),(10,0)], dxfattribs={'const_width':2})
+space.add_lwpolyline([(0,10,2,6,0),(10,10,4,8,0),(10,20,1,3,0)], format='xyseb', close=True)
+space.add_lwpolyline([(0,30,2,2,1),(10,30,0,0,0)], format='xyseb')
+doc.saveas(out / 'm41-independent.dxf')
+conflict = ezdxf.new('R2010')
+c = conflict.modelspace().add_lwpolyline([(0,0,2,6,0),(10,0,0,0,0)],format='xyseb')
+c.dxf.const_width = 3
+conflict.modelspace().add_line((0,10),(10,10))
+conflict.saveas(out / 'm41-conflict.dxf')

@@ -1,4 +1,5 @@
 import { alongAxis } from "./analytic.ts";
+import { vectorPathCommandCost } from "./ink-geometry.ts";
 import { LayoutCache } from "./layout-cache.ts";
 import type { Font, Path, PathCommand } from "fontkit";
 import { create, registerFormat } from "fontkit/core";
@@ -30,7 +31,7 @@ const cache = new LayoutCache<TextStyle, TextLayout>(8 * 1024 * 1024);
 
 export function glyphPathCost(paths: TextLayout["paths"]): number {
   let cost = 0;
-  for (const path of paths) for (const command of path.commands) cost += 128 + 48 * command.args.length;
+  for (const path of paths) for (const command of path.commands) cost += vectorPathCommandCost(command.args.length);
   return cost;
 }
 let fonts: Font[] | undefined;

@@ -66,7 +66,7 @@ test('coincident feature and placement refuse atomically while preserving redo',
 test('genuine v13 drawing migrates without loss of prior DWG report', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m25-produced-v13.cadstudio', 'utf8'));
   const drawing = parseDocument(JSON.stringify(old));
-  assert.equal(drawing.version, 16);
+  assert.equal(drawing.version, 17);
   assert.deepEqual(JSON.parse(JSON.stringify(drawing.dwgImport)), old.dwgImport);
   assert.deepEqual(drawing.entities, old.entities);
   assert.deepEqual(drawing.layers, old.layers);

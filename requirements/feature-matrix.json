@@ -2329,7 +2329,7 @@
       "id": "draw.polyline-widths",
       "milestone": "M3",
       "status": "planned",
-      "verification": "not_verified",
+      "verification": "not_tested",
       "requirement": "Per-segment start/end widths and half-width entry, tapered segments and documented join behavior, with centerline source geometry retained. Subsequent width defaults follow explicit state.",
       "referenceCommands": [
         {
@@ -2338,7 +2338,11 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "implementationStatus": "M41_in_progress",
+      "plan": "progress/current.json#activeSlice",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "scopeNotes": "M41 targets straight active widths, taper, explicit CAD Studio bevel policy, native17/DXF and shared visible ink. Curved widths and full proprietary join exceptions remain later work."
     },
     {
       "id": "appearance.polyline-pattern",
@@ -3447,7 +3451,178 @@
       ],
       "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; public signed-bulge authored terminal continuation verified in M37\u2013M39; Linux/WebKit unverified.",
       "nextPlan": "progress/m40-plan.json"
+    },
+    {
+      "id": "edit.polyline-vertices",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Navigate and edit polyline vertices: insert/move, remove an interval or straighten it, and store fitting tangents. Preserve source traversal, segment facts and atomic history.",
+      "referenceCommands": [
+        {
+          "name": "PEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0C422AA9-23DD-4650-AD66-68E9D7989E3F.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "2D Polyline Selection (PEDIT)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-648BDC21-E835-478F-A318-9D201479998D.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test."
+      ]
+    },
+    {
+      "id": "edit.polyline-join-tolerance",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Join nearby polyline endpoints with explicit fuzz distance and Extend, Add or fallback Both policy; retain distinctions from exact-endpoint JOIN.",
+      "referenceCommands": [
+        {
+          "name": "PEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0C422AA9-23DD-4650-AD66-68E9D7989E3F.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "2D Polyline Selection (PEDIT)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-648BDC21-E835-478F-A318-9D201479998D.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test."
+      ]
+    },
+    {
+      "id": "edit.polyline-arc-fit",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Fit interpolating arc segments through polyline vertices using optional stored tangents; preserve the recoverable original frame separately from displayed geometry.",
+      "referenceCommands": [
+        {
+          "name": "PEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0C422AA9-23DD-4650-AD66-68E9D7989E3F.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "2D Polyline Selection (PEDIT)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-648BDC21-E835-478F-A318-9D201479998D.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test."
+      ]
+    },
+    {
+      "id": "edit.polyline-spline-fit",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Quadratic/cubic spline-fit polylines retain their control frame for Decurve. Define endpoint-width interpolation, discarded intermediate widths and frame-versus-fitted-curve editing/snapping behavior, distinct from native NURBS splines.",
+      "referenceCommands": [
+        {
+          "name": "PEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0C422AA9-23DD-4650-AD66-68E9D7989E3F.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "2D Polyline Selection (PEDIT)",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-648BDC21-E835-478F-A318-9D201479998D.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test."
+      ]
+    },
+    {
+      "id": "edit.path-reverse",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Reverse supported directed paths with explicit polyline width-order policy, closed seam and dormant terminal handling. Distinguish ink-preserving internal traversal reversal from user-configurable REVERSE/PEDIT behavior.",
+      "referenceCommands": [
+        {
+          "name": "REVERSE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-EAE8C2C3-B780-4501-9CBD-C06346CC9F2E.htm",
+          "lookupStatus": "indexed_reference_unretrieved"
+        },
+        {
+          "name": "PLINEREVERSEWIDTHS",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-9E0951E0-1917-4309-85C6-96A9ACFC04CF.htm",
+          "lookupStatus": "behavior_reviewed"
+        },
+        {
+          "name": "REVERSE (2025 fallback)",
+          "url": "https://help.autodesk.com/cloudhelp/2025/ENG/AutoCAD-Core/files/GUID-EAE8C2C3-B780-4501-9CBD-C06346CC9F2E.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test.",
+        "2027 REVERSE direct page was unavailable during review; command summary uses the 2025 primary reference and width policy uses the retrieved 2027 system-variable reference."
+      ]
+    },
+    {
+      "id": "edit.spline-fit-data",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Edit spline fit points, knots/kinks, endpoint tangents and tolerance; purge fit data and define shape changes when switching from control data. Open/close and joined continuity are explicit.",
+      "referenceCommands": [
+        {
+          "name": "SPLINEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test."
+      ]
+    },
+    {
+      "id": "edit.spline-control-frame",
+      "milestone": "backlog",
+      "status": "planned",
+      "verification": "not_tested",
+      "requirement": "Add/delete/move weighted spline control vertices and elevate degree while preserving the applicable geometric contract; distinguish exact control-frame edits from lossy polyline conversion.",
+      "referenceCommands": [
+        {
+          "name": "SPLINEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "implementationStatus": "not_implemented",
+      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "limitations": [
+        "Public reference reviewed; no reference-runtime equivalence test."
+      ]
     }
   ],
-  "reviewedAt": "2026-11-29T04:29:51.572494+00:00"
+  "reviewedAt": "2026-11-29T04:38:18.807647+00:00"
 }

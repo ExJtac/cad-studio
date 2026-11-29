@@ -1,3 +1,4 @@
+import { normalizePolylineWidth } from "./polyline-width.ts";
 import type { RadialExtensionStyle, RadialSource } from "./radial-source.ts";
 import { arcLengthDimensionFromSource, joggedRadiusDimensionFromLocal, ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
@@ -99,9 +100,10 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
       const textarea = document.createElement("textarea");
       textarea.rows = 4;
       textarea.spellcheck = false;
-      textarea.title = "Enter X,Y | bulge on each line. Omit | bulge for a straight segment.";
-      const initialVertices = item.vertices.map(vertex => displayPoint(vertex.point) + (vertex.bulge === 0 ? "" : ` | ${vertex.bulge}`));
-      const vertices = addField("vertices", "Vertices and optional bulge", textarea, initialVertices.join("\n"));
+      textarea.title = "One vertex per line. Use X,Y | bulge | startWidth endWidth for outgoing widths. Bulge and widths default to zero.";
+      const initialVertices = item.vertices.map(({ point, bulge, width }) =>
+        displayPoint(point) + (width ? ` | ${bulge} | ${width.start} ${width.end}` : bulge ? ` | ${bulge}` : ""));
+      const vertices = addField("vertices", "Vertices, bulges and widths", textarea, initialVertices.join("\n"));
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       const closed = addField("closed", "Closed", checkbox, "");
@@ -111,11 +113,14 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         const rows = vertices.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
         const edited = rows.map(row => {
           const parts = row.split("|");
-          if (parts.length > 2) throw new Error("Enter each vertex as X,Y or X,Y | bulge.");
+          if (parts.length > 3) throw new Error("Enter each vertex as X,Y, X,Y | bulge, or X,Y | bulge | startWidth endWidth.");
           const point = resolvePoint(parts[0], previous);
-          const bulge = parts.length === 2 ? scalar(parts[1].trim()) : 0;
+          const bulge = parts.length >= 2 ? scalar(parts[1].trim()) : 0;
+          const widths = parts[2]?.trim().split(/\s+/);
+          if (widths && widths.length !== 2) throw new Error("Enter both start and end widths separated by a space.");
+          const width = widths ? normalizePolylineWidth(scalar(widths[0]), scalar(widths[1])) : undefined;
           previous = point;
-          return { point, bulge };
+          return { point, bulge, ...(width ? { width } : {}) };
         });
         return { kind: "polyline", vertices: edited, closed: closed.checked };
       };

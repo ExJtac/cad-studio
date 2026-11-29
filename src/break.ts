@@ -1,3 +1,4 @@
+import { requireWidthlessPolyline } from "./polyline-width.ts";
 import { alongAxis, cross, difference, dot, lineFrame, roundoff } from "./analytic.ts";
 import { pointAtEdge as pointAt, projectFiniteEdge, type ProjectableEdge as Edge } from "./curve-projection.ts";
 import { normalizeAngle } from "./angles.ts";
@@ -101,6 +102,7 @@ function slice(path: Path, shape: Shape, from: Station, to: Station): Shape {
 }
 
 export function breakGeometry(shape: Shape, first: Point, second?: Point) {
+  requireWidthlessPolyline(shape, "Break");
   const path = pathFrom(shape);
   if (path.closed && !second) throw new Error("Break at Point requires an open line, arc or polyline.");
   const a = nearestStation(path, first);

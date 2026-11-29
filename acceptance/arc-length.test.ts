@@ -72,7 +72,7 @@ test('actual displayed arc is selectable where its chord is absent', () => {
 test('genuine v14 fixture and original DWG report migrate unchanged', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m26-produced-v14.cadstudio', 'utf8'));
   const drawing = parseDocument(JSON.stringify(old));
-  assert.equal(drawing.version, 16);
+  assert.equal(drawing.version, 17);
   assert.deepEqual(JSON.parse(JSON.stringify(drawing.dwgImport)), old.dwgImport);
   assert.deepEqual(drawing.entities, old.entities);
   assert.deepEqual(drawing.layers, old.layers);
