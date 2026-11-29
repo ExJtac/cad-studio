@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M38",
+  "status": "approved_for_implementation",
+  "approvedAt": "2026-11-29T03:37:10.302055+00:00",
+  "scope": "Public explicit-direction and endpoint-radius mixed polyline arc construction, preserving direct native bulges and one draft owner.",
+  "nativeVersion": 16,
+  "contract": [
+    "Extend existing mixed polyline authoring with explicit starting tangent direction and endpoint-radius modes. No native schema migration or new dependency. Preserve every existing accepted vertex, shared segment adjacency, History/ID/session ownership and18 historical fixtures.",
+    "Direction input is a finite point D distinct from current segment start S, followed by finite endpoint E. Use exactDelta(D,S) with existing directed tangent bulge constructor. No previous segment is required. Both minor/major andCW/CCW follow the directed vector and endpoint, not a normalized heading that can lose a small component. Collinear/zero tangent fails clearly and leaves draft unchanged.",
+    "Radius input is a finite nonzero signed radius R, endpoint E and explicit clockwise boolean. PositiveR selects minor, negativeR selects major; default CCW. This mirrors the existing standalone ARC product convention but is not a claim about every PLINE prompt. At exact diameter both branches are a semicircle with chosen orientation. Reject exact chord squared greater than4R squared before approximate arithmetic; do not snap a nonzero discriminant to zero.",
+    "Construct radius bulge directly from original exact endpoint delta and radius facts. Stable minor magnitude is sqrt(chordSquared)/(2absR+sqrt(4R squared-chordSquared)); major is reciprocal, with explicit orientation sign. Use existing exact/radical enclosure primitives to round reliably, without intermediate canonical ARC or rounded center. Validate finite nonzero native bulge, selected actual minor/major branch and radius fidelity on the actual chord-relative segment; preserve shallow representable segments even if standalone ARC cannot represent them. Precision failure must be actionable with a nearby working control.",
+    "One tagged pending pick owned by PolylineDraft distinguishes through and direction inputs. Migrate current through-only consumers to the owning fact rather than keep parallel aliases or reinterpret raw tool state. inputReference is the latest specified pending point, otherwise accepted endpoint. Undo Segment and mode switch clear incomplete pick/text while preserving M37 accepted-segment semantics. Pending markers and prompt identify the current role.",
+    "Add strict numeric clauses arc direction D E and arc radius SIGNED_R ccw|cw E to existing polyline mixed grammar. Resolve relative points in authored order, including E relative to D; following segment anchors to the accepted E. Unknown direction tokens, extra/missing parameters, zero/nonfinite radius or coincident/collinear construction inputs must not mutate active document, History, selection, IDs or valid draft. Keep existing legacy and mixed grammar.",
+    "Expose Direction Arc and Radius Arc segment modes in existing toolbar. Direction takes a visible direction pick then endpoint; Radius exposes signed radius and CCW/CW controls, preview and commit using the same owner. Direction/through mode switch clears pending role. Finish/Close, tangent length after new segment, segment Undo, failed locked Finish, global edit invalidation and subsequent M36 path continuation remain coherent.",
+    "Independent tests must cover first-segment explicit direction, all directed minor/major/sign combinations, endpoint reversal, axis reflections/rotations, near-cardinal and shallow geometry, signed radius minor/major and exact diameter plus immediately invalid diameter, nonfinite/zero/duplicates, scale and translation controls, original-point-relative input, draft ownership and transaction rollback. Inspect actual curve points/radius/tangent, not only ideal intermediate formulas.",
+    "Run complete source tests/build, Chrome/Firefox actual pointer/numeric/coordinate workflows, fresh macOS package parity/smoke and real IPC save/reopen, independent DXF signed bulge/radius/branch and scaled SVG/PDF locus, prior M37 numeric sibling regressions and source-hash hold. Coordinate expensive gates; no shared LinuxVM modification. Linux/WebKit/Windows/otherarch/native OS dialog UI stay unverified where unavailable."
+  ],
+  "deferred": [
+    "Polyline center/end-ray, center/angle, center/chord and radius/angle/chord-direction nested modes",
+    "First-prompt session endpoint reuse",
+    "Width/halfwidth/tapered joins and PLINEGEN",
+    "3D/UCS and exact proprietary runtime interaction parity"
+  ],
+  "reference": "verification/research/m38-polyline-reference.json",
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

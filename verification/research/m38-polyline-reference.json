@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-29T03:37:10.302055+00:00",
+  "status": "primary_references_read",
+  "sources": [
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "release": "2027",
+      "summary": "PLINE supports a picked initial tangent direction followed by an endpoint, and a radius mode. The brief current reference does not specify every radius branch or nested prompt."
+    },
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2016/ENU/AutoCAD-LT-MAC/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+      "release": "2016 historical",
+      "summary": "Detailed older PLINE documentation gives radius then endpoint or angle, direction point then endpoint, and center then endpoint/angle/chord length. Historical prompt descriptions do not establish current runtime equivalence."
+    },
+    {
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+      "release": "2027",
+      "summary": "Standalone ARC documents positive radius for minor and negative radius for major, with counterclockwise default and clockwise alternative. Applying that signed-radius convention to CAD Studio polyline segments is an explicit product policy."
+    }
+  ],
+  "runtimeReferenceExecuted": false,
+  "policy": "Reuse current standalone ARC signed-radius convention, explicit clockwise selection, and existing ordered relative-point grammar. Do not claim identical proprietary prompt state."
+}
