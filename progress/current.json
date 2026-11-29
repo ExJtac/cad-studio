@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T06:33:46.775167+00:00",
+  "updatedAt": "2026-11-29T06:41:02.113719+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -304,6 +304,16 @@
         "url": "https://docs.rs/cavalier_contours/latest/cavalier_contours/polyline/struct.PlineOffsetOptions.html",
         "reviewedAt": "2026-11-29T06:13:48.140705+00:00",
         "facts": "Pinned Rust0.9.0 commit22887a824d22cd8ab50968a551f34cdb4508127f/artifact/licenses inspected and native public API probe run; explicit touching/coincident options help but numeric/gap-mode/lineage gaps remain."
+      },
+      {
+        "url": "https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-Core/files/GUID-704C1ADE-A4AE-4A85-8822-454ACAC1345A.htm",
+        "reviewedAt": "2026-11-29T06:41:02.113719+00:00",
+        "facts": "Historical primary explanation offsets individual polyline segments then trims intersections/fills gaps. Does not establish implicit filled-region cancellation or exact retraced bridge behavior."
+      },
+      {
+        "url": "https://help.autodesk.com/cloudhelp/2019/ENU/OARX-RefGuide/files/OREF-AcDbCurve__getOffsetCurves_double_AcDbVoidPtrArray__const.html",
+        "reviewedAt": "2026-11-29T06:41:02.113719+00:00",
+        "facts": "Curve offset API can return one or multiple entities, potentially even end-to-end joinable fragments. This supports a result-set contract but not complete parity or particular hole topology."
       }
     ],
     "contract": [
@@ -334,14 +344,26 @@
     "inProgressEvidence": {
       "numericVerifier": {
         "source": "src/offset.numeric.py",
-        "cases": 138,
-        "coverage": "24 line parallels,72 signed/minor/major/shallow circular parallels,36 rotated/reversed sharp/round/chamfer corners,6 square survivor/collapse controls; independent Decimal180 loci and public native/history ownership.",
-        "status": "Syntax checked; full production execution deferred until curved/topology integration. Not a passing milestone gate."
+        "cases": 178,
+        "coverage": "Independent Decimal180 original-space locus and gap geometry, whole width/dormant preservation, source/native/atomic history;24 lines72 arcs36 corners10 square threshold36 dumbbell threshold controls across all three gap modes and scales1e-8/1/1e8. Neck checks include original-path clearance at vertices and midpoints and both lobe extents.",
+        "status": "178 cases pass with stable source fingerprint; no final full-feature or platform gate claim.",
+        "passed": {
+          "parallel-line": 24,
+          "parallel-arc": 72,
+          "corner": 36,
+          "square": 10,
+          "neck": 36
+        },
+        "evidence": {
+          "name": "m47-offset-neck-corpus.log",
+          "sha256": "a6f5d6c8eadc2289a280b704c3f623aed7093a7d3dcf31c32b591d71470e0ebe"
+        },
+        "harnessCorrection": "First integrated run assumed current revision+1 after creating and undoing a redo witness. History revisions are monotonically allocated across Undo. Corrected assertion uses last assigned revision+1 and independently verifies one Undo/Redo restores whole transaction."
       },
-      "resultSets": "History.offsetEntity and readonly shape-array geometry introduced in working tree. Existing source/acceptance callers migrated. Full multi-contour/empty topology behavior still pending.",
+      "resultSets": "Integrated core and UI in public WIP ebc43d7: one/many/empty atomic outputs, explicit pointer gap selector and optional numeric mode. Source/native/history assertions pass bounded root corpus; final builds and browser/package gates pending.",
       "nativeCurveFinding": "Repaired authoritative chord-local geometry instead of relaxing a world-sagitta tolerance. Targeted independent numeric checks pass; remaining Offset topology/UI/output/build/platform integration still pending.",
       "contactReview": "Shared paired-support contacts added in working tree. Root review requested explicit line-only unlimited span semantics and retained root/angle ordering so rounded parameters cannot merge distinct intersections.",
-      "publicState": "Component evidence, independent candidate verifier/caller migrations and independent Decimal oracle source pushed on feat/polyline-offset-topology. Production modifications remain WIP until coherent focused verification and commit.",
+      "publicState": "Producer integration WIP ebc43d7 and root shared-curve verifier/evidence dddebe1 public. Additional source/test fixes remain in progress; final M47 verification pending.",
       "sharedCurveRepair": {
         "status": "implemented_in_working_tree_targeted_numeric_checks_pass",
         "owner": "Exact chord/bulge frame owns midpoint, forward point and inverse projection; only final world coordinates round. Standalone ARC midpoint fidelity checks use continuous local error. No provisional fast/exact branching retained.",
@@ -441,7 +463,13 @@
           "childPeakRssBytesMacOS": 124289024
         },
         "scope": "One complete representative case including startup; single observation, no cold/warm separation or process-family RSS claim. CPU sample dominated existing curved-width square-root/coordinate routines, not evidence that new centerline evaluation caused a regression. No speedup or token-cost claim."
-      }
+      },
+      "topologyRepairs": [
+        "Square side4 d=nextUp2 and2+1e-9 incorrectly emitted inverted tiny contours. Owner now excludes reversed source-station spans from surviving forward parallels; paired nextDown2 and2-1e-9 survive without changing a collapse epsilon.",
+        "Dumbbell width1 corridor d=.5+1e-9 initially retained below-distance neck bridges or extra loops. Exact finite source-distance comparison replaces a distance-relative clipping band; angular subspans use paired rays when rounded scalar stations coincide. All36 root multi-scale/mode controls pass.",
+        "If distinct analytic opposing rails round to the same native line, exact original support separation distinguishes true coincident collapse from unresolved topology. nextDown(.5) and nominal scaled.5 that lies slightly past the actual binary64 threshold explicitly refuse rather than silently changing contour connectivity. Terra has paired working controls.",
+        "A closed retraced bridge is still a path with authored spans. No implicit filled-region cancellation is introduced merely because it is closed. Exact AutoCAD bridge behavior remains unverified; hole/region semantics need distinct evidence and ownership."
+      ]
     }
   },
   "previousSlice": {

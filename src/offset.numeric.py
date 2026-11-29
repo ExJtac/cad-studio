@@ -117,11 +117,22 @@ def generate():
             {'kind': 'corner', 'points': expected, 'bulges': bulges, 'vertex': transform(10, 0), 'gap': gap}, gap)
 
     for side, distance, count in [(4., 1., 1), (4., 1.99999999, 1), (4., 2., 0), (4., 2.1, 0),
+                                   (4., math.nextafter(2., 0.), 1), (4., 2.-1e-9, 1),
+                                   (4., math.nextafter(2., math.inf), 0), (4., 2.+1e-9, 0),
                                    (4e-8, 1e-8, 1), (4e8, 1e8, 1)]:
         source = shape([point(0, 0), point(side, 0), point(side, side), point(0, side)], closed=True)
         low, high = D(distance), D(side)-D(distance)
         add(f'square_{len(SAMPLES)}', source, distance, point(side/2, side/2),
             {'kind': 'square', 'count': count, 'low': low, 'high': high})
+
+
+    dumbbell = [(0, 0), (4, 0), (4, 1.5), (8, 1.5), (8, 0), (12, 0),
+                (12, 4), (8, 4), (8, 2.5), (4, 2.5), (4, 4), (0, 4)]
+    for scale, gap, amount in itertools.product([1e-8, 1., 1e8], [0, 1, 2], [.49, .5-1e-9, .5+1e-9, .6]):
+        source = shape([point(x*scale, y*scale) for x, y in dumbbell], closed=True)
+        distance = amount*scale
+        add(f'neck_{len(SAMPLES)}', source, distance, point(2*scale, 2*scale),
+            {'kind': 'neck', 'count': 1 if amount < .5 else 2, 'scale': scale, 'amount': amount, 'gap': gap}, gap)
 
 
 def hashes():
@@ -139,13 +150,13 @@ console.log(JSON.stringify(samples.map(s=>{
  const h=new History();let snapshot,revision,inputAccepted=false,allocated=0;
  try {
   h.execute({type:'add-many',entities:[s.shape]});inputAccepted=true;
-  h.execute({type:'rename',name:'Redo witness'});h.undo();snapshot=h.document;revision=h.revision;
+  h.execute({type:'rename',name:'Redo witness'});const lastAssignedRevision=h.revision;h.undo();snapshot=h.document;revision=h.revision;
   const source=serializeDocument(snapshot);
   const result=h.offsetEntity('source',s.distance,s.side,()=>`offset${++allocated}`,s.gapMode);
   const output=h.document.entities.filter(e=>result.outputIds.includes(e.id));
   const serialized=serializeDocument(h.document),sameSource=JSON.stringify(h.document.entities.find(e=>e.id==='source'))===JSON.stringify(snapshot.entities[0]);
   const native=JSON.stringify(parseDocument(serialized))===JSON.stringify(h.document);
-  const changed=result.changed,oneRevision=changed?h.revision===revision+1:h.revision===revision;
+  const changed=result.changed,oneRevision=changed?h.revision===lastAssignedRevision+1:h.revision===revision;
   const emptyUnchanged=changed?undefined:h.document===snapshot&&h.canRedo;
   let undo=true,redo=true;if(changed){h.undo();undo=serializeDocument(h.document)===source;h.redo();redo=serializeDocument(h.document)===serialized;}
   return {id:s.id,output,result,allocated,sameSource,native,oneRevision,emptyUnchanged,undo,redo};
@@ -165,6 +176,41 @@ def verify(sample, target, actual):
     assert len(actual['output']) == expected_count and actual['allocated'] == expected_count, actual
     if not expected_count:
         assert not actual['result']['changed'] and actual['emptyUnchanged'], actual
+        return
+    if target['kind'] == 'neck':
+        scale, distance = D(target['scale']), D(sample['distance'])
+        original = [dec(v['point']) for v in sample['shape']['vertices']]
+        def clearance(q):
+            best = None
+            for a, b in zip(original, original[1:]+original[:1]):
+                dx, dy = b[0]-a[0], b[1]-a[1]
+                t = max(D(0), min(D(1), ((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy)))
+                value = length(q[0]-a[0]-dx*t, q[1]-a[1]-dy*t)
+                best = value if best is None else min(best, value)
+            return best
+        for i, entity in enumerate(actual['output'], 1):
+            assert entity['id'] == f'offset{i}' and entity['layerId'] == '0' and entity['kind'] == 'polyline' and entity['closed'], entity
+            vertices = entity['vertices']
+            assert len(vertices) >= 3
+            witnesses = [dec(v['point']) for v in vertices]
+            for a, b in zip(vertices, vertices[1:]+vertices[:1]):
+                if a['bulge']:
+                    witnesses.append(arc_middle(a['point'], b['point'], a['bulge']))
+                else:
+                    u, v = dec(a['point']), dec(b['point'])
+                    witnesses.append(((u[0]+v[0])/2, (u[1]+v[1])/2))
+            for q in witnesses:
+                assert clearance(q)+scale*D('1e-13') >= distance, ('insufficient neck clearance', tuple(map(str, q)), str(clearance(q)), str(distance))
+        # Both lobes must survive: counts alone could pass duplicate/small fragments.
+        extents = []
+        for entity in actual['output']:
+            coords = [dec(v['point']) for v in entity['vertices']]
+            extents.append((min(q[0] for q in coords), max(q[0] for q in coords), min(q[1] for q in coords), max(q[1] for q in coords)))
+        extents.sort()
+        tolerance = scale*D('1e-12')
+        assert abs(extents[0][0]-distance) < tolerance and abs(extents[-1][1]-(12*scale-distance)) < tolerance, extents
+        for extent in extents:
+            assert abs(extent[2]-distance) < tolerance and abs(extent[3]-(4*scale-distance)) < tolerance, extents
         return
     e = actual['output'][0]
     assert e['kind'] == 'polyline' and e['layerId'] == '0' and e['id'] == 'offset1', e
