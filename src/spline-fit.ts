@@ -1,16 +1,17 @@
 import { GeometryDomainError, coordinateStep, exactDelta, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
-import { createControlSpline, splineDomain, splineEndpointDirections, splinePoint,
+import { createControlSpline, splineDomain, splineEndpointDirections, splinePoint, splineSeamMatchesFirstDerivative,
   type Spline, type SplineFit, type SplineForm } from "./spline.ts";
 
 const numericPrecision = "The requested spline fit cannot be represented at the available coordinate precision.";
 const unit = lattice(1);
 const abs = (value: bigint) => value < 0n ? -value : value;
+const length = ({ x, y }: Point) => Math.hypot(x, y);
 const finite = ({ x, y }: Point) => Number.isFinite(x) && Number.isFinite(y);
 const subtract = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 const scalePoint = (p: Point, amount: number): Point => ({ x: p.x * amount, y: p.y * amount });
 
-function fitParameters(fit: SplineFit, form: SplineForm): readonly number[] {
+export function fitParameters(fit: SplineFit, form: SplineForm): readonly number[] {
   const { points, parameterization, tolerance } = fit;
   const closed = form !== "open";
   if (points.length < (closed ? 3 : 2) || !points.every(finite)) {
@@ -19,6 +20,17 @@ function fitParameters(fit: SplineFit, form: SplineForm): readonly number[] {
   if (!Number.isFinite(tolerance) || tolerance < 0) throw new GeometryDomainError("Spline fit tolerance must be finite and nonnegative.");
   if (parameterization !== "chord" && parameterization !== "centripetal" && parameterization !== "uniform") {
     throw new GeometryDomainError("Choose chord, centripetal or uniform fit parameters.");
+  }
+  if (closed ? fit.seamTangent && (fit.startTangent || fit.endTangent) : fit.seamTangent) {
+    throw new GeometryDomainError("Use a closure tangent on a closed fit or endpoint tangents on an open fit.");
+  }
+  if (fit.seamTangent && (!finite(fit.seamTangent) || (!fit.seamTangent.x && !fit.seamTangent.y))) {
+    throw new GeometryDomainError("Spline closure tangency needs a finite, nonzero direction.");
+  }
+  if (fit.kinks?.some((index, position) => !Number.isInteger(index) ||
+      index < (closed ? 0 : 1) || index >= points.length - (closed ? 0 : 1) ||
+      (position > 0 && index <= fit.kinks![position - 1]))) {
+    throw new GeometryDomainError("Choose distinct interior fit kink sites or the closed seam.");
   }
   for (const tangent of [fit.startTangent, fit.endTangent]) {
     if (!tangent) continue;
@@ -62,7 +74,7 @@ function tridiagonal(lower: readonly number[], diagonal: readonly number[], uppe
   return result;
 }
 
-function solveCurvatures(points: readonly Point[], parameters: readonly number[], fit: SplineFit, periodic: boolean): readonly Point[] {
+function solveCurvatures(points: readonly Point[], parameters: readonly number[], fit: Pick<SplineFit, "startTangent" | "endTangent">, periodic: boolean, seamSpeed?: number): readonly Point[] {
   const count = points.length;
   const step = parameters.slice(1).map((t, index) => t - parameters[index]);
   const slope = step.map((h, i) => scalePoint(subtract(points[(i + 1) % count], points[i]), 1 / h));
@@ -83,7 +95,7 @@ function solveCurvatures(points: readonly Point[], parameters: readonly number[]
       const h = first ? step[0] : step.at(-1)!;
       const scale = Math.max(Math.abs(wanted.x), Math.abs(wanted.y));
       const axis = { x: wanted.x / scale, y: wanted.y / scale };
-      const tangent = scalePoint(axis, Math.hypot(boundarySlope.x, boundarySlope.y) / Math.hypot(axis.x, axis.y));
+      const tangent = scalePoint(axis, (seamSpeed ?? Math.hypot(boundarySlope.x, boundarySlope.y)) / Math.hypot(axis.x, axis.y));
       diagonal[i] = 2 * h;
       if (first) upper[i] = h;
       else lower[i] = h;
@@ -124,6 +136,42 @@ function solveCurvatures(points: readonly Point[], parameters: readonly number[]
   return x.map((value, i) => ({ x: value, y: y[i] }));
 }
 
+/** Each span owns both one-sided curvatures. Marked sites may break smoothness. */
+function fitCurvatures(points: readonly Point[], parameters: readonly number[], fit: SplineFit,
+    periodic: boolean, indices: readonly number[]): readonly (readonly [Point, Point])[] {
+  const spanCount = parameters.length - 1;
+  const kinkIndices = new Set(fit.kinks);
+  const breaks = indices.flatMap((index, i) => kinkIndices.has(index) ? [i] : []);
+  if (fit.seamTangent && !breaks.includes(0)) breaks.unshift(0);
+  if (!breaks.length) {
+    const smooth = solveCurvatures(points, parameters, fit, periodic);
+    return Array.from({ length: spanCount }, (_, i) => [smooth[i], smooth[(i + 1) % points.length]]);
+  }
+  const boundaries = periodic ? [...breaks, breaks[0] + spanCount]
+    : [...new Set([0, ...breaks, spanCount])];
+  const result: (readonly [Point, Point])[] = Array(spanCount);
+  const seamSpeed = fit.seamTangent
+    ? Math.min(length(subtract(points[1], points[0])) / parameters[1],
+      length(subtract(points[0], points[spanCount - 1])) / (1 - parameters[spanCount - 1]))
+    : undefined;
+  for (let run = 1; run < boundaries.length; run++) {
+    const begin = boundaries[run - 1];
+    const end = boundaries[run];
+    const runPoints = points.slice(begin, end + 1);
+    const runSites = parameters.slice(begin, end + 1);
+    if (periodic && end >= spanCount) {
+      runPoints.push(...points.slice(0, end - spanCount + 1));
+      runSites.push(...parameters.slice(1, end - spanCount + 1).map(value => value + 1));
+    }
+    const atSeam = (i: number) => i % spanCount === 0;
+    const startTangent = atSeam(begin) ? fit.seamTangent ?? (!periodic ? fit.startTangent : undefined) : undefined;
+    const endTangent = atSeam(end) ? fit.seamTangent ?? (!periodic ? fit.endTangent : undefined) : undefined;
+    const smooth = solveCurvatures(runPoints, runSites, { startTangent, endTangent }, false, seamSpeed);
+    for (let i = begin; i < end; i++) result[i % spanCount] = [smooth[i - begin], smooth[i - begin + 1]];
+  }
+  return result;
+}
+
 function fitCandidate(fit: SplineFit, form: SplineForm, parameters: readonly number[], indices: readonly number[]): Spline {
   const periodic = form === "periodic";
   const points = indices.map(i => fit.points[i]);
@@ -144,23 +192,24 @@ function fitCandidate(fit: SplineFit, form: SplineForm, parameters: readonly num
     if (!Number.isFinite(arm)) throw new GeometryDomainError(numericPrecision);
     return roundLatticeRatio(lattice(point) * unit + frame * lattice(arm), unit);
   };
-  const smooth = solveCurvatures(relative, selected, fit, periodic);
+  const curvatures = fitCurvatures(relative, selected, fit, periodic, indices);
   const controls: Point[] = [];
   const knots: number[] = [];
   for (let i = 0; i < selected.length - 1; i++) {
     const next = (i + 1) % points.length;
     const h = selected[i + 1] - selected[i];
     const delta = subtract(relative[next], relative[i]);
+    const [incoming, outgoing] = curvatures[i];
     // Integrate the linear second derivative on this interval, then recover
     // the two Bézier controls using the one-sided first derivatives.
     const arm = (a: number, b: number, d: number, end: boolean) =>
       (end ? -d / 3 : d / 3) - h * h * (2 * a + b) / 18;
     controls.push(points[i], {
-      x: addArm(points[i].x, arm(smooth[i].x, smooth[next].x, delta.x, false)),
-      y: addArm(points[i].y, arm(smooth[i].y, smooth[next].y, delta.y, false)),
+      x: addArm(points[i].x, arm(incoming.x, outgoing.x, delta.x, false)),
+      y: addArm(points[i].y, arm(incoming.y, outgoing.y, delta.y, false)),
     }, {
-      x: addArm(points[next].x, arm(smooth[next].x, smooth[i].x, delta.x, true)),
-      y: addArm(points[next].y, arm(smooth[next].y, smooth[i].y, delta.y, true)),
+      x: addArm(points[next].x, arm(outgoing.x, incoming.x, delta.x, true)),
+      y: addArm(points[next].y, arm(outgoing.y, incoming.y, delta.y, true)),
     });
     knots.push(selected[i], selected[i], selected[i]);
   }
@@ -189,42 +238,55 @@ function fitMatches(spline: Spline, fit: SplineFit, parameters: readonly number[
   const [first, last] = splineDomain(spline);
   for (let i = 0; i < fit.points.length; i++) {
     const t = parameters[i];
-    const u = t === 0 ? first : t === 1 ? last : (1 - t) * first + t * last;
-    const actual = splinePoint(spline, u);
+    const u = fit.sites?.[i] ?? (t === 0 ? first : t === 1 ? last : (1 - t) * first + t * last);
     const expected = fit.points[i];
-    const endpoint = spline.form !== "periodic" && (i === 0 || (spline.form === "open" && i === fit.points.length - 1));
-    const allowance = endpoint ? 0 : fit.tolerance;
-    if (allowance) {
-      if (Math.hypot(actual.x - expected.x, actual.y - expected.y) > allowance) return false;
-    } else if (!(["x", "y"] as const).every(axis => Math.abs(actual[axis] - expected[axis]) <=
-        4 * Math.max(coordinateStep(actual[axis]), coordinateStep(expected[axis])))) return false;
+    const kink = fit.kinks?.includes(i);
+    const endpoint = i === 0 || (spline.form === "open" && i === fit.points.length - 1);
+    const allowance = endpoint || kink ? 0 : fit.tolerance;
+    const matches = (actual: Point) => allowance
+      ? Math.hypot(actual.x - expected.x, actual.y - expected.y) <= allowance
+      : (["x", "y"] as const).every(axis => Math.abs(actual[axis] - expected[axis]) <=
+          4 * Math.max(coordinateStep(actual[axis]), coordinateStep(expected[axis])));
+    if (!matches(splinePoint(spline, u)) || (kink && !matches(splinePoint(spline, i === 0 ? last : u, "left")))) return false;
   }
-  if (fit.startTangent || fit.endTangent) {
+  if (fit.startTangent || fit.endTangent || fit.seamTangent) {
     const [start, end] = splineEndpointDirections(spline);
     if ((fit.startTangent && !tangentMatches(start, fit.startTangent)) ||
-        (fit.endTangent && !tangentMatches(end, fit.endTangent))) return false;
+        (fit.endTangent && !tangentMatches(end, fit.endTangent)) ||
+        (fit.seamTangent && (!tangentMatches(start, fit.seamTangent) || !tangentMatches(end, fit.seamTangent) || !splineSeamMatchesFirstDerivative(spline)))) return false;
   }
   return true;
 }
 
 /** Verify persisted fit provenance against the stored curve without refitting. */
 export function checkSplineFit(spline: Spline): void {
-  if (spline.fit && !fitMatches(spline, spline.fit, fitParameters(spline.fit, spline.form))) {
+  const { fit } = spline;
+  if (!fit) return;
+  const [start, end] = splineDomain(spline);
+  if (fit.sites && (fit.sites.length !== fit.points.length || fit.sites[0] !== start ||
+      (spline.form === "open" ? fit.sites.at(-1) !== end : !(fit.sites.at(-1)! < end)) ||
+      fit.sites.some((site, i) => !Number.isFinite(site) || (i > 0 && site <= fit.sites![i - 1])))) {
+    throw new GeometryDomainError("Stored fit sites must follow the retained spline interval.");
+  }
+  if (!fitMatches(spline, fit, fitParameters(fit, spline.form))) {
     throw new GeometryDomainError("The stored spline does not satisfy its authored fit points or tangencies.");
   }
 }
 
 export function createFitSpline(fit: SplineFit, form: SplineForm = "open"): Spline {
-  const parameters = fitParameters(fit, form);
+  const { sites: _priorSites, ...authored } = fit;
+  const parameters = fitParameters(authored, form);
+  fit = { ...authored, sites: parameters.slice(0, authored.points.length) };
   let indices = fit.points.map((_, i) => i);
   let result = fitCandidate(fit, form, parameters, indices);
   if (!fitMatches(result, fit, parameters)) throw new GeometryDomainError(numericPrecision);
   if (!fit.tolerance) return result;
   const minimum = form === "open" ? 2 : 3;
+  const kinks = new Set(fit.kinks);
   // Try a smaller interpolation spine while verifying each original site
   // against the requested residual; retain exact interpolation as fallback.
   while (indices.length > minimum) {
-    const reduced = indices.filter((_, i) => i === 0 || i === indices.length - 1 || i % 2 === 0);
+    const reduced = indices.filter((_, i) => i === 0 || i === indices.length - 1 || i % 2 === 0 || kinks.has(indices[i]));
     if (reduced.length === indices.length || reduced.length < minimum) break;
     let candidate: Spline;
     try {

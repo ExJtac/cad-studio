@@ -63,6 +63,7 @@ export function transformPrimitive(
         ...item.fit, points: item.fit.points.map(project), tolerance: item.fit.tolerance * factor,
         ...(item.fit.startTangent ? { startTangent: vector(item.fit.startTangent) } : {}),
         ...(item.fit.endTangent ? { endTangent: vector(item.fit.endTangent) } : {}),
+        ...(item.fit.seamTangent ? { seamTangent: vector(item.fit.seamTangent) } : {}),
       };
       const exchange = item.exchange && {
         ...item.exchange, fitPoints: item.exchange.fitPoints.map(project),

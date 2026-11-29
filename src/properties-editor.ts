@@ -1,6 +1,5 @@
-import { replaceSplineFrame } from "./spline-edit.ts";
+import { planSplineEdit, rebuildSplineFit, replaceSplineFrame } from "./spline-edit.ts";
 import { createControlSpline } from "./spline.ts";
-import { createFitSpline } from "./spline-fit.ts";
 import { splineForm, splineNumbers, splineParameterization, splineTangent } from "./spline-input.ts";
 import { normalizePolylineWidth } from "./polyline-width.ts";
 import type { RadialExtensionStyle, RadialSource } from "./radial-source.ts";
@@ -151,17 +150,41 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         const tolerance = number("spline-tolerance", "Fit tolerance", item.fit.tolerance);
         const start = input("spline-start-tangent", "Start tangent vector", item.fit.startTangent ? displayPoint(item.fit.startTangent) : "");
         const end = input("spline-end-tangent", "End tangent vector", item.fit.endTangent ? displayPoint(item.fit.endTangent) : "");
-        const syncTangents = () => { start.disabled = end.disabled = form.value === "periodic"; };
+        const seam = input("spline-seam-tangent", "Closure tangent vector", item.fit.seamTangent ? displayPoint(item.fit.seamTangent) : "");
+        const syncTangents = () => {
+          start.disabled = end.disabled = form.value === "periodic";
+          seam.disabled = form.value === "open";
+        };
         form.addEventListener("change", syncTangents);
         syncTangents();
         readGeometry = () => {
+          const prior = item.fit!;
           const nextForm = splineForm(form.value);
-          const fit = {
-            points: readPoints(), parameterization: splineParameterization(method.value), tolerance: tolerance(),
-            ...(nextForm === "periodic" ? {} : { startTangent: splineTangent(start.value), endTangent: splineTangent(end.value) }),
-          };
-          if (nextForm === item.form && JSON.stringify(fit) === JSON.stringify(item.fit)) return item;
-          return replaceSplineFrame(item, createFitSpline(fit, nextForm));
+          const nextPoints = readPoints();
+          const parameterization = splineParameterization(method.value);
+          const nextTolerance = tolerance();
+          const vector = (field: HTMLInputElement, old: Point | undefined) =>
+            field.value === (old ? displayPoint(old) : "") ? old : splineTangent(field.value);
+          const startTangent = vector(start, prior.startTangent);
+          const endTangent = vector(end, prior.endTangent);
+          const seamTangent = vector(seam, prior.seamTangent);
+          const same = JSON.stringify(nextPoints) === JSON.stringify(prior.points) &&
+            parameterization === prior.parameterization && nextTolerance === prior.tolerance &&
+            startTangent === prior.startTangent && endTangent === prior.endTangent && seamTangent === prior.seamTangent;
+          if (nextForm === item.form && same) return item;
+          if (nextForm !== item.form) {
+            if (!same) throw new Error("Apply the fit point and tangent edits separately from changing the spline form.");
+            if (nextForm === "open") return planSplineEdit(item, { kind: "open-fit" }).spline;
+            if (item.form === "open") return planSplineEdit(item, { kind: "close-fit", form: nextForm }).spline;
+          }
+          if (prior.kinks?.length && nextPoints.length !== prior.points.length) {
+            throw new Error("Use Edit Spline to add or delete fit points so kink markers stay attached to their sites.");
+          }
+          return rebuildSplineFit(item, {
+            points: nextPoints, parameterization, tolerance: nextTolerance, kinks: prior.kinks,
+            ...(nextForm !== "periodic" ? { startTangent, endTangent } : {}),
+            ...(nextForm !== "open" ? { seamTangent } : {}),
+          }, nextForm).spline;
         };
       } else {
         const degree = number("spline-degree", "Degree", item.degree);

@@ -20,14 +20,14 @@ export function splineTangent(value: string) {
   return value.trim() ? resolvePoint(value.trim()) : undefined;
 }
 
-export const splineCommandSyntax = "spline cv DEGREE [open|closed|periodic] P… [knots K…] [weights W…] | spline fit chord|centripetal|uniform [open|closed|periodic] P… [tolerance T] [start VECTOR] [end VECTOR]";
+export const splineCommandSyntax = "spline cv DEGREE [open|closed|periodic] P… [knots K…] [weights W…] | spline fit chord|centripetal|uniform [open|closed|periodic] P… [tolerance T] [start VECTOR] [end VECTOR] [seam VECTOR]";
 
 export function splineFromCommand(tokens: ReturnType<typeof tokenizeCommand>): Spline {
   if (tokens.length < 4 || tokens.some(token => token.quoted)) throw new Error(`Use ${splineCommandSyntax}.`);
   const [method, setting, ...rest] = tokens.map(token => token.value);
   if (method !== "cv" && method !== "fit") throw new Error(`Use ${splineCommandSyntax}.`);
   const form = ["open", "closed", "periodic"].includes(rest[0]) ? splineForm(rest.shift()!) : "open";
-  const available = method === "cv" ? new Set(["knots", "weights"]) : new Set(["tolerance", "start", "end"]);
+  const available = method === "cv" ? new Set(["knots", "weights"]) : new Set(["tolerance", "start", "end", "seam"]);
   const positions: string[] = [];
   const options = new Map<string, string[]>();
   let values = positions;
@@ -54,15 +54,39 @@ export function splineFromCommand(tokens: ReturnType<typeof tokenizeCommand>): S
   }
   return createFitSpline({
     points, parameterization: splineParameterization(setting), tolerance: scalar(single("tolerance") ?? "0"),
-    startTangent: splineTangent(single("start") ?? ""), endTangent: splineTangent(single("end") ?? ""),
+    startTangent: splineTangent(single("start") ?? ""), endTangent: splineTangent(single("end") ?? ""), seamTangent: splineTangent(single("seam") ?? ""),
   }, form);
 }
 
-export const splineEditSyntax = "splinedit ID move N P | add N P [WEIGHT [KNOT]] | delete N [KNOT_INDEX] | weight N W | refine KNOT | elevate DEGREE | reverse | purge";
+export const splineEditSyntax = "splinedit ID move N P | add N P [WEIGHT [KNOT]] | delete N [KNOT_INDEX] | weight N W | refine KNOT | elevate DEGREE | reverse | purge | fit-add N P | fit-move N P | fit-delete N | fit-kink N | fit-kink-at U | fit-open | fit-close [closed|periodic] | fit-convert [PARAMETERIZATION] | fit-parameterization METHOD | fit-tolerance T | fit-tangent start|end|seam VECTOR|default";
 
 export function splineEditFromCommand(spline: Spline, tokens: ReturnType<typeof tokenizeCommand>): import("./spline-edit.ts").SplineEdit {
   if (!tokens.length || tokens.some(token => token.quoted)) throw new Error(`Use ${splineEditSyntax}.`);
   const [operation, ...args] = tokens.map(token => token.value);
+  if ((operation === "fit-add" || operation === "fit-move") && args.length === 2) {
+    const index = scalar(args[0]);
+    const points = spline.fit?.points;
+    const reference = points?.[index - 1] ?? (operation === "fit-add" && index === (points?.length ?? 0) + 1 ? points?.at(-1) : undefined);
+    if (!reference) throw new Error("Choose a valid authored fit point number.");
+    return { kind: operation === "fit-add" ? "add-fit" : "move-fit", index, point: resolvePoint(args[1], reference) };
+  }
+  if (operation === "fit-delete" && args.length === 1) return { kind: "delete-fit", index: scalar(args[0]) };
+  if (operation === "fit-kink" && args.length === 1) return { kind: "kink-fit", index: scalar(args[0]) };
+  if (operation === "fit-kink-at" && args.length === 1) return { kind: "kink-fit", parameter: scalar(args[0]) };
+  if (operation === "fit-open" && !args.length) return { kind: "open-fit" };
+  if (operation === "fit-close" && (!args.length || (args.length === 1 && (args[0] === "closed" || args[0] === "periodic")))) {
+    return { kind: "close-fit", form: args[0] as "closed" | "periodic" | undefined };
+  }
+  if (operation === "fit-convert" && args.length < 2) {
+    return { kind: "convert-fit", parameterization: args.length ? splineParameterization(args[0]) : undefined };
+  }
+  if (operation === "fit-parameterization" && args.length === 1) {
+    return { kind: "fit-options", parameterization: splineParameterization(args[0]) };
+  }
+  if (operation === "fit-tolerance" && args.length === 1) return { kind: "fit-options", tolerance: scalar(args[0]) };
+  if (operation === "fit-tangent" && args.length === 2 && ["start", "end", "seam"].includes(args[0])) {
+    return { kind: "fit-options", [`${args[0]}Tangent`]: args[1] === "default" ? null : resolvePoint(args[1]) };
+  }
   if (!args.length && operation === "reverse") return { kind: "reverse" };
   if (!args.length && operation === "purge") return { kind: "purge-fit" };
   if (args.length === 1 && operation === "refine") return { kind: "insert-knot", parameter: scalar(args[0]) };

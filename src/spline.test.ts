@@ -151,3 +151,32 @@ test("reversal preserves explicit and compact imported spline fit seams", () => 
     assert.deepEqual(history.document, before);
   }
 });
+
+test("reversing and opening a fit retain the evaluated kink parameter rather than rederive it", () => {
+  const points = [{ x: 0, y: 0 }, { x: 2, y: 4 }, { x: 9, y: 3 }, { x: 5, y: -2 }];
+  const open = createFitSpline({ points, parameterization: "uniform", tolerance: 0, kinks: [1] });
+  const reversed = planSplineEdit(open, { kind: "reverse" }).spline;
+  const site = 1 - open.fit!.sites![1];
+  assert.equal(reversed.fit!.sites![2], site);
+  assert.deepEqual(splinePoint(reversed, site, "left"), points[1]);
+  assert.deepEqual(splinePoint(reversed, site, "right"), points[1]);
+  const closed = createFitSpline({ points, parameterization: "chord", tolerance: 0, kinks: [1] }, "periodic");
+  const cut = planSplineEdit(closed, { kind: "open-fit" }).spline;
+  assert.deepEqual(cut.fit!.sites, closed.fit!.sites);
+  assert.deepEqual(splineDomain(cut), [0, closed.fit!.sites!.at(-1)!]);
+});
+
+test("inserting before a closed fit seam preserves it while deleting it clears its tangent", () => {
+  const points = [{ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 7, y: 2 }, { x: 5, y: -3 }];
+  const seamTangent = { x: 0, y: 1 };
+  const source = createFitSpline({ points, parameterization: "chord", tolerance: 0, seamTangent, kinks: [0, 2] }, "periodic");
+  const extra = { x: 1, y: -3 };
+  const inserted = planSplineEdit(source, { kind: "add-fit", index: 1, point: extra }).spline;
+  assert.deepEqual(inserted.fit!.points, [...points, extra]);
+  assert.deepEqual(inserted.fit!.seamTangent, seamTangent);
+  assert.deepEqual(inserted.fit!.kinks, [0, 2]);
+  const removed = planSplineEdit(inserted, { kind: "delete-fit", index: 1 }).spline;
+  assert.deepEqual(removed.fit!.points, [...points.slice(1), extra]);
+  assert.equal(removed.fit!.seamTangent, undefined);
+  assert.deepEqual(removed.fit!.kinks, [1]);
+});

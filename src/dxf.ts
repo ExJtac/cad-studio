@@ -645,6 +645,9 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     } else if (item.kind === "spline") {
       const { knots, weights, controlPoints } = splineData.get(item)!;
       const fit = item.exchange;
+      if (item.fit && (item.fit.kinks?.length || item.fit.seamTangent || item.fit.sites)) {
+        warnings.add("DXF retains spline control geometry but omits native fit kink, closure tangent or parameter-site editing facts. Native save retains them.");
+      }
       const fitPoints = item.fit?.points ?? fit?.fitPoints ?? [];
       const startTangent = item.fit?.startTangent ?? fit?.startTangent;
       const endTangent = item.fit?.endTangent ?? fit?.endTangent;

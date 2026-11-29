@@ -9,6 +9,9 @@ export type SplineFit = Readonly<{
   tolerance: number;
   startTangent?: Point;
   endTangent?: Point;
+  seamTangent?: Point;
+  kinks?: readonly number[];
+  sites?: readonly number[];
 }>;
 export type SplineExchange = Readonly<{
   fitPoints: readonly Point[];
@@ -535,6 +538,22 @@ export function svgSplinePath(spline: Spline, project: (point: Point) => Point, 
   return drawing.join(" ");
 }
 
+export function splineSeamMatchesFirstDerivative(spline: Spline): boolean {
+  const spans = splineSpans(spline);
+  const endpoint = (span: SplineSpan, parameter: number) => {
+    const a = lattice(span.start);
+    const b = lattice(span.end);
+    const origin = evaluateSpan(spline, span.index, lattice(parameter));
+    return jetFromPatch(spanControl(spline, span.index, a, b, origin), a, b, lattice(parameter)).first;
+  };
+  const first = endpoint(spans[0], spans[0].start);
+  const lastSpan = spans.at(-1)!;
+  const last = endpoint(lastSpan, lastSpan.end);
+  const magnitude = maximumMagnitude(maximumMagnitude(first.x, first.y), maximumMagnitude(last.x, last.y));
+  const allowance = scaledProduct(magnitude, scaled(2 ** -26));
+  return withinScaled(first.x, last.x, allowance) && withinScaled(first.y, last.y, allowance);
+}
+
 export function splineEndpointDirections(spline: Spline): readonly [Point, Point] {
   const patches = splinePatches(spline);
   const first = patches[0].points;
@@ -714,7 +733,7 @@ function matchesHomogeneous(source: readonly HomogeneousPoint[], target: readonl
 function refinementPairs(spline: Spline, frame: Spline): readonly { source: SplineSpan; target: SplineSpan }[] {
   const [start, end] = splineDomain(spline);
   const targetDomain = splineDomain(frame);
-  if (start !== targetDomain[0] || end !== targetDomain[1]) throw new GeometryDomainError("Spline refinement must preserve its original knot domain.");
+  if (start > targetDomain[0] || end < targetDomain[1]) throw new GeometryDomainError("The new spline interval extends outside the source curve.");
   const before = splineSpans(spline);
   let index = 0;
   return splineSpans(frame).map(target => {
@@ -777,12 +796,28 @@ function verifyRefinement(spline: Spline, result: Spline, pairs = refinementPair
  * checks the complete rational span after coordinate rounding.
  */
 export function reexpressSpline(spline: Spline, degree: number, knots: readonly number[]): Spline {
-  const count = knots.length - (spline.form === "periodic" ? 1 : degree + 1);
+  return reexpressInterval(spline, degree, knots, spline.form);
+}
+
+export function splineSubcurve(spline: Spline, start: number, end: number): Spline {
+  const domain = splineDomain(spline);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < domain[0] || end > domain[1] || start >= end) {
+    throw new GeometryDomainError("Choose a positive interval within the original spline domain.");
+  }
+  const count = spline.degree + 1;
+  const knots = [...Array<number>(count).fill(start), ...spline.knots.filter(knot => knot > start && knot < end),
+    ...Array<number>(count).fill(end)];
+  const { fit: _fit, exchange: _exchange, ...geometry } = spline;
+  return reexpressInterval(geometry, spline.degree, knots, "open");
+}
+
+function reexpressInterval(spline: Spline, degree: number, knots: readonly number[], form: SplineForm): Spline {
+  const count = knots.length - (form === "periodic" ? 1 : degree + 1);
   const box = hullBox(spline.controlPoints);
   const origin = {
     x: Math.min(box.maxX, Math.max(box.minX, 0)), y: Math.min(box.maxY, Math.max(box.minY, 0)),
   };
-  const frame: Spline = { ...spline, degree, knots, controlPoints: Array<Point>(count).fill(origin), weights: Array<number>(count).fill(1) };
+  const frame: Spline = { ...spline, form, degree, knots, controlPoints: Array<Point>(count).fill(origin), weights: Array<number>(count).fill(1) };
   const pivots = new Map<number, BasisEquation>();
   const pairs = refinementPairs(spline, frame);
   for (const { source, target } of pairs) {

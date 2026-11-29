@@ -42,9 +42,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 18;
+const currentDocumentVersion = 19;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -263,11 +263,20 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
             (input.parameterization !== "chord" && input.parameterization !== "centripetal" && input.parameterization !== "uniform")) {
           throw new Error("A spline fit needs points and a supported parameterization.");
         }
+        fields(input, ["points", "parameterization", "tolerance", "startTangent", "endTangent",
+          ...(version >= 19 ? ["seamTangent", "kinks", "sites"] : [])], "spline fit");
+        const numericArray = (raw: unknown, name: string) => {
+          if (!Array.isArray(raw)) throw new Error(`Invalid ${name}.`);
+          return Object.freeze(raw.map(value => number(value, name)));
+        };
         fit = Object.freeze({
           points: Object.freeze(input.points.map(point)), parameterization: input.parameterization,
           tolerance: number(input.tolerance, "spline fit tolerance"),
           ...(input.startTangent === undefined ? {} : { startTangent: point(input.startTangent) }),
           ...(input.endTangent === undefined ? {} : { endTangent: point(input.endTangent) }),
+          ...(input.seamTangent === undefined ? {} : { seamTangent: point(input.seamTangent) }),
+          ...(input.kinks === undefined ? {} : { kinks: numericArray(input.kinks, "fit kink indexes") }),
+          ...(input.sites === undefined ? {} : { sites: numericArray(input.sites, "fit parameter sites") }),
         });
       }
       let exchange: SplineExchange | undefined;
@@ -478,7 +487,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== 17 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== 17 && version !== 18 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;

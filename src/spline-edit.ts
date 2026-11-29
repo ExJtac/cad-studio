@@ -1,9 +1,19 @@
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
-import { checkSplineFit } from "./spline-fit.ts";
-import { checkSplineControl, reexpressSpline, refineSplineKnot, splineDomain, splineKnotUnits, type Spline, type SplineExchange } from "./spline.ts";
+import { checkSplineFit, createFitSpline, fitParameters } from "./spline-fit.ts";
+import { checkSplineControl, reexpressSpline, refineSplineKnot, splineDomain, splineKnotUnits, splinePoint, splineSpans, splineSubcurve, type FitParameterization, type Spline, type SplineExchange, type SplineFit } from "./spline.ts";
 
-export type SplineEdit =
+export type SplineFitEdit =
+  | Readonly<{ kind: "add-fit" | "move-fit"; index: number; point: Point }>
+  | Readonly<{ kind: "delete-fit"; index: number }>
+  | Readonly<{ kind: "fit-options"; parameterization?: FitParameterization; tolerance?: number;
+      startTangent?: Point | null; endTangent?: Point | null; seamTangent?: Point | null }>
+  | Readonly<{ kind: "kink-fit" } & ({ index: number } | { parameter: number })>
+  | Readonly<{ kind: "open-fit" }>
+  | Readonly<{ kind: "close-fit"; form?: "closed" | "periodic" }>
+  | Readonly<{ kind: "convert-fit"; parameterization?: FitParameterization }>;
+
+export type SplineEdit = SplineFitEdit
   | Readonly<{ kind: "move-control"; index: number; point: Point }>
   | Readonly<{ kind: "weight"; index: number; weight: number }>
   | Readonly<{ kind: "add-control"; after: number; point: Point; weight?: number; knot?: number }>
@@ -167,7 +177,16 @@ function reverseSpline(spline: Spline): Spline {
   const keepSeam = form !== "open";
   return {
     ...spline, knots, controlPoints: order.map(i => controlPoints[i]), weights: order.map(i => weights[i]),
-    ...(spline.fit ? { fit: { ...reverseTangents(spline.fit), points: reverseSiteOrder(spline.fit.points, keepSeam) } } : {}),
+    ...(spline.fit ? { fit: { ...reverseTangents(spline.fit), points: reverseSiteOrder(spline.fit.points, keepSeam),
+      ...(spline.fit.seamTangent ? { seamTangent: negate(spline.fit.seamTangent) } : {}),
+      ...(spline.fit.kinks ? { kinks: spline.fit.kinks.map(i => keepSeam
+        ? (spline.fit!.points.length - i) % spline.fit!.points.length : spline.fit!.points.length - 1 - i).sort((a, b) => a - b) } : {}),
+      ...(spline.fit.sites ? { sites: [
+        ...(keepSeam ? [start] : []),
+        ...(keepSeam ? spline.fit.sites.slice(1) : spline.fit.sites).toReversed()
+          .map(site => roundLatticeRatio(center - lattice(site), 1n)),
+      ] } : {}),
+    } } : {}),
     ...(spline.exchange ? { exchange: { ...reverseTangents(spline.exchange),
       fitPoints: reverseSiteOrder(spline.exchange.fitPoints, keepSeam) } } : {}),
   };
@@ -210,7 +229,163 @@ function elevateSpline(spline: Spline, degree: number): Spline {
   return reexpressSpline(spline, degree, knots);
 }
 
+function fitSite(spline: Spline, fraction: number): number {
+  const [start, end] = splineDomain(spline);
+  return roundLatticeRatio(lattice(start) * lattice(1) + (lattice(end) - lattice(start)) * lattice(fraction), lattice(1));
+}
+
+function conversionSites(spline: Spline): readonly Point[] {
+  const [start, end] = splineDomain(spline);
+  const spans = splineSpans(spline);
+  if (spans.some(span => span.breakBefore)) throw new GeometryDomainError("A disconnected control spline cannot convert to one fit spline.");
+  const sites = new Set([start, end]);
+  for (const span of spans) {
+    sites.add(span.start);
+    sites.add(span.end);
+    const midpoint = roundLatticeRatio(lattice(span.start) + lattice(span.end), 2n);
+    if (midpoint <= span.start || midpoint >= span.end) {
+      throw new GeometryDomainError("A source spline interval has no representable interior fit sample.");
+    }
+    sites.add(midpoint);
+  }
+  for (const [i] of spline.controlPoints.entries()) {
+    const site = roundLatticeRatio(greville(spline, i), BigInt(spline.degree));
+    if (site > start && site < end) sites.add(site);
+  }
+  const ordered = [...sites].sort((a, b) => a - b);
+  if (spline.form !== "open") ordered.pop();
+  const spansAt = splineSpans(spline);
+  const coincident = (point: Point, a: number, b: number) => spansAt.every(span =>
+    span.end <= a || span.start >= b || Array.from({ length: spline.degree + 1 }, (_, index) =>
+      spline.controlPoints[(span.index - spline.degree + index) % spline.controlPoints.length]).every(p => samePoint(p, point)));
+  const points: Point[] = [];
+  for (const [i, site] of ordered.entries()) {
+    const point = splinePoint(spline, site);
+    const previous = points.at(-1);
+    if (previous && samePoint(previous, point)) {
+      if (!coincident(point, ordered[i - 1], site)) {
+        throw new GeometryDomainError("Coincident samples hide a nonconstant source interval. Refine the control spline before converting.");
+      }
+    } else points.push(point);
+  }
+  if (spline.form !== "open" && points.length > 1 && samePoint(points[0], points.at(-1)!)) {
+    if (!coincident(points[0], ordered.at(-1)!, end)) throw new GeometryDomainError("Coincident samples hide a nonconstant closure interval.");
+    points.pop();
+  }
+  return points;
+}
+
+function independentFitExchange(spline: Spline): Pick<Spline, "exchange"> {
+  return spline.exchange?.normalZ === undefined ? {} : { exchange: { fitPoints: [], normalZ: spline.exchange.normalZ } };
+}
+
+/** Deliberate refit from authored data; prior parameter sites describe the old geometry. */
+export function rebuildSplineFit(spline: Spline, fit: SplineFit, form = spline.form): SplineEditResult {
+  return {
+    spline: { ...createFitSpline(fit, form), ...independentFitExchange(spline) },
+    removedFitData: Boolean(spline.exchange?.fitPoints.length || spline.exchange?.fitTolerance !== undefined ||
+      spline.exchange?.startTangent || spline.exchange?.endTangent),
+  };
+}
+
+function planFitEdit(spline: Spline, operation: SplineFitEdit): SplineEditResult {
+  const rebuild = (fit: SplineFit, form = spline.form) => rebuildSplineFit(spline, fit, form);
+  if (operation.kind === "convert-fit") {
+    if (spline.fit) throw new GeometryDomainError("The spline already has an authored fit definition.");
+    return rebuild({ points: conversionSites(spline), parameterization: operation.parameterization ?? "chord", tolerance: 0 });
+  }
+  const fit = spline.fit;
+  if (!fit) throw new GeometryDomainError("Convert this control spline to an authored fit before editing fit data.");
+  const count = fit.points.length;
+  const { sites: _sites, ...authored } = fit;
+  const indexOf = (index: number, insertion = false) => {
+    if (!Number.isInteger(index) || index < 1 || index > count + (insertion ? 1 : 0)) {
+      throw new GeometryDomainError("Choose a valid fit point number.");
+    }
+    return index - 1;
+  };
+  const unchanged = { spline, removedFitData: false };
+  const closed = spline.form !== "open";
+  const sites = () => fit.sites ?? fitParameters(fit, spline.form).slice(0, count).map(value => fitSite(spline, value));
+  if (operation.kind === "open-fit") {
+    if (!closed) return unchanged;
+    const retained = sites();
+    const { seamTangent: _seam, startTangent: _start, endTangent: _end, kinks, ...remaining } = authored;
+    const result = { ...splineSubcurve(spline, retained[0], retained.at(-1)!), ...independentFitExchange(spline),
+      fit: { ...remaining, sites: retained, ...(kinks ? { kinks: kinks.filter(i => i > 0 && i < count - 1) } : {}) } };
+    return { spline: validateEdit(spline, result),
+      removedFitData: Boolean(spline.exchange?.fitPoints.length || spline.exchange?.fitTolerance !== undefined ||
+        spline.exchange?.startTangent || spline.exchange?.endTangent) };
+  }
+  if (operation.kind === "close-fit") {
+    if (closed) return unchanged;
+    const repeated = samePoint(fit.points[0], fit.points.at(-1)!);
+    const { startTangent: _start, endTangent: _end, ...remaining } = authored;
+    return rebuild({ ...remaining, points: repeated ? fit.points.slice(0, -1) : fit.points }, operation.form ?? "periodic");
+  }
+  if (operation.kind === "fit-options") {
+    const { kind: _kind, ...options } = operation;
+    const next = { ...authored };
+    for (const field of ["startTangent", "endTangent", "seamTangent"] as const) {
+      if (options[field] === null) delete next[field];
+      else if (options[field]) next[field] = options[field]!;
+    }
+    next.parameterization = options.parameterization ?? next.parameterization;
+    next.tolerance = options.tolerance ?? next.tolerance;
+    if (next.parameterization === fit.parameterization && next.tolerance === fit.tolerance &&
+        (["startTangent", "endTangent", "seamTangent"] as const).every(field =>
+          next[field] === fit[field] || (next[field] && fit[field] && samePoint(next[field]!, fit[field]!)))) return unchanged;
+    return rebuild(next);
+  }
+  const points = [...fit.points];
+  let kinks = [...(fit.kinks ?? [])];
+  const insertion = (index: number, point: Point) => {
+    points.splice(index, 0, point);
+    kinks = kinks.map(site => site >= index ? site + 1 : site);
+  };
+  if (operation.kind === "kink-fit") {
+    let index: number;
+    if ("index" in operation) index = indexOf(operation.index);
+    else {
+      const [start, end] = splineDomain(spline);
+      const parameter = closed && operation.parameter === end ? start : operation.parameter;
+      if (!Number.isFinite(parameter) || parameter < start || parameter > end) throw new GeometryDomainError("Choose a kink in the original spline domain.");
+      const current = sites();
+      index = current.indexOf(parameter);
+      if (index < 0) {
+        index = current.findIndex(site => site > parameter);
+        if (index < 0) index = count;
+        insertion(index, splinePoint(spline, parameter));
+      }
+    }
+    if (kinks.includes(index)) return unchanged;
+    kinks.push(index);
+  } else if (operation.kind === "add-fit") {
+    const index = indexOf(operation.index, true);
+    insertion(closed && index === 0 ? count : index, operation.point);
+  } else if (operation.kind === "move-fit") {
+    const index = indexOf(operation.index);
+    if (samePoint(points[index], operation.point)) return unchanged;
+    points[index] = operation.point;
+  } else {
+    const index = indexOf(operation.index);
+    points.splice(index, 1);
+    if (closed && index === 0) delete authored.seamTangent;
+    kinks = kinks.filter(site => site !== index).map(site => site > index ? site - 1 : site);
+  }
+  if (!closed) kinks = kinks.filter(i => i > 0 && i < points.length - 1);
+  if (!closed && operation.kind === "kink-fit" && kinks.length === (fit.kinks?.length ?? 0)) {
+    throw new GeometryDomainError("Choose an interior fit point for a kink.");
+  }
+  return rebuild({ ...authored, points, kinks: kinks.sort((a, b) => a - b) });
+}
+
 export function planSplineEdit(spline: Spline, operation: SplineEdit): SplineEditResult {
+  switch (operation.kind) {
+    case "add-fit": case "move-fit": case "delete-fit": case "fit-options":
+    case "kink-fit": case "open-fit": case "close-fit": case "convert-fit":
+      return planFitEdit(spline, operation);
+  }
   if (operation.kind === "purge-fit") return pruneFit(spline);
   if (operation.kind === "reverse") return { spline: validateEdit(spline, reverseSpline(spline)), removedFitData: false };
   if (operation.kind === "insert-knot" || operation.kind === "elevate") {

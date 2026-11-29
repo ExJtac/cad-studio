@@ -1757,13 +1757,26 @@ function activeSplineEditSource(): Extract<Entity, { kind: "spline" }> | undefin
   return source?.kind === "spline" ? source : undefined;
 }
 
+function splineEditPoints(source: Spline): readonly Point[] {
+  return ["move-fit", "add-fit", "delete-fit", "kink-fit"].includes(splineEditMode.value)
+    ? source.fit?.points ?? [] : source.controlPoints;
+}
+
+function splineEditLimit(source: Spline): number {
+  const count = splineEditPoints(source).length;
+  return count + (count && splineEditMode.value === "add-fit" ? 1 : 0);
+}
+
+function splinePointEdit(): boolean {
+  return ["move-control", "add-control", "move-fit", "add-fit"].includes(splineEditMode.value);
+}
+
 function splineEditInstructions(): string {
   if (!splineEditDraft) return "Edit Spline · Pick a visible spline.";
-  const mode = splineEditMode.value;
-  if (mode === "move-control" || mode === "add-control") {
+  if (splinePointEdit()) {
     return splineEditDraft.position
       ? "Edit Spline · Preview ready. Apply or pick another position."
-      : `Edit Spline · Control ${splineEditDraft.index}. Pick a control vertex or set the new position.`;
+      : `Edit Spline · Point ${splineEditDraft.index}. Choose an index or set the new position.`;
   }
   return "Edit Spline · Choose the edit parameters, then Preview or Apply.";
 }
@@ -1771,18 +1784,23 @@ function splineEditInstructions(): string {
 function updateSplineEditControls() {
   html("spline-edit-settings").hidden = tool !== "splinedit";
   const mode = splineEditMode.value;
-  const control = ["move-control", "add-control", "delete-control", "weight"].includes(mode);
+  const fitPoints = ["move-fit", "add-fit", "delete-fit", "kink-fit"].includes(mode);
+  const indexed = fitPoints || ["move-control", "add-control", "delete-control", "weight"].includes(mode);
   const source = activeSplineEditSource();
-  const pointEdit = mode === "move-control" || mode === "add-control";
-  html("spline-edit-index-settings").hidden = !control;
+  const pointEdit = splinePointEdit();
+  html("spline-edit-index-settings").hidden = !indexed;
+  html("spline-edit-index-label").textContent = mode === "add-fit" ? "Insertion slot (last + 1 appends)" : fitPoints ? "Fit point" : "Control vertex";
   splineEditKnot.parentElement!.hidden = mode !== "add-control" && mode !== "delete-control";
   html("spline-edit-knot-label").textContent = mode === "delete-control" ? "Knot number override" : "Knot override";
-  splineEditValue.parentElement!.hidden = !["add-control", "weight", "insert-knot", "elevate"].includes(mode);
-  html("spline-edit-value-label").textContent = mode === "elevate" ? "New degree" : mode === "insert-knot" ? "Original-domain knot" : "Weight";
+  splineEditValue.parentElement!.hidden = !["add-control", "weight", "insert-knot", "elevate", "kink-at", "fit-parameterization", "fit-tolerance", "fit-start", "fit-end", "fit-seam"].includes(mode);
+  html("spline-edit-value-label").textContent = mode === "elevate" ? "New degree" : mode === "insert-knot" || mode === "kink-at" ? "Original-domain parameter"
+    : mode === "fit-parameterization" ? "Chord, centripetal or uniform"
+    : mode === "fit-tolerance" ? "Fit tolerance"
+    : mode.startsWith("fit-") ? "Direction X,Y or default" : "Weight";
   html<HTMLButtonElement>("spline-edit-preview").disabled = !source || (pointEdit && !splineEditDraft?.position);
   html<HTMLButtonElement>("spline-edit-apply").disabled = !source || (pointEdit && !splineEditDraft?.position);
   html<HTMLButtonElement>("spline-edit-previous").disabled = !source || splineEditDraft?.index === 1;
-  html<HTMLButtonElement>("spline-edit-next").disabled = !source || splineEditDraft?.index === source.controlPoints.length;
+  html<HTMLButtonElement>("spline-edit-next").disabled = !source || (splineEditDraft?.index ?? 1) >= splineEditLimit(source);
 }
 
 function selectSplineEditSource(source: Extract<Entity, { kind: "spline" }>) {
@@ -1797,8 +1815,8 @@ function selectSplineEditSource(source: Extract<Entity, { kind: "spline" }>) {
 function changeSplineEditIndex(index: number) {
   const draft = splineEditDraft;
   const source = activeSplineEditSource();
-  if (!draft || !source || !Number.isInteger(index) || index < 1 || index > source.controlPoints.length) {
-    throw new Error("Specify an existing control vertex number.");
+  if (!draft || !source || !Number.isInteger(index) || index < 1 || index > splineEditLimit(source)) {
+    throw new Error("Choose a valid spline edit point number.");
   }
   draft.index = index;
   draft.position = undefined;
@@ -1816,6 +1834,21 @@ function splineEditOperation(): SplineEdit {
   const mode = splineEditMode.value;
   const value = splineEditValue.value.trim();
   const override = splineEditKnot.value.trim();
+  if (mode === "move-fit" || mode === "add-fit") {
+    if (!position) throw new Error("Pick the new fit point position.");
+    return { kind: mode, index, point: position };
+  }
+  if (mode === "delete-fit") return { kind: mode, index };
+  if (mode === "kink-fit") return { kind: mode, index };
+  if (mode === "kink-at") return { kind: "kink-fit", parameter: scalar(value) };
+  if (mode === "fit-parameterization") return { kind: "fit-options", parameterization: splineParameterization(value) };
+  if (mode === "fit-tolerance") return { kind: "fit-options", tolerance: scalar(value) };
+  if (mode === "fit-start" || mode === "fit-end" || mode === "fit-seam") {
+    if (!value) throw new Error("Enter a tangent vector or default.");
+    return { kind: "fit-options", [`${mode.slice(4)}Tangent`]: value.toLowerCase() === "default" ? null : resolvePoint(value) };
+  }
+  if (mode === "open-fit" || mode === "convert-fit") return { kind: mode };
+  if (mode === "close-fit" || mode === "close-fit-nonperiodic") return { kind: "close-fit", form: mode === "close-fit" ? "periodic" : "closed" };
   if (mode === "move-control" || mode === "add-control") {
     if (!position) throw new Error("Pick the new control vertex position.");
     return mode === "move-control" ? { kind: mode, index, point: position } : {
@@ -1852,10 +1885,12 @@ function renderSplineEditPreview(preview: Element) {
   const draft = splineEditDraft;
   const source = activeSplineEditSource();
   if (!source || !draft) return;
-  const frame = source.controlPoints.map(toScreen);
-  const polyline = source.form === "periodic" ? [...frame, frame[0]] : frame;
+  const activePoints = splineEditPoints(source);
+  const isFit = activePoints !== source.controlPoints;
+  const frame = activePoints.map(toScreen);
+  const polyline = source.form !== "open" && frame.length ? [...frame, frame[0]] : frame;
   if (polyline.every(point => Number.isFinite(point.x) && Number.isFinite(point.y))) {
-    preview.append(svg("polyline", { class: "preview-geometry", "data-testid": "spline-control-frame",
+    preview.append(svg("polyline", { class: "preview-geometry", "data-testid": isFit ? "spline-fit-frame" : "spline-control-frame",
       points: polyline.map(({ x, y }) => `${x},${y}`).join(" ") }));
   }
   const candidate = draft.preview && geometry(draft.preview);
@@ -1867,7 +1902,7 @@ function renderSplineEditPreview(preview: Element) {
   for (const [i, { x, y }] of frame.entries()) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     preview.append(svg("circle", { cx: x, cy: y, r: i + 1 === draft.index ? 6 : 4, class: "break-indicator",
-      "data-testid": "spline-control-point", "data-control-index": i + 1, "data-active": String(i + 1 === draft.index) }));
+      "data-testid": isFit ? "spline-fit-point" : "spline-control-point", [isFit ? "data-fit-index" : "data-control-index"]: i + 1, "data-active": String(i + 1 === draft.index) }));
   }
 }
 
@@ -1884,19 +1919,21 @@ function pickSplineEdit(event: PointerEvent, point: Point) {
   }
   const screen = toScreen(point);
   let found: { index: number; distance: number } | undefined;
-  for (const [i, vertex] of source.controlPoints.entries()) {
+  for (const [i, vertex] of splineEditPoints(source).entries()) {
     const candidate = distance(screen, toScreen(vertex));
     if (candidate <= 8 && (!found || candidate < found.distance || (candidate === found.distance && i + 1 === splineEditDraft!.index))) {
       found = { index: i + 1, distance: candidate };
     }
   }
   if (found) changeSplineEditIndex(found.index);
-  else if (splineEditMode.value === "move-control" || splineEditMode.value === "add-control") {
+  else if (splinePointEdit()) {
     previewSplineEdit(snapped(point));
   } else message(splineEditInstructions());
 }
 
 function commitSplineEdit(targetId: string, operation: SplineEdit) {
+  const target = history.document.entities.find(item => item.id === targetId);
+  const priorFit = target?.kind === "spline" ? target.fit : undefined;
   const result = history.editSpline(targetId, operation);
   if (result.changed) {
     const draft = splineEditDraft;
@@ -1904,13 +1941,21 @@ function commitSplineEdit(targetId: string, operation: SplineEdit) {
       draft.serial = history.changeSerial;
       draft.position = undefined;
       draft.preview = undefined;
-      draft.index = Math.min(draft.index, activeSplineEditSource()!.controlPoints.length);
+      draft.index = operation.kind === "add-fit" && priorFit && target?.kind === "spline" && target.form !== "open" && operation.index === 1
+        ? priorFit.points.length + 1 : Math.max(1, Math.min(draft.index, splineEditLimit(activeSplineEditSource()!)));
       splineEditIndex.value = String(draft.index);
     }
     render();
   }
   updateSplineEditControls();
-  if (result.changed) message(result.removedFitData ? "Spline updated. Fit data was removed; Undo restores it." : "Spline updated.");
+  if (result.changed) {
+    if (operation.kind === "convert-fit") message("Converted to a cubic fit with zero tolerance. The shape may have changed; Undo restores the source.");
+    else if (operation.kind === "close-fit" && (priorFit?.startTangent || priorFit?.endTangent)) {
+      message("Closed spline fit. Endpoint tangents were cleared; Undo restores them.");
+    } else if (priorFit?.seamTangent && (operation.kind === "open-fit" || (operation.kind === "delete-fit" && operation.index === 1))) {
+      message("Spline updated. The prior closure tangent was cleared; Undo restores it.");
+    } else message(result.removedFitData ? "Spline updated. Imported or authored fit data was removed; Undo restores it." : "Spline updated.");
+  }
   else message("The spline is unchanged.");
 }
 
@@ -1927,6 +1972,7 @@ function updateSplineControls() {
   for (const name of ["start", "end"]) {
     html(`spline-${name}-tangent`).parentElement!.hidden = splineFormInput.value === "periodic";
   }
+  html("spline-seam-tangent").parentElement!.hidden = splineFormInput.value === "open";
   html<HTMLButtonElement>("spline-undo-point").disabled = !points.length;
 }
 
@@ -1940,6 +1986,7 @@ function splineFromDraft(): Spline {
   }
   return createFitSpline({
     points, parameterization: splineParameterization(value("parameterization")), tolerance: scalar(value("tolerance")),
+    ...(form === "open" ? {} : { seamTangent: splineTangent(value("seam-tangent")) }),
     ...(form === "periodic" ? {} : {
       startTangent: splineTangent(value("start-tangent")), endTangent: splineTangent(value("end-tangent")),
     }),
@@ -2994,7 +3041,10 @@ function coordinate(source: string) {
     const item = activeSplineEditSource();
     if (!draft || !item) throw new Error("Pick a spline to edit.");
     if (!source) commitSplineEdit(draft.sourceId, splineEditOperation());
-    else previewSplineEdit(resolvePoint(source, item.controlPoints[draft.index - 1]));
+    else {
+      const activePoints = splineEditPoints(item);
+      previewSplineEdit(resolvePoint(source, activePoints[Math.min(draft.index, activePoints.length) - 1]));
+    }
     return;
   }
   if (tool === "spline") {
@@ -3516,6 +3566,11 @@ splineEditMode.addEventListener("change", () => {
     ? String(source.weights[splineEditDraft.index - 1]) : "";
   splineEditKnot.value = "";
   if (splineEditDraft) {
+    if (source) {
+      splineEditDraft.index = Math.max(1, Math.min(splineEditDraft.index, splineEditLimit(source)));
+      splineEditIndex.value = String(splineEditDraft.index);
+      if (splineEditMode.value === "weight") splineEditValue.value = String(source.weights[splineEditDraft.index - 1]);
+    }
     splineEditDraft.position = undefined;
     splineEditDraft.preview = undefined;
   }

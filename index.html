@@ -128,6 +128,7 @@
           <div class="setting"><label for="spline-tolerance">Fit tolerance</label><input id="spline-tolerance" data-testid="spline-tolerance" value="0" inputmode="decimal"></div>
           <div class="setting"><label for="spline-start-tangent">Start tangent vector</label><input id="spline-start-tangent" data-testid="spline-start-tangent" placeholder="Optional X,Y"></div>
           <div class="setting"><label for="spline-end-tangent">End tangent vector</label><input id="spline-end-tangent" data-testid="spline-end-tangent" placeholder="Optional X,Y"></div>
+          <div class="setting"><label for="spline-seam-tangent">Closure tangent vector</label><input id="spline-seam-tangent" data-testid="spline-seam-tangent" placeholder="Optional X,Y"></div>
         </div>
         <div class="setting"><button id="spline-undo-point" data-testid="spline-undo-point" type="button">Undo point</button><button id="spline-finish" data-testid="spline-finish" type="button">Finish spline</button></div>
       </div>
@@ -135,10 +136,16 @@
         <div class="setting"><label for="spline-edit-operation">Spline edit</label><select id="spline-edit-operation" data-testid="spline-edit-operation">
           <option value="move-control">Move control</option><option value="add-control">Add control</option><option value="delete-control">Delete control</option>
           <option value="weight">Change weight</option><option value="insert-knot">Refine knot</option><option value="elevate">Elevate degree</option>
+          <option value="move-fit">Move fit point</option><option value="add-fit">Insert fit point before number</option><option value="delete-fit">Delete fit point</option>
+          <option value="kink-fit">Mark fit point as kink</option><option value="kink-at">Kink at curve parameter</option>
+          <option value="fit-parameterization">Fit parameterization</option><option value="fit-tolerance">Fit tolerance</option>
+          <option value="fit-start">Start tangent or default</option><option value="fit-end">End tangent or default</option><option value="fit-seam">Closure tangent or default</option>
+          <option value="open-fit">Open fit (retain remaining curve)</option><option value="close-fit">Close fit (periodic)</option>
+          <option value="close-fit-nonperiodic">Close fit (nonperiodic)</option><option value="convert-fit">Convert controls to cubic fit (changes shape)</option>
           <option value="reverse">Reverse direction</option><option value="purge-fit">Purge fit data</option>
         </select></div>
         <div id="spline-edit-index-settings">
-          <div class="setting"><label for="spline-edit-index">Control vertex</label><input id="spline-edit-index" data-testid="spline-edit-index" inputmode="numeric" value="1"></div>
+          <div class="setting"><label id="spline-edit-index-label" for="spline-edit-index">Control vertex</label><input id="spline-edit-index" data-testid="spline-edit-index" inputmode="numeric" value="1"></div>
           <div class="setting"><button id="spline-edit-previous" data-testid="spline-edit-previous" type="button">Previous</button><button id="spline-edit-next" data-testid="spline-edit-next" type="button">Next</button></div>
         </div>
         <div class="setting"><label id="spline-edit-value-label" for="spline-edit-value">Weight</label><input id="spline-edit-value" data-testid="spline-edit-value" inputmode="decimal"></div>
