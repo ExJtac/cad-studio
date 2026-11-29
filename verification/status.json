@@ -1482,6 +1482,7 @@
       "Linux M40 package and WebKit remain unverified; prior shared VM I/O failure is unresolved.",
       "Polyline width, UCS and complete AutoCAD prompt/runtime equivalence remain deferred or unverified.",
       "Native OS picker, Windows/other architectures and production readiness."
-    ]
+    ],
+    "temporaryEvidence": "External task workspace cleaned after M40 checkpoint; summaries and inspected digests retained in Git history/progress/current.json. Pre-policy outputs remain local and excluded from new commits."
   }
 }
