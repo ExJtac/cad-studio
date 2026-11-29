@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M27",
+  "updatedAt": "2026-11-29T00:01:23.363716+00:00",
+  "status": "implementation_and_review_in_progress",
+  "baselineCheckpoint": "c5b329a",
+  "contractCommit": "9527bf9",
+  "findings": [],
+  "validationSoFar": {
+    "sourcePolylineProjection": {
+      "passed": 144,
+      "failed": 0,
+      "record": "verification/coordinator/m27-source-projection-review.json",
+      "scope": "Source station roundtrip for signed minor/major bulges\u00b1.01/\u00b1.5/\u00b12/\u00b110, source translations0/1e6 and9stations each. This validates shared finiteedge picker; integrated M27 source and UI remain pending."
+    }
+  },
+  "pending": [
+    "Review shared arc layout and source parameter ownership",
+    "Validate source-length arithmetic and full/partial physicalspan throughsimilarities",
+    "Validate technicalarc cap ink/bounds/cost andsymbolplacements",
+    "Independent native/history/selection/SVG/PDF andactualbrowserflows",
+    "FreshmacOS package parity andactualIPC; Linuxgap retained"
+  ],
+  "limitations": [
+    "FullAutoCAD parity notestablished",
+    "Orthogonalextensions andoptionalcenterleader deferredpending exactbehavior",
+    "Nativepartialinterval andpicknormalization are declaredCADStudio policy"
+  ]
+}
