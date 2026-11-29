@@ -73,6 +73,8 @@ THE SOFTWARE.
 
 The local Boehm knot insertion update in `src/spline.ts` is adapted from [ezdxf 1.4.3](https://github.com/mozman/ezdxf/blob/df5ef277fcc674d77580143212ec63dd981cc2b3/src/ezdxf/math/bspline.py). CAD Studio supplies its own domain and multiplicity rules, scaled homogeneous arithmetic, cyclic basis handling and result verification.
 
+Source file copyright (c) 2012-2025, Manfred Moitzi.
+
 MIT License
 
 Copyright (c) 2020 Manfred Moitzi
