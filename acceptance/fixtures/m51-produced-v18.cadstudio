@@ -1,0 +1,252 @@
+{
+  "format": "cad-studio",
+  "version": 18,
+  "mirrorText": false,
+  "name": "Untitled drawing",
+  "units": "in",
+  "activeLayerId": "0",
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "color": "#b5d9e8",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "curves",
+      "name": "Curves",
+      "color": "#00aaff",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "blocks": [],
+  "entities": [
+    {
+      "id": "rational",
+      "layerId": "curves",
+      "kind": "spline",
+      "form": "open",
+      "degree": 4,
+      "controlPoints": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0.1907435698305462
+        },
+        {
+          "x": 0.9525415603552431,
+          "y": 0.38304028461815876
+        },
+        {
+          "x": 0.8535533905932737,
+          "y": 0.5606601717798213
+        },
+        {
+          "x": 0.5606601717798213,
+          "y": 0.8535533905932737
+        },
+        {
+          "x": 0.38304028461815876,
+          "y": 0.9525415603552431
+        },
+        {
+          "x": 0.1907435698305462,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "knots": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.5,
+        0.5,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "weights": [
+        1,
+        0.9267766952966369,
+        0.8779611588277281,
+        0.8535533905932737,
+        0.8535533905932737,
+        0.8779611588277281,
+        0.9267766952966369,
+        1
+      ]
+    },
+    {
+      "id": "periodic",
+      "layerId": "curves",
+      "kind": "spline",
+      "form": "periodic",
+      "degree": 3,
+      "controlPoints": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 2
+        }
+      ],
+      "knots": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "weights": [
+        1,
+        2,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "fit",
+      "layerId": "curves",
+      "kind": "spline",
+      "form": "open",
+      "degree": 3,
+      "controlPoints": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1.3333333333333333,
+          "y": 0
+        },
+        {
+          "x": 2.666666666666667,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "knots": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "fit": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0.1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": -0.1
+          },
+          {
+            "x": 4,
+            "y": 0
+          }
+        ],
+        "parameterization": "uniform",
+        "tolerance": 0.2
+      }
+    },
+    {
+      "id": "exchange",
+      "layerId": "curves",
+      "kind": "spline",
+      "form": "open",
+      "degree": 2,
+      "controlPoints": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "knots": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "weights": [
+        1,
+        0.7071067811865476,
+        1
+      ],
+      "exchange": {
+        "fitPoints": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0.7,
+            "y": 0.7
+          },
+          {
+            "x": 0,
+            "y": 1
+          }
+        ],
+        "normalZ": -1,
+        "fitTolerance": 0.01,
+        "controlTolerance": 0.002,
+        "knotTolerance": 0.001
+      }
+    }
+  ]
+}

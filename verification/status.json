@@ -1819,7 +1819,8 @@
     "verificationNotes": [
       "Task-created external M50 outputs/builds cleaned after public checkpoint f0c102f.23 inspected log digests,19 immutable fixture hashes and reusable verifier paths retained in progress/current.json activeSlice.",
       "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved.",
-      "Subsequent focused10/10 rerun adds successful explicit Add/Delete knot overrides; no production changes. Final ASAR entry/outer seal comparison details and evidence digests retained in progress/current.json."
+      "Subsequent focused10/10 rerun adds successful explicit Add/Delete knot overrides; no production changes. Final ASAR entry/outer seal comparison details and evidence digests retained in progress/current.json.",
+      "Genuine v18 History/serializer migration fixture captured at 91b20ddb81204d3f4d092f93d22f509379e97f99: acceptance/fixtures/m51-produced-v18.cadstudio SHA-256 fbc8c604b726a29fc3c02141ad5669046f1bcba2dbb9f7a1849d02ea18a586a6; producer hashes recorded in acceptance README."
     ],
     "unverified": [
       "Linux, Windows, current WebKit and DWG spline editing.",
