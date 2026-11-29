@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T09:47:42.434325+00:00",
+  "updatedAt": "2026-11-29T09:51:14.085833+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M54 exact spline Break",
+  "currentMilestone": "M55 native mixed spline Join",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -293,8 +293,8 @@
     "M50 control and M51 fit editing are bounded-verified on Chrome/Firefox/macOS arm64. Raw control Open/Close, polyline conversion, spline edge operations,3D, DWG SPLINE and remaining platforms/runtime parity stay open. Unrepresentable edits refuse atomically; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Continue remaining spline edge operations and spline-fit polylines with independent contracts and original-geometry proofs.",
-    "Continue DWG/3D/kernel/toolsets and full original CAD inventory; retain unresolved platform/gesture limits."
+    "Complete M55 mixed spline and elliptical-arc Join with independent source geometry and public workflows.",
+    "Continue remaining spline/ellipse edge operations and full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -305,6 +305,36 @@
   ],
   "lastCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc",
   "activeSlice": {
+    "milestone": "M55",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Source spline and source-less mixed native spline/conic/line/polyline Join, plus elliptical-arc source Join/Close.",
+    "references": [
+      {
+        "name": "JOIN 2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm"
+      }
+    ],
+    "referenceLimit": "Planar native entity subset; no 3D/helix/proprietary-runtime equivalence. Source-anchor, endpoint precision, output parameter and metadata policies are explicit CAD Studio behavior.",
+    "contract": [
+      "Reuse the existing endpoint graph, ambiguity, traversal, identity/layer and group ordering. Source spline preserves direction while prepending/appending reversed members as needed. Source-less groups with spline or elliptical arc output spline; ordinary line/arc/polyline groups retain current rules. Closed inputs excluded; ambiguous groups retained/reported, participating locked/hidden layers abort atomically.",
+      "Convert complete original open LINE, ARC, bulged/straight POLYLINE, elliptical arc and raw/fit SPLINE geometry to a common degree through25. Rational conics use positive-weight quadratic spans; retain source curves within checked native precision, never sampled cubic refits or artificial connectors. Mixed cycles become nonperiodic closed splines with actual C0 seam behavior and no invented C1/C2 claim.",
+      "Return explicit per-member/segment source-to-output interval correspondence and orientation. Native spline/line mappings are checked affine; conic rational parameters are not linear angles. Preserve every nonempty source interval under remapping; alternate shift/scale/per-span mapping requires its own shape and interval proof.",
+      "Stored source endpoints do not gain a fuzz distance. Computed conic endpoint reconciliation stays inside attributed per-axis arithmetic cells and local feature geometry bounds; nonzero source gaps must not disappear. Independent unequal seam weights retained by full multiplicity or proven equivalent representation.",
+      "Report discarded authored/imported fit channels, knot/control tolerances, conflicting independent plane normals, active polyline width centerline conversion and dormant bulge/width facts per source. No-op preserves all original facts. No silent geometry or appearance downgrade.",
+      "Explicit elliptical-arc source Join preserves support and source CCW start with gap extension, using declared current ARC subturn policy and explicit Close to full ellipse. Equivalent antipodal axis frames recognized. Source-less elliptical groups require connectivity and output spline, not gap-filled ellipse.",
+      "Shared numeric/pointer/multiple selection, no-op/Undo/Redo, disconnected/ambiguous reporting, source/order IDs and atomic layers. Final build, combined suite, native19/20 immutable fixtures, Chrome/Firefox, independent original-space geometry/DXF and physical kink/conic outputs, actual macOS IPC and package parity."
+    ],
+    "remainingOutsideSlice": [
+      "Spline Trim/Extend/Offset/Fillet and spline-fit polylines",
+      "Other elliptical edge operations, DWG/3D/kernel/toolsets and remaining full inventory",
+      "Unverified platforms and unresolved M39/M46/M51 gesture observations",
+      "Exact proprietary runtime equivalence"
+    ]
+  },
+  "previousSlice": {
     "milestone": "M54",
     "status": "verified_published",
     "nativeVersionTarget": 19,
@@ -356,68 +386,6 @@
       "sourceStable": true
     },
     "publicCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc"
-  },
-  "previousSlice": {
-    "milestone": "M53",
-    "status": "verified_published",
-    "nativeVersionTarget": 19,
-    "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester",
-    "scope": "Native raw-control Open, periodic rebuild/Close and exact nonperiodic closure; shared numeric, preview and Properties editing without implicit fit conversion.",
-    "references": [
-      {
-        "name": "SPLINEDIT 2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm"
-      },
-      {
-        "name": "NurbCurve3d.MakeClosed 2024",
-        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_Geometry_NurbCurve3d_MakeClosed.html"
-      },
-      {
-        "name": "NurbCurve3d.MakeOpen 2024",
-        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_Geometry_NurbCurve3d_MakeOpen.html"
-      },
-      {
-        "name": "NurbCurve3d.MakeNonPeriodic 2024",
-        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_Geometry_NurbCurve3d_MakeNonPeriodic.html"
-      }
-    ],
-    "referenceLimit": "2027 command reference available; corresponding2027 managed-reference pages inaccessible via browser tool, so2024 managed descriptions are explicitly versioned. No proprietary runtime/control-count equivalence claim.",
-    "contract": [
-      "Distinguish exact full-domain periodic\u2192nonperiodic clamping from raw Open(retained prefix) and shape-changing periodic rebuild. Preserve degree1\u201325 and rational geometry through exact operations; never silently convert controls to cubic fit.",
-      "Open keeps [originalStart,cut] exactly. Default cut is start of last positive knot span when interior; on a single positive span use penultimate clamped Greville start+(end-start)*(degree-1)/degree. Expose explicit original-domain cut in numeric/tool/Properties. This is a declared policy, not inferred original authoring history. Invalid/unrepresentable cut refuses atomically.",
-      "Periodic rebuild retains every ordered CV and positive weight, including distinct coincident endpoint weights. Preserve active domain and every interior knot/multiplicity; create a simple cyclic seam and fill compact q+1 knot count by repeatedly splitting the widest representable positive interval at rounded exact-lattice midpoint, leftmost on ties. No representable midpoint yields actionable precision failure.",
-      "Default Close is periodic rebuild. Explicit nonperiodic Close first rebuilds periodic then exactly clamps in one transaction. Existing requested form is a true no-op. Full-domain Nonperiodic preserves whole curve, domain and applicable exchange metadata.",
-      "Simple periodic seam is C^(degree-1); degree1/2 must not be falsely called C2. Interior repeated knots retain their continuity/discontinuity. Stationary points do not imply defined geometric curvature.",
-      "Raw Properties form-only changes use the same owner. Separate simultaneous form and frame replacement explicitly; previews, cancellation, no-op, failed edits, locks/visibility and Undo/Redo preserve document identity and revision semantics. Metadata loss and shape changes reported through shared notices.",
-      "High-degree nonuniform periodic extraction must not fail merely because a sampled/basis solve is ill-conditioned. Reuse exact homogeneous span/knot ownership, preserving unrounded periodic extension and original parameter meaning. Verify exact full curve and retained prefix independently.",
-      "Native19 remains sufficient; all20 historical fixtures immutable. Final Chrome/Firefox, native19 macOS IPC, independent original-space Decimal locus/jets, DXF and physical SVG/PDF plus combined/build/package gates required."
-    ],
-    "remainingOutsideSlice": [
-      "Proprietary runtime equivalence and optional exact shape-preserving periodic reexpression distinct from declared rebuild",
-      "Spline Join/Trim/Extend/Break/Offset/Fillet and spline-fit polylines",
-      "DWG/3D/kernel/toolsets and full original CAD inventory",
-      "Unverified platforms and unresolved M39/M46/M51 gesture observations"
-    ],
-    "independentNumerics": {
-      "verifier": "src/spline-form.numeric.py",
-      "cases": 94,
-      "operationsPassed": 94,
-      "noOps": 29,
-      "pointCoordinates": 5316,
-      "derivativeCoordinates": 10632,
-      "periodicSeams": 9,
-      "sourceStable": true,
-      "regressions": {
-        "evaluatorCases": 32,
-        "controlEditCases": 193,
-        "fitCases": 63,
-        "conversionCases": 51,
-        "precision99LineSegments": 16384
-      }
-    },
-    "reviewFix": "Replaced ill-conditioned basis reexpression for exact subcurves with exact homogeneous Boehm boundary insertion and slice, sharing insertion topology with refinement and retaining complete-span/endpoint-jet verification. High-degree periodic clamp/Open controls now pass independent original-parameter Cox checks.",
-    "publicCheckpoint": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b"
   },
   "pendingPlatformGates": [
     {
@@ -574,7 +542,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "main",
+    "branch": "feat/mixed-spline-join",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -1983,5 +1951,67 @@
       "Complete original AutoCAD replacement, exact proprietary conversion mapping,3D/kernel/toolsets and remaining spline operations are unfinished."
     ],
     "commit": "d06bc60bf8b34ae13d704efb5ab67faf30a19734"
+  },
+  "archivedSliceM53": {
+    "milestone": "M53",
+    "status": "verified_published",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Native raw-control Open, periodic rebuild/Close and exact nonperiodic closure; shared numeric, preview and Properties editing without implicit fit conversion.",
+    "references": [
+      {
+        "name": "SPLINEDIT 2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm"
+      },
+      {
+        "name": "NurbCurve3d.MakeClosed 2024",
+        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_Geometry_NurbCurve3d_MakeClosed.html"
+      },
+      {
+        "name": "NurbCurve3d.MakeOpen 2024",
+        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_Geometry_NurbCurve3d_MakeOpen.html"
+      },
+      {
+        "name": "NurbCurve3d.MakeNonPeriodic 2024",
+        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/OARX-ManagedRefGuide/files/OARX-ManagedRefGuide-Autodesk_AutoCAD_Geometry_NurbCurve3d_MakeNonPeriodic.html"
+      }
+    ],
+    "referenceLimit": "2027 command reference available; corresponding2027 managed-reference pages inaccessible via browser tool, so2024 managed descriptions are explicitly versioned. No proprietary runtime/control-count equivalence claim.",
+    "contract": [
+      "Distinguish exact full-domain periodic\u2192nonperiodic clamping from raw Open(retained prefix) and shape-changing periodic rebuild. Preserve degree1\u201325 and rational geometry through exact operations; never silently convert controls to cubic fit.",
+      "Open keeps [originalStart,cut] exactly. Default cut is start of last positive knot span when interior; on a single positive span use penultimate clamped Greville start+(end-start)*(degree-1)/degree. Expose explicit original-domain cut in numeric/tool/Properties. This is a declared policy, not inferred original authoring history. Invalid/unrepresentable cut refuses atomically.",
+      "Periodic rebuild retains every ordered CV and positive weight, including distinct coincident endpoint weights. Preserve active domain and every interior knot/multiplicity; create a simple cyclic seam and fill compact q+1 knot count by repeatedly splitting the widest representable positive interval at rounded exact-lattice midpoint, leftmost on ties. No representable midpoint yields actionable precision failure.",
+      "Default Close is periodic rebuild. Explicit nonperiodic Close first rebuilds periodic then exactly clamps in one transaction. Existing requested form is a true no-op. Full-domain Nonperiodic preserves whole curve, domain and applicable exchange metadata.",
+      "Simple periodic seam is C^(degree-1); degree1/2 must not be falsely called C2. Interior repeated knots retain their continuity/discontinuity. Stationary points do not imply defined geometric curvature.",
+      "Raw Properties form-only changes use the same owner. Separate simultaneous form and frame replacement explicitly; previews, cancellation, no-op, failed edits, locks/visibility and Undo/Redo preserve document identity and revision semantics. Metadata loss and shape changes reported through shared notices.",
+      "High-degree nonuniform periodic extraction must not fail merely because a sampled/basis solve is ill-conditioned. Reuse exact homogeneous span/knot ownership, preserving unrounded periodic extension and original parameter meaning. Verify exact full curve and retained prefix independently.",
+      "Native19 remains sufficient; all20 historical fixtures immutable. Final Chrome/Firefox, native19 macOS IPC, independent original-space Decimal locus/jets, DXF and physical SVG/PDF plus combined/build/package gates required."
+    ],
+    "remainingOutsideSlice": [
+      "Proprietary runtime equivalence and optional exact shape-preserving periodic reexpression distinct from declared rebuild",
+      "Spline Join/Trim/Extend/Break/Offset/Fillet and spline-fit polylines",
+      "DWG/3D/kernel/toolsets and full original CAD inventory",
+      "Unverified platforms and unresolved M39/M46/M51 gesture observations"
+    ],
+    "independentNumerics": {
+      "verifier": "src/spline-form.numeric.py",
+      "cases": 94,
+      "operationsPassed": 94,
+      "noOps": 29,
+      "pointCoordinates": 5316,
+      "derivativeCoordinates": 10632,
+      "periodicSeams": 9,
+      "sourceStable": true,
+      "regressions": {
+        "evaluatorCases": 32,
+        "controlEditCases": 193,
+        "fitCases": 63,
+        "conversionCases": 51,
+        "precision99LineSegments": 16384
+      }
+    },
+    "reviewFix": "Replaced ill-conditioned basis reexpression for exact subcurves with exact homogeneous Boehm boundary insertion and slice, sharing insertion topology with refinement and retaining complete-span/endpoint-jet verification. High-degree periodic clamp/Open controls now pass independent original-parameter Cox checks.",
+    "publicCheckpoint": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b"
   }
 }

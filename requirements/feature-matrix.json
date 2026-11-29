@@ -3788,7 +3788,47 @@
       "reviewedAt": "2026-11-29T09:23:41.527056+00:00",
       "implementedScope": "M53 raw-control Open with default/explicit original-domain cut, shape-changing periodic Close preserving all CV/weight/interior-knot facts, and exact whole-domain nonperiodic clamping through degree25. Shared pointer preview, numeric and Properties form-only paths preserve History and metadata semantics.691 source/exchange tests,94 independent Fraction/Decimal form cases, Chrome/Firefox, independent DXF/physical SVG/PDF and macOS native19 IPC passed.",
       "remainingScope": "Exact shape-preserving closed-to-periodic reexpression is distinct from implemented rebuilding; proprietary runtime equivalence and unverified platforms remain outside this bounded requirement."
+    },
+    {
+      "id": "edit.join-splines",
+      "milestone": "M55",
+      "status": "partial",
+      "verification": "acceptance_in_progress",
+      "implementationStatus": "implementation_in_progress",
+      "requirement": "Join contiguous native splines and linear/conic open paths to one rational spline, preserving complete input geometry, direction, source correspondence and explicit C0 joins; report representation/metadata loss.",
+      "referenceCommands": [
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "limitations": [
+        "Planar native subset; exact proprietary runtime equivalence unverified."
+      ],
+      "reviewedAt": "2026-11-29T09:51:14.085833+00:00"
+    },
+    {
+      "id": "edit.join-elliptical-arcs",
+      "milestone": "M55",
+      "status": "partial",
+      "verification": "acceptance_in_progress",
+      "implementationStatus": "implementation_in_progress",
+      "requirement": "Join same-support elliptical arcs using source-anchored CCW coverage with gaps and explicit Close; distinguish source-less mixed spline output and equivalent axis representations.",
+      "referenceCommands": [
+        {
+          "name": "JOIN",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "acceptanceEvidence": [],
+      "limitations": [
+        "Planar native subset; exact proprietary runtime equivalence unverified."
+      ],
+      "reviewedAt": "2026-11-29T09:51:14.085833+00:00"
     }
   ],
-  "reviewedAt": "2026-11-29T09:46:11.131594+00:00"
+  "reviewedAt": "2026-11-29T09:51:14.085833+00:00"
 }
