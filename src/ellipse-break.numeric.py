@@ -5,7 +5,7 @@ half-angle charts are differentiated in the power basis and isolated by the
 independent Fraction/Sturm verifier, not production Bernstein certificates.
 Decimal trigonometry checks original parameter intervals and retained curves.
 """
-from decimal import Decimal as D, localcontext
+from decimal import Decimal as D, getcontext, localcontext
 from fractions import Fraction as F
 from pathlib import Path
 import hashlib
@@ -40,7 +40,7 @@ def angle(x):
 def atan(x):
     if x > D('.4'): return PI/4+atan((x-1)/(x+1))
     term=x; total=x; n=1
-    while abs(term) > D('1e-90'):
+    while abs(term) > D(1).scaleb(10-getcontext().prec):
         term *= -x*x; n += 2; total += term/n
     return total
 
@@ -49,7 +49,7 @@ def trig(u):
     u %= 2*PI
     if u > PI: u -= 2*PI
     s=u;c=D(1);st=u;ct=D(1);n=1
-    while max(abs(st),abs(ct)) > D('1e-90'):
+    while max(abs(st),abs(ct)) > D(1).scaleb(10-getcontext().prec):
         st *= -u*u/((2*n)*(2*n+1));ct *= -u*u/((2*n-1)*(2*n))
         s += st;c += ct;n += 1
     return c,s
@@ -108,6 +108,7 @@ def cases():
             def p(x,y):return point(((-y if rotation else x)+8)*size,((x if rotation else y)-3)*size)
             addcase(f'normal-{size}-{rotation}',p(2.7,2.4),p(-2.7,-2.4),center=p(0,0),major=point(0 if rotation else 4*size,4*size if rotation else 0))
     addcase('open-normal-split',point(2.7,2.4),sweep=math.pi)
+    addcase('same-normal-two-picks',point(6,4.5),point(8,7.5),major=point(5,0),sweep=math.pi/2,sameNormal=True)
     addcase('open-reversed-cuts',point(-2.7,2.4),point(2.7,2.4),sweep=math.pi)
     addcase('open-start-noop',point(5,-1),sweep=math.pi/2)
     addcase('open-end-noop',point(-1,3),sweep=math.pi/2)
@@ -137,6 +138,9 @@ def cases():
     addcase('native-angle-control',point(0,1),point(.001,1),major=point(1,0),ratio=1.)
     for size in [1e-80,1e80]:
         addcase(f'wide-scale-{size}',point(5*size,0),point(0,3*size),major=point(4*size,0))
+    addcase('tiny-angle-open',point(1e100,.25),point(1e100,.75),major=point(1e100,0),ratio=1.,sweep=1e-100,radialTiny=True)
+    addcase('tiny-angle-full-short',point(1e100,.75),point(1e100,.25),major=point(1e100,0),ratio=1.,radialTiny=True)
+    addcase('tiny-angle-full-near-turn',point(1e100,.25),point(1e100,.75),major=point(1e100,0),ratio=1.,radialTiny=True,sweepAlias=True)
     return out
 
 
@@ -161,21 +165,66 @@ console.log(JSON.stringify(inputs.map(s=>{
 })));
 '''
 
+TRIG_JS = r'''
+import {readFileSync} from 'node:fs';
+import {lattice} from './src/analytic.ts';
+import {enclosedSinCos,enclosedQuarterAngle,trigScale} from './src/fixed-trig.ts';
+const input=JSON.parse(readFileSync(0,'utf8'));
+console.log(JSON.stringify({scale:String(trigScale),sinCos:input.angles.map(x=>enclosedSinCos(lattice(x),lattice(1))),angles:input.ratios.map(([n,d,q])=>enclosedQuarterAngle(BigInt(n),BigInt(d),q))},(_,v)=>typeof v==='bigint'?String(v):v));
+'''
+
+
+def check_trig():
+    global PI
+    angles=[0.,.1,math.pi/2,math.pi,6.28,TAU,1e-320,1e-100,1e-20]
+    ratios=[(n,d,q) for q in range(4) for n,d in [(0,1),(1,8),(1,2),(2,3),(1,1),(1,2**1074)]]
+    run=subprocess.run([os.environ.get('CAD_NODE','node'),'--experimental-strip-types','--input-type=module','--eval',TRIG_JS],cwd=ROOT,input=json.dumps({'angles':angles,'ratios':[[str(n),str(d),q] for n,d,q in ratios]}),capture_output=True,text=True,check=True)
+    actual=json.loads(run.stdout);old_pi=PI;checked=0
+    with localcontext() as ctx:
+        ctx.prec=420
+        # Independent Chudnovsky series, distinct from the production Machin enclosure.
+        m,l,x,k=1,13591409,1,6;total=D(l)
+        for i in range(1,33):
+            m=m*(k*k*k-16*k)//(i*i*i);l+=545140134;x*=-262537412640768000;k+=12;total+=D(m*l)/x
+        PI=426880*D(10005).sqrt()/total;unit=D(actual['scale'])
+        def enclosed(bounds,want):
+            nonlocal checked
+            lo,hi=[D(v)/unit for v in bounds]
+            assert lo-D('1e-405')<=want<=hi+D('1e-405'),('trig-enclosure',bounds,str(want))
+            checked+=1
+        try:
+            for x,result in zip(angles,actual['sinCos'],strict=True):
+                c,s=trig(dec(x));enclosed(result['cos'],c);enclosed(result['sin'],s)
+            for (n,d,q),result in zip(ratios,actual['angles'],strict=True):enclosed(result,D(q)*PI/2+2*atan(D(n)/d))
+        finally: PI=old_pi
+    return checked
+
 
 def main():
-    names=['src/ellipse.ts','src/break.ts','src/cad.ts','src/analytic.ts','src/bernstein.ts',*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('ellipse-*projection*.ts')],*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('ellipse-break.ts')]]
+    names=['src/ellipse.ts','src/break.ts','src/cad.ts','src/analytic.ts','src/bernstein.ts',*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('fixed-trig.ts')],*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('ellipse-*projection*.ts')],*[str(p.relative_to(ROOT)) for p in (ROOT/'src').glob('ellipse-break.ts')]]
     hashes=lambda:{n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in names}
-    before=hashes();inputs=cases()
+    before=hashes();trig_enclosures=check_trig();inputs=cases()
     run=subprocess.run([os.environ.get('CAD_NODE','node'),'--experimental-strip-types','--input-type=module','--eval',JS],cwd=ROOT,input=json.dumps(inputs),capture_output=True,text=True,check=True)
     outputs=json.loads(run.stdout);failures=[];counts={'cases':0,'projectionCoordinates':0,'sliceCoordinates':0,'sliceJets':0,'stationaryRoots':0,'ambiguities':0,'precisionRefusals':0,'closedRefusals':0,'noOps':0}
     for sample,output in zip(inputs,outputs,strict=True):
         try:
             e=sample['ellipse'];picks=[sample['first']]+([sample['second']] if 'second' in sample else [])
-            expected=[nearest(e,p) for p in picks];counts['stationaryRoots']+=sum(x['roots'] for x in expected)
+            if sample.get('radialTiny'):
+                radius=dec(e['majorAxis']['x']);expected=[]
+                for p in picks:
+                    x,y=dec(p['x']),dec(p['y']);length=(x*x+y*y).sqrt()
+                    expected.append({'parameter':atan(y/x),'point':(F(radius*x/length),F(radius*y/length)),'ambiguous':False,'roots':0})
+            else: expected=[nearest(e,p) for p in picks]
+            counts['stationaryRoots']+=sum(x['roots'] for x in expected)
             if sample.get('angleAlias'):
                 # Distinct radial directions differ by <half a native-angle ULP.
                 assert picks[0]['x']!=picks[1]['x'] and math.atan2(picks[0]['y'],picks[0]['x'])==math.atan2(picks[1]['y'],picks[1]['x'])
                 assert 'error' in output and any(w in output['error'].lower() for w in ['precision','distinguish','station']),output
+                assert output['unchanged'] and output['allocated']==0;counts['precisionRefusals']+=1
+            elif sample.get('sweepAlias'):
+                delta=expected[1]['parameter']-expected[0]['parameter']
+                assert delta>0 and float(angle(TAU)-delta)==TAU
+                assert 'error' in output and 'precision' in output['error'].lower(),output
                 assert output['unchanged'] and output['allocated']==0;counts['precisionRefusals']+=1
             elif sample.get('closedPoint') or sample.get('sameStation'):
                 words=['open','closed'] if sample.get('closedPoint') else ['distinct','different']
@@ -189,28 +238,41 @@ def main():
                 extent=dec(sum(v*v for v in frame(e)[0])).sqrt()
                 for want,got in zip(expected,output['result']['projectedPoints'],strict=True):
                     for i,k in enumerate(['x','y']):
-                        assert abs(dec(got[k])-dec(want['point'][i]))<=extent*D('2e-11')+dec(math.ulp(got[k]))*4,('projection',want,got)
+                        local=D(1) if sample.get('radialTiny') and k=='y' else extent
+                        assert abs(dec(got[k])-dec(want['point'][i]))<=local*D('2e-11')+dec(math.ulp(got[k]))*4,('projection',want,got)
                         counts['projectionCoordinates']+=1
                 start=angle(e['startParameter']);end=start+angle(e['sweepParameter']);a=expected[0]['parameter'];b=expected[-1]['parameter']
+                if sample.get('sameNormal'):
+                    assert abs(a-b)<D('1e-25')
+                    for pick in picks:
+                        assert F(pick['x']-4)*F(3,2)==F(pick['y']-1.5)
+                    b=a
                 if e['sweepParameter']==TAU: intervals=[(b,a if a>b else a+2*PI)]
                 else:
-                    lo,hi=sorted([a,b]);intervals=[(start,lo),(hi,end)];intervals=[(u,v) for u,v in intervals if v-u>D('1e-25')]
+                    lo,hi=sorted([a,b]);intervals=[(start,lo),(hi,end)];intervals=[(u,v) for u,v in intervals if v>u]
                 assert len(output['pieces'])==len(intervals),(output,intervals)
-                for piece,(lo,hi) in zip(output['pieces'],intervals,strict=True):
+                assert len(output['intervals'])==len(intervals)
+                for piece,mapping,(lo,hi) in zip(output['pieces'],output['intervals'],intervals,strict=True):
                     assert piece['kind']=='ellipse' and all(piece[k]==e[k] for k in ['center','majorAxis','ratio'])
                     actual_start=angle(piece['startParameter']);actual_sweep=angle(piece['sweepParameter'])
                     while actual_start<lo-PI:actual_start+=2*PI
-                    assert abs(actual_start-lo)<D('2e-11') and abs(actual_sweep-(hi-lo))<D('2e-11'),('interval',piece,(lo,hi))
+                    parameter_budget=(hi-lo)*D('2e-11')+dec(math.ulp(float(lo)))*4
+                    sweep_budget=(hi-lo)*D('2e-11')+dec(math.ulp(float(hi-lo)))*4
+                    assert abs(actual_start-lo)<=parameter_budget and abs(actual_sweep-(hi-lo))<=sweep_budget,('interval',piece,(lo,hi))
+                    mapped_source=[angle(x) for x in mapping['source']]
+                    assert abs(mapped_source[0]-lo)<=parameter_budget and abs(mapped_source[1]-hi)<=sweep_budget+dec(math.ulp(float(hi)))*4,('correspondence',mapping,(lo,hi))
+                    assert mapping['output']==[piece['startParameter'],piece['startParameter']+piece['sweepParameter']]
                     for i in range(17):
                         want_u=lo+(hi-lo)*i/16;got_u=actual_start+actual_sweep*i/16
                         for order in range(3):
-                            for got,want in zip(at(piece,got_u,order),at(e,want_u,order)):
-                                assert abs(got-want)<=extent*D('5e-11')+D('1e-85'),('slice',i,order,got,want)
+                            for axis,(got,want) in enumerate(zip(at(piece,got_u,order),at(e,want_u,order))):
+                                local=D(1) if sample.get('radialTiny') and axis==1 and order==0 else extent
+                                assert abs(got-want)<=local*D('5e-11')+D('1e-85'),('slice',i,order,got,want)
                                 counts['sliceCoordinates' if order==0 else 'sliceJets']+=1
                 if not output['result']['changed']:assert output['unchanged'];counts['noOps']+=1
             counts['cases']+=1
         except Exception as error:failures.append({'id':sample['id'],'error':repr(error)})
-    stable=before==hashes();print(json.dumps({'cases':len(inputs),'passed':counts,'sourceStable':stable,'sourceFiles':before,'failures':failures},indent=2));return bool(failures) or not stable
+    stable=before==hashes();print(json.dumps({'cases':len(inputs),'passed':counts,'trigEnclosures':trig_enclosures,'sourceStable':stable,'sourceFiles':before,'failures':failures},indent=2));return bool(failures) or not stable
 
 
 if __name__=='__main__':

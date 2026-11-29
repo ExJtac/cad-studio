@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:11:11.357272+00:00",
+  "updatedAt": "2026-11-29T10:22:53.568371+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -308,7 +308,7 @@
   "lastCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1",
   "activeSlice": {
     "milestone": "M56",
-    "status": "implementation_in_progress",
+    "status": "final_verification_in_progress",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -336,6 +336,40 @@
       "DWG/3D/kernel/toolsets and remaining full inventory",
       "Unverified platforms, OS picker and historical M39/M46/M51 gestures",
       "Exact proprietary runtime equivalence"
+    ],
+    "producerCommit": "36aa67d7de516c44b843056ee3405931852a2c22",
+    "independentNumerics": {
+      "verifier": "src/ellipse-break.numeric.py",
+      "cases": 40,
+      "passed": {
+        "cases": 40,
+        "projectionCoordinates": 110,
+        "sliceCoordinates": 1224,
+        "sliceJets": 2448,
+        "stationaryRoots": 278,
+        "ambiguities": 6,
+        "precisionRefusals": 2,
+        "closedRefusals": 2,
+        "noOps": 3
+      },
+      "trigEnclosures": 42,
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/ellipse.ts": "28286ffb6cbaefa8e450f3ce5c411662b89ed99922119ba151a8676f31af0d41",
+        "src/break.ts": "b99160858a3737f48f8297a1c09907265139efc58a14352ec335a4d04bead8d6",
+        "src/cad.ts": "bb4bdcfcba888e0b2d82633d61e892c78be52e2021399b839771f9007ddb1102",
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/bernstein.ts": "4c6f7f5163d7522903764bc54d7114b6c9902a0d6839355dbdddf86d263ed828",
+        "src/fixed-trig.ts": "43e6067289fc4dc4397f5dd190d8f2a584ec83209c2474cd0a2b2eccaf413803",
+        "src/ellipse-projection.ts": "a06994e58f72e18ffe66ea4eaad967f3e81a4e8a8e9d3793b674f2dca1a61d07"
+      },
+      "failures": []
+    },
+    "reviewFixes": [
+      "Certified angular enclosures and root isolation retain representable subnormal-range angle significance; a1e100-radius circle-like ellipse with1e-100 angular extent supports meaningful .25/.75 cuts. A near-full single-arc output whose sweep rounds to2\u03c0 refuses atomically.",
+      "Different off-path normal picks resolving to one non-dyadic station now use exact polynomial common-root proof. Mere bracket overlap cannot establish identity; same/distinct/unknown remains explicit.",
+      "Shared exact rational Bernstein pole/split, distance, squarefree and fidelity operations have one generic owner; ellipse projection does not depend on spline representation.",
+      "Proven equal minima, unresolved precision comparisons and search budget exhaustion have distinct actionable outcomes."
     ]
   },
   "previousSlice": {
