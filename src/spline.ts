@@ -64,10 +64,12 @@ function scaledSum(a: Scaled, b: Scaled): Scaled {
   if (a.exponent < b.exponent) [a, b] = [b, a];
   return scaled(a.significand + b.significand * 2 ** (b.exponent - a.exponent), a.exponent);
 }
+function ratioScaled(numerator: Scaled, denominator: Scaled): Scaled {
+  return scaled(numerator.significand / denominator.significand, numerator.exponent - denominator.exponent);
+}
 function scaledQuotient(numerator: Scaled, denominator: Scaled): number {
   if (numerator.significand === 0) return 0;
-  const { significand, exponent } = scaled(numerator.significand / denominator.significand,
-    numerator.exponent - denominator.exponent);
+  const { significand, exponent } = ratioScaled(numerator, denominator);
   const result = exponent < -1022
     ? significand * 2 ** (exponent + 1022) * 2 ** -1022
     : significand * 2 ** exponent;
@@ -278,17 +280,13 @@ function spanControl(spline: Spline, index: number, first: bigint, last: bigint,
 
 export type SplineJet = Readonly<{ point: Point; first: Point; second: Point }>;
 
-/** First and second derivatives with respect to the original knot parameter. */
-export function splineJet(spline: Spline, parameter: number, side?: SplineSide): SplineJet {
-  const { degree } = spline;
-  const sample = sampleParameter(spline, parameter, side);
-  const index = splineSpanIndex(spline, sample, side);
-  const start = splineKnotUnits(spline, index);
-  const end = splineKnotUnits(spline, index + 1);
+type ScaledJet = Readonly<{ first: Readonly<Record<keyof Point, Scaled>>; second: Readonly<Record<keyof Point, Scaled>> }>;
+
+function jetFromPatch(control: readonly HomogeneousPoint[], start: bigint, end: bigint, sample: bigint): ScaledJet {
+  const degree = control.length - 1;
   const delta = end - start;
-  const weights = blendWeights(lattice(sample) - start, delta);
-  const origin = spline.controlPoints[(index - degree) % spline.controlPoints.length];
-  let level = spanControl(spline, index, start, end, origin);
+  const weights = blendWeights(sample - start, delta);
+  let level = control;
   let penultimate: readonly HomogeneousPoint[] = [];
   let antepenultimate: readonly HomogeneousPoint[] = [];
   while (level.length > 1) {
@@ -297,7 +295,6 @@ export function splineJet(spline: Spline, parameter: number, side?: SplineSide):
     level = level.slice(1).map((point, i) => blend(level[i], point, weights));
   }
   const [h] = level;
-  const point = cartesian(h);
   const inverse = scaledRatio(unit, delta);
   const derivative = scaledProduct(scaled(degree), inverse);
   const acceleration = scaledProduct(scaled(degree - 1), scaledProduct(derivative, inverse));
@@ -307,13 +304,28 @@ export function splineJet(spline: Spline, parameter: number, side?: SplineSide):
     sub(sub(antepenultimate[2][key], antepenultimate[1][key]), sub(antepenultimate[1][key], antepenultimate[0][key])));
   const firstWeight = first("weight");
   const secondWeight = second("weight");
-  const velocity = (axis: keyof Point) => scaledQuotient(sub(first(axis), scaledProduct(firstWeight, scaled(point[axis]))), h.weight);
+  const position = { x: ratioScaled(h.x, h.weight), y: ratioScaled(h.y, h.weight) };
+  const velocity = (axis: keyof Point) => ratioScaled(sub(first(axis), scaledProduct(firstWeight, position[axis])), h.weight);
   const speed = { x: velocity("x"), y: velocity("y") };
-  const curvature = (axis: keyof Point) => scaledQuotient(
-    sub(sub(second(axis), scaledProduct(secondWeight, scaled(point[axis]))), scaledProduct(firstWeight, scaled(speed[axis], 1))),
+  const curvature = (axis: keyof Point) => ratioScaled(
+    sub(sub(second(axis), scaledProduct(secondWeight, position[axis])), scaledProduct(firstWeight, scaledProduct(scaled(2), speed[axis]))),
     h.weight,
   );
-  return { point: evaluateSpan(spline, index, lattice(sample)), first: speed, second: { x: curvature("x"), y: curvature("y") } };
+  return { first: speed, second: { x: curvature("x"), y: curvature("y") } };
+}
+
+/** First and second derivatives with respect to the original knot parameter. */
+export function splineJet(spline: Spline, parameter: number, side?: SplineSide): SplineJet {
+  const sample = sampleParameter(spline, parameter, side);
+  const index = splineSpanIndex(spline, sample, side);
+  const start = splineKnotUnits(spline, index);
+  const end = splineKnotUnits(spline, index + 1);
+  const origin = spline.controlPoints[(index - spline.degree) % spline.controlPoints.length];
+  const sampleUnits = lattice(sample);
+  const jet = jetFromPatch(spanControl(spline, index, start, end, origin), start, end, sampleUnits);
+  const finite = (value: ScaledJet["first"]): Point =>
+    ({ x: scaledQuotient(value.x, massOne), y: scaledQuotient(value.y, massOne) });
+  return { point: evaluateSpan(spline, index, sampleUnits), first: finite(jet.first), second: finite(jet.second) };
 }
 
 type SplinePatch = Readonly<{ control: readonly HomogeneousPoint[]; points: readonly Point[]; breakBefore: boolean }>;
@@ -406,10 +418,14 @@ export function splineStroke(spline: Spline, tolerance: number, maxPoints = 6553
 
 export type SplineBox = Readonly<{ minX: number; minY: number; maxX: number; maxY: number }>;
 function hullBox(points: readonly Point[]): SplineBox {
-  return {
-    minX: Math.min(...points.map(p => p.x)), maxX: Math.max(...points.map(p => p.x)),
-    minY: Math.min(...points.map(p => p.y)), maxY: Math.max(...points.map(p => p.y)),
-  };
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const { x, y } of points) {
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  return { minX, minY, maxX, maxY };
 }
 
 const cachedExtents = new WeakMap<Spline, readonly Point[]>();
@@ -550,7 +566,6 @@ function binomial(n: number, k: number): bigint {
 
 const massOne = scaled(1);
 const homogeneousZero: HomogeneousPoint = { x: zero, y: zero, weight: zero };
-const valueAxes = ["x", "y", "weight"] as const;
 function scaleHomogeneous(point: HomogeneousPoint, scale: Scaled): HomogeneousPoint {
   return { x: scaledProduct(point.x, scale), y: scaledProduct(point.y, scale), weight: scaledProduct(point.weight, scale) };
 }
@@ -667,17 +682,30 @@ function maximumMagnitude(a: Scaled, b: Scaled): Scaled {
   if (!bb.significand) return aa;
   return aa.exponent > bb.exponent || (aa.exponent === bb.exponent && aa.significand >= bb.significand) ? aa : bb;
 }
-function matchesHomogeneous(source: readonly HomogeneousPoint[], target: readonly HomogeneousPoint[]): boolean {
-  for (const axis of valueAxes) {
+function withinScaled(a: Scaled, b: Scaled, allowance: Scaled): boolean {
+  const difference = magnitude(scaledSum(a, { ...b, significand: -b.significand }));
+  if (!difference.significand) return true;
+  return Boolean(allowance.significand && (difference.exponent < allowance.exponent ||
+    (difference.exponent === allowance.exponent && difference.significand <= allowance.significand)));
+}
+
+function matchesHomogeneous(source: readonly HomogeneousPoint[], target: readonly HomogeneousPoint[],
+    sourceSpan: readonly HomogeneousPoint[]): boolean {
+  const relative = scaled(2 ** -26);
+  for (let i = 0; i < source.length; i++) {
+    const expected = source[i].weight;
+    if (!withinScaled(expected, target[i].weight, scaledProduct(expected, relative))) return false;
+  }
+  for (const axis of ["x", "y"] as const) {
+    // The full original span owns the physical scale in each axis.
+    // A newly inserted interval may have a sub-ULP coordinate variation
+    // near a dominant weight, without making the entire curve unresolved.
     let limit = zero;
-    for (const point of source) limit = maximumMagnitude(limit, point[axis]);
-    const allowed = scaledProduct(limit, scaled(2 ** -26));
+    for (const point of sourceSpan) limit = maximumMagnitude(limit, ratioScaled(point[axis], point.weight));
+    const allowed = scaledProduct(limit, relative);
     for (let i = 0; i < source.length; i++) {
-      const given = target[i][axis];
-      const difference = magnitude(scaledSum(source[i][axis], { ...given, significand: -given.significand }));
-      if (!difference.significand) continue;
-      if (!allowed.significand || maximumMagnitude(difference, allowed).significand !== allowed.significand ||
-          maximumMagnitude(difference, allowed).exponent !== allowed.exponent) return false;
+      if (!withinScaled(ratioScaled(source[i][axis], source[i].weight),
+        ratioScaled(target[i][axis], target[i].weight), allowed)) return false;
     }
   }
   return true;
@@ -699,6 +727,32 @@ function refinementPairs(spline: Spline, frame: Spline): readonly { source: Spli
   });
 }
 
+function checkRefinementJet(spline: Spline, result: Spline, source: SplineSpan, target: SplineSpan, sample: bigint): void {
+  const a = lattice(source.start);
+  const b = lattice(source.end);
+  const first = lattice(target.start);
+  const last = lattice(target.end);
+  const origin = evaluateSpan(spline, source.index, sample);
+  const sourcePatch = spanControl(spline, source.index, a, b, origin);
+  const targetPatch = spanControl(result, target.index, first, last, origin);
+  const expected = jetFromPatch(sourcePatch, a, b, sample);
+  const actual = jetFromPatch(targetPatch, first, last, sample);
+  const inverse = scaledRatio(unit, last - first);
+  const degree = result.degree;
+  const rounding = scaled(degree * degree * 2 ** -26);
+  for (const axis of ["x", "y"] as const) {
+    let extent = zero;
+    for (const point of sourcePatch) extent = maximumMagnitude(extent, ratioScaled(point[axis], point.weight));
+    let naturalScale = scaledProduct(extent, inverse);
+    for (const order of ["first", "second"] as const) {
+      const exact = expected[order][axis];
+      const allowance = scaledProduct(maximumMagnitude(exact, naturalScale), rounding);
+      if (!withinScaled(exact, actual[order][axis], allowance)) throw new GeometryDomainError(precision);
+      naturalScale = scaledProduct(naturalScale, inverse);
+    }
+  }
+}
+
 function verifyRefinement(spline: Spline, result: Spline, pairs = refinementPairs(spline, result)): Spline {
   checkSplineControl(result);
   for (const { source, target } of pairs) {
@@ -707,7 +761,11 @@ function verifyRefinement(spline: Spline, result: Spline, pairs = refinementPair
     const local = evaluateSpan(spline, source.index, a);
     const expected = elevateBernstein(spanControl(spline, source.index, a, b, local), result.degree);
     const actual = spanControl(result, target.index, a, b, local);
-    if (!matchesHomogeneous(expected, actual)) throw new GeometryDomainError(precision);
+    const sourceSpan = source.start === target.start && source.end === target.end ? expected
+      : spanControl(spline, source.index, lattice(source.start), lattice(source.end), local);
+    if (!matchesHomogeneous(expected, actual, sourceSpan)) throw new GeometryDomainError(precision);
+    checkRefinementJet(spline, result, source, target, a);
+    checkRefinementJet(spline, result, source, target, b);
   }
   return result;
 }
@@ -720,7 +778,10 @@ function verifyRefinement(spline: Spline, result: Spline, pairs = refinementPair
  */
 export function reexpressSpline(spline: Spline, degree: number, knots: readonly number[]): Spline {
   const count = knots.length - (spline.form === "periodic" ? 1 : degree + 1);
-  const origin = spline.controlPoints[0];
+  const box = hullBox(spline.controlPoints);
+  const origin = {
+    x: Math.min(box.maxX, Math.max(box.minX, 0)), y: Math.min(box.maxY, Math.max(box.minY, 0)),
+  };
   const frame: Spline = { ...spline, degree, knots, controlPoints: Array<Point>(count).fill(origin), weights: Array<number>(count).fill(1) };
   const pivots = new Map<number, BasisEquation>();
   const pairs = refinementPairs(spline, frame);
@@ -772,9 +833,9 @@ export function refineSplineKnot(spline: Spline, parameter: number, knots: reado
     const next = before[i];
     const a = lattice(spline.knots[i]);
     const b = lattice(spline.knots[i + degree]);
-    const result = blend(homogeneous(origin, prior[i - 1], origin), homogeneous(next, prior[i], origin), blendWeights(at - a, b - a));
+    const result = blend(homogeneous(origin, prior[i - 1]), homogeneous(next, prior[i]), blendWeights(at - a, b - a));
     const coordinate = (axis: keyof Point) => origin[axis] === next[axis] ? origin[axis]
-      : scaledQuotient(scaledSum(result[axis], scaledProduct(result.weight, scaled(origin[axis]))), result.weight);
+      : scaledQuotient(result[axis], result.weight);
     controlPoints.push({ x: coordinate("x"), y: coordinate("y") });
     weights.push(prior[i - 1] === prior[i] ? prior[i] : scaledQuotient(result.weight, massOne));
   }

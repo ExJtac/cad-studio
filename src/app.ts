@@ -1,4 +1,4 @@
-import { planSplineEdit, type SplineEdit } from "./spline-edit.ts";
+import { hasSplineFitData, planSplineEdit, type SplineEdit } from "./spline-edit.ts";
 import { createControlSpline, svgSplinePath, type Spline } from "./spline.ts";
 import { createFitSpline } from "./spline-fit.ts";
 import { splineCommandSyntax, splineEditFromCommand, splineEditSyntax, splineForm, splineFromCommand, splineNumbers, splineParameterization, splineTangent } from "./spline-input.ts";
@@ -1836,12 +1836,16 @@ function previewSplineEdit(position?: Point) {
   if (!draft || !source || draft.serial !== history.changeSerial) throw new Error("Pick a spline to edit.");
   if (position) draft.position = position;
   draft.preview = undefined;
-  try { draft.preview = planSplineEdit(source, splineEditOperation()).spline; }
-  finally {
+  let removedFitData: boolean;
+  try {
+    const result = planSplineEdit(source, splineEditOperation());
+    draft.preview = result.spline;
+    removedFitData = result.removedFitData;
+  } finally {
     updateSplineEditControls();
     renderPreview();
   }
-  message(splineEditInstructions());
+  message(removedFitData ? `${splineEditInstructions()} Applying this edit removes fit data.` : splineEditInstructions());
 }
 
 function renderSplineEditPreview(preview: Element) {
@@ -2386,7 +2390,10 @@ function createText(position: Point, height: number, rotation: number, content: 
 function applyGeometry(item: Entity, geometry: Shape | InsertShape, label = "Geometry") {
   if (!selected.has(item.id) || !history.document.entities.includes(item)) throw new Error("The selection changed. Edit the current Properties fields.");
   const changed = execute({ type: "edit-geometry", id: item.id, geometry });
-  message(changed ? `${label} updated.` : `${label} is unchanged.`);
+  const removedFit = changed && item.kind === "spline" && geometry.kind === "spline" &&
+    hasSplineFitData(item) && !hasSplineFitData(geometry);
+  message(removedFit ? `${label} updated. Fit data was removed; Undo restores it.`
+    : changed ? `${label} updated.` : `${label} is unchanged.`);
 }
 
 function editText(content: string) {

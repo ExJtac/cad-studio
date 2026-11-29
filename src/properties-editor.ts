@@ -1,3 +1,4 @@
+import { replaceSplineFrame } from "./spline-edit.ts";
 import { createControlSpline } from "./spline.ts";
 import { createFitSpline } from "./spline-fit.ts";
 import { splineForm, splineNumbers, splineParameterization, splineTangent } from "./spline-input.ts";
@@ -160,7 +161,7 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
             ...(nextForm === "periodic" ? {} : { startTangent: splineTangent(start.value), endTangent: splineTangent(end.value) }),
           };
           if (nextForm === item.form && JSON.stringify(fit) === JSON.stringify(item.fit)) return item;
-          return createFitSpline(fit, nextForm);
+          return replaceSplineFrame(item, createFitSpline(fit, nextForm));
         };
       } else {
         const degree = number("spline-degree", "Degree", item.degree);
@@ -172,7 +173,7 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
           });
           const { form: oldForm, controlPoints, weights: oldWeights, knots: oldKnots, degree: oldDegree } = item;
           if (JSON.stringify(next) === JSON.stringify({ kind: "spline", form: oldForm, degree: oldDegree, controlPoints, knots: oldKnots, weights: oldWeights })) return item;
-          return next;
+          return replaceSplineFrame(item, next);
         };
       }
       break;

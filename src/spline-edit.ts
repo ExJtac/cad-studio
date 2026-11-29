@@ -97,10 +97,15 @@ function selectedKnotToDelete(spline: Spline, index: number, override?: number):
   return best.index;
 }
 
-function pruneFit(spline: Spline): SplineEditResult {
-  const { fit, exchange, ...core } = spline;
-  const removedFitData = Boolean(fit || exchange?.fitPoints.length || exchange?.fitTolerance !== undefined ||
+export function hasSplineFitData(spline: Spline): boolean {
+  const { fit, exchange } = spline;
+  return Boolean(fit || exchange?.fitPoints.length || exchange?.fitTolerance !== undefined ||
     exchange?.startTangent || exchange?.endTangent);
+}
+
+function pruneFit(spline: Spline): SplineEditResult {
+  const { fit: _priorFit, exchange, ...core } = spline;
+  const removedFitData = hasSplineFitData(spline);
   if (!removedFitData) return { spline, removedFitData: false };
   if (!exchange) return { spline: core, removedFitData };
   const { normalZ, knotTolerance, controlTolerance } = exchange;
@@ -110,6 +115,12 @@ function pruneFit(spline: Spline): SplineEditResult {
       ...(controlTolerance === undefined ? {} : { controlTolerance }) }
     : undefined;
   return { spline: { ...core, ...(metadata ? { exchange: metadata } : {}) }, removedFitData };
+}
+
+/** Keep exchange facts that still apply after replacing the control or fit definition. */
+export function replaceSplineFrame(source: Spline, frame: Spline): Spline {
+  const { exchange } = pruneFit(source).spline;
+  return exchange ? { ...frame, exchange } : frame;
 }
 
 function validateEdit(prior: Spline, result: Spline): Spline {

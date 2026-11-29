@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { History } from "./cad.ts";
 import { readDxf, writeDxf } from "./dxf.ts";
+import { planSplineEdit, replaceSplineFrame } from "./spline-edit.ts";
 import { checkSplineFit, createFitSpline } from "./spline-fit.ts";
-import { createControlSpline, splineJet, splinePoint, svgSplinePath } from "./spline.ts";
+import { createControlSpline, splineDomain, splineJet, splinePoint, svgSplinePath } from "./spline.ts";
 
 test("original wide knots and common large weights do not overflow a finite evaluated spline", () => {
   const shape = createControlSpline([{ x: 1e308, y: 0 }, { x: 0, y: 1 }], 1, {
@@ -66,4 +67,63 @@ test("an unrepresentable periodic DXF extension omits only that native spline", 
   assert.ok(exported.warnings.some(warning => /extension knots/.test(warning)));
   assert.equal(history.document.entities.length, 2);
   assert.equal(readDxf(exported.source).document.entities.length, 1);
+});
+
+test("degree-25 rational refinement keeps exact unaffected controls and original knots", () => {
+  const points = Array.from({length: 26}, (_, i) => ({ x: i / 25, y: (-1) ** i * (i + 1) / 25 }));
+  const weights = points.map((_, i) => 1 + i / 10);
+  const source = createControlSpline(points, 25, { weights });
+  const result = planSplineEdit(source, { kind: "insert-knot", parameter: 0.375 }).spline;
+  assert.equal(result.controlPoints.length, 27);
+  assert.equal(result.controlPoints[0], points[0]);
+  assert.equal(result.controlPoints.at(-1), points.at(-1));
+  assert.equal(result.weights[0], weights[0]);
+  assert.equal(result.weights.at(-1), weights.at(-1));
+  assert.deepEqual(result.knots.filter(knot => knot !== 0.375), source.knots);
+  for (const t of [0.125, 0.375, 0.5, 0.875]) {
+    const before = splinePoint(source, t);
+    const after = splinePoint(result, t);
+    assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < 1e-14);
+  }
+});
+
+test("an unclamped rational spline elevates to degree 25 without replacing its outer knots", () => {
+  const points = [{ x: 0, y: 0 }, { x: 4, y: 1 }, { x: 6, y: 5 }, { x: 7, y: -2 }, { x: 8, y: 0 }];
+  const source = createControlSpline(points, 2, { knots: [-2, -1, 0, 1, 2, 3, 4, 5], weights: [1, 2, 0.5, 3, 1] });
+  const elevated = planSplineEdit(source, { kind: "elevate", degree: 25 }).spline;
+  assert.equal(elevated.degree, 25);
+  assert.deepEqual(splineDomain(elevated), [0, 3]);
+  assert.deepEqual(elevated.knots.filter(knot => knot < 0 || knot > 3), [-2, -1, 4, 5]);
+  assert.equal(elevated.knots.filter(knot => knot === 1).length, 24);
+  for (const t of [0, 0.25, 1, 1.5, 2, 2.75, 3]) {
+    const before = splinePoint(source, t);
+    const after = splinePoint(elevated, t);
+    assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < 1e-13);
+  }
+});
+
+test("spline edit distinguishes a representable weighted refinement from a lost endpoint jet", () => {
+  const points = [{ x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+  const ordinary = createControlSpline(points, 2, { weights: [1e-12, 1, 1e12] });
+  const refined = planSplineEdit(ordinary, { kind: "insert-knot", parameter: 0.375 }).spline;
+  assert.ok(Math.abs(refined.controlPoints[2].x - 1.666666666663889e-12) < 1e-26);
+  const extreme = createControlSpline(points, 2, { weights: [1e-150, 1e150, 1e-150] });
+  const history = new History();
+  history.execute({ type: "add", entity: { ...extreme, id: "spline", layerId: "0" } });
+  const document = history.document;
+  for (const operation of [{ kind: "insert-knot", parameter: 0.375 }, { kind: "elevate", degree: 25 }] as const) {
+    assert.throws(() => history.editSpline("spline", operation), /precision/);
+    assert.equal(history.document, document);
+  }
+});
+
+test("replacing a spline frame preserves independent DXF facts and removes stale fit channels", () => {
+  const frame = createControlSpline([{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 3, y: 0 }], 2);
+  const source = { ...frame, exchange: {
+    normalZ: -1 as const, knotTolerance: 1e-8, controlTolerance: 1e-4, fitTolerance: 0.1,
+    fitPoints: [{ x: 0, y: 0 }], startTangent: { x: 1, y: 0 },
+  } };
+  assert.equal(planSplineEdit(source, { kind: "weight", index: 2, weight: 1 }).spline, source);
+  const modified = replaceSplineFrame(source, createControlSpline(frame.controlPoints, 2, { weights: [1, 2, 1] }));
+  assert.deepEqual(modified.exchange, { normalZ: -1, knotTolerance: 1e-8, controlTolerance: 1e-4, fitPoints: [] });
 });
