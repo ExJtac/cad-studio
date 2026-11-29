@@ -215,7 +215,10 @@ def main():
                             c = coefficients[axis][4*i:4*i+4]
                             expected = sum(c[k]*D(math.factorial(k)//math.factorial(k-order))*f**(k-order)
                                            for k in range(order,4))/(b-a)**order
-                            allowance = max(D(1),abs(expected))*D('3e-10')
+                            coordinates = [D(p[['x','y'][axis]]) for p in sample['fit']['points']]
+                            # Condition each axis by its own geometric variation,
+                            # not an absolute world-unit floor or translated origin.
+                            allowance = (max(coordinates)-min(coordinates))/(b-a)**order*D('5e-12') + D(math.ulp(float(expected)))*64
                             if not sample.get('toleranceOnly'):
                                 assert abs(actual[order][axis]-expected)<allowance, ('polynomial',i,str(u),order,axis,str(actual[order][axis]),str(expected))
                                 counts['polynomialCoordinates'] += 1
@@ -233,7 +236,10 @@ def main():
                     knot = D(1) if index==0 and side=='left' else D(u)
                     point = rational(source,knot,side)[0]
                     for axis,key in enumerate(['x','y']):
-                        assert abs(point[axis]-D(authored['points'][index][key]))<D('1e-12'), ('kink-anchor',index,side)
+                        expected = D(authored['points'][index][key])
+                        coordinates = [D(p[key]) for p in authored['points']]
+                        allowance = (max(coordinates)-min(coordinates))*D('5e-12') + D(math.ulp(float(expected)))*64
+                        assert abs(point[axis]-expected)<allowance, ('kink-anchor',index,side)
             counts['curves'] += 1
         except Exception as error:
             failures.append({'id':sample['id'],'error':repr(error)})
