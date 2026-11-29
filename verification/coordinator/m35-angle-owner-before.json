@@ -1,0 +1,12 @@
+{
+  "negativeTiny": {
+    "x": 1,
+    "y": 0
+  },
+  "positiveTiny": {
+    "x": 1,
+    "y": 1.7453292519943296e-22
+  },
+  "expectedNegativeSine": -1.7453292519943296e-22,
+  "sourceSha256": "f22df493f6eb62816019572b7f1856da866cb3cf4249b428abeeef4ad6ba59f5"
+}

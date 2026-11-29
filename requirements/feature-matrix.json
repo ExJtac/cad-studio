@@ -212,8 +212,8 @@
         "progress/m34-review.json"
       ],
       "implementedScope": "Legacy center/radius/angles plus three-point, center/start/end-ray CCW or CW, signed included-angle and signed chord-length construction. Ordinary nativeCCW arc preserves requested geometric locus; minor/major branches, precision recovery, Properties/transform/native and DXF/SVG/PDF verified. Endpoint-based radius/angle/direction, tangent continuation, prompt permutations and3D/UCS remain unfinished; Linux/WebKit unavailable.",
-      "implementationStatus": "three_point_center_end_direction_signed_angle_and_chord_verified",
-      "plan": "progress/m34-plan.json",
+      "implementationStatus": "M34_verified_M35_endpoint_modes_approved",
+      "plan": "progress/m35-plan.json",
       "reviewedSubcases": {
         "threePoints": "Throughpoint selects the requested geometric branch, clockwise or counterclockwise.",
         "endDirection": "Center-based final point defines a ray; output endpoint need not equal it.",
@@ -3367,5 +3367,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T02:21:01.674056+00:00"
+  "reviewedAt": "2026-11-29T02:28:39.462763+00:00"
 }
