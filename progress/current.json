@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:59:11.968392+00:00",
+  "updatedAt": "2026-11-29T11:02:01.193507+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M57 ellipse Trim/Extend and finite boundaries",
+  "currentMilestone": "M58 native spline Trim/Extend and finite boundaries",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -300,7 +300,8 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Continue native spline edge operations and full CAD inventory; M57 published and external task output removed."
+    "Complete M58 native spline edge edits with independent source geometry and tangent extension evidence.",
+    "Implement spline/spline pair intersections and remaining full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -311,6 +312,35 @@
   ],
   "lastCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
   "activeSlice": {
+    "milestone": "M58",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Native rational spline Trim/Extend targets against current finite line/circle/arc/polyline/ellipse boundaries, and native spline boundaries for current non-spline targets.",
+    "references": [
+      {
+        "name": "About Trimming and Extending Objects2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm"
+      }
+    ],
+    "referenceLimit": "The guide specifies unchanged original spline shape with a straight tangent extension. Selected finite planar boundaries only; spline/spline pair intersection, Quick/Fence/Crossing, extrapolated boundary and3D/UCS modes remain explicit upcoming work. No proprietary runtime equivalence claim.",
+    "contract": [
+      "Exact homogeneous native rational spans substituted into finite line/conic implicit supports, preserving original span/parameter/side witnesses through root isolation, finite admission, ordering and same/distinct/unknown identity. Preserve degree through25, weights, repeated knots, full multiplicity and tangencies; no sampled viewport intersections or cubic fitting.",
+      "Trim projects to the complete original finite spline, removes only the containing contact interval and retains exact prefix/suffix or closed/periodic complement with explicit source-to-output mapping. Knot-side and discontinuous domain facts must not become artificial connectors. Only selected cuts are realized; unusable distant contacts cannot preempt a proven usable result.",
+      "Extend chooses the nearest true forward finite contact on the one-sided endpoint tangent ray. Preserve the complete original curve and add a straight degree-matched rational span, with explicit affine/source mapping. First nonzero endpoint jet establishes geometric direction, including even-order stationary ends; constant terminal span or undefined tangent refuses. Closed/periodic targets refuse until explicitly opened.",
+      "Native spline boundaries supply source-certified contacts to original line/arc/circle/ellipse/polyline target owners, preserving target order, duplicate evidence, square caps, width interpolation and taper/zero clamp. No lossy canonical ARC conversion for shallow bulges.",
+      "Preserve native19, identities/layers/history/no-op/Undo/retry semantics, metadata provenance and applicable plane facts. Explicitly report discarded fit data and tolerances when exact retained/extended geometry invalidates them. Keep shared projection/contact/slicing ownership and operation-neutral actionable errors.",
+      "Independent exact Fraction Cox/power/Sturm intersections, Decimal original-domain curve/jet and tangent-line controls, finite/multiple/tangent/overlap/precision cases, final Chrome/Firefox pointer roles, original-space DXF/physical outputs, macOS native19 IPC, combined/build/package gates and34 immutable tracked fixtures including20 native required."
+    ],
+    "remainingOutsideSlice": [
+      "Spline/spline finite pair intersections and their shared target/boundary workflows",
+      "Spline and ellipse Offset/Fillet, spline-fit polyline semantics",
+      "Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view modes",
+      "DWG/3D/kernel/toolsets, full original inventory and unverified platform/OS-picker/proprietary-runtime coverage"
+    ]
+  },
+  "previousSlice": {
     "milestone": "M57",
     "status": "verified_published",
     "nativeVersionTarget": 19,
@@ -548,90 +578,6 @@
     },
     "publicCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
     "temporaryEvidenceStatus": "Removed only task-created M57 external workspace after public main publication, validating59 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved."
-  },
-  "previousSlice": {
-    "milestone": "M56",
-    "status": "verified_published",
-    "nativeVersionTarget": 19,
-    "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester",
-    "scope": "Native full ellipse and elliptical-arc Break with global nearest finite-curve projection and analytic retained intervals.",
-    "references": [
-      {
-        "name": "BREAK2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm"
-      },
-      {
-        "name": "Breaking Objects2024",
-        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DidYouKnow/files/GUID-73B7DEA8-309E-4823-9F65-DB0A2E1FBC75.htm"
-      }
-    ],
-    "referenceLimit": "Ellipses and nearest-point picks are documented; full ellipse single-point split is excluded. Full ellipse CCW removal follows declared native orientation policy; open elliptical arc point split is a declared extension. No proprietary runtime equivalence claim.",
-    "contract": [
-      "Find global Euclidean nearest stations on finite original ellipse intervals using all stationary points and endpoints, not radial angle, a sampled Newton start or a converted spline proxy. Equal global minima refuse with actionable branch recovery; stationary multiplicities and continuum ties are explicit.",
-      "Retain original center, majorAxis and ratio. Open arc cuts sort in source parameter order and retain analytic prefix/suffix; single-point split and endpoint no-op; whole open interval removal allowed. Full ellipse requires two distinct projected stations, removes CCW first-to-second, and retains second-to-first as one open elliptical arc.",
-      "Explicit original/output parameter intervals and cut witnesses preserve wrap and seam identity. Native angle alias or coordinate realization that loses the resolved cut refuses before mutation or ID allocation. Do not reinterpret overlapping uncertainty as station equality.",
-      "Share public numeric/pointer Break, first-point override, retry/cancel, History serial guard, source ID/layer, no-op/Undo/Redo and immutable source ownership. Closed ellipse Break at Point refuses.",
-      "Native19 stays unchanged;34 tracked fixtures including20 native immutable. Independent original-coordinate stationary roots/locus and analytic DXF plus physical output, Chrome/Firefox, macOS IPC, full combined/build/package verification required."
-    ],
-    "remainingOutsideSlice": [
-      "Spline/ellipse Trim/Extend/Offset/Fillet and wider curve editing",
-      "DWG/3D/kernel/toolsets and remaining full inventory",
-      "Unverified platforms, OS picker and historical M39/M46/M51 gestures",
-      "Exact proprietary runtime equivalence"
-    ],
-    "producerCommit": "36aa67d7de516c44b843056ee3405931852a2c22",
-    "independentNumerics": {
-      "verifier": "src/ellipse-break.numeric.py",
-      "cases": 40,
-      "passed": {
-        "cases": 40,
-        "projectionCoordinates": 110,
-        "sliceCoordinates": 1224,
-        "sliceJets": 2448,
-        "stationaryRoots": 278,
-        "ambiguities": 6,
-        "precisionRefusals": 2,
-        "closedRefusals": 2,
-        "noOps": 3
-      },
-      "trigEnclosures": 42,
-      "sourceStable": true,
-      "sourceFiles": {
-        "src/ellipse.ts": "28286ffb6cbaefa8e450f3ce5c411662b89ed99922119ba151a8676f31af0d41",
-        "src/break.ts": "b99160858a3737f48f8297a1c09907265139efc58a14352ec335a4d04bead8d6",
-        "src/cad.ts": "bb4bdcfcba888e0b2d82633d61e892c78be52e2021399b839771f9007ddb1102",
-        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
-        "src/bernstein.ts": "4c6f7f5163d7522903764bc54d7114b6c9902a0d6839355dbdddf86d263ed828",
-        "src/fixed-trig.ts": "43e6067289fc4dc4397f5dd190d8f2a584ec83209c2474cd0a2b2eccaf413803",
-        "src/ellipse-projection.ts": "a06994e58f72e18ffe66ea4eaad967f3e81a4e8a8e9d3793b674f2dca1a61d07"
-      },
-      "failures": []
-    },
-    "reviewFixes": [
-      "Certified angular enclosures and root isolation retain representable subnormal-range angle significance; a1e100-radius circle-like ellipse with1e-100 angular extent supports meaningful .25/.75 cuts. A near-full single-arc output whose sweep rounds to2\u03c0 refuses atomically.",
-      "Different off-path normal picks resolving to one non-dyadic station now use exact polynomial common-root proof. Mere bracket overlap cannot establish identity; same/distinct/unknown remains explicit.",
-      "Shared exact rational Bernstein pole/split, distance, squarefree and fidelity operations have one generic owner; ellipse projection does not depend on spline representation.",
-      "Proven equal minima, unresolved precision comparisons and search budget exhaustion have distinct actionable outcomes."
-    ],
-    "verification": {
-      "record": "verification/status.json#m56",
-      "combinedTests": 730,
-      "independentAcceptanceTests": 8,
-      "nativeVersion": 19,
-      "trackedFixtures": 34,
-      "nativeFixtures": 20,
-      "packageByteMatchedFiles": 402,
-      "packageSha256": "46b419caa948a7840ec1254565ad4ac4f2f60184eb8239d5a16d89d0836e047b",
-      "evidenceDigestCount": 30
-    },
-    "remainingLimitations": [
-      "Single native-arc output cannot retain some near-full angular sweeps or indistinguishable native cut parameters; demonstrated paired refusal and representable controls recorded.",
-      "Exact algebra comparisons are bounded; unresolved nearest order and search exhaustion report uncertainty/recovery rather than silently picking a branch.",
-      "Current Linux/Windows/WebKit/native Safari and actual OS picker, exact proprietary runtime equivalence and historical M39/M46/M51 gesture observations remain unverified/unresolved.",
-      "Ellipse/spline remaining Trim/Extend/Offset/Fillet, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
-    ],
-    "publicCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c"
   },
   "pendingPlatformGates": [
     {
@@ -2391,5 +2337,89 @@
       "Historical M39/M46/M51 gesture observations, remaining spline/ellipse edge operations, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
     ],
     "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
+  },
+  "archivedSliceM56": {
+    "milestone": "M56",
+    "status": "verified_published",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Native full ellipse and elliptical-arc Break with global nearest finite-curve projection and analytic retained intervals.",
+    "references": [
+      {
+        "name": "BREAK2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-36A1CDE0-3871-4B25-AC98-93235FA83863.htm"
+      },
+      {
+        "name": "Breaking Objects2024",
+        "url": "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DidYouKnow/files/GUID-73B7DEA8-309E-4823-9F65-DB0A2E1FBC75.htm"
+      }
+    ],
+    "referenceLimit": "Ellipses and nearest-point picks are documented; full ellipse single-point split is excluded. Full ellipse CCW removal follows declared native orientation policy; open elliptical arc point split is a declared extension. No proprietary runtime equivalence claim.",
+    "contract": [
+      "Find global Euclidean nearest stations on finite original ellipse intervals using all stationary points and endpoints, not radial angle, a sampled Newton start or a converted spline proxy. Equal global minima refuse with actionable branch recovery; stationary multiplicities and continuum ties are explicit.",
+      "Retain original center, majorAxis and ratio. Open arc cuts sort in source parameter order and retain analytic prefix/suffix; single-point split and endpoint no-op; whole open interval removal allowed. Full ellipse requires two distinct projected stations, removes CCW first-to-second, and retains second-to-first as one open elliptical arc.",
+      "Explicit original/output parameter intervals and cut witnesses preserve wrap and seam identity. Native angle alias or coordinate realization that loses the resolved cut refuses before mutation or ID allocation. Do not reinterpret overlapping uncertainty as station equality.",
+      "Share public numeric/pointer Break, first-point override, retry/cancel, History serial guard, source ID/layer, no-op/Undo/Redo and immutable source ownership. Closed ellipse Break at Point refuses.",
+      "Native19 stays unchanged;34 tracked fixtures including20 native immutable. Independent original-coordinate stationary roots/locus and analytic DXF plus physical output, Chrome/Firefox, macOS IPC, full combined/build/package verification required."
+    ],
+    "remainingOutsideSlice": [
+      "Spline/ellipse Trim/Extend/Offset/Fillet and wider curve editing",
+      "DWG/3D/kernel/toolsets and remaining full inventory",
+      "Unverified platforms, OS picker and historical M39/M46/M51 gestures",
+      "Exact proprietary runtime equivalence"
+    ],
+    "producerCommit": "36aa67d7de516c44b843056ee3405931852a2c22",
+    "independentNumerics": {
+      "verifier": "src/ellipse-break.numeric.py",
+      "cases": 40,
+      "passed": {
+        "cases": 40,
+        "projectionCoordinates": 110,
+        "sliceCoordinates": 1224,
+        "sliceJets": 2448,
+        "stationaryRoots": 278,
+        "ambiguities": 6,
+        "precisionRefusals": 2,
+        "closedRefusals": 2,
+        "noOps": 3
+      },
+      "trigEnclosures": 42,
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/ellipse.ts": "28286ffb6cbaefa8e450f3ce5c411662b89ed99922119ba151a8676f31af0d41",
+        "src/break.ts": "b99160858a3737f48f8297a1c09907265139efc58a14352ec335a4d04bead8d6",
+        "src/cad.ts": "bb4bdcfcba888e0b2d82633d61e892c78be52e2021399b839771f9007ddb1102",
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/bernstein.ts": "4c6f7f5163d7522903764bc54d7114b6c9902a0d6839355dbdddf86d263ed828",
+        "src/fixed-trig.ts": "43e6067289fc4dc4397f5dd190d8f2a584ec83209c2474cd0a2b2eccaf413803",
+        "src/ellipse-projection.ts": "a06994e58f72e18ffe66ea4eaad967f3e81a4e8a8e9d3793b674f2dca1a61d07"
+      },
+      "failures": []
+    },
+    "reviewFixes": [
+      "Certified angular enclosures and root isolation retain representable subnormal-range angle significance; a1e100-radius circle-like ellipse with1e-100 angular extent supports meaningful .25/.75 cuts. A near-full single-arc output whose sweep rounds to2\u03c0 refuses atomically.",
+      "Different off-path normal picks resolving to one non-dyadic station now use exact polynomial common-root proof. Mere bracket overlap cannot establish identity; same/distinct/unknown remains explicit.",
+      "Shared exact rational Bernstein pole/split, distance, squarefree and fidelity operations have one generic owner; ellipse projection does not depend on spline representation.",
+      "Proven equal minima, unresolved precision comparisons and search budget exhaustion have distinct actionable outcomes."
+    ],
+    "verification": {
+      "record": "verification/status.json#m56",
+      "combinedTests": 730,
+      "independentAcceptanceTests": 8,
+      "nativeVersion": 19,
+      "trackedFixtures": 34,
+      "nativeFixtures": 20,
+      "packageByteMatchedFiles": 402,
+      "packageSha256": "46b419caa948a7840ec1254565ad4ac4f2f60184eb8239d5a16d89d0836e047b",
+      "evidenceDigestCount": 30
+    },
+    "remainingLimitations": [
+      "Single native-arc output cannot retain some near-full angular sweeps or indistinguishable native cut parameters; demonstrated paired refusal and representable controls recorded.",
+      "Exact algebra comparisons are bounded; unresolved nearest order and search exhaustion report uncertainty/recovery rather than silently picking a branch.",
+      "Current Linux/Windows/WebKit/native Safari and actual OS picker, exact proprietary runtime equivalence and historical M39/M46/M51 gesture observations remain unverified/unresolved.",
+      "Ellipse/spline remaining Trim/Extend/Offset/Fillet, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
+    ],
+    "publicCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c"
   }
 }
