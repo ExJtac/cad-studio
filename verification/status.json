@@ -4513,10 +4513,9 @@
     },
     "limitations": [
       "Spline/spline intersections and complete proprietary runtime parity are outside this slice.",
-      "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved.",
-      "Evidence remains in task-created external workspace pending coordinator checkpoint and cleanup."
+      "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved."
     ],
-    "status": "verified_pending_public_main",
+    "status": "verified_published",
     "independentNumerics": {
       "cases": 71,
       "passed": {
@@ -5026,7 +5025,7 @@
         "sha256": "6c778ac117e61f07b43326945120250272c928378526af83efa8cb3c58511742"
       }
     ],
-    "temporaryEvidenceStatus": "Final external artifacts retained until public main checkpoint and digest validation; all owned verifiers, browsers and packaged runtimes ended.",
+    "temporaryEvidenceStatus": "Removed only task-created M58 external workspace after public main publication, validating52 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved.",
     "evidenceInterpretation": [
       "Initial source run overlapped incremental implementation:22 positive Trim cases passed while Extend was unsupported. Final71 cases cover both operand roles and source-stable final production.",
       "Two oracle fixtures were corrected: all-constant source was invalid on add, replaced with a nonconstant source containing a constant terminal span; huge control-extent tie threshold incorrectly marked an exact endpoint ambiguous, replaced with positive-weight strict coordinate separation proof for that endpoint.",
@@ -5035,7 +5034,8 @@
       "Wide original knot domain plus a synthetic tangent interval uses independent checked affine placement when a single global map cannot retain both; source/output correspondence and full original geometry are independently verified.",
       "Shared modular coprimality only proves a squarefree/common-root fast path when prime reduction preserves degree and gcd is1; repeated or unresolved cases retain exact integer fallback. Eleven older independent geometry suites and final748 combined tests pass.",
       "Root visually reviewed both rasterized Trim retained spans/gap and the straight tangent extension. Quantitative physical samples are bounded, not whole-curve error proofs.",
-      "Native macOS save/reopen uses actual IPC with OS dialog stub; real picker and other listed platforms remain unverified."
+      "Native macOS save/reopen uses actual IPC with OS dialog stub; real picker and other listed platforms remain unverified.",
+      "Temporary logs/builds removed after digest validation; reproducible source verifiers,52 evidence digests, fixture hashes and package hash remain committed."
     ],
     "boundedPerformanceProbe": {
       "task": "Degree25 native spline versus ellipse exact contact isolation, pre-final producer probe",
@@ -5056,6 +5056,7 @@
         "peak process-family memory"
       ],
       "scope": "Concrete polynomial bottleneck only; not a general application performance claim."
-    }
+    },
+    "publicCheckpoint": "e271a6c2c06cbe33675ab626dc7bac05246e3ea8"
   }
 }
