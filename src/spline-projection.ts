@@ -1,5 +1,5 @@
-import { bernsteinProduct, bernsteinRow, integerGcd, splitBernstein } from "./bernstein.ts";
-import { coordinateStep, GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
+import { bernsteinProduct, bernsteinVariations, componentBounds, compareFraction as compare, distanceBounds, exactDistance, rationalCutFidelity, integerGcd, splitBernstein, squarefreeBernstein, type DistanceBounds as Bounds, type Fraction } from "./bernstein.ts";
+import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { exactSplineBezierPatch, sameExactBezierPoint, splineSpans, splitExactBezier, type ExactBezierPole, type Spline, type SplineSpan } from "./spline.ts";
 
@@ -10,8 +10,6 @@ export type SplineStation = Readonly<{
   side: "left" | "right" | "interior";
 }>;
 
-type Fraction = Readonly<{ n: bigint; d: bigint }>;
-type Bounds = Readonly<{ lower: Fraction; upper: Fraction }>;
 type Patch = readonly ExactBezierPole[];
 type SpanFrame = Readonly<{ span: SplineSpan; patch: Patch; polynomial: readonly bigint[] }>;
 type ExactCandidate = Bounds & Readonly<{ kind: "point" | "flat"; frame: SpanFrame; part: bigint; depth: number; pole: ExactBezierPole }>;
@@ -27,9 +25,6 @@ const resource = "Break could not finish certifying the nearest spline station w
 const budget = 131072;
 const maxDepth = 128;
 const absolute = (n: bigint) => n < 0n ? -n : n;
-const compare = (a: Fraction, b: Fraction): bigint => a.n * b.d - b.n * a.d;
-const square = (f: Fraction): Fraction => ({ n: f.n * f.n, d: f.d * f.d });
-const plus = (a: Fraction, b: Fraction): Fraction => ({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
 
 function derivative(values: readonly bigint[]): readonly bigint[] {
   // All derivative products share the degree factors supplied by the caller.
@@ -52,46 +47,6 @@ function stationaryPolynomial(patch: Patch, x: bigint, y: bigint): readonly bigi
   return divisor > 1n ? result.map(value => value / divisor) : result;
 }
 
-function variations(values: readonly bigint[]): number {
-  let count = 0;
-  let prior = 0n;
-  for (const value of values) {
-    if (!value) continue;
-    if ((prior < 0n && value > 0n) || (prior > 0n && value < 0n)) count++;
-    prior = value;
-  }
-  return count;
-}
-
-function componentBounds(patch: Patch, axis: "x" | "y", origin = 0n): readonly [Fraction, Fraction] {
-  let min: Fraction = { n: patch[0][axis] - origin * patch[0].w, d: patch[0].w };
-  let max = min;
-  for (const pole of patch.slice(1)) {
-    const value = { n: pole[axis] - origin * pole.w, d: pole.w };
-    if (compare(value, min) < 0n) min = value;
-    if (compare(value, max) > 0n) max = value;
-  }
-  return [min, max];
-}
-
-function distanceBounds(patch: Patch, x: bigint, y: bigint): Bounds {
-  const [minX, maxX] = componentBounds(patch, "x", x);
-  const [minY, maxY] = componentBounds(patch, "y", y);
-  const minimum = (min: Fraction, max: Fraction): Fraction =>
-    min.n > 0n ? square(min) : max.n < 0n ? square(max) : { n: 0n, d: 1n };
-  const maximum = (min: Fraction, max: Fraction): Fraction => {
-    const a = square(min);
-    const b = square(max);
-    return compare(a, b) >= 0n ? a : b;
-  };
-  return { lower: plus(minimum(minX, maxX), minimum(minY, maxY)), upper: plus(maximum(minX, maxX), maximum(minY, maxY)) };
-}
-
-function exactDistance(pole: ExactBezierPole, x: bigint, y: bigint): Fraction {
-  const dx = pole.x - x * pole.w;
-  const dy = pole.y - y * pole.w;
-  return { n: dx * dx + dy * dy, d: pole.w * pole.w };
-}
 
 function originalParameter(frame: SpanFrame, part: bigint, depth: number): Fraction {
   const d = 1n << BigInt(depth);
@@ -144,25 +99,6 @@ export function compareCoincidentSplineStations(a: SplineStation, b: SplineStati
   return "unknown";
 }
 
-function faithfulCut(realized: ExactBezierPole, witness: Patch, x: bigint, y: bigint): boolean {
-  const minimumArm = (axis: "x" | "y", pick: bigint): Fraction => {
-    const [min, max] = componentBounds(witness, axis, pick);
-    return min.n > 0n ? min : max.n < 0n ? { n: -max.n, d: max.d } : { n: 0n, d: 1n };
-  };
-  const xArm = minimumArm("x", x);
-  const yArm = minimumArm("y", y);
-  const local = compare(xArm, yArm) > 0n ? xArm : yArm;
-  return (["x", "y"] as const).every(axis => {
-    const bounds = componentBounds(witness, axis);
-    const value = { n: realized[axis], d: realized.w };
-    // Use each coordinate's own representation cell plus the local normal
-    // displacement, never a full-span length or the other coordinate's ULP.
-    const cell = { n: 4n * lattice(coordinateStep(roundLatticeRatio(value.n, value.d))), d: 1n };
-    const allowed = plus(cell, { n: local.n, d: local.d << 26n });
-    return bounds.every(bound =>
-      absolute(compare(bound, value)) * allowed.d <= allowed.n * bound.d * value.d);
-  });
-}
 
 function rootStation(candidate: RootCandidate, x: bigint, y: bigint): SplineStation | undefined {
   if (candidate.variation !== 1) return;
@@ -174,58 +110,8 @@ function rootStation(candidate: RootCandidate, x: bigint, y: bigint): SplineStat
   if (!(parameter > span.start && parameter < span.end)) throw new GeometryDomainError(precision);
   const a = lattice(span.start);
   const realized = evaluatePole(patch, lattice(parameter) - a, lattice(span.end) - a);
-  if (!faithfulCut(realized, candidate.patch, x, y)) return;
+  if (!rationalCutFidelity(realized, candidate.patch, x, y)) return;
   return witnessedStation({ span, parameter, side: "interior", point: roundedPole(realized) }, left, right, candidate.frame.polynomial);
-}
-
-function powerCoefficients(bernstein: readonly bigint[]): readonly bigint[] {
-  const degree = bernstein.length - 1;
-  const coefficients = bernsteinRow(degree);
-  return bernstein.map((_, k) => bernsteinRow(k).reduce((sum, factor, i) =>
-    sum + ((k - i) % 2 ? -1n : 1n) * factor * bernstein[i], 0n) * coefficients[k]);
-}
-
-function primitivePower(values: bigint[]): bigint[] {
-  while (values.length && values.at(-1) === 0n) values.pop();
-  const divisor = values.reduce((g, value) => g === 1n ? g : integerGcd(g, value), 0n);
-  return divisor > 1n ? values.map(value => value / divisor) : values;
-}
-
-function powerRemainder(numerator: bigint[], denominator: bigint[]): bigint[] {
-  let remainder = numerator;
-  const leading = denominator.at(-1)!;
-  while (remainder.length >= denominator.length) {
-    const shift = remainder.length - denominator.length;
-    const last = remainder.at(-1)!;
-    remainder = primitivePower(remainder.map((value, i) =>
-      value * leading - last * (denominator[i - shift] ?? 0n)));
-  }
-  return remainder;
-}
-
-function squarefreeBernstein(values: readonly bigint[]): readonly bigint[] {
-  const polynomial = primitivePower([...powerCoefficients(values)]);
-  let a = polynomial;
-  let b = primitivePower(polynomial.slice(1).map((value, i) => value * BigInt(i + 1)));
-  while (b.length > 1) [a, b] = [b, powerRemainder(a, b)];
-  if (b.length || a.length <= 1) return values;
-  // The primitive polynomial gcd divides exactly over Q. Pseudo-division
-  // keeps a common quotient scale without rounding any root.
-  let remainder = polynomial;
-  let quotient = Array<bigint>(polynomial.length - a.length + 1).fill(0n);
-  const lead = a.at(-1)!;
-  while (remainder.length >= a.length) {
-    const shift = remainder.length - a.length;
-    const last = remainder.at(-1)!;
-    quotient = quotient.map((value, i) => value * lead + (i === shift ? last : 0n));
-    remainder = remainder.map((value, i) => value * lead - last * (a[i - shift] ?? 0n));
-    while (remainder.length && remainder.at(-1) === 0n) remainder.pop();
-  }
-  const degree = quotient.length - 1;
-  const row = bernsteinRow(degree);
-  const common = row.reduce((lcm, value) => lcm / integerGcd(lcm, value) * value, 1n);
-  return row.map((_, k) => bernsteinRow(k).reduce((sum, coefficient, i) =>
-    sum + coefficient * quotient[i] * (common / row[i]), 0n));
 }
 
 function exactInteriorStation(candidate: ExactCandidate, x: bigint, y: bigint): SplineStation | undefined {
@@ -235,7 +121,7 @@ function exactInteriorStation(candidate: ExactCandidate, x: bigint, y: bigint): 
   if (!(parameter > span.start && parameter < span.end)) return;
   const a = lattice(span.start);
   const actual = evaluatePole(patch, lattice(parameter) - a, lattice(span.end) - a);
-  if (!faithfulCut(actual, [candidate.pole], x, y)) return;
+  if (!rationalCutFidelity(actual, [candidate.pole], x, y)) return;
   return witnessedStation({ span, parameter, side: "interior", point: roundedPole(actual) }, original);
 }
 
@@ -251,7 +137,7 @@ function findNearestSplineStation(spline: Spline, pick: Point): SplineStation {
     return { kind, frame, part, depth, pole, lower: distance, upper: distance } satisfies ExactCandidate;
   };
   const rootCandidate = (frame: SpanFrame, part: bigint, depth: number, patch: Patch, polynomial: readonly bigint[], squarefreeChecked = false): RootCandidate | undefined => {
-    const variation = variations(polynomial);
+    const variation = bernsteinVariations(polynomial);
     return variation ? { kind: "root", frame, part, depth, patch, polynomial, variation, squarefreeChecked, ...distanceBounds(patch, x, y) } : undefined;
   };
   let first: ExactCandidate | undefined;

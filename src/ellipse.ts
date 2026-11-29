@@ -43,13 +43,13 @@ export function ellipseRelativePointAt(ellipse: Ellipse, fraction: number): Poin
   return relativePoint(ellipse, ellipse.startParameter + ellipse.sweepParameter * fraction);
 }
 
-function evaluate(ellipse: Ellipse, parameter: number): Point {
+export function ellipsePointAtParameter(ellipse: Ellipse, parameter: number): Point {
   const relative = relativePoint(ellipse, parameter);
   return { x: ellipse.center.x + relative.x, y: ellipse.center.y + relative.y };
 }
 
 export function ellipsePointAt(ellipse: Ellipse, fraction: number): Point {
-  return evaluate(ellipse, ellipse.startParameter + ellipse.sweepParameter * fraction);
+  return ellipsePointAtParameter(ellipse, ellipse.startParameter + ellipse.sweepParameter * fraction);
 }
 
 export function ellipseParameterFraction(ellipse: Ellipse, parameter: number): number {
@@ -104,7 +104,7 @@ export function ellipseExtentPoints(ellipse: Ellipse): readonly Point[] {
 export function ellipseQuadrants(ellipse: Ellipse): readonly Point[] {
   return [0, Math.PI / 2, Math.PI, Math.PI * 1.5]
     .filter(parameter => ellipseParameterFraction(ellipse, parameter) <= 1)
-    .map(parameter => evaluate(ellipse, parameter));
+    .map(parameter => ellipsePointAtParameter(ellipse, parameter));
 }
 
 function checkRepresentedVector(start: Point, end: Point, expected: Point, error: string): void {

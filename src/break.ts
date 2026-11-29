@@ -3,10 +3,13 @@ import type { ProjectableEdge as Edge } from "./curve-projection.ts";
 import { normalizeAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
-import { lattice } from "./analytic.ts";
+import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import { compareCoincidentSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
 import { exactSplineBezierPatch, sameExactBezierPoint, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
 import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
+import { rationalCutFidelity } from "./bernstein.ts";
+import { ellipsePointAt, fullTurn, isFullEllipse, validateEllipse, type Ellipse } from "./ellipse.ts";
+import { ellipseStationPhase, identicalEllipseStations, nearestEllipseStation, type EllipseStation } from "./ellipse-projection.ts";
 import { polylineSegments } from "./polyline.ts";
 
 const curvePrecision = Math.sqrt(Number.EPSILON);
@@ -18,11 +21,12 @@ function pathFrom(shape: Shape): Path {
     case "polyline": return { edges: polylineSegments(shape), closed: shape.closed };
     case "arc": return { edges: [{ kind: "round", arc: shape }], closed: false };
     case "circle": return { edges: [{ kind: "round", arc: { ...shape, kind: "arc", startAngle: 0, sweepAngle: 360 } }], closed: true };
-    default: throw new Error("Break requires a line, arc, circle, polyline or spline.");
+    default: throw new Error("Break requires a line, arc, circle, polyline, ellipse or spline.");
   }
 }
 
 export function projectBreakPoint(shape: Shape, point: Point): Point {
+  if (shape.kind === "ellipse") return nearestEllipseStation(shape, point).point;
   if (shape.kind === "spline") return nearestSplineStation(shape, point).point;
   return nearestStation(pathFrom(shape), point, "Break").point;
 }
@@ -55,7 +59,7 @@ type SplineBreakResult = Readonly<{
 
 export function breakSplineGeometry(spline: Spline, first: Point, second?: Point): SplineBreakResult {
   const closed = spline.form !== "open";
-  if (closed && !second) throw new Error("Break at Point requires an open line, arc, polyline or spline.");
+  if (closed && !second) throw new Error("Break at Point requires an open line, arc, polyline, elliptical arc or spline.");
   const a = nearestSplineStation(spline, first);
   const b = second && !samePoint(first, second) ? nearestSplineStation(spline, second) : a;
   const stations = second ? [a, b] : [a];
@@ -111,10 +115,77 @@ export function breakSplineGeometry(spline: Spline, first: Point, second?: Point
   return committed(pieces, intervals);
 }
 
+type EllipseBoundary = Readonly<{ phase: bigint; point: Point; pick: Point }>;
+const ellipseTurn = lattice(fullTurn);
+const ellipseSlicePrecision = "Break cannot retain the sliced ellipse at this precision. Choose more widely spaced cuts.";
+
+function ellipseSlice(ellipse: Ellipse, start: EllipseBoundary, end: EllipseBoundary) {
+  const phase = start.phase % ellipseTurn;
+  const shape = { ...ellipse, startParameter: roundLatticeRatio(phase, 1n),
+    sweepParameter: roundLatticeRatio(end.phase - start.phase, 1n) };
+  if (!(shape.startParameter < fullTurn && shape.sweepParameter > 0 && shape.sweepParameter < fullTurn)) {
+    throw new GeometryDomainError(ellipseSlicePrecision);
+  }
+  const startPoint = ellipsePointAt(shape, 0);
+  const endPoint = ellipsePointAt(shape, 1);
+  if (samePoint(startPoint, endPoint) || !ellipseBoundaryFidelity(startPoint, start) || !ellipseBoundaryFidelity(endPoint, end)) {
+    throw new GeometryDomainError(ellipseSlicePrecision);
+  }
+  validateEllipse(shape);
+  return shape;
+}
+
+function ellipseBoundaryFidelity(actual: Point, expected: EllipseBoundary): boolean {
+  return Number.isFinite(actual.x) && Number.isFinite(actual.y) &&
+    rationalCutFidelity({ x: lattice(actual.x), y: lattice(actual.y), w: 1n },
+      [{ x: lattice(expected.point.x), y: lattice(expected.point.y), w: 1n }],
+      lattice(expected.pick.x), lattice(expected.pick.y));
+}
+
+export function breakEllipseGeometry(ellipse: Ellipse, first: Point, second?: Point) {
+  const closed = isFullEllipse(ellipse);
+  if (closed && !second) throw new Error("Break at Point requires an open elliptical arc.");
+  const a = nearestEllipseStation(ellipse, first);
+  const b = second && !samePoint(first, second) ? nearestEllipseStation(ellipse, second) : a;
+  const stations = second ? [a, b] : [a];
+  const projectedPoints = stations.map(item => item.point);
+  const cut = (station: EllipseStation, pick: Point): EllipseBoundary => ({
+    phase: ellipseStationPhase(station), point: station.point, pick,
+  });
+  const x = cut(a, first);
+  const y = cut(b, second ?? first);
+  const boundary = (fraction: 0 | 1): EllipseBoundary => {
+    const point = ellipsePointAt(ellipse, fraction);
+    return { phase: lattice(ellipse.startParameter) + BigInt(fraction) * lattice(ellipse.sweepParameter), point, pick: point };
+  };
+  const start = boundary(0);
+  const end = boundary(1);
+  const same = x.phase === y.phase;
+  if (same && !identicalEllipseStations(a, b) || !same && samePoint(x.point, y.point)) {
+    throw new GeometryDomainError("The projected elliptical cuts cannot be distinguished at available parameter precision. Choose more widely spaced cuts.");
+  }
+  if (closed && same) throw new Error("Choose two different projected points to break a closed path.");
+  const unchanged = same && (x.phase === start.phase || x.phase === end.phase);
+  const [low, high] = x.phase <= y.phase ? [x, y] : [y, x];
+  const retained: [EllipseBoundary, EllipseBoundary][] = closed
+    ? [[y, x.phase > y.phase ? x : { ...x, phase: x.phase + ellipseTurn }]]
+    : unchanged ? [[start, end]] : [
+      ...(start.phase < low.phase ? [[start, low] as [EllipseBoundary, EllipseBoundary]] : []),
+      ...(high.phase < end.phase ? [[high, end] as [EllipseBoundary, EllipseBoundary]] : []),
+    ];
+  const pieces = unchanged ? [ellipse] : retained.map(([from, to]) => ellipseSlice(ellipse, from, to));
+  const intervals = retained.map(([from, to], index) => ({
+    source: [from, to].map(value => roundLatticeRatio(value.phase, 1n)),
+    output: [pieces[index].startParameter, pieces[index].startParameter + pieces[index].sweepParameter],
+  }));
+  return { pieces, intervals, projectedPoints, stations, changed: !unchanged };
+}
+
 export function breakGeometry(shape: Shape, first: Point, second?: Point) {
+  if (shape.kind === "ellipse") return breakEllipseGeometry(shape, first, second);
   if (shape.kind === "spline") return breakSplineGeometry(shape, first, second);
   const path = pathFrom(shape);
-  if (path.closed && !second) throw new Error("Break at Point requires an open line, arc, polyline or spline.");
+  if (path.closed && !second) throw new Error("Break at Point requires an open line, arc, polyline, elliptical arc or spline.");
   const a = nearestStation(path, first, "Break");
   const b = second ? nearestStation(path, second, "Break") : a;
   const projectedPoints = second ? [a.point, b.point] : [a.point];

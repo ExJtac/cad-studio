@@ -882,7 +882,6 @@ export class History {
     if (!source) throw new Error(`Entity "${id}" does not exist.`);
     requireEditableLayer(start.document, source.layerId);
     if (source.kind === "insert") throw new Error("Explode the block instance before Break.");
-    if (source.kind === "ellipse") throw new Error("Break does not edit ellipses. Edit an elliptical arc’s parameters in Properties.");
     const result = breakGeometry(source, first, second);
     if (!result.changed) return { changed: false, pieceIds: [id], projectedPoints: result.projectedPoints };
     const prepared = result.pieces.map(shape => primitiveEntity({ ...shape, id, layerId: source.layerId }, start.document.version));

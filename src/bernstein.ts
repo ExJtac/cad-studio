@@ -1,3 +1,4 @@
+import { coordinateStep, lattice, roundLatticeRatio } from "./analytic.ts";
 const rows: bigint[][] = [[1n]];
 
 export function bernsteinRow(degree: number): readonly bigint[] {
@@ -43,4 +44,125 @@ export function splitBernstein<T>(controls: readonly T[], add: (a: T, b: T) => T
     if (i) row = row.slice(1).map((value, j) => add(row[j], value));
   }
   return [left, right.reverse()];
+}
+
+export function bernsteinVariations(values: readonly bigint[]): number {
+  let count = 0;
+  let prior = 0n;
+  for (const value of values) {
+    if (!value) continue;
+    if ((prior < 0n && value > 0n) || (prior > 0n && value < 0n)) count++;
+    prior = value;
+  }
+  return count;
+}
+
+function powerCoefficients(bernstein: readonly bigint[]): readonly bigint[] {
+  const degree = bernstein.length - 1;
+  const coefficients = bernsteinRow(degree);
+  return bernstein.map((_, k) => bernsteinRow(k).reduce((sum, factor, i) =>
+    sum + ((k - i) % 2 ? -1n : 1n) * factor * bernstein[i], 0n) * coefficients[k]);
+}
+
+function primitivePower(values: bigint[]): bigint[] {
+  while (values.length && values.at(-1) === 0n) values.pop();
+  const divisor = values.reduce((g, value) => g === 1n ? g : integerGcd(g, value), 0n);
+  return divisor > 1n ? values.map(value => value / divisor) : values;
+}
+
+function powerRemainder(numerator: bigint[], denominator: bigint[]): bigint[] {
+  let remainder = numerator;
+  const leading = denominator.at(-1)!;
+  while (remainder.length >= denominator.length) {
+    const shift = remainder.length - denominator.length;
+    const last = remainder.at(-1)!;
+    remainder = primitivePower(remainder.map((value, i) =>
+      value * leading - last * (denominator[i - shift] ?? 0n)));
+  }
+  return remainder;
+}
+
+export function squarefreeBernstein(values: readonly bigint[]): readonly bigint[] {
+  const polynomial = primitivePower([...powerCoefficients(values)]);
+  let a = polynomial;
+  let b = primitivePower(polynomial.slice(1).map((value, i) => value * BigInt(i + 1)));
+  while (b.length > 1) [a, b] = [b, powerRemainder(a, b)];
+  if (b.length || a.length <= 1) return values;
+  // The primitive polynomial gcd divides exactly over Q. Pseudo-division
+  // keeps a common quotient scale without rounding any root.
+  let remainder = polynomial;
+  let quotient = Array<bigint>(polynomial.length - a.length + 1).fill(0n);
+  const lead = a.at(-1)!;
+  while (remainder.length >= a.length) {
+    const shift = remainder.length - a.length;
+    const last = remainder.at(-1)!;
+    quotient = quotient.map((value, i) => value * lead + (i === shift ? last : 0n));
+    remainder = remainder.map((value, i) => value * lead - last * (a[i - shift] ?? 0n));
+    while (remainder.length && remainder.at(-1) === 0n) remainder.pop();
+  }
+  const degree = quotient.length - 1;
+  const row = bernsteinRow(degree);
+  const common = row.reduce((lcm, value) => lcm / integerGcd(lcm, value) * value, 1n);
+  return row.map((_, k) => bernsteinRow(k).reduce((sum, coefficient, i) =>
+    sum + coefficient * quotient[i] * (common / row[i]), 0n));
+}
+
+
+export type Fraction = Readonly<{ n: bigint; d: bigint }>;
+export type DistanceBounds = Readonly<{ lower: Fraction; upper: Fraction }>;
+type ExactBezierPole = Readonly<{ x: bigint; y: bigint; w: bigint }>;
+type Patch = readonly ExactBezierPole[];
+export const compareFraction = (a: Fraction, b: Fraction): bigint => a.n * b.d - b.n * a.d;
+const square = (f: Fraction): Fraction => ({ n: f.n * f.n, d: f.d * f.d });
+export const fractionSum = (a: Fraction, b: Fraction): Fraction => ({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
+
+export function componentBounds(patch: Patch, axis: "x" | "y", origin = 0n): readonly [Fraction, Fraction] {
+  let min: Fraction = { n: patch[0][axis] - origin * patch[0].w, d: patch[0].w };
+  let max = min;
+  for (const pole of patch.slice(1)) {
+    const value = { n: pole[axis] - origin * pole.w, d: pole.w };
+    if (compareFraction(value, min) < 0n) min = value;
+    if (compareFraction(value, max) > 0n) max = value;
+  }
+  return [min, max];
+}
+
+export function distanceBounds(patch: Patch, x: bigint, y: bigint): DistanceBounds {
+  const [minX, maxX] = componentBounds(patch, "x", x);
+  const [minY, maxY] = componentBounds(patch, "y", y);
+  const minimum = (min: Fraction, max: Fraction): Fraction =>
+    min.n > 0n ? square(min) : max.n < 0n ? square(max) : { n: 0n, d: 1n };
+  const maximum = (min: Fraction, max: Fraction): Fraction => {
+    const a = square(min);
+    const b = square(max);
+    return compareFraction(a, b) >= 0n ? a : b;
+  };
+  return { lower: fractionSum(minimum(minX, maxX), minimum(minY, maxY)), upper: fractionSum(maximum(minX, maxX), maximum(minY, maxY)) };
+}
+
+export function exactDistance(pole: ExactBezierPole, x: bigint, y: bigint): Fraction {
+  const dx = pole.x - x * pole.w;
+  const dy = pole.y - y * pole.w;
+  return { n: dx * dx + dy * dy, d: pole.w * pole.w };
+}
+
+
+export function rationalCutFidelity(realized: ExactBezierPole, witness: Patch, x: bigint, y: bigint): boolean {
+  const minimumArm = (axis: "x" | "y", pick: bigint): Fraction => {
+    const [min, max] = componentBounds(witness, axis, pick);
+    return min.n > 0n ? min : max.n < 0n ? { n: -max.n, d: max.d } : { n: 0n, d: 1n };
+  };
+  const xArm = minimumArm("x", x);
+  const yArm = minimumArm("y", y);
+  const local = compareFraction(xArm, yArm) > 0n ? xArm : yArm;
+  return (["x", "y"] as const).every(axis => {
+    const bounds = componentBounds(witness, axis);
+    const value = { n: realized[axis], d: realized.w };
+    // Use each coordinate's own representation cell plus the local normal
+    // displacement, never a full-span length or the other coordinate's ULP.
+    const cell = { n: 4n * lattice(coordinateStep(roundLatticeRatio(value.n, value.d))), d: 1n };
+    const allowed = fractionSum(cell, { n: local.n, d: local.d << 26n });
+    return bounds.every(bound =>
+      (compareFraction(bound, value) < 0n ? -compareFraction(bound, value) : compareFraction(bound, value)) * allowed.d <= allowed.n * bound.d * value.d);
+  });
 }

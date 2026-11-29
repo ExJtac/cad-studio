@@ -395,7 +395,7 @@ function instructions() {
       ? "Break · Pick the second point, or choose Use new first point."
       : "Break · Pick the object at the first break point. Polyline cuts project to the centerline.",
     breakatpoint: breakDraft ? "Break at Point · Specify the cut point. Polyline cuts project to the centerline."
-      : "Break at Point · Pick an open line, arc, polyline or spline.",
+      : "Break at Point · Pick an open line, arc, polyline, elliptical arc or spline.",
     join: joinClose.checked ? "Join Close · Pick an arc or elliptical arc to complete its curve." : selected.size
       ? "Join · Pick the source to keep, or choose Join selected groups."
       : "Join · Select the objects to join, then choose Join and pick the source to keep.",
@@ -2451,12 +2451,11 @@ function pickBreak(event: PointerEvent, position: Point) {
     const targetId = entityAt(event);
     const target = history.document.entities.find(item => item.id === targetId);
     if (target?.kind === "insert") throw new Error("Explode the block instance before Break.");
-    if (target?.kind === "ellipse") throw new Error("Edit elliptical arc parameters in Properties.");
-    if (!target || !["line", "arc", "circle", "polyline", "spline"].includes(target.kind)) {
-      throw new Error("Pick a line, arc, circle, polyline or spline.");
+    if (!target || !["line", "arc", "circle", "polyline", "spline", "ellipse"].includes(target.kind)) {
+      throw new Error("Pick a line, arc, circle, polyline, ellipse or spline.");
     }
-    if (tool === "breakatpoint" && (target.kind === "circle" || (target.kind === "polyline" && target.closed) || (target.kind === "spline" && target.form !== "open"))) {
-      throw new Error("Break at Point requires an open line, arc, polyline or spline.");
+    if (tool === "breakatpoint" && (target.kind === "circle" || (target.kind === "ellipse" && isFullEllipse(target)) || (target.kind === "polyline" && target.closed) || (target.kind === "spline" && target.form !== "open"))) {
+      throw new Error("Break at Point requires an open line, arc, polyline, elliptical arc or spline.");
     }
     const first = tool === "break" ? { pick: position, projected: projectBreakPoint(target, position) } : undefined;
     breakDraft = { id: target.id, serial: history.changeSerial, first };
