@@ -1,7 +1,7 @@
 import { GeometryDomainError, lattice, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { checkSplineFit, createFitSpline, fitParameters } from "./spline-fit.ts";
-import { checkSplineControl, reexpressSpline, refineSplineKnot, splineDomain, splineKnotUnits, splinePoint, splineSpans, splineSubcurve, type FitParameterization, type Spline, type SplineExchange, type SplineFit } from "./spline.ts";
+import { checkSplineControl, createControlSpline, reexpressSpline, refineSplineKnot, splineDomain, splineKnotUnits, splinePoint, splineSpans, splineSubcurve, type FitParameterization, type Spline, type SplineExchange, type SplineFit } from "./spline.ts";
 
 export type SplineFitEdit =
   | Readonly<{ kind: "add-fit" | "move-fit"; index: number; point: Point }>
@@ -13,7 +13,13 @@ export type SplineFitEdit =
   | Readonly<{ kind: "close-fit"; form?: "closed" | "periodic" }>
   | Readonly<{ kind: "convert-fit"; parameterization?: FitParameterization }>;
 
-export type SplineEdit = SplineFitEdit
+export type SplineControlFormEdit =
+  | Readonly<{ kind: "open-control"; end?: number }>
+  | Readonly<{ kind: "close-control"; form?: "closed" | "periodic" }>
+  | Readonly<{ kind: "periodic-control" }>
+  | Readonly<{ kind: "nonperiodic-control" }>;
+
+export type SplineEdit = SplineFitEdit | SplineControlFormEdit
   | Readonly<{ kind: "move-control"; index: number; point: Point }>
   | Readonly<{ kind: "weight"; index: number; weight: number }>
   | Readonly<{ kind: "add-control"; after: number; point: Point; weight?: number; knot?: number }>
@@ -118,6 +124,12 @@ export function splineEditNotice(before: Spline, after: Spline): string | undefi
   if (before === after) return undefined;
   const notes: string[] = [];
   if (!before.fit && after.fit) notes.push("Converted to a cubic fit with zero tolerance. The shape may have changed.");
+  if (!before.fit && !after.fit && before.form !== after.form) {
+    if (after.form === "open") notes.push("Removed the trailing spline interval and retained the preceding curve.");
+    else if (before.form === "periodic" && after.form === "closed") {
+      notes.push("Clamped the endpoints and preserved the full curve.");
+    } else notes.push("Rebuilt the closed curve from its current control points and weights. The shape may have changed.");
+  }
   if ((before.fit && !after.fit) || (hasSplineFitData(before) && !hasSplineFitData(after))) notes.push("Fit data was removed.");
   if (before.fit && after.fit) {
     if (before.form !== after.form && ((before.fit.startTangent && !after.fit.startTangent) ||
@@ -422,8 +434,71 @@ function planFitEdit(spline: Spline, operation: SplineFitEdit): SplineEditResult
   return rebuild({ ...authored, points, kinks: kinks.sort((a, b) => a - b) });
 }
 
+/** Keep the active interior knot identities and make the cyclic seam simple. */
+function periodicControlKnots(spline: Spline, start: number, end: number): readonly number[] {
+  const knots = [start, ...spline.knots.filter(knot => knot > start && knot < end), end];
+  while (knots.length < spline.controlPoints.length + 1) {
+    let chosen: { index: number; span: bigint; midpoint: number } | undefined;
+    for (let i = 1; i < knots.length; i++) {
+      const a = lattice(knots[i - 1]);
+      const b = lattice(knots[i]);
+      const span = b - a;
+      if (span <= (chosen?.span ?? 0n)) continue;
+      const midpoint = roundLatticeRatio(a + b, 2n);
+      if (midpoint > knots[i - 1] && midpoint < knots[i]) chosen = { index: i, span, midpoint };
+    }
+    if (!chosen) throw new GeometryDomainError("The original spline domain cannot hold the additional periodic knots at available precision.");
+    knots.splice(chosen.index, 0, chosen.midpoint);
+  }
+  return knots;
+}
+
+function planControlFormEdit(spline: Spline, operation: SplineControlFormEdit): SplineEditResult {
+  if (spline.fit) throw new GeometryDomainError("Use the fit form edits on an authored fit spline.");
+  const [start, end] = splineDomain(spline);
+  const unchanged = { spline, removedFitData: false };
+  const validate = (result: Spline, preserveExchange = false): SplineEditResult => ({
+    spline: validateEdit(spline, { ...result, ...(preserveExchange
+      ? (spline.exchange ? { exchange: spline.exchange } : {}) : independentFitExchange(spline)) }),
+    removedFitData: !preserveExchange && hasSplineFitData(spline),
+  });
+  const clampClosed = (source: Spline): Spline => ({
+    ...splineSubcurve(source, start, end), form: "closed",
+  });
+  if (operation.kind === "open-control") {
+    if (spline.form === "open") return unchanged;
+    const lastSpanStart = splineSpans(spline).at(-1)!.start;
+    // A single closed span has no separate closing knot. Use the penultimate
+    // Greville site of that span's fully clamped frame.
+    const degree = BigInt(spline.degree);
+    const defaultEnd = lastSpanStart > start ? lastSpanStart
+      : roundLatticeRatio(lattice(start) + (degree - 1n) * lattice(end), degree);
+    const retainedEnd = operation.end ?? defaultEnd;
+    if (!Number.isFinite(retainedEnd) || !(retainedEnd > start && retainedEnd < end)) {
+      throw new GeometryDomainError("Choose an interior original-domain end parameter to open this control spline.");
+    }
+    return validate(splineSubcurve(spline, start, retainedEnd));
+  }
+  if (operation.kind === "nonperiodic-control") {
+    if (spline.form !== "periodic") return unchanged;
+    return validate(clampClosed(spline), true);
+  }
+  const target = operation.kind === "close-control" ? operation.form ?? "periodic" : "periodic";
+  if (target !== "closed" && target !== "periodic") throw new GeometryDomainError("Choose periodic or nonperiodic closure.");
+  if (target === spline.form) return unchanged;
+  if (spline.form === "periodic") return validate(clampClosed(spline), true);
+  const turn = createControlSpline(spline.controlPoints, spline.degree, {
+    form: "periodic",
+    weights: spline.weights,
+    knots: periodicControlKnots(spline, start, end),
+  });
+  return validate(target === "closed" ? clampClosed(turn) : turn);
+}
+
 export function planSplineEdit(spline: Spline, operation: SplineEdit): SplineEditResult {
   switch (operation.kind) {
+    case "open-control": case "close-control": case "periodic-control": case "nonperiodic-control":
+      return planControlFormEdit(spline, operation);
     case "add-fit": case "move-fit": case "delete-fit": case "fit-options":
     case "kink-fit": case "open-fit": case "close-fit": case "convert-fit":
       return planFitEdit(spline, operation);

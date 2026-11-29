@@ -307,32 +307,37 @@ function exactPole(pole: RationalBezierPole): RationalBezierPole {
   return { x: pole.x / divisor, y: pole.y / divisor, w: pole.w / divisor, d: pole.d / divisor };
 }
 
+function exactBlendWeights(n: bigint, d: bigint): Readonly<{ n: bigint; d: bigint }> {
+  if (!n || n === d) return { n, d };
+  const factor = splineGcd(d, n);
+  return { n: n / factor, d: d / factor };
+}
+
+function exactBlend(a: RationalBezierPole, b: RationalBezierPole, { n, d }: ReturnType<typeof exactBlendWeights>): RationalBezierPole {
+  if (!n) return a;
+  if (n === d) return b;
+  const common = splineGcd(a.d, b.d);
+  const m = (d - n) * (b.d / common);
+  const k = n * (a.d / common);
+  return exactPole({ x: m * a.x + k * b.x, y: m * a.y + k * b.y, w: m * a.w + k * b.w, d: a.d * b.d / common * d });
+}
+
+function latticePole(point: Point, weight: bigint): RationalBezierPole {
+  return { x: lattice(point.x) * weight, y: lattice(point.y) * weight, w: weight, d: 1n };
+}
+
 export function exactSplineBezierPatch(spline: Spline, span: SplineSpan): readonly ExactBezierPole[] {
   const { poles, knots } = spanPoles(spline, span.index);
   const { degree } = spline;
   const rows = (u: bigint) => Array.from({ length: degree }, (_, i) =>
-    spanBlendRow(degree, i + 1, knots, u, (n, d) => {
-      if (n === 0n || n === d) return { n, d };
-      const factor = splineGcd(d, n);
-      return { n: n / factor, d: d / factor };
-    }));
+    spanBlendRow(degree, i + 1, knots, u, exactBlendWeights));
   const left = rows(lattice(span.start));
   const right = rows(lattice(span.end));
   const weights = poles.map(({ weight }) => lattice(weight));
   const mass = weights.reduce(splineGcd, 0n);
-  const controls = poles.map(({ point }, i): RationalBezierPole => {
-    const w = weights[i] / mass;
-    return { x: lattice(point.x) * w, y: lattice(point.y) * w, w, d: 1n };
-  });
+  const controls = poles.map(({ point }, i) => latticePole(point, weights[i] / mass));
   const patch = Array.from({ length: degree + 1 }, (_, j) => spanBlossom({ controls },
-    level => (level <= degree - j ? left : right)[level - 1], (a, b, { n, d }) => {
-      if (!n) return a;
-      if (n === d) return b;
-      const common = splineGcd(a.d, b.d);
-      const m = (d - n) * (b.d / common);
-      const k = n * (a.d / common);
-      return exactPole({ x: m * a.x + k * b.x, y: m * a.y + k * b.y, w: m * a.w + k * b.w, d: a.d * b.d / common * d });
-    }));
+    level => (level <= degree - j ? left : right)[level - 1], exactBlend));
   const denominator = patch.reduce((d, pole) => d / splineGcd(d, pole.d) * pole.d, 1n);
   const homogeneous = patch.map(({ x, y, w, d }) => {
     const factor = denominator / d;
@@ -865,11 +870,46 @@ export function splineSubcurve(spline: Spline, start: number, end: number): Spli
   if (!Number.isFinite(start) || !Number.isFinite(end) || start < domain[0] || end > domain[1] || start >= end) {
     throw new GeometryDomainError("Choose a positive interval within the original spline domain.");
   }
-  const count = spline.degree + 1;
-  const knots = [...Array<number>(count).fill(start), ...spline.knots.filter(knot => knot > start && knot < end),
-    ...Array<number>(count).fill(end)];
-  const { fit: _fit, exchange: _exchange, ...geometry } = spline;
-  return reexpressInterval(geometry, spline.degree, knots, "open");
+  const { degree, form } = spline;
+  const count = spline.controlPoints.length + (form === "periodic" ? degree : 0);
+  const rawWeights = spline.weights.map(lattice);
+  const mass = rawWeights.reduce(splineGcd, 0n);
+  let poles = Array.from({ length: count }, (_, i) => {
+    const index = i % spline.controlPoints.length;
+    return latticePole(spline.controlPoints[index], rawWeights[index] / mass);
+  });
+  let knots = Array.from({ length: count + degree + 1 }, (_, index) => splineKnotUnits(spline, index));
+  const fullMultiplicity = (parameter: bigint) => {
+    const repeats = knots.filter(knot => knot === parameter).length;
+    for (let i = repeats; i <= degree; i++) {
+      const last = knots.findLastIndex(knot => knot <= parameter);
+      poles = insertKnotPoles(poles, degree, knots, parameter, last, i, (a, b, n, d) =>
+        exactBlend(a, b, exactBlendWeights(n, d)));
+      knots.splice(last + 1, 0, parameter);
+    }
+  };
+  const first = lattice(start);
+  const last = lattice(end);
+  fullMultiplicity(first);
+  // Reversing the frame maps the upper boundary to the lower insertion
+  // side, including when it is the original active right domain endpoint.
+  const reverseFrame = () => {
+    poles.reverse();
+    knots = knots.reverse().map(knot => -knot);
+  };
+  reverseFrame();
+  fullMultiplicity(-last);
+  reverseFrame();
+  const begin = knots.indexOf(first);
+  const finish = knots.lastIndexOf(last);
+  const trimmed = poles.slice(begin, finish - degree);
+  const controlPoints = trimmed.map(({ x, y, w }) => ({ x: roundLatticeRatio(x, w), y: roundLatticeRatio(y, w) }));
+  const weights = trimmed.map(({ w, d }) => roundLatticeRatio(w * mass, d));
+  const result: Spline = {
+    kind: "spline", form: "open", degree, controlPoints, weights,
+    knots: knots.slice(begin, finish + 1).map(knot => roundLatticeRatio(knot, 1n)),
+  };
+  return verifyRefinement(spline, result);
 }
 
 function reexpressInterval(spline: Spline, degree: number, knots: readonly number[], form: SplineForm): Spline {
@@ -910,30 +950,26 @@ function reexpressInterval(spline: Spline, degree: number, knots: readonly numbe
 // Boehm's rational insertion update is adapted from ezdxf 1.4.3,
 // BSpline._insert_knot_rational (Manfred Moitzi, MIT), with exact source
 // knot ratios and shared scaled homogeneous arithmetic.
+function insertKnotPoles<T>(poles: readonly T[], degree: number, knots: readonly bigint[], at: bigint, last: number,
+    repeats: number, mix: (a: T, b: T, numerator: bigint, denominator: bigint) => T): T[] {
+  return Array.from({ length: poles.length + 1 }, (_, i) => {
+    if (i <= last - degree) return poles[i];
+    if (i > last - repeats) return poles[i - 1];
+    return mix(poles[i - 1], poles[i], at - knots[i], knots[i + degree] - knots[i]);
+  });
+}
+
 export function refineSplineKnot(spline: Spline, parameter: number, knots: readonly number[]): Spline {
   if (spline.form === "periodic") return reexpressSpline(spline, spline.degree, knots);
   const { controlPoints: before, weights: prior, degree } = spline;
   const last = spline.knots.findLastIndex(knot => knot <= parameter);
   const repeats = spline.knots.filter(knot => knot === parameter).length;
-  const controlPoints: Point[] = [];
-  const weights: number[] = [];
-  const at = lattice(parameter);
-  for (let i = 0; i <= before.length; i++) {
-    if (i <= last - degree || i > last - repeats) {
-      const index = i <= last - degree ? i : i - 1;
-      controlPoints.push(before[index]);
-      weights.push(prior[index]);
-      continue;
-    }
-    const origin = before[i - 1];
-    const next = before[i];
-    const a = lattice(spline.knots[i]);
-    const b = lattice(spline.knots[i + degree]);
-    const result = blend(homogeneous(origin, prior[i - 1]), homogeneous(next, prior[i]), blendWeights(at - a, b - a));
-    const coordinate = (axis: keyof Point) => origin[axis] === next[axis] ? origin[axis]
-      : scaledQuotient(result[axis], result.weight);
-    controlPoints.push({ x: coordinate("x"), y: coordinate("y") });
-    weights.push(prior[i - 1] === prior[i] ? prior[i] : scaledQuotient(result.weight, massOne));
-  }
-  return verifyRefinement(spline, { ...spline, controlPoints, weights, knots });
+  const poles = before.map((point, index) => ({ point, weight: prior[index] }));
+  const updated = insertKnotPoles(poles, degree, spline.knots.map(lattice), lattice(parameter), last, repeats,
+    ({ point: origin, weight: first }, { point: next, weight: second }, n, d) => {
+      const result = blend(homogeneous(origin, first), homogeneous(next, second), blendWeights(n, d));
+      const coordinate = (axis: keyof Point) => origin[axis] === next[axis] ? origin[axis] : scaledQuotient(result[axis], result.weight);
+      return { point: { x: coordinate("x"), y: coordinate("y") }, weight: first === second ? first : scaledQuotient(result.weight, massOne) };
+    });
+  return verifyRefinement(spline, { ...spline, controlPoints: updated.map(pole => pole.point), weights: updated.map(pole => pole.weight), knots });
 }

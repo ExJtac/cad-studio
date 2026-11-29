@@ -58,7 +58,7 @@ export function splineFromCommand(tokens: ReturnType<typeof tokenizeCommand>): S
   }, form);
 }
 
-export const splineEditSyntax = "splinedit ID move N P | add N P [WEIGHT [KNOT]] | delete N [KNOT_INDEX] | weight N W | refine KNOT | elevate DEGREE | reverse | purge | fit-add N P | fit-move N P | fit-delete N | fit-kink N | fit-kink-at U | fit-open | fit-close [closed|periodic] | fit-convert [PARAMETERIZATION] | fit-parameterization METHOD | fit-tolerance T | fit-tangent start|end|seam VECTOR|default";
+export const splineEditSyntax = "splinedit ID move N P | add N P [WEIGHT [KNOT]] | delete N [KNOT_INDEX] | weight N W | refine KNOT | elevate DEGREE | reverse | purge | cv-open [END] | cv-close [periodic|closed] | cv-periodic | cv-nonperiodic | fit-add N P | fit-move N P | fit-delete N | fit-kink N | fit-kink-at U | fit-open | fit-close [closed|periodic] | fit-convert [PARAMETERIZATION] | fit-parameterization METHOD | fit-tolerance T | fit-tangent start|end|seam VECTOR|default";
 
 export function splineEditFromCommand(spline: Spline, tokens: ReturnType<typeof tokenizeCommand>): import("./spline-edit.ts").SplineEdit {
   if (!tokens.length || tokens.some(token => token.quoted)) throw new Error(`Use ${splineEditSyntax}.`);
@@ -73,6 +73,12 @@ export function splineEditFromCommand(spline: Spline, tokens: ReturnType<typeof 
   if (operation === "fit-delete" && args.length === 1) return { kind: "delete-fit", index: scalar(args[0]) };
   if (operation === "fit-kink" && args.length === 1) return { kind: "kink-fit", index: scalar(args[0]) };
   if (operation === "fit-kink-at" && args.length === 1) return { kind: "kink-fit", parameter: scalar(args[0]) };
+  if (operation === "cv-open" && args.length < 2) return { kind: "open-control", ...(args.length ? { end: scalar(args[0]) } : {}) };
+  if (operation === "cv-close" && (!args.length || (args.length === 1 && (args[0] === "closed" || args[0] === "periodic")))) {
+    return { kind: "close-control", form: args[0] as "closed" | "periodic" | undefined };
+  }
+  if (operation === "cv-periodic" && !args.length) return { kind: "periodic-control" };
+  if (operation === "cv-nonperiodic" && !args.length) return { kind: "nonperiodic-control" };
   if (operation === "fit-open" && !args.length) return { kind: "open-fit" };
   if (operation === "fit-close" && (!args.length || (args.length === 1 && (args[0] === "closed" || args[0] === "periodic")))) {
     return { kind: "close-fit", form: args[0] as "closed" | "periodic" | undefined };

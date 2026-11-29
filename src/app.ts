@@ -1890,10 +1890,11 @@ function updateSplineEditControls() {
   html("spline-edit-index-label").textContent = mode === "add-fit" ? "Insertion slot (last + 1 appends)" : fitPoints ? "Fit point" : "Control vertex";
   splineEditKnot.parentElement!.hidden = mode !== "add-control" && mode !== "delete-control";
   html("spline-edit-knot-label").textContent = mode === "delete-control" ? "Knot number override" : "Knot override";
-  splineEditValue.parentElement!.hidden = !["add-control", "weight", "insert-knot", "elevate", "kink-at", "fit-parameterization", "fit-tolerance", "fit-start", "fit-end", "fit-seam"].includes(mode);
+  splineEditValue.parentElement!.hidden = !["add-control", "weight", "insert-knot", "elevate", "kink-at", "fit-parameterization", "fit-tolerance", "fit-start", "fit-end", "fit-seam", "open-control"].includes(mode);
   html("spline-edit-value-label").textContent = mode === "elevate" ? "New degree" : mode === "insert-knot" || mode === "kink-at" ? "Original-domain parameter"
     : mode === "fit-parameterization" ? "Chord, centripetal or uniform"
     : mode === "fit-tolerance" ? "Fit tolerance"
+    : mode === "open-control" ? "Retained end parameter (optional)"
     : mode.startsWith("fit-") ? "Direction X,Y or default" : "Weight";
   html<HTMLButtonElement>("spline-edit-preview").disabled = !source || (pointEdit && !splineEditDraft?.position);
   html<HTMLButtonElement>("spline-edit-apply").disabled = !source || (pointEdit && !splineEditDraft?.position);
@@ -1944,6 +1945,11 @@ function splineEditOperation(): SplineEdit {
   if (mode === "fit-start" || mode === "fit-end" || mode === "fit-seam") {
     if (!value) throw new Error("Enter a tangent vector or default.");
     return { kind: "fit-options", [`${mode.slice(4)}Tangent`]: value.toLowerCase() === "default" ? null : resolvePoint(value) };
+  }
+  if (mode === "open-control") return { kind: "open-control", ...(value ? { end: scalar(value) } : {}) };
+  if (mode === "periodic-control" || mode === "nonperiodic-control") return { kind: mode };
+  if (mode === "close-control" || mode === "close-control-nonperiodic") {
+    return { kind: "close-control", form: mode === "close-control" ? "periodic" : "closed" };
   }
   if (mode === "open-fit" || mode === "convert-fit") return { kind: mode };
   if (mode === "close-fit" || mode === "close-fit-nonperiodic") return { kind: "close-fit", form: mode === "close-fit" ? "periodic" : "closed" };

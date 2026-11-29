@@ -218,3 +218,73 @@ test("tolerance thinning preserves closure speed from the original adjacent fit 
     }
   }
 });
+
+test("control-form rebuild retains original interior knot identity and both coincident endpoint weights", () => {
+  const points = [{ x: 0, y: 0 }, { x: 1, y: 3 }, { x: 4, y: 2 }, { x: 5, y: -1 }, { x: 3, y: -3 }, { x: 0, y: 0 }];
+  const weights = [1, 2, 3, 4, 5, 7];
+  const spline = createControlSpline(points, 3, {
+    form: "closed", weights, knots: [0, 0, 0, 0, .125, .875, 1, 1, 1, 1],
+  });
+  const periodic = planSplineEdit(spline, { kind: "periodic-control" }).spline;
+  assert.equal(periodic.form, "periodic");
+  assert.equal(periodic.degree, 3);
+  assert.strictEqual(periodic.controlPoints, points);
+  assert.strictEqual(periodic.weights, weights);
+  assert.deepEqual(periodic.knots, [0, .125, .3125, .5, .6875, .875, 1]);
+  assert.match(splineEditNotice(spline, periodic)!, /shape may have changed/);
+});
+
+test("single-span raw loop opens by the clamped Greville default or explicit domain cut", () => {
+  const spline = createControlSpline([{ x: 0, y: 0 }, { x: 4, y: 5 }, { x: 6, y: -3 }, { x: 0, y: 0 }], 3, {
+    form: "closed", knots: [1, 1, 1, 1, 7, 7, 7, 7], weights: [1, 2, 3, 4],
+  });
+  for (const [operation, end] of [[{ kind: "open-control" }, 5], [{ kind: "open-control", end: 3 }, 3]] as const) {
+    const opened = planSplineEdit(spline, operation).spline;
+    assert.deepEqual(splineDomain(opened), [1, end]);
+    assert.equal(opened.degree, spline.degree);
+    assert.equal(opened.form, "open");
+    for (const u of [1, 2, 3]) {
+      const a = splinePoint(spline, u), b = splinePoint(opened, u);
+      assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-13);
+    }
+  }
+  assert.throws(() => planSplineEdit(spline, { kind: "open-control", end: 7 }), /interior original-domain/);
+});
+
+test("periodic clamping retains the full domain and imported closed-curve metadata", () => {
+  const periodic = { ...createControlSpline([{ x: 0, y: 0 }, { x: 2, y: 3 }, { x: 7, y: -2 }, { x: 1, y: -4 }], 2, {
+    form: "periodic", knots: [-2, -1, 0, 2, 3], weights: [1, 2, 4, 1],
+  }), exchange: { fitPoints: [{ x: 0, y: 0 }], normalZ: -1 as const, knotTolerance: .001 } };
+  const closed = planSplineEdit(periodic, { kind: "nonperiodic-control" }).spline;
+  assert.equal(closed.form, "closed");
+  assert.equal(closed.degree, periodic.degree);
+  assert.deepEqual(closed.knots, [-2, -2, -2, -1, 0, 2, 3, 3, 3]);
+  assert.strictEqual(closed.exchange, periodic.exchange);
+  for (const u of [-2, -1.5, 0, 2.5, 3]) {
+    const a = splinePoint(periodic, u), b = splinePoint(closed, u);
+    assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-13);
+  }
+  const opened = planSplineEdit(periodic, { kind: "open-control" });
+  assert.deepEqual(opened.spline.exchange, { fitPoints: [], normalZ: -1 });
+  assert.equal(opened.removedFitData, true);
+});
+
+test("degree-25 compact periodic closure and prefix survive exact boundary insertion", () => {
+  const points = Array.from({ length: 5 }, (_, i) => ({ x: Math.sin(3 * i) * 10, y: Math.cos(5 * i) * 10 }));
+  const spline = createControlSpline(points, 25, {
+    form: "periodic", knots: [0, .1, .25, .5, .8, 1], weights: [1, 1, 2, 7, .5],
+  });
+  const clamped = planSplineEdit(spline, { kind: "nonperiodic-control" }).spline;
+  const open = planSplineEdit(spline, { kind: "open-control" }).spline;
+  assert.deepEqual(splineDomain(clamped), [0, 1]);
+  assert.deepEqual(splineDomain(open), [0, .8]);
+  for (const target of [clamped, open]) {
+    assert.equal(target.degree, 25);
+    assert.ok(target.weights.every(weight => weight > 0));
+    for (const parameter of [0, .1, .2, .6, .8]) {
+      const p = splinePoint(target, parameter);
+      const q = splinePoint(spline, parameter);
+      assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < 1e-12);
+    }
+  }
+});

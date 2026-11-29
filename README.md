@@ -153,6 +153,12 @@ For authored fits, **Edit Spline** also offers fit-point markers, Move, Insert a
 
 The corresponding commands are `splinedit ID fit-add N P`, `fit-move N P`, `fit-delete N`, `fit-kink N`, `fit-kink-at U`, `fit-parameterization METHOD`, `fit-tolerance T`, `fit-tangent start|end|seam VECTOR|default`, `fit-open`, `fit-close [closed|periodic]`, and `fit-convert [chord|centripetal|uniform]`. The latter forms use the same `splinedit ID` prefix.
 
+For a control spline, **Open control spline** removes the trailing interval and preserves the retained curve, degree and original parameter values. The default cut is the last positive knot interval's start. If a closed loop has just one positive interval, CAD Studio uses the penultimate Greville site of that interval's clamped representation. Enter an interior original-domain end parameter to choose a different cut.
+
+**Close control spline** defaults to a periodic rebuild. It keeps every control point and weight, including coincident endpoints with different weights. It preserves the active domain and interior knot multiplicities, then bisects the widest available intervals, leftmost on ties, until the compact cyclic knot vector has one more knot than control points. This rebuild can change the shape. The simple periodic seam has continuity of degree minus one. Choose nonperiodic closure to make a clamped version of the rebuilt curve. To preserve an existing periodic curve while making it nonperiodic, choose **Clamp periodic control spline**. This keeps the full curve and degree. Open and periodic rebuild keep the independent imported plane normal and clear exchange fit data and tolerances tied to the old curve. Full-domain clamping retains those exchange facts.
+
+Use `splinedit ID cv-open [END]`, `cv-close [periodic|closed]`, `cv-periodic`, or `cv-nonperiodic` with the same command prefix. A form-only change in Properties uses the same operations. Apply raw point, degree, knot, or weight edits separately from changing form.
+
 ### Convert to Polyline
 
 Choose **Convert to Polyline**, pick a standalone line, arc, or spline, and use **Preview conversion** before applying. A line keeps its endpoints and an arc becomes a single bulged segment where its curvature can be retained at drawing coordinate precision. For splines, choose **Straight segments** or **Circular arcs**. Arc mode may use straight segments where they meet the error allowance. Conversion preserves source order and closed seams, and it creates separate polylines across disconnected spline spans.

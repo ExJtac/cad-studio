@@ -190,12 +190,28 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         const degree = number("spline-degree", "Degree", item.degree);
         const knots = input("spline-knots", "Knots", item.knots.join(" "));
         const weights = input("spline-weights", "Weights", item.weights.join(" "));
+        const cut = input("spline-open-end", "Retained end parameter (optional)", "");
+        const showCut = () => { cut.parentElement!.hidden = form.value !== "open" || item.form === "open"; };
+        form.addEventListener("change", showCut);
+        showCut();
         readGeometry = () => {
-          const next = createControlSpline(readPoints(), degree(), {
-            form: splineForm(form.value), knots: splineNumbers(knots.value), weights: splineNumbers(weights.value),
+          const nextForm = splineForm(form.value);
+          const nextPoints = readPoints();
+          const nextDegree = degree();
+          const nextKnots = splineNumbers(knots.value);
+          const nextWeights = splineNumbers(weights.value);
+          const sameFrame = nextDegree === item.degree && JSON.stringify([nextPoints, nextKnots, nextWeights]) ===
+            JSON.stringify([item.controlPoints, item.knots, item.weights]);
+          if (nextForm !== item.form) {
+            if (!sameFrame) throw new Error("Apply control point, degree, knot and weight edits separately from changing the spline form.");
+            return planSplineEdit(item, nextForm === "open" ? { kind: "open-control", ...(cut.value.trim() ? { end: scalar(cut.value) } : {}) } : {
+              kind: "close-control", form: nextForm,
+            }).spline;
+          }
+          if (sameFrame) return item;
+          const next = createControlSpline(nextPoints, nextDegree, {
+            form: nextForm, knots: nextKnots, weights: nextWeights,
           });
-          const { form: oldForm, controlPoints, weights: oldWeights, knots: oldKnots, degree: oldDegree } = item;
-          if (JSON.stringify(next) === JSON.stringify({ kind: "spline", form: oldForm, degree: oldDegree, controlPoints, knots: oldKnots, weights: oldWeights })) return item;
           return replaceSplineFrame(item, next);
         };
       }
