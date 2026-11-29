@@ -2675,5 +2675,34 @@
     "verificationCommit": "b1b2edb4ca7bd3a39d3b11fa4568b85d07cfb4d9",
     "commit": "7cbe5ed61a14d890cd6073bca1ee7e1c5938a81b",
     "temporaryCleanup": "Removed only task-created M53 external workspace after public main checkpoint and validating21 evidence digests plus exact ASAR. All owned processes ended.20 native fixture hashes and reproducible verifiers retained; pre-existing checkout outputs preserved."
+  },
+  "m54": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source and projection",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m54-acceptance-final.log",
+        "details": "Independent 12/12 spline Break cases include global nearest, ambiguous stations, closed seam, exact retained curves, degree25/unclamped, fit metadata and precision alias refusal. Final combined suite passed 707/707."
+      },
+      {
+        "area": "browser and native IPC",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m54-chrome-verified.log",
+        "details": "Chrome/Firefox actual spline hit, ambiguous pick retry, override, Break at Point and fit-loss status. Native19 macOS package IPC save/reopen passed with OS save dialog stubbed; ASAR 1b6b067e908a998622fbf48095f04bc7e26c5fa16a40e962c05406c79ef24886."
+      },
+      {
+        "area": "exchange and plots",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m54-ezdxf-final.log",
+        "details": "Independent ezdxf samples both rational pieces in original parameter intervals; PDF and SVG raster samples verify both retained sides and removed gap."
+      }
+    ],
+    "verificationNotes": [
+      "Translated alias and ordinary periodic projection regressions were repaired before final browser and source checks.",
+      "M39 correct-hit to Window-selection, M46 one-sided Trim smoke, and initial M51 Firefox Properties selection observations remain unresolved.",
+      "External evidence remains until coordinator records digests and cleans task-owned workspace."
+    ],
+    "unverified": [
+      "Linux, Windows and current WebKit.",
+      "Full proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }

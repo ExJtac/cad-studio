@@ -63,3 +63,9 @@ test('periodic and exact-clamped control forms export independently comparable c
  h.execute({type:'add-many',entities:[{...shape,id:'periodic',layerId:'0'},{...shape,id:'clamped',layerId:'0'}]});h.editSpline('clamped',{kind:'nonperiodic-control'});
  writeFileSync(join(dir,'m53-forms.dxf'),writeDxf(h.document).source);
 });
+test('spline Break exports retained rational pieces in original parameter domain',()=>{
+ const h=new History();const shape=createControlSpline([p(1,0),p(1,1),p(0,1)],2,{weights:[1,Math.SQRT1_2,1]});
+ h.execute({type:'add-many',entities:[{...shape,id:'original',layerId:'0'},{...shape,id:'source',layerId:'0'}]});
+ h.breakEntity('source',splinePoint(shape,.25),splinePoint(shape,.75),()=> 'piece');
+ writeFileSync(join(dir,'m54-break.dxf'),writeDxf(h.document).source);
+});

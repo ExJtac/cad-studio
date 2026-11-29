@@ -3,6 +3,12 @@ import json,math,os,re,sys
 from pathlib import Path
 p=Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if p==Path.cwd() or Path.cwd() in p.parents: raise ValueError('External output directory required')
+if '--m54' in sys.argv:
+    head,pixels=(p/'m54-break.pgm').read_bytes().split(b'\n255\n',1);width,height=map(int,head.split()[-2:]);samples=json.loads((p/'m54-break-samples.json').read_text())
+    def sample(q):
+        x,y=round(q['x']),round(q['y']);return min(pixels[(y+j)*width+x+i] for j in range(-2,3) for i in range(-2,3))
+    left,right,gap=sample(samples['on']),sample(samples['right']),sample(samples['outside']);assert left<128 and right<128 and gap>230,(left,right,gap)
+    print('PASS spline Break PDF retained sides and gap',left,right,gap);sys.exit()
 if '--m53' in sys.argv:
     first=(p/'m53-periodic.pgm').read_bytes();second=(p/'m53-clamped.pgm').read_bytes()
     assert first==second

@@ -96,6 +96,16 @@ if '--check' in sys.argv:
             b=clamped.construction_tool().point(parameter(clamped,fraction))
             assert (a-b).magnitude<1e-9,(fraction,a,b)
         print('PASS periodic and clamped rational DXF locus via ezdxf')
+    if '--m54' in sys.argv:
+        original,first,last=list(ezdxf.readfile(out / 'm54-break.dxf').modelspace())
+        def mapped(entity, fraction):
+            tool=entity.construction_tool(); knots=list(tool.knots());degree=entity.dxf.degree
+            return tool.point(knots[degree]+fraction*(knots[-degree-1]-knots[degree]))
+        for piece,start,end in [(first,0,.25),(last,.75,1)]:
+            for fraction in [0,.1,.25,.5,.75,.9,1]:
+                a=mapped(original,start+(end-start)*fraction);b=mapped(piece,fraction)
+                assert (a-b).magnitude<1e-9,(fraction,a,b)
+        print('PASS original-domain rational Break pieces via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')
