@@ -1559,6 +1559,7 @@
       "Linux M42 package and WebKit; prior shared VM I/O failure unresolved.",
       "Complex width-preserving edge edits, complete AutoCAD join/linetype/runtime equivalence and full UCS/3D.",
       "Native OS picker, Windows/other architectures and production readiness."
-    ]
+    ],
+    "temporaryEvidence": "External M42 output cleaned after checkpoint8dc4944. Inspected source/log/package digests retained in progress/current.json and Git history; source verifiers retained for reproduction."
   }
 }

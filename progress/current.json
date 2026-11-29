@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T05:20:47.085199+00:00",
+  "updatedAt": "2026-11-29T05:22:09.256040+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M42 curved polyline widths and taper",
+  "currentMilestone": "M43 width-preserving Break",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -272,77 +272,38 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "48c4071",
+  "lastCheckpoint": "8dc4944",
   "activeSlice": {
-    "milestone": "M42",
-    "status": "targeted_verification_passed",
+    "milestone": "M43",
+    "status": "approved_for_implementation",
     "nativeVersionTarget": 17,
-    "scope": "Constant and varying widths on authored bulge arcs, including center-crossing and major-arc union topology, with shared analytic geometry and bounded output approximation.",
+    "scope": "Break and Break at Point preserve straight/curved polyline widths, taper and dormant source facts through finite retained intervals, closed seams and existing atomic History.",
     "references": [
       {
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
-        "reviewedAt": "2026-11-29T05:04:01.842686+00:00",
-        "facts": "Width and halfwidth are common line/arc options; public reference describes exceptions to typical joins. It does not specify a complete numeric rail/join algorithm."
-      },
-      {
-        "url": "https://ezdxf.readthedocs.io/en/stable/render/trace.html",
-        "reviewedAt": "2026-11-29T05:08:15.523431+00:00",
-        "facts": "TraceBuilder generates banded line/curve faces from start/end widths and polyline bulges with configurable arc subdivision."
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-LT-MAC/files/GUID-7F63FF08-BF72-4975-8AFA-B6B3DC058F35.htm",
+        "reviewedAt": "2026-11-29T05:22:09.256040+00:00",
+        "facts": "BREAK projects off-object picks to the selected object, removes the interval between picks, and allows coincident points to split without a gap. Polylines are supported. Public reference does not specify numerical width interpolation or full closed-polyline identity policy."
       }
     ],
     "contract": [
-      "Use one current checkout/branch; Sol6.2 owns implementation, Terra6.1 independent tests, coordinator reviews mathematical/source evidence. No new per-task plan/report/hold files. New source/tests beside feature owner; generated outputs under one external cad-studio-work temporary home. Push latest meaningful WIP to public GitHub. Preserve Bidlark privacy and all pre-existing files.",
-      "Keep native v17 authored outgoing start/end full widths and bulge centerline, not sampled persisted geometry. Preserve dormant terminal values. Capture already-created genuine M41 v17 fixture in existing migration coverage and preserve all19 fixture bytes. Broaden admitted curved width semantics without inventing alternate entity-level state.",
-      "Extend the single width owner to analytic straight/polygon and circular-normal-sweep patches. Constant width rails are circular; linearly varying halfwidth along arclength produces spiral rails. Retain evaluator/source facts independently of rendered approximation. Label linear taper and join policy as declared CAD Studio semantics where public reference does not prove exact runtime equivalence.",
-      "Use source-relative bulge geometry and exact original endpoint/tangent facts. Do not require a rounded canonical center when existing chord-relative curves are representable. Combine original base and local displacement before rounding; validate precision and component correspondence under translation, shallow/major arcs, scale and reflection. Refuse genuine unrepresentability with actionable recovery and paired valid controls; do not turn a shortcoming of new implementation into an arbitrary support limit.",
-      "Handle zero-to-positive taper, both sweep signs, semicircle and major arcs, h=R and h crossing R. Split signed radial intervals into consistently oriented positive-radius patches, including opposite-angle contribution when halfwidth exceeds radius. Preserve swept union without winding cancellation or invented holes. Cover self-overlap and mixed straight/arc junctions; do not silently defer the center-crossing case.",
-      "Shared ink supplies analytic extrema and region-selection membership/intersections; reuse existing verified monotone curve/rectangle and winding owners rather than deriving model selection from render tessellation. Fit/Window/Crossing and visible pointer hits must agree within stated output approximation error; centerline snaps/continuation remain explicit and unchanged.",
-      "Compose flat endpoint caps and declared finite joins using actual endpoint tangents/widths, not tessellated directions. One consistently wound compound fill across strips, curves and bevels must retain the M41 seam fix. Keep unsupported exact AutoCAD nontangent/acute/linetype exceptions visible in scope notes, not falsely claimed.",
-      "Approximate only vector display/SVG/PDF boundaries through shared adaptive cubic intervals with a justified model/output error bound. Reuse current path serialization and curve libraries where they remove duplicate logic. Bound planned work and allocation using existing resource policy, including block repeated expansion. No fixed coarse segment count, silent truncation or new arbitrary rejection threshold.",
-      "All current pointer/numeric polyline arc modes, width/halfwidth carry/Undo/close/Properties and native/DXF flows admit supported curved widths coherently. Remove obsolete straight-only refusals at the owning boundary and update tests to positive controls plus real invalid cases. Preserve atomic draft/document/History behavior and explicitly unsupported complex reconstruction operations.",
-      "Independent tests: known R5 quarter width2->4 endpoint radial intervals4..6 and3..7, midpoint3.5..6.5 and area7.5pi; signed/reversed/major curves, equal/greater halfwidth than radius, center-crossing taper, mixed joints, hole/overlap, scale/reflection, shallow/translated precision working/refusal controls. Oracles must not call production width geometry. Test actual public History/admission/bounds/selection and renderer behavior, not only helper output.",
-      "Verify independent ezdxf curved widths and exported pairs/bulges, native migration, final source/typecheck/build, Chrome/Firefox pointer/numeric/recovery, physical SVG/PDF at multiple scales including seam/overlap and fresh macOS package parity/smoke/real IPC. Use raw external logs and retain source/log/package digests in existing status/current records. Linux shared VM remains untouched and its unverified gate explicit. No full AutoCAD readiness claim from incremental evidence."
+      "One current checkout on feat/width-preserving-break; Sol6.2 implementation, Terra6.1 independent testing, coordinator requirements/source/numeric review. Latest intended source pushed to public GitHub, Bidlark private. No new per-task reports/plans/hold files; feature source/tests in their existing homes. All generated output external cad-studio-work and cleaned after checkpoint. Preserve existing files and all19 historical native fixtures.",
+      "Use existing Break Station/projectFiniteEdge and slicedBulge owners. Remove width refusal only when width-preserving slices are available. Resolve original cyclic source segment and retained [low,high] once; do not infer widths later from output vertices or display paths. Source-width interpolation follows the already-authored linear-arclength definition on curved segments and linear parameter on straight segments.",
+      "Factor one exact binary64 convex width interpolation owner shared by curved ink and Break. Preserve endpoint values exactly at0/1, zero omission normalization and dormant source fields. Avoid transient overflow from subtract/add or underflow tozero for a mathematically positive retained width; refuse actual unrepresentability with recovery and a working control. Do not duplicate raw width interpretation in Break.",
+      "Whole retained source outgoing vertices preserve authored point/bulge/width facts. Partial segments use existing precise projected endpoints and sliced bulge, with widths W(low),W(high). Verify actual retained ink and width gradients, not just assigned scalars. Support increasing/decreasing/zero widths, signed minor/major and shallow arcs, and h=R/center-crossing taper.",
+      "For pieces ending at the original open terminal preserve its dormant bulge and width exactly. Cut-created terminals and terminals made from a closed path have no invented outgoing facts. At an original width-step vertex preserve the correct outgoing channel on the following piece. Recompute joins only for adjacency still present; two coincident cut caps form a zero-gap Break at Point.",
+      "Closed paths keep existing declared forward B-to-A wrapped traversal. Cover cuts on the same original segment with wrapping, original seam and mixed straight/arc widths. Keep explicit existing ambiguity and unsupported single-point closed-path behavior; do not silently substitute a new traversal policy.",
+      "Visible filled-ink pointer hit selects the polyline, then Break projects to centerline using existing nearest-station semantics. Explain that distinction at point of use if needed; source centerline ambiguity is not resolved by arbitrary width-patch order. Preserve pending picks on failure, layer/lock checks, identity, ID reservation, no-op behavior, redo and single atomic transaction.",
+      "Downstream native17, DXF, bounds/selection, transformed blocks, SVG/PDF must retain width facts and visible ink on produced fragments. No native version bump without representation change. Explode/Offset/Trim/Join/Fillet remain separately scoped and must not acquire silent flattening through shared changes.",
+      "Independent oracles: straight0..10 widths2..6 cut2..8 yields retained widths2..2.8 and5.2..6; Break at5 gives adjoining width4. R5 quarter taper2..4 cut at equal angular fractions gives linearly interpolated widths and corresponding retained radial bands. Check reversed picks, reversed traversal, signed major arcs, closed seam/same edge wrapping, width-step vertices, zero width, center-crossing and native dormant facts.",
+      "Verify actual public History/commands and pointer browser workflow, precision refusal with unchanged document/revision/redo and paired valid geometry, real external ezdxf fragment pairs/bulges and scaled SVG/PDF ink. Run source/typecheck/build, Chrome/Firefox, fresh macOS package parity/smoke/real IPC. Coordinate costly checks; preserve M42 numeric sibling corpora and all fixture hashes. Keep Linux/Windows/current WebKit and complete AutoCAD runtime parity unverified until real evidence."
     ],
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
     "remainingOutsideSlice": [
-      "Width-preserving general Trim/Break/Offset/Fillet/Join reconstruction",
-      "Complete proprietary join/linetype exceptions and reference-runtime equivalence",
-      "Full 3D/UCS and broader original AutoCAD parity"
-    ],
-    "reviewProgress": {
-      "rootOracle": "src/polyline-width-curve.numeric.py",
-      "baseline": {
-        "curves": 208,
-        "result": "All208 explicitly refused by pre-M42 curved-width boundary; expected red baseline, not a regression or passed gate.",
-        "sourceStable": true,
-        "logSha256": "864ee564ee2a8a7257e5c8b25ab77c74c26673fdfff35927d3544eb014fc0146"
-      },
-      "oracleCoverage": "Independent Fraction/Decimal original-input circle and trig; derivative-root extrema; actual History/bounds/Crossing/Window; both sweep/traversal signs, minor/semicircle/major, taper and center-crossing, exact R5 h=R/h>R, scales2^-80/unit/2^80 and translation. Reference reversal invariance and closed-form semicircle bounds also checked.",
-      "fixtureMigration": "Terra added genuine M41 v17 producer fixture to existing migration coverage; initial focused3/3 passed.",
-      "externalCorroboration": "Official ezdxf TraceBuilder supports banded curves and can provide a separate ordinary-case control. Tessellated output does not prove exact precision or AutoCAD runtime equivalence.",
-      "finalCurves": {
-        "curves": 218,
-        "bounds": 872,
-        "railComponents": 4352,
-        "inside": 218,
-        "outside": 218,
-        "hole": 130,
-        "window": 218,
-        "precisionRefusals": 1
-      },
-      "finalStraightSibling": {
-        "regularStrips": 300,
-        "capComponents": 2174,
-        "bounds": 1208,
-        "insideSelections": 300,
-        "outsideSelections": 300,
-        "precision": 4
-      },
-      "review": "Reused source-relative arc and exact tangent ownership; extended sampledCurveCrosses to honor interval endpoints. Fixed actual pointer quarter-arc refusal with declared curved per-component error relative to local halfwidth; preserved straight component-relative policy and genuine collapse refusals. Final source hash parity checked.",
-      "outputReview": "Independent quarter taper area, center-crossing and major taper pixels, 48 solid mixed-join seam pixels, retained straight seam. Coordinator visually inspected 1200px taper, center-crossing, major and mixed PDFs.",
-      "gates": "537 combined, Chrome/Firefox, independent ezdxf and SVG/PDF, macOS package parity/smoke/real IPC passed. Linux/Windows/current WebKit remain unverified."
-    }
+      "Width-preserving Offset/Trim/Extend/Join/Fillet and separate Explode semantics",
+      "Full proprietary runtime equivalence and other original CAD feature requirements",
+      "Remaining platform verification"
+    ]
   },
   "previousSlice": {
     "milestone": "M42",
@@ -471,7 +432,7 @@
         "sha256": "e41e88071dae5113411a349975b42e65995f25405ba707370e64e2f8cb568707"
       }
     ],
-    "temporaryEvidencePolicy": "External M42 output pending cleanup after checkpoint; retained digests identify inspected bytes, not permanent downloadable artifacts.",
+    "temporaryEvidencePolicy": "Task-created external M42 output home removed after inspection and checkpoint. Digests identify inspected bytes, not retained downloadable artifacts. Pre-policy repository files preserved.",
     "package": {
       "platform": "darwin-arm64",
       "electron": "45.5.0",
@@ -595,7 +556,8 @@
         "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
         "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2"
       }
-    ]
+    ],
+    "commit": "8dc4944"
   },
   "pendingPlatformGates": [
     {
@@ -712,7 +674,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/curved-polyline-width",
+    "branch": "feat/width-preserving-break",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -724,6 +686,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M41 cad-studio-work folder after checkpoint48c4071; existing repository artifacts preserved."
+    "lastTemporaryCleanup": "Removed task-created external M42 cad-studio-work output after checkpoint8dc4944; repository artifacts preserved."
   }
 }
