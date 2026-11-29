@@ -1,5 +1,5 @@
 import type { RadialSource } from "./radial-source.ts";
-import { ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
+import { arcLengthDimensionFromSource, ordinateDimensionFromLocal, type AngularSource } from "./dimensions.ts";
 import { fullTurn, normalizeEllipseParameter } from "./ellipse.ts";
 import { normalizeAngle } from "./angles.ts";
 import { resolvePoint, scalar } from "./command-input.ts";
@@ -199,6 +199,20 @@ export function createGeometryEditor(item: Entity, locked: boolean, submit: (rea
         const placement = point("placement","Placement",item.placement);
         const textHeight = number("text-height","Label cap height",item.textHeight);
         const facts = () => ({kind:"dimension" as const,placement:placement(),textHeight:textHeight(),fontId:item.fontId});
+        if (item.mode === "arc-length") {
+          const start = number("span-start","Source span start (0–1)",item.span.start);
+          const end = number("span-end","Source span end (0–1)",item.span.end);
+          const choices = document.createElement("select");
+          choices.append(new Option("Before","before"),new Option("Above","above"),new Option("None","none"));
+          const symbol = addField("arc-length-symbol","Arc symbol",choices,item.symbol);
+          readGeometry = () => {
+            const source = readSource();
+            if (source.kind !== "arc" && source.kind !== "polyline-arc") throw new Error("Pick a finite curved source.");
+            const position = symbol.value === "above" || symbol.value === "none" ? symbol.value : "before";
+            return arcLengthDimensionFromSource(source,placement(),textHeight(),{start:start(),end:end()},position);
+          };
+          break;
+        }
         if (item.mode === "angular") {
           readGeometry = () => {
             const source = readSource();

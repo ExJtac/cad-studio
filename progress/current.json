@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T23:58:24.425462+00:00",
+  "updatedAt": "2026-11-29T00:17:53.941554+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M27 implementation: full and partial arc-length dimensions",
+  "currentMilestone": "M27 verified; M28 jogged-radius contract preparation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -173,7 +173,10 @@
     "M25 exact finite-extension/intersection review fixes verified;545 held paths and402 packaged files checked",
     "M26 independent datum-local ordinate sources preserve zero/sign through similarities and nativev14; shared trueleader path serves all outputs",
     "M26 375/375combined, Chrome/Firefox actualpointer/relative/Properties/draft flows, freshMacIPC and SVG/PDFthree-leg controls passed",
-    "M26 final331coordinator controls and558sourcehold paths verified; guardedv14fixture preserves genuinev13DWGreport"
+    "M26 final331coordinator controls and558sourcehold paths verified; guardedv14fixture preserves genuinev13DWGreport",
+    "M27 full/partial ARC and signed polyline arc lengths retain source intervals independently of display radius in native v15",
+    "M27 shared glyph ownership and ink-aware placement fix arc-length/angular label overlap in 40 rendered cases",
+    "M27 387/387 tests, final Chrome/Firefox pointer workflows, SVG/PDF and fresh macOS IPC passed; 572 held inputs and 402 packaged files verified"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -206,8 +209,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review M27 sourceinterval, label and sharedlayout ownership",
-    "Independently verify full/partial curve measurement and actualGUI workflows",
+    "Finalize M28 jogged-radius geometry and interaction contracts",
+    "Implement and independently verify the next dimension workflow",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -220,7 +223,7 @@
   "lastCheckpoint": "c5b329a",
   "activeSlice": {
     "id": "M27",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Independent signedARC and curved-polyline arc-length dimensions with full/partial source spans",
       "Nativev15, actualsource picking, editableProperties, three arc-symbol choices and shared truearc vectoroutput"
@@ -245,10 +248,7 @@
       "DimensionDWG/DXF exchange"
     ],
     "pendingReview": [
-      "Source traversal and partialparameter ownership for ARC/negative/majorbulges/closedseams",
-      "Source-length arithmetic separate fromdisplayradius and sourcepoint rounding",
-      "Technicalarc symbolink/bounds, sharedarc/arrows andprecision",
-      "Independent source/history/native/browser/vector andfreshMacpackagegates"
+      "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only. SharedLinuxVM remains untouched. Preserve1GiBfree floor and sequentialpackage/browser resource windows."
   },
@@ -315,6 +315,11 @@
       "milestone": "M26",
       "scope": "Linux/WebKit and Linux package ordinate dimensions",
       "record": "progress/m26-checkpoint.json"
+    },
+    {
+      "milestone": "M27",
+      "scope": "Linux/WebKit and Linux package arc-length dimensions",
+      "record": "progress/m27-checkpoint.json"
     }
   ]
 }

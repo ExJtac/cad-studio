@@ -3106,8 +3106,8 @@
     {
       "id": "annotation.arc-length",
       "milestone": "M27",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Arc length dimensions for ARC and curved polyline segments, including partial spans and symbol/leader options.",
       "referenceCommands": [
         {
@@ -3139,10 +3139,15 @@
           "referenceVersion": "2027"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m27-checkpoint.json",
+        "acceptance/arc-length.test.ts",
+        "acceptance/arc-length-browser.mjs",
+        "acceptance/m27-desktop.mjs"
+      ],
       "plannedScope": "Measure the source curve length, not the dimension arc at its display radius. Partial mode reduces the measured span. The dimension may use radial or orthogonal extension lines; an arc mark appears before or above its label. An optional center-directed radial leader is offered only for spans above90degrees.",
       "unresolvedSemantics": "Exact partial-pick parameter rules, placement-dependent orthogonal extension construction, symbol metrics, leader attachment and full style/text behavior require further review. Preserve original source traversal and measure source radius/sweep independently of display arc radius. The normalized ordered0..1 interval is CAD Studio representation, not an inferred AutoCAD data format.",
-      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
+      "verificationScope": "387 combined tests (285 independent), 193 coordinator geometry controls, 612 source and 612 off-source checks, 40 raster collision cases, actual Chrome/Firefox and macOS IPC. Linux/WebKit M27 unverified.",
       "reviewedSubcases": {
         "extensionAngleRestriction": "Orthogonal extension lines are available only below90degrees, per historical About content surfaced in2027 help. This does not by itself settle every placement rule.",
         "arcSymbol": "Current2027 AcDbArcDimension methods confirm symbol0/1/2 as before/above/none; per-dimension setter overrides style. Historical DIMARCSYM agrees.",
@@ -3150,8 +3155,9 @@
         "leaderEligibility": "Current DIMARC offers a center-directed radial leader only for source spans greater than90degrees.",
         "parameterAuthority": "Current API separates displayarc point, source center, extension definition points and source parameters. It does not establish normalized0..1 native storage or pointer-pick rules; isPartial/setIsPartial remain documented reservedfuture."
       },
-      "implementationStatus": "full_partial_radial_extension_slice_in_progress",
-      "proposedFirstSlice": "Independent ARC and signedpolylinearc snapshots with orderedsourceinterval, source-radius length, concentricdisplayarc, radialextensions, before/above/suppressed technicalsymbol, nativev15 andsource-aware UI. Orthogonalextensions, optionalradialleader andfullstyles remainfuture."
+      "implementationStatus": "full_partial_radial_extension_slice_verified",
+      "implementedScope": "Native v15 ARC and signed polyline-arc snapshots, ordered source intervals, independently sized display arcs, radial extensions, before/above/suppressed technical symbols and shared ink-aware label clearance.",
+      "remainingScope": "Orthogonal extensions, optional radial leader, full DIMSTYLE/overrides, associativity and dimension exchange remain unfinished."
     },
     {
       "id": "annotation.jogged-radius",
@@ -3220,5 +3226,5 @@
       "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
     }
   ],
-  "reviewedAt": "2026-11-29T00:01:23.362803+00:00"
+  "reviewedAt": "2026-11-29T00:17:53.941554+00:00"
 }

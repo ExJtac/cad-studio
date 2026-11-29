@@ -1062,5 +1062,35 @@
       "Ordinate leader and absolute-label rules are declared CAD Studio policy, not AutoCAD DIMSTYLE/runtime equivalence",
       "Native OS picker, Windows/other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m27": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "arc-length geometry and native migration",
+        "evidence": "verification/m27-regression.log, verification/m27-source-fixes.log",
+        "details": "285 independent source tests; 387 combined tests. Full and partial signed arc and polyline sources preserve source length independently of display radius, snapshots, transforms, nested Explode, precision refusal and v14 DWG report migration."
+      },
+      {
+        "area": "physical plots and label clearance",
+        "evidence": "verification/m27-label-overlap-tiny.log, verification/m27-cap-svg-initial.log, verification/m27-cap-pdf-initial.log",
+        "details": "40 SVG raster collision controls cover quadrants, inboard/outboard placements, cap modes and angular siblings; separate SVG and Poppler PDF controls verify before, above and none cap ink."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m27-pointer-chrome-final.log, verification/m27-pointer-firefox-final.log, verification/m27-desktop.log",
+        "details": "Chrome and Firefox actual source and two partial-edge pointer picks, reversed Coordinates, closed polyline command and Properties/undo; packaged macOS actual IPC v15 save/reopen with OS save dialog stubbed."
+      },
+      {
+        "area": "guarded native producer fixture",
+        "evidence": "acceptance/generate-m27-v15.ts, acceptance/fixtures/m27-produced-v15.cadstudio",
+        "details": "History and serializer generated v15 from genuine v14 input, retaining its DWG report; fixture SHA-256 4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f. This is not a UI capture."
+      }
+    ],
+    "unverified": [
+      "Linux M27 package and WebKit unverified: shared VM I/O failure and insufficient disk for an isolated replacement; earlier Linux evidence is separate",
+      "Orthogonal extensions and optional radial leader remain deferred; AutoCAD DIMSTYLE and runtime equivalence are unverified",
+      "Native OS picker, Windows and other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }

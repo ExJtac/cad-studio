@@ -37,9 +37,9 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 14;
+const currentDocumentVersion = 15;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -282,13 +282,23 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
         dimensionLayout(dimension);
         return dimension;
       }
-      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter" && mode !== "angular") throw new Error("Unsupported dimension mode.");
+      if (mode !== "aligned" && mode !== "linear" && mode !== "radius" && mode !== "diameter" && mode !== "angular" && mode !== "arc-length") throw new Error("Unsupported dimension mode.");
       const facts = {
         placement:point(data.placement),textHeight:number(data.textHeight,"dimension text height"),fontId:CAD_TEXT_FONT,
       } as const;
       const shared = [...common,"mode","placement","textHeight","fontId"];
       let shape: DimensionStyle;
-      if (mode === "angular") {
+      if (mode === "arc-length") {
+        if (version < 15) throw new Error("Arc length dimensions require CAD Studio document version 15.");
+        fields(data,[...shared,"source","span","symbol"],"arc length dimension");
+        const source = radialSource(data.source);
+        if (source.kind === "circle") throw new Error("An arc length dimension needs a finite curved source.");
+        const span = record(data.span,"arc length span");
+        fields(span,["start","end"],"arc length span");
+        const symbol = data.symbol;
+        if (symbol !== "before" && symbol !== "above" && symbol !== "none") throw new Error("Choose a valid arc length symbol position.");
+        shape = {...facts,mode,source,span:Object.freeze({start:number(span.start,"span start"),end:number(span.end,"span end")}),symbol};
+      } else if (mode === "angular") {
         if (version < 12) throw new Error("Angular dimensions require CAD Studio document version 12.");
         fields(data,[...shared,"source"],"angular dimension");
         shape = {...facts,mode,source:angularSource(data.source,version)};
@@ -387,7 +397,7 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
   fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;

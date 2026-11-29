@@ -2,6 +2,7 @@ import { includesArcAngle } from "./angles.ts";
 import { ellipseAxisIntersections, ellipsePointAt, type Ellipse } from "./ellipse.ts";
 import { Bezier } from "bezier-js";
 import type { InkPath } from "./typography.ts";
+import { glyphEdges } from "./ink-geometry.ts";
 import { visibleProjectedEntities } from "./blocks.ts";
 import { bounds, type CadDocument, type Point } from "./cad.ts";
 import { direction, samePoint, shapeOutline, type OutlinePrimitive } from "./geometry.ts";
@@ -13,7 +14,6 @@ type Axis = "x" | "y";
 type Interval = readonly [number, number];
 type SampleCurve = (parameter: number) => Point;
 type AxisStops = Readonly<Record<Axis, readonly number[]>>;
-type Edge = { kind: "line"; start: Point; end: Point } | { kind: "bezier"; curve: Bezier };
 
 const axes: readonly Axis[] = ["x", "y"];
 const axisBounds = (box: Box, axis: Axis): Interval => axis === "x" ? [box.minX, box.maxX] : [box.minY, box.maxY];
@@ -103,29 +103,6 @@ function arcCrosses(box: Box, arc: Extract<OutlinePrimitive, { kind: "arc" }>): 
     }
   }
   return false;
-}
-
-function* glyphEdges(path: Pick<InkPath, "commands">): Iterable<Edge> {
-  let first: Point | undefined;
-  let previous: Point | undefined;
-  for (const { command, args } of path.commands) {
-    if (command === "moveTo") {
-      first = previous = { x: args[0], y: args[1] };
-      continue;
-    }
-    if (!previous || !first) continue;
-    if (command === "closePath") {
-      if (!samePoint(previous, first)) yield { kind: "line", start: previous, end: first };
-      previous = first;
-      continue;
-    }
-    const points = [previous];
-    for (let index = 0; index < args.length; index += 2) points.push({ x: args[index], y: args[index + 1] });
-    const end = points.at(-1)!;
-    if (command === "lineTo") yield { kind: "line", start: previous, end };
-    else yield { kind: "bezier", curve: new Bezier(points) };
-    previous = end;
-  }
 }
 
 function monotoneStops(curve: Bezier): { x: number[]; y: number[] } {

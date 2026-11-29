@@ -33,7 +33,7 @@ try {
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   let saved = JSON.parse(await page.evaluate(() => window.testSaved));
   const radial = saved.entities.find(entity => entity.kind === 'dimension');
-  assert.equal(saved.version, 14);
+  assert.equal(saved.version, 15);
   assert.equal(radial.source.kind, 'polyline-arc');
   assert.deepEqual(radial.source.start, { x: 10, y: 0 });
   assert.deepEqual(radial.source.end, { x: 0, y: 0 });

@@ -1,0 +1,24 @@
+{
+  "scope": "M27 independent arc-length dimension snapshots",
+  "source": {"kind": "arc", "center": [0, 0], "radius": 10, "startAngle": 0, "signedSweepAngle": 90},
+  "displayRadius": 20,
+  "cases": [
+    {"span": [0, 1], "length": 15.707963267948966, "displaySweepDegrees": 90},
+    {"span": [0.25, 0.75], "length": 7.853981633974483, "displaySweepDegrees": 45}
+  ],
+  "bulges": [
+    {"chord": [[0, 0], [10, 0]], "bulge": 0.5, "radius": 6.25, "sweepDegrees": 106.26020470831197},
+    {"chord": [[0, 0], [10, 0]], "bulge": -2, "radius": 6.25, "sweepDegrees": 253.73979529168807}
+  ],
+  "controls": [
+    "measurement uses source radius and selected span, never dimension display radius",
+    "partial source-edge picks normalize interval order; source and normalized span are immutable snapshots",
+    "before, above and none symbol modes use owned vector ink and never silently change numeric measurement",
+    "signed major/minor and closed-seam source, source edit/delete and undo, reflected nested blocks and one-level Explode",
+    "invalid span, zero/nonfinite and unrepresentable tiny source reject atomically while preserving redo",
+    "true dimension arc appears in hit testing, bounds, snaps and SVG/PDF away from the chord",
+    "v14 fixture migration preserves genuine DWG report and earlier source facts"
+  ],
+  "deferred": ["optional orthogonal extension directions", "radial leader beyond 90 degrees", "DIMSTYLE and AutoCAD runtime equivalence"],
+  "platformLimit": "Linux M27 package and WebKit unverified unless separately restored."
+}

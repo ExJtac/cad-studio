@@ -2,12 +2,13 @@ import { alongAxis, checkRadialExtent, cross, dot, roundoff } from "./analytic.t
 import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 import type { ArcOutline } from "./geometry.ts";
-import { canonicalPolylineArc, CanonicalPolylineArcError, polylineArcFromBulge } from "./polyline.ts";
+import { canonicalPolylineArc, CanonicalPolylineArcError, polylineArcFromBulge, polylineArcPoint } from "./polyline.ts";
 
-export type RadialSource =
-  | Readonly<{ kind: "circle"; center: Point; radius: number }>
+export type CurvedDimensionSource =
   | Readonly<{ kind: "arc"; center: Point; radius: number; startAngle: number; signedSweepAngle: number }>
   | Readonly<{ kind: "polyline-arc"; start: Point; end: Point; bulge: number }>;
+
+export type RadialSource = Readonly<{ kind: "circle"; center: Point; radius: number }> | CurvedDimensionSource;
 
 export type RadialExtensionStyle = Readonly<{ enabled: boolean; gap: number }>;
 
@@ -51,6 +52,15 @@ export function radialSourceWitnesses(source: RadialSource): readonly Point[] {
   return [center,start,middle,end];
 }
 
+type SourceProject = (point: Point) => Point;
+type SourceAngle = (angle: number) => number;
+
+export function transformRadialSource(
+  source: CurvedDimensionSource, project: SourceProject, mapAngle: SourceAngle, factor: number, handedness: 1 | -1,
+): CurvedDimensionSource;
+export function transformRadialSource(
+  source: RadialSource, project: SourceProject, mapAngle: SourceAngle, factor: number, handedness: 1 | -1,
+): RadialSource;
 export function transformRadialSource(
   source: RadialSource, project: (point: Point) => Point, mapAngle: (angle: number) => number, factor: number, handedness: 1 | -1,
 ): RadialSource {
@@ -103,6 +113,17 @@ export function radialSourceFrame(source: RadialSource): RadialFrame {
   }
   return {center,radius,span:{ccwStart,ccwEnd,sweep,start,end,startRay:angleComponents(ccwStart),
     endRay:angleComponents(ccwEnd),sourceStartsAtCcwStart:forward}};
+}
+
+export function curvedDimensionGeometry(source: CurvedDimensionSource) {
+  const {center,radius,span} = radialSourceFrame(source);
+  if (!span) throw new Error("Dimension source needs a finite arc span.");
+  const segment = source.kind === "polyline-arc" ? polylineArcFromBulge(source.start,source.end,source.bulge) : undefined;
+  const startAngle = source.kind === "arc" ? source.startAngle :
+    span.sourceStartsAtCcwStart ? span.ccwStart : span.ccwEnd;
+  const signedSweep = source.kind === "arc" ? source.signedSweepAngle : 4*Math.atan(source.bulge)*(180/Math.PI);
+  const pointAt = (t: number) => segment ? polylineArcPoint(segment,t) : anglePoint(center,radius,startAngle+signedSweep*t);
+  return {center,radius,startAngle,signedSweep,pointAt};
 }
 
 type Continuation = Readonly<{

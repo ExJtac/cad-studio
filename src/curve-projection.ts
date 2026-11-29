@@ -1,8 +1,9 @@
-import { alongAxis, cross, difference, dot, lineFrame, roundoff } from "./analytic.ts";
+import { alongAxis, coordinateStep, cross, difference, dot, lineFrame, roundoff } from "./analytic.ts";
 import { angleComponents, normalizeAngle } from "./angles.ts";
+import type { CurvedDimensionSource } from "./radial-source.ts";
 import type { Point } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
-import { polylineArcPoint, type CurvedPolylineSegment, type PolylineSegment } from "./polyline.ts";
+import { polylineArcFromBulge, polylineArcPoint, type CurvedPolylineSegment, type PolylineSegment } from "./polyline.ts";
 
 export type ProjectableEdge = PolylineSegment | Readonly<{ kind: "round"; arc: Arc }>;
 type EdgeProjection = Readonly<{ point: Point; parameter: number; distance: number; uncertainty: number; ambiguous: boolean }>;
@@ -77,4 +78,38 @@ export function pickProjectedSegment(segments: readonly PolylineSegment[], pick:
     throw new Error("The polyline segment pick is ambiguous. Pick closer to a single segment.");
   }
   return best.index;
+}
+
+
+function matchesAtCoordinatePrecision(projection: EdgeProjection, pick: Point): boolean {
+  if (projection.distance <= projection.uncertainty) return true;
+  return (["x","y"] as const).every(axis => {
+    const source = projection.point[axis];
+    const entered = pick[axis];
+    // The inverse pick and its forward curve evaluation can round onto
+    // adjacent lattice points. Compare each coordinate independently so a
+    // large orthogonal coordinate cannot hide a distinctly off-source pick.
+    const step = Math.max(coordinateStep(source),coordinateStep(entered));
+    return Math.abs(source-entered) <= step+projection.uncertainty;
+  });
+}
+
+export function arcLengthParameterAtPick(
+  source: CurvedDimensionSource, pick: Point, requireOnSource = false,
+): Readonly<{parameter:number;point:Point}> {
+  const reversed = source.kind === "arc" && source.signedSweepAngle < 0;
+  const edge: ProjectableEdge = source.kind === "polyline-arc"
+    ? polylineArcFromBulge(source.start,source.end,source.bulge)
+    : {kind:"round",arc:{kind:"arc",center:source.center,radius:source.radius,
+      startAngle:normalizeAngle(source.startAngle+(reversed ? source.signedSweepAngle : 0)),sweepAngle:Math.abs(source.signedSweepAngle)}};
+  const options = [...projectFiniteEdge(edge,pick)].sort((first,second) => first.distance-second.distance);
+  const [best,alternate] = options;
+  if (!best || best.ambiguous ||
+      (alternate && alternate.distance-best.distance <= best.uncertainty+alternate.uncertainty)) {
+    throw new Error("The point is ambiguous on this source arc. Choose a distinct point on the measured segment.");
+  }
+  if (requireOnSource && !matchesAtCoordinatePrecision(best,pick)) {
+    throw new Error("Enter a point on the chosen source arc, or click its visible stroke.");
+  }
+  return {parameter:reversed ? 1-best.parameter : best.parameter,point:best.point};
 }

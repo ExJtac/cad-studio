@@ -1,7 +1,9 @@
 import { affinePoint, affineTransformOffset, roundedPoint } from "./block-placement.ts";
-import { defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
+import { curvedDimensionGeometry, defaultRadialExtension, radialArcExtensions, radialSourceFrame, radialSourceWitnesses, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import { checkRadialExtent, exactDelta, lattice, latticeLength, lineFrame, orientation, radialSide, roundLatticeRatio, roundoff, supportingLineIntersection, type LineFrame } from "./analytic.ts";
+import { arcCapGlyphCost, arcCapSign, layoutArcCapLabel, type ArcLengthSymbol } from "./arc-cap-label.ts";
 import { diameterSign, diameterSymbolCost, layoutDiameterLabel } from "./diameter-label.ts";
+import { projectedInkBounds } from "./ink-geometry.ts";
 import { LayoutCache } from "./layout-cache.ts";
 import { angleComponents, cardinalAngles, includesArcAngle, normalizeAngle, readableAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
@@ -23,15 +25,20 @@ export type AngularLinePair = Readonly<{kind:"line-pair";first:SourceSegment;sec
 export type AngularSource =
   | Readonly<{ kind: "points"; vertex: Point; first: Point; second: Point }>
   | AngularCircleSource | AngularLinePair
-  | Exclude<RadialSource, { kind: "circle" }>;
+  | CurvedDimensionSource;
 export type AngularDimensionStyle = LabelFacts & Readonly<{ mode: "angular"; source: AngularSource }>;
+export type ArcLengthSpan = Readonly<{start:number;end:number}>;
+export type ArcLengthDimensionStyle = LabelFacts & Readonly<{
+  mode:"arc-length"; source:CurvedDimensionSource; span:ArcLengthSpan; symbol:ArcLengthSymbol;
+}>;
+export const fullArcLengthSpan: ArcLengthSpan = Object.freeze({start:0,end:1});
 export type OrdinateAxis = "x" | "y";
 export type OrdinateDatum = Readonly<{origin:Point;rotation:number;handedness:Handedness}>;
 export type OrdinateDimensionStyle = Readonly<{
   mode:"ordinate"; datum:OrdinateDatum; localFeature:Point; localLeader:Point;
   axis:OrdinateAxis; textHeight:number; fontId:typeof CAD_TEXT_FONT;
 }>;
-type SpanDimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle;
+type SpanDimensionStyle = LinearDimensionStyle | RadialDimensionStyle | AngularDimensionStyle | ArcLengthDimensionStyle;
 export type DimensionStyle = SpanDimensionStyle | OrdinateDimensionStyle;
 export function isRadialDimension(style: DimensionStyle): style is RadialDimensionStyle {
   return style.mode === "radius" || style.mode === "diameter";
@@ -75,7 +82,7 @@ export function dimensionLabelGlyphBudget(): number {
   }).paths)));
   // Positive finite Number.toString() uses at most 21 fixed-format digits;
   // exponent notation needs the significant digits, point, e, sign and exponent.
-  return worstSymbol * Math.max(21, dimensionDigits + 6) + Math.max(worstSymbol, diameterSymbolCost());
+  return worstSymbol * Math.max(21, dimensionDigits + 6) + Math.max(worstSymbol, diameterSymbolCost(), arcCapGlyphCost());
 }
 const subtract = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 const offset = (p: Point, axis: Point, length: number): Point => ({ x: p.x + axis.x * length, y: p.y + axis.y * length });
@@ -198,6 +205,7 @@ function radialLayout(style: RadialDimensionStyle): SpanDimensionLayout {
 
 export function dimensionFramePoints(style: DimensionStyle): readonly Point[] {
   if (style.mode === "ordinate") return dimensionLayout(style).sourceNodes;
+  if (style.mode === "arc-length") return arcLengthFrame(style.source,style.span).witnesses;
   if (!("source" in style)) return [style.start,style.end];
   const source = style.source;
   if (source.kind === "points") return [source.vertex,source.first,source.second];
@@ -359,13 +367,9 @@ function angularFrame(source: AngularSource, placement: Point): AngularFrame {
     return {vertex,first:boundary(first,a,firstParameter,-secondSide*side),second:boundary(second,b,secondParameter,firstSide*side),
       sourceNodes:[vertex,first.origin,first.end,second.origin,second.end]};
   }
-  const {center:vertex,span} = radialSourceFrame(source);
-  if (!span) throw new Error("Angular dimension needs an arc span.");
-  const forward = span.sourceStartsAtCcwStart;
-  const [first,second] = forward ? [span.start,span.end] : [span.end,span.start];
-  const firstAngle = source.kind === "arc" ? source.startAngle : forward ? span.ccwStart : span.ccwEnd;
-  const signedSweep = source.kind === "arc" ? source.signedSweepAngle : 4*Math.atan(source.bulge)*(180/Math.PI);
-  return {vertex,first:angleBoundary(first,firstAngle),second:angleBoundary(second,normalizeAngle(firstAngle+signedSweep)),
+  const {center:vertex,startAngle,signedSweep,pointAt} = curvedDimensionGeometry(source);
+  const first = pointAt(0), second = pointAt(1);
+  return {vertex,first:angleBoundary(first,startAngle),second:angleBoundary(second,normalizeAngle(startAngle+signedSweep)),
     signedSweep,sourceNodes:[vertex,first,second]};
 }
 
@@ -445,31 +449,71 @@ function angularLayout(style: AngularDimensionStyle): SpanDimensionLayout {
   const sweepAngle = firstSector ? firstSweep : secondSweep;
   const openSweep = firstSector ? secondSweep : firstSweep;
   const radius = Math.hypot(placement.x-vertex.x,placement.y-vertex.y);
-  const chordLength = 2*Math.sin(Math.min(sweepAngle,openSweep)*(Math.PI/360));
+  if (style.source.kind === "line-pair" && sweepAngle >= 180) throw new Error(precisionMessage);
+  const idealChord = signedSweep === undefined ? subtract(endBoundary.axis,startBoundary.axis) : undefined;
+  const annotation = dimensionArc(vertex,radius,startAngle,sweepAngle,textHeight,openSweep,idealChord);
+  const {dimensionLine,arrows,middle,middleAxis,rotation} = annotation;
+  const extensions = [
+    angularExtension(vertex,startBoundary,dimensionLine.start,radius),
+    angularExtension(vertex,endBoundary,dimensionLine.end,radius),
+  ].filter((item): item is Segment => item !== undefined);
+  const labelStyle = {position:zeroPoint,text:numberLabel(sweepAngle)+"°",height:textHeight,rotation,handedness:1 as const,fontId};
+  const label = placedArcLabel(labelStyle,layoutText(labelStyle,"center"),middle,middleAxis,radius,false);
+  return {kind:"span",measurement:sweepAngle,measurementUnit:"degrees",sourceNodes,dimensionLine,extensions,arcExtensions:[],arrows,label};
+}
+
+function placedArcLabel(
+  style: TextStyle, ink: ReturnType<typeof layoutText>, middle: Point, radial: Point, radius: number, inside: boolean,
+): LayoutFacts["label"] {
+  const tangent = leftNormal(radial);
+  const box = projectedInkBounds(ink.paths,point => ({x:dot(point,tangent),y:dot(point,radial)}));
+  const gap = style.height*0.35;
+  let offset = gap-box.minY;
+  if (inside) {
+    // The entire ink bounding rectangle must clear the inside of the arc.
+    // Compute the sagitta at its widest tangent extent in a stable form.
+    const width = Math.max(Math.abs(box.minX),Math.abs(box.maxX));
+    const ratio = width/radius;
+    if (ratio < 1) {
+      const sagitta = width*ratio/(1+Math.sqrt((1-ratio)*(1+ratio)));
+      const inset = -gap-sagitta-box.maxY;
+      if (radius+inset+box.minY >= -(radius-sagitta)+gap) offset = inset;
+    }
+  }
+  return translatedLabel({...style,position:checkedOffset(middle,radial,offset)},ink);
+}
+
+function arcChordIsRepresentable(
+  start: Point, end: Point, radius: number, startAngle: number, sweepAngle: number,
+  openSweep = 360-sweepAngle, idealChord?: Point,
+): boolean {
+  const length = 2*Math.sin(Math.min(sweepAngle,openSweep)*(Math.PI/360));
+  if (!(length > 0) || equal(start,end)) return false;
+  const tangent = leftNormal(angleComponents(startAngle+sweepAngle/2));
+  const ideal = idealChord ?? {x:tangent.x*length,y:tangent.y*length};
+  const actual = subtract(end,start);
+  return Math.hypot(actual.x/radius-ideal.x,actual.y/radius-ideal.y) <= length*Math.sqrt(Number.EPSILON);
+}
+
+function dimensionArc(
+  center: Point, radius: number, startAngle: number, sweepAngle: number, textHeight: number,
+  openSweep = 360-sweepAngle, idealChord?: Point,
+) {
   const endAngle = normalizeAngle(startAngle+sweepAngle);
-  if (!(sweepAngle > 0 && sweepAngle < (style.source.kind === "line-pair" ? 180 : 360) && chordLength > 0) || endAngle === startAngle) {
+  if (!(radius > 0 && sweepAngle > 0 && sweepAngle < 360) || endAngle === startAngle) {
     throw new Error(precisionMessage);
   }
   const startAxis = angleComponents(startAngle);
   const endAxis = angleComponents(endAngle);
-  const start = checkedOffset(vertex,startAxis,radius);
-  const end = checkedOffset(vertex,endAxis,radius);
-  const actualChord = subtract(end,start);
-  const midTangent = leftNormal(angleComponents(startAngle+sweepAngle/2));
-  const ideal = signedSweep === undefined ? subtract(endBoundary.axis,startBoundary.axis)
-    : {x:midTangent.x*chordLength,y:midTangent.y*chordLength};
-  if (equal(start,end) ||
-      Math.hypot(actualChord.x/radius-ideal.x,actualChord.y/radius-ideal.y) > chordLength*Math.sqrt(Number.EPSILON)) {
-    throw new Error(precisionMessage);
-  }
-  const dimensionLine = {kind:"arc",center:vertex,radius,startAngle,sweepAngle,start,end} as const;
+  const start = checkedOffset(center,startAxis,radius);
+  const end = checkedOffset(center,endAxis,radius);
+  const middleAngle = normalizeAngle(startAngle+sweepAngle/2);
+  const middleAxis = angleComponents(middleAngle);
+  if (!arcChordIsRepresentable(start,end,radius,startAngle,sweepAngle,openSweep,idealChord)) throw new Error(precisionMessage);
+  const dimensionLine: ArcOutline = {kind:"arc",center,radius,startAngle,sweepAngle,start,end};
   for (const angle of cardinalAngles) {
-    if (includesArcAngle(dimensionLine,angle)) checkedOffset(vertex,angleComponents(angle),radius);
+    if (includesArcAngle(dimensionLine,angle)) checkedOffset(center,angleComponents(angle),radius);
   }
-  const extensions = [
-    angularExtension(vertex,startBoundary,start,radius),angularExtension(vertex,endBoundary,end,radius),
-  ].filter((item): item is Segment => item !== undefined);
-
   // Tangent arrow length is bounded by the angular span at each endpoint.
   const arrowLength = Math.min(textHeight*0.55,radius*Math.min(sweepAngle*(Math.PI/720),0.25));
   if (!(arrowLength*0.3 > 0)) throw new Error(precisionMessage);
@@ -477,15 +521,67 @@ function angularLayout(style: AngularDimensionStyle): SpanDimensionLayout {
     const base = checkedOffset(tip,leftNormal(axis),sign*arrowLength);
     return [tip,checkedOffset(base,axis,arrowLength*0.3),checkedOffset(base,axis,-arrowLength*0.3)];
   };
-  const middleAngle = normalizeAngle(startAngle+sweepAngle/2);
-  const middleAxis = angleComponents(middleAngle);
-  const middle = checkedOffset(vertex,middleAxis,radius);
-  const label = placedLabel({
-    position:checkedOffset(middle,middleAxis,textHeight*0.35),
-    text:numberLabel(sweepAngle)+"°",height:textHeight,rotation:readableAngle(middleAngle+90),handedness:1,fontId,
-  });
-  return {kind:"span",measurement:sweepAngle,measurementUnit:"degrees",sourceNodes,dimensionLine,extensions,arcExtensions:[],
-    arrows:[arrow(start,startAxis,1),arrow(end,endAxis,-1)],label};
+  return {dimensionLine,arrows:[arrow(start,startAxis,1),arrow(end,endAxis,-1)],
+    middle:checkedOffset(center,middleAxis,radius),middleAxis,rotation:readableAngle(middleAngle+90)};
+}
+
+function arcLengthFrame(source: CurvedDimensionSource, span: ArcLengthSpan) {
+  if (!(span.start >= 0 && span.start < span.end && span.end <= 1)) {
+    throw new Error("Arc length span needs increasing source parameters between 0 and 1.");
+  }
+  const geometry = curvedDimensionGeometry(source);
+  const {center,radius,startAngle,signedSweep,pointAt} = geometry;
+  const forward = signedSweep > 0;
+  const first = pointAt(span.start);
+  const last = pointAt(span.end);
+  const middle = pointAt(span.start+(span.end-span.start)/2);
+  const start = forward ? first : last, end = forward ? last : first;
+  const ccwStart = normalizeAngle(startAngle+signedSweep*(forward ? span.start : span.end));
+  const radians = source.kind === "arc" ? Math.abs(signedSweep)*(Math.PI/180) : 4*Math.atan(Math.abs(source.bulge));
+  const sweepAngle = Math.abs(signedSweep)*(span.end-span.start);
+  if (!arcChordIsRepresentable(start,end,radius,ccwStart,sweepAngle) ||
+      !arcChordIsRepresentable(start,middle,radius,ccwStart,sweepAngle/2) ||
+      !arcChordIsRepresentable(middle,end,radius,ccwStart+sweepAngle/2,sweepAngle/2)) {
+    throw new Error("The arc length source span cannot be distinguished at these coordinates. Pick a wider span or move nearer the origin.");
+  }
+  const measurement = radius*(radians*(span.end-span.start));
+  if (!(measurement > 0) || !Number.isFinite(measurement)) throw new Error(precisionMessage);
+  return {center,radius,sweepAngle,measurement,
+    startAngle:ccwStart,start,end,
+    sourceNodes:[center,first,last] as const,witnesses:[center,first,middle,last] as const};
+}
+
+export function arcLengthDimensionFromSource(
+  source: CurvedDimensionSource, placement: Point, textHeight: number,
+  span: ArcLengthSpan = fullArcLengthSpan, symbol: ArcLengthSymbol = "before",
+): ArcLengthDimensionStyle & {kind:"dimension"} {
+  const snapshot = source.kind === "arc" ? {...source,center:{...source.center}} : {...source,start:{...source.start},end:{...source.end}};
+  const dimension = {kind:"dimension",mode:"arc-length",source:snapshot,span:{...span},symbol,
+    placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
+  dimensionLayout(dimension);
+  return dimension;
+}
+
+function arcLengthLayout(style: ArcLengthDimensionStyle): SpanDimensionLayout {
+  const {source,span,symbol,placement,textHeight,fontId} = style;
+  if (symbol !== "before" && symbol !== "above" && symbol !== "none") throw new Error("Choose a valid arc length symbol position.");
+  const sourceArc = arcLengthFrame(source,span);
+  const {center,startAngle,sweepAngle,measurement,sourceNodes} = sourceArc;
+  const radius = Math.hypot(placement.x-center.x,placement.y-center.y);
+  if (radius === 0) throw new Error("Arc length placement must differ from the source center.");
+  const {dimensionLine,arrows,middle,middleAxis,rotation} = dimensionArc(center,radius,startAngle,sweepAngle,textHeight);
+  const extensions: Segment[] = [];
+  if (radius !== sourceArc.radius) {
+    if (!equal(sourceArc.start,dimensionLine.start)) extensions.push([sourceArc.start,dimensionLine.start]);
+    if (!equal(sourceArc.end,dimensionLine.end)) extensions.push([sourceArc.end,dimensionLine.end]);
+  }
+  const numeric = numberLabel(measurement);
+  const text = symbol === "none" ? numeric : arcCapSign+numeric;
+  const labelStyle = {position:zeroPoint,text,height:textHeight,rotation,handedness:1 as const,fontId};
+  const local = layoutArcCapLabel(labelStyle,numeric,symbol,checkedOffset);
+  const label = placedArcLabel(labelStyle,local,middle,middleAxis,radius,radius < sourceArc.radius);
+  return {kind:"span",measurement,measurementUnit:"drawing",center,sourceNodes,
+    dimensionLine,extensions,arcExtensions:[],arrows,label};
 }
 
 function ordinateBasis(datum: OrdinateDatum): Readonly<{x:Point;y:Point}> {
@@ -620,12 +716,14 @@ export function dimensionLayout(style: DimensionStyle): DimensionLayout {
   if (cached) return cached;
   if (!Number.isFinite(style.textHeight) || style.textHeight <= 0) throw new Error("Dimension text height must be positive.");
   const result = style.mode === "ordinate" ? ordinateLayout(style) : style.mode === "angular" ? angularLayout(style) :
+    style.mode === "arc-length" ? arcLengthLayout(style) :
     isRadialDimension(style) ? radialLayout(style) : linearLayout(style);
   const anchors: readonly object[] = [
     ...(style.mode === "ordinate" ? [style.datum,style.datum.origin,style.localFeature,style.localLeader] :
       "source" in style ? [style.placement,style.source,...Object.values(style.source).filter(value => typeof value === "object")]
         : [style.placement,style.start,style.end]),
     ...(isRadialDimension(style) ? [style.extension] : []),
+    ...(style.mode === "arc-length" ? [style.span] : []),
     ...(style.mode === "angular" && style.source.kind === "line-pair" ?
       [style.source.first.start,style.source.first.end,style.source.second.start,style.source.second.end] : []),
   ];

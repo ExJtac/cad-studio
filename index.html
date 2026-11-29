@@ -106,10 +106,14 @@
         <div class="setting"><label for="offset-distance">Offset distance</label><input id="offset-distance" data-testid="offset-distance" value="10" inputmode="decimal" title="Positive distance in drawing units"></div>
       </div>
       <div id="dimension-settings" hidden>
-        <div class="setting"><label for="dimension-mode">Dimension mode</label><select id="dimension-mode" data-testid="dimension-mode"><option value="aligned">Aligned</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="radius">Radius</option><option value="diameter">Diameter</option><option value="angular-points">Angular · Three points</option><option value="angular-arc">Angular · Arc</option><option value="angular-circle">Angular · Circle</option><option value="angular-lines">Angular · Two lines</option><option value="ordinate">Ordinate</option></select></div>
+        <div class="setting"><label for="dimension-mode">Dimension mode</label><select id="dimension-mode" data-testid="dimension-mode"><option value="aligned">Aligned</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="radius">Radius</option><option value="diameter">Diameter</option><option value="angular-points">Angular · Three points</option><option value="angular-arc">Angular · Arc</option><option value="angular-circle">Angular · Circle</option><option value="angular-lines">Angular · Two lines</option><option value="ordinate">Ordinate</option><option value="arc-length">Arc Length</option></select></div>
         <div class="setting"><label for="dimension-text-height">Label cap height</label><input id="dimension-text-height" data-testid="dimension-text-height" value="2.5" inputmode="decimal"></div>
         <div id="dimension-ordinate-settings" hidden>
           <div class="setting"><label for="ordinate-axis">Ordinate axis</label><select id="ordinate-axis" data-testid="ordinate-axis"><option value="auto">Auto</option><option value="x">X</option><option value="y">Y</option></select></div>
+        </div>
+        <div id="arc-length-settings" hidden>
+          <div class="setting"><label for="arc-length-partial">Partial arc</label><input id="arc-length-partial" data-testid="arc-length-partial" type="checkbox"></div>
+          <div class="setting"><label for="arc-length-symbol">Arc symbol</label><select id="arc-length-symbol" data-testid="arc-length-symbol"><option value="before">Before</option><option value="above">Above</option><option value="none">None</option></select></div>
         </div>
         <div id="dimension-arc-settings" hidden>
           <div class="setting"><label for="dimension-arc-extension">Extend source arc</label><input id="dimension-arc-extension" data-testid="dimension-arc-extension" type="checkbox" checked></div>

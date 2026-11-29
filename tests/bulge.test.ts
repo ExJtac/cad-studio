@@ -61,7 +61,7 @@ test("native format preserves editable dormant source bulge, activates it on clo
   const open = shape(0, -1);
   const history = added(open);
   assert.equal(polylineSegments(open)[0].kind, "line");
-  assert.equal(parseDocument(serializeDocument(history.document)).version, 14);
+  assert.equal(parseDocument(serializeDocument(history.document)).version, 15);
   assert.deepEqual(parseDocument(serializeDocument(history.document)).entities[0], history.document.entities[0]);
   history.execute({ type: "edit-geometry", id: "curve", geometry: { ...open, closed: true } });
   assert.equal(polylineSegments({ ...open, closed: true })[1].kind, "arc");

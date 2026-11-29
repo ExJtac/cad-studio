@@ -133,10 +133,10 @@ export function transformPrimitive(
           const segment = ({start,end}: typeof source.first) => ({start:project(start),end:project(end)});
           result = {...item,...changed,source:{kind:"line-pair",first:segment(source.first),second:segment(source.second)}};
         } else {
-          const transformed = transformRadialSource(source,project,mapAngle,factor,handedness);
-          if (transformed.kind === "circle") throw new Error("Angular source must preserve its arc.");
-          result = {...item,...changed,source:transformed};
+          result = {...item,...changed,source:transformRadialSource(source,project,mapAngle,factor,handedness)};
         }
+      } else if (item.mode === "arc-length") {
+        result = {...item,...changed,source:transformRadialSource(item.source,project,mapAngle,factor,handedness)};
       } else if (isRadialDimension(item)) {
         result = {...item,...changed,source:transformRadialSource(item.source,project,mapAngle,factor,handedness),
           extension:{...item.extension,gap:item.extension.gap*factor}};
@@ -163,11 +163,11 @@ export function transformPrimitive(
           }
         }
       }
-      if (reflection || item.mode === "angular") {
+      if (reflection || item.mode === "angular" || item.mode === "arc-length") {
         const before = dimensionLayout(item);
         const after = dimensionLayout(result);
-        const precisionError = reflection ? reflectionPrecisionError : "The transform cannot preserve the angular dimension at this coordinate precision.";
-        if (!retainedDimensionValue(before.measurement,after.measurement,1,reflectionPrecision)) throw new Error(precisionError);
+        const precisionError = reflection ? reflectionPrecisionError : "The transform cannot preserve the dimension at this coordinate precision.";
+        if (!retainedDimensionValue(before.measurement,after.measurement,item.mode === "arc-length" ? factor : 1,reflectionPrecision)) throw new Error(precisionError);
         if (before.dimensionLine.kind === "arc" && after.dimensionLine.kind === "arc") {
           const expected = angleComponents(mapAngle(before.dimensionLine.startAngle+before.dimensionLine.sweepAngle/2));
           const actual = angleComponents(after.dimensionLine.startAngle+after.dimensionLine.sweepAngle/2);

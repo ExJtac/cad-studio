@@ -1,5 +1,6 @@
-import { pickProjectedSegment } from "./curve-projection.ts";
-import { radialSourceFrame, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
+import { arcLengthParameterAtPick, pickProjectedSegment } from "./curve-projection.ts";
+import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
+import type { ArcLengthSymbol } from "./arc-cap-label.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
@@ -15,7 +16,7 @@ import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
-import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, dimensionFromPoints, dimensionLayout, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
+import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, arcLengthDimensionFromSource, dimensionFromPoints, dimensionLayout, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type ArcLengthSpan, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -55,6 +56,8 @@ const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const ordinateAxis = html<HTMLSelectElement>("ordinate-axis");
+const arcLengthPartial = html<HTMLInputElement>("arc-length-partial");
+const arcLengthSymbol = html<HTMLSelectElement>("arc-length-symbol");
 const dimensionArcExtension = html<HTMLInputElement>("dimension-arc-extension");
 const dimensionArcGap = html<HTMLInputElement>("dimension-arc-gap");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
@@ -119,8 +122,18 @@ let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
 let dimensionPointDraftRevision: number | undefined;
-type CurvedDimensionPick = Readonly<{ id: string; source: RadialSource; center: Point }>;
-let curveDimensionDraft: (CurvedDimensionPick & {revision:number}) | undefined;
+type CurvedDimensionPick = Readonly<{ id: string; index?: number; source: RadialSource; center: Point }>;
+type ArcLengthPick = ReturnType<typeof arcLengthParameterAtPick>;
+let curveDimensionDraft: (CurvedDimensionPick & {revision:number;arcPicks?:readonly ArcLengthPick[]}) | undefined;
+
+function needsArcLengthPoint(): boolean {
+  return dimensionMode.value === "arc-length" && arcLengthPartial.checked && (curveDimensionDraft?.arcPicks?.length ?? 0) < 2;
+}
+
+function parseArcLengthSymbol(value: string): ArcLengthSymbol {
+  if (value !== "before" && value !== "above" && value !== "none") throw new Error("Choose symbol before, above or none.");
+  return value;
+}
 type PickedLine = Readonly<{id:string;index?:number;segment:AngularLinePair["first"]}>;
 type AngularPickDraft =
   | Readonly<{kind:"circle";revision:number;id:string;source:Omit<AngularCircleSource,"second">;second?:Point}>
@@ -204,7 +217,11 @@ function instructions() {
     dimension: dimensionMode.value === "ordinate" ? [
       "Ordinate · Specify the datum origin.","Ordinate · Specify a point along datum +X.",
       "Ordinate · Specify the feature point.","Ordinate · Specify the leader endpoint.",
-    ][count] : dimensionMode.value === "angular-points" ? [
+    ][count] : dimensionMode.value === "arc-length"
+      ? (!curveDimensionDraft ? "Arc Length · Pick a visible arc or curved polyline segment." : needsArcLengthPoint()
+        ? (curveDimensionDraft.arcPicks?.length ? "Arc Length · Pick a different point on the chosen arc." : "Arc Length · Pick the first point on the chosen arc.")
+        : "Arc Length · Specify the concentric dimension arc radius.")
+      : dimensionMode.value === "angular-points" ? [
       "Angular · Specify the vertex.","Angular · Specify the first ray point.","Angular · Specify the second ray point.",
       "Angular · Specify the arc radius and sector with an interior point.",
     ][count] : dimensionMode.value === "angular-circle"
@@ -480,7 +497,16 @@ function renderPreview() {
   if (anchor && cursor && !samePoint(anchor,cursor)) draft = {kind:"line",start:anchor,end:cursor};
   html("dimension-arc-settings").hidden = !radialMode() || !radial || radial.source.kind === "circle";
   html("dimension-ordinate-settings").hidden = tool !== "dimension" || dimensionMode.value !== "ordinate";
+  html("arc-length-settings").hidden = tool !== "dimension" || dimensionMode.value !== "arc-length";
   preview.replaceChildren();
+  if (tool === "dimension" && dimensionMode.value === "arc-length") {
+    for (const {point} of curveDimensionDraft?.arcPicks ?? []) {
+      const marker = toScreen(point);
+      if (Number.isFinite(marker.x) && Number.isFinite(marker.y)) preview.append(svg("circle",{
+        cx:marker.x,cy:marker.y,r:4,class:"break-indicator","data-testid":"arc-length-partial-marker",
+      }));
+    }
+  }
   if (tool === "dimension" && dimensionMode.value === "ordinate" && first) {
     const [,xAxis,feature] = points;
     if (xAxis) {
@@ -618,6 +644,10 @@ function renderProperties() {
     const dimension = dimensionLayout(item);
     pairs.set("Measurement", dimension.measurementUnit === "degrees" ? `${dimension.measurement}°` : `${dimension.measurement} ${history.document.units}`);
     pairs.set("Label", dimension.label.text);
+    if (item.mode === "arc-length") {
+      pairs.set("Measured span",`${item.span.start}–${item.span.end}`);
+      pairs.set("Arc symbol",item.symbol);
+    }
     if (item.mode === "ordinate" && dimension.kind === "ordinate") {
       pairs.set("Signed ordinate",`${dimension.localFeature[item.axis]} ${history.document.units}`);
       pairs.set("World feature",formatPoint(dimension.leader[0]));
@@ -657,7 +687,7 @@ function renderProperties() {
   if (item.kind === "dimension") {
     const note = document.createElement("p");
     note.className = "drafting-note";
-    note.textContent = item.mode === "ordinate" ? "This ordinate measures a feature coordinate in its own datum frame. The label displays its absolute value." : item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
+    note.textContent = item.mode === "arc-length" ? "This dimension measures the saved source arc span. Placement sets the display radius." : item.mode === "ordinate" ? "This ordinate measures a feature coordinate in its own datum frame. The label displays its absolute value." : item.mode === "angular" ? "This angular dimension stores independent source geometry. Placement selects the measured sector." : "source" in item
       ? "This dimension stores an independent copy of the source curve."
       : "Dimensions use independent extension origins. Labels show up to 10 significant digits in drawing units.";
     properties.append(note);
@@ -945,10 +975,11 @@ function angularCirclePick({center,radius}: Readonly<{center:Point;radius:number
 
 function curvedDimensionPick(id: string | undefined, segment?: number | Point, allowCircle = true): CurvedDimensionPick {
   const sourceError = allowCircle ? "Pick a visible circle, arc or curved polyline segment for the radial dimension."
-    : "Pick a visible arc or curved polyline segment for the angular dimension.";
+    : "Pick a visible arc or curved polyline segment.";
   const item = visibleDimensionEntity(id);
   if (!item) throw new Error(sourceError);
   let source: RadialSource;
+  let index: number | undefined;
   if ((allowCircle && item.kind === "circle") || item.kind === "arc") {
     if (typeof segment === "number") throw new Error("A segment index is only used with a polyline.");
     const {center,radius} = item;
@@ -956,13 +987,15 @@ function curvedDimensionPick(id: string | undefined, segment?: number | Point, a
       {kind:"arc",center,radius,startAngle:item.startAngle,signedSweepAngle:item.sweepAngle};
   } else if (item.kind === "polyline") {
     if (segment === undefined) throw new Error("Specify a 1-based segment index for a polyline source.");
-    const {edge} = dimensionSegment(item,segment);
+    const resolved = dimensionSegment(item,segment);
+    const {edge} = resolved;
+    index = resolved.index;
     if (edge.kind !== "arc") throw new Error("The dimension source must be a curved polyline segment.");
     source = {kind:"polyline-arc",start:edge.start,end:edge.end,bulge:edge.bulge};
   } else {
     throw new Error(sourceError);
   }
-  return {id:item.id,source,center:radialSourceFrame(source).center};
+  return {id:item.id,index,source,center:radialSourceFrame(source).center};
 }
 
 function addRadialDimension(mode: RadialMode, source: RadialSource, placement: Point, height: number, extension?: RadialExtensionStyle) {
@@ -979,6 +1012,30 @@ function addAngularDimension(source: AngularSource, placement: Point, height: nu
   points = [];
   renderViewport();
   message("Angular dimension created.");
+}
+
+function addArcLengthDimension(
+  source: CurvedDimensionSource, placement: Point, textHeight: number, span?: ArcLengthSpan, symbol?: ArcLengthSymbol,
+) {
+  appendShape(arcLengthDimensionFromSource(source,placement,textHeight,span,symbol));
+  curveDimensionDraft = undefined;
+  renderViewport();
+  message("Arc length dimension created.");
+}
+
+function stageArcLengthPick(position: Point, requireOnSource: boolean) {
+  const draft = curveDimensionDraft;
+  if (!draft || draft.revision !== history.revision || draft.source.kind === "circle") {
+    throw new Error("Pick a source arc or curved polyline segment first.");
+  }
+  const pick = arcLengthParameterAtPick(draft.source,position,requireOnSource);
+  const previous = draft.arcPicks?.[0];
+  if (previous && (previous.parameter === pick.parameter || samePoint(previous.point,pick.point))) {
+    throw new Error("Pick distinct endpoints for the measured arc span.");
+  }
+  curveDimensionDraft = {...draft,arcPicks:[...(draft.arcPicks ?? []),pick]};
+  renderViewport();
+  message(instructions());
 }
 
 function stageDimensionPoint(position: Point) {
@@ -1009,6 +1066,21 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
+    if (dimensionMode.value === "arc-length") {
+      const draft = curveDimensionDraft;
+      if (!draft || draft.revision !== history.revision || draft.source.kind === "circle") {
+        throw new Error("Pick a source arc or curved polyline segment first.");
+      }
+      if (needsArcLengthPoint()) {
+        stageArcLengthPick(position,true);
+        return;
+      }
+      const [first,second] = draft.arcPicks ?? [];
+      const span = arcLengthPartial.checked && first && second
+        ? {start:Math.min(first.parameter,second.parameter),end:Math.max(first.parameter,second.parameter)} : undefined;
+      addArcLengthDimension(draft.source,position,scalar(dimensionHeight.value),span,parseArcLengthSymbol(arcLengthSymbol.value));
+      return;
+    }
     if (dimensionMode.value === "ordinate") {
       const [origin,xAxis,feature] = points;
       if (feature) {
@@ -1564,6 +1636,30 @@ function command(source: string) {
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
     return;
   }
+  if (keyword === "dimarc") {
+    const syntax = "Use dimarc SOURCE_ID P HEIGHT [SEGMENT] [partial T1 T2] [symbol before|above|none].";
+    if (tokens.length < 3 || tokens.slice(1).some(token => token.quoted)) throw new Error(syntax);
+    let index = 3;
+    let segment: number | undefined;
+    let span: ArcLengthSpan | undefined;
+    let symbol: ArcLengthSymbol | undefined;
+    const option = () => tokens[index]?.value.toLowerCase();
+    if (tokens[index] && option() !== "partial" && option() !== "symbol") segment = scalar(tokens[index++].value);
+    while (index < tokens.length) {
+      const keyword = option();
+      index++;
+      if (keyword === "partial" && span === undefined && index+1 < tokens.length) {
+        span = {start:scalar(tokens[index].value),end:scalar(tokens[index+1].value)};
+        index += 2;
+      } else if (keyword === "symbol" && symbol === undefined && index < tokens.length) {
+        symbol = parseArcLengthSymbol(tokens[index++].value.toLowerCase());
+      } else throw new Error(syntax);
+    }
+    const {source,center} = curvedDimensionPick(tokens[0].value,segment,false);
+    if (source.kind === "circle") throw new Error("Pick a finite curved source.");
+    addArcLengthDimension(source,resolvePoint(tokens[1].value,center),scalar(tokens[2].value),span,symbol);
+    return;
+  }
   if (keyword === "dimordinate") {
     const axis = tokens[0]?.value.toLowerCase();
     if (tokens.length !== 6 || tokens.some(token => token.quoted) || (axis !== "auto" && axis !== "x" && axis !== "y")) {
@@ -1834,6 +1930,11 @@ dimensionMode.addEventListener("change", () => {
   renderViewport();
   if (tool === "dimension") message(instructions());
 });
+arcLengthPartial.addEventListener("change", () => {
+  if (curveDimensionDraft) curveDimensionDraft = {...curveDimensionDraft,arcPicks:undefined};
+  renderViewport();
+  if (tool === "dimension") message(instructions());
+});
 
 cornerScope.addEventListener("change", () => {
   cornerFirst = undefined;
@@ -1906,7 +2007,19 @@ canvas.addEventListener("pointerdown", event => {
     });
     return;
   }
-  if (tool === "dimension" && (radialMode() || dimensionMode.value === "angular-arc") && !curveDimensionDraft) {
+  if (tool === "dimension" && curveDimensionDraft && needsArcLengthPoint()) {
+    run(() => {
+      const draft = curveDimensionDraft;
+      const id = entityAt(event);
+      if (!draft || id !== draft.id) throw new Error("Pick a point on the chosen source arc.");
+      if (draft.index !== undefined && curvedDimensionPick(id,position,false).index !== draft.index) {
+        throw new Error("Pick a point on the chosen curved polyline segment.");
+      }
+      stageArcLengthPick(position,false);
+    });
+    return;
+  }
+  if (tool === "dimension" && (radialMode() || dimensionMode.value === "angular-arc" || dimensionMode.value === "arc-length") && !curveDimensionDraft) {
     run(() => {
       curveDimensionDraft = {...curvedDimensionPick(entityAt(event),position,Boolean(radialMode())),revision:history.revision};
       renderViewport();

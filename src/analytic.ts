@@ -50,6 +50,12 @@ export function lattice(value: number): bigint {
   return bits >> 63n ? -coefficient : coefficient;
 }
 
+export function coordinateStep(value: number): number {
+  ieee.setFloat64(0,value);
+  const exponent = Number((ieee.getBigUint64(0)>>52n)&0x7ffn);
+  return 2**Math.max(-1074,exponent-1075);
+}
+
 export function exactDelta(a: Point, b: Point) {
   return { x: lattice(a.x) - lattice(b.x), y: lattice(a.y) - lattice(b.y) };
 }

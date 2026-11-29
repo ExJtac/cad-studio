@@ -1,0 +1,22 @@
+{
+  "files": 572,
+  "mismatches": [],
+  "historicalNativeFixturesUnchanged": [
+    "acceptance/fixtures/m1-v1.cadstudio",
+    "acceptance/fixtures/m10-produced-v4.cadstudio",
+    "acceptance/fixtures/m10-rounded-v4.cadstudio",
+    "acceptance/fixtures/m16-produced-v4.cadstudio",
+    "acceptance/fixtures/m17-produced-v5.cadstudio",
+    "acceptance/fixtures/m18-produced-v6.cadstudio",
+    "acceptance/fixtures/m19-produced-v7.cadstudio",
+    "acceptance/fixtures/m2-v2.cadstudio",
+    "acceptance/fixtures/m20-produced-v8.cadstudio",
+    "acceptance/fixtures/m21b-produced-v9.cadstudio",
+    "acceptance/fixtures/m22-produced-v10.cadstudio",
+    "acceptance/fixtures/m23-produced-v11.cadstudio",
+    "acceptance/fixtures/m24-produced-v12.cadstudio",
+    "acceptance/fixtures/m25-produced-v13.cadstudio",
+    "acceptance/fixtures/m26-produced-v14.cadstudio",
+    "acceptance/fixtures/m7-v3.cadstudio"
+  ]
+}
