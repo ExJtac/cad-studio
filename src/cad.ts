@@ -1,3 +1,4 @@
+import { polylineConversion, type PolylineConversionRequest } from "./polyline-conversion.ts";
 import { planSplineEdit, type SplineEdit } from "./spline-edit.ts";
 import { checkSplineControl, type Spline, type SplineFit, type SplineExchange } from "./spline.ts";
 import { checkSplineFit } from "./spline-fit.ts";
@@ -822,6 +823,32 @@ export class History {
     const { spline, removedFitData } = planSplineEdit(target, operation);
     const changed = spline !== target && this.execute({ type: "edit-geometry", id: targetId, geometry: spline });
     return { changed, removedFitData: changed && removedFitData };
+  }
+
+  convertToPolyline(targetId: string, request: PolylineConversionRequest, createId: () => string): Readonly<{ changed: boolean; ids: readonly string[] }> {
+    const original = this.#current;
+    const serial = this.changeSerial;
+    const target = original.document.entities.find(item => item.id === targetId);
+    if (target?.kind !== "line" && target?.kind !== "arc" && target?.kind !== "spline") {
+      throw new Error("Select a standalone line, arc or spline to convert to polyline.");
+    }
+    requireEditableLayer(original.document, target.layerId);
+    const policy = request.source ?? "keep";
+    if (policy !== "keep" && policy !== "replace") throw new Error("Choose whether to keep or replace the conversion source.");
+    const shapes = polylineConversion(target, request);
+    const ids = shapes.map((_, index) => policy === "replace" && index === 0 ? targetId : createId());
+    if (serial !== this.changeSerial) throw new Error("The drawing changed while preparing the polyline conversion.");
+    const occupied = new Set(original.document.entities.map(item => item.id));
+    const replacementIds = policy === "replace" ? ids.slice(1) : ids;
+    if (new Set(ids).size !== ids.length || replacementIds.some(value => occupied.has(value))) {
+      throw new Error("Polyline conversion output IDs must be new and distinct.");
+    }
+    const results = shapes.map((shape, index) => ({ ...shape, id: ids[index], layerId: target.layerId }));
+    const entities = policy === "replace"
+      ? original.document.entities.flatMap(item => item === target ? results : [item])
+      : [...original.document.entities, ...results];
+    const changed = this.#commit(validateDocument({ ...original.document, entities }));
+    return { changed, ids };
   }
 
   offsetEntity(targetId: string, distance: number, side: Point, createId: () => string, gapMode: OffsetGapMode = 0) {

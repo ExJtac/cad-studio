@@ -179,6 +179,18 @@ export function canonicalPolylineArc(segment: CurvedPolylineSegment): ArcGeometr
   }
 }
 
+/** Encode a native CCW ARC as a bulge while checking its represented radius and curvature. */
+export function standaloneArcBulge(arc: ArcGeometry, start: Point, end: Point, reversed = false): number | undefined {
+  const magnitude = arc.sweepAngle === 180 ? 1 : Math.tan(arc.sweepAngle * Math.PI / 720);
+  const bulge = reversed ? -magnitude : magnitude;
+  const segment = polylineArcFromBulge(start, end, bulge);
+  const sagitta = magnitude * (segment.chord.length / 2);
+  const centerShift = differenceMagnitude(segment.arc.center, arc.center);
+  if (Math.abs(segment.arc.radius / arc.radius - 1) > chordPrecision ||
+      centerShift > arc.radius * chordPrecision || standaloneArcMidpointError(segment, arc) > sagitta * chordPrecision) return;
+  return bulge;
+}
+
 export function standaloneArcMidpointError(segment: CurvedPolylineSegment, arc: ArcGeometry): number {
   const middleDirection = angleComponents(arc.startAngle + arc.sweepAngle / 2);
   const local = localFrames.get(segment) ?? chordLattice(segment.start, segment.end, segment.bulge);

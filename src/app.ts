@@ -1,3 +1,4 @@
+import { planPolylineConversion, type PolylineConversionPlan, type PolylineConversionRequest } from "./polyline-conversion.ts";
 import { planSplineEdit, splineEditNotice, type SplineEdit } from "./spline-edit.ts";
 import { createControlSpline, svgSplinePath, type Spline } from "./spline.ts";
 import { createFitSpline } from "./spline-fit.ts";
@@ -8,7 +9,7 @@ import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyl
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
-import { GeometryDomainError } from "./analytic.ts";
+import { GeometryDomainError, roundLatticeRatio } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
 import { arcConstruction, tangentArcFromVector, unitDirection, type ArcConstruction } from "./arc-construction.ts";
 import { AuthoredContinuation, continuationFrame, tangentLineFromVector } from "./path-continuation.ts";
@@ -95,6 +96,7 @@ const splineEditValue = html<HTMLInputElement>("spline-edit-value");
 const splineEditKnot = html<HTMLInputElement>("spline-edit-knot");
 type SplineEditDraft = { sourceId: string; serial: number; index: number; position?: Point; preview?: Spline };
 let splineEditDraft: SplineEditDraft | undefined;
+let conversionDraft: { sourceId: string; serial: number; preview?: PolylineConversionPlan } | undefined;
 const splineMethod = html<HTMLSelectElement>("spline-method");
 const splineFormInput = html<HTMLSelectElement>("spline-form");
 const splineControls = [...html("spline-settings").querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")];
@@ -168,6 +170,7 @@ const toolDefinitions = {
   line: ["Line", "L", "M5 18L18 5M4 18h2m11-13h2"],
   polyline: ["Polyline", "P", "M3 16l5-9 7 10 6-10"],
   spline: ["Spline", "Z", "M2 18c6 0 3-12 10-12s4 12 10 12"],
+  convertpolyline: ["Convert to Polyline", "", "M2 18c4 0 5-10 10-10M8 20l5-6 4 2 5-9"],
   splinedit: ["Edit Spline", "U", "M2 18c6 0 3-12 10-12s4 12 10 12M10 6h4m-2-2v4"],
   circle: ["Circle", "C", "M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM12 12h.1"],
   ellipse: ["Ellipse", "Y", "M22 12c0 4-4 6-10 6S2 16 2 12s4-6 10-6 10 2 10 6z"],
@@ -342,6 +345,7 @@ function instructions() {
     line: count > 1 ? `Line · ${count - 1} ${count === 2 ? "segment" : "segments"}. Add a point, press Enter to finish, or use “undo”${count > 2 ? " or “close”" : ""}.`
       : count ? "Line · Specify the first endpoint." : "Line · Specify start point or continue the latest path.",
     spline: splineInstructions(),
+    convertpolyline: conversionDraft ? "Convert to Polyline · Preview or apply the conversion." : "Convert to Polyline · Pick a visible line, arc or spline.",
     splinedit: splineEditInstructions(),
     ellipse: ellipseInstructions("Ellipse", count),
     ellipticalarc: ellipseInstructions("Elliptical Arc", count),
@@ -436,6 +440,7 @@ function resetDraft() {
   points = [];
   splineDraftSerial = undefined;
   splineEditDraft = undefined;
+  conversionDraft = undefined;
   splinePreview = undefined;
   if (polylineDraft) coordinateInput.value = "";
   polylineDraft = undefined;
@@ -464,7 +469,7 @@ function setTool(next: Tool, announce = true) {
   canvas.dataset.tool = tool;
   continueLatest.hidden = tool !== "line" && tool !== "arc" && tool !== "polyline";
   continueLatest.textContent = tool === "polyline" ? "Use latest endpoint" : "Continue latest";
-  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || isBreakTool(tool) || tool === "offset" || tool === "join";
+  coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || isBreakTool(tool) || tool === "offset" || tool === "join" || tool === "convertpolyline";
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
@@ -476,6 +481,11 @@ function setTool(next: Tool, announce = true) {
     if (item?.kind === "spline") selectSplineEditSource(item);
   }
   updateSplineEditControls();
+  if (tool === "convertpolyline" && selected.size === 1) {
+    const item = history.document.entities.find(entity => selected.has(entity.id));
+    if (item?.kind === "line" || item?.kind === "arc" || item?.kind === "spline") stagePolylineConversion(item.id);
+  }
+  updateConversionControls();
   updateRectangleControls();
   updateArcControls();
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
@@ -984,6 +994,14 @@ function renderPreview() {
     }));
   }
   if (tool === "splinedit") renderSplineEditPreview(preview);
+  if (tool === "convertpolyline") for (const outline of conversionDraft?.preview?.polylines ?? []) {
+    const node = geometry(outline);
+    if (node) {
+      node.setAttribute("class", "preview-geometry");
+      node.setAttribute("data-testid", "convert-polyline-candidate");
+      preview.append(node);
+    }
+  }
   const activeBreak = isBreakTool(tool) ? breakDraft : undefined;
   html<HTMLButtonElement>("break-first").disabled = !activeBreak?.first || activeBreak.replaceFirst === true;
   if (activeBreak?.first) {
@@ -1164,6 +1182,10 @@ function updateSelection() {
 }
 
 function render() {
+  if (conversionDraft && conversionDraft.serial !== history.changeSerial) {
+    conversionDraft = undefined;
+    updateConversionControls();
+  }
   if (splineEditDraft && splineEditDraft.serial !== history.changeSerial) {
     splineEditDraft = undefined;
     updateSplineEditControls();
@@ -1750,6 +1772,76 @@ function finishDimensionSeries() {
 function stageDimensionPoint(position: Point) {
   dimensionPointDraftRevision = history.revision;
   points.push(position);
+}
+
+function updateConversionControls() {
+  html("convert-polyline-settings").hidden = tool !== "convertpolyline";
+  const ready = Boolean(conversionDraft);
+  html<HTMLButtonElement>("convert-polyline-preview").disabled = !ready;
+  html<HTMLButtonElement>("convert-polyline-apply").disabled = !ready;
+}
+
+function stagePolylineConversion(id: string | undefined) {
+  const target = history.document.entities.find(entity => entity.id === id);
+  if (target?.kind !== "line" && target?.kind !== "arc" && target?.kind !== "spline") {
+    throw new Error("Pick a standalone line, arc or spline.");
+  }
+  conversionDraft = { sourceId: target.id, serial: history.changeSerial };
+  selected = new Set([target.id]);
+  updateConversionControls();
+}
+
+function conversionRequest(): PolylineConversionRequest {
+  const mode = html<HTMLSelectElement>("convert-polyline-mode").value as "line" | "arc";
+  const source = html<HTMLSelectElement>("convert-polyline-source").value as "keep" | "replace";
+  const precision = scalar(html<HTMLInputElement>("convert-polyline-precision").value);
+  const tolerance = html<HTMLInputElement>("convert-polyline-tolerance").value.trim();
+  return { mode, source, precision, ...(tolerance ? { tolerance: scalar(tolerance) } : {}) };
+}
+
+function previewPolylineConversion() {
+  const draft = conversionDraft;
+  const target = history.document.entities.find(entity => entity.id === draft?.sourceId);
+  if (!draft || draft.serial !== history.changeSerial || (target?.kind !== "line" && target?.kind !== "arc" && target?.kind !== "spline")) {
+    throw new Error("Pick a standalone line, arc or spline.");
+  }
+  draft.preview = undefined;
+  try {
+    draft.preview = planPolylineConversion(target, conversionRequest());
+  } finally {
+    renderPreview();
+  }
+  const { polylines, toleranceUnits } = draft.preview;
+  const count = polylines.length;
+  const segments = polylines.reduce((total, shape) => total + shape.vertices.length - (shape.closed ? 0 : 1), 0);
+  const allowance = toleranceUnits === undefined ? ""
+    : ` Certified error allowance is approximately ${roundLatticeRatio(toleranceUnits, 1n).toPrecision(4)} ${history.document.units}.`;
+  message(`Previewing ${count} ${count === 1 ? "polyline" : "polylines"} with ${segments} ${segments === 1 ? "segment" : "segments"}.${allowance}`);
+}
+
+function applyPolylineConversion(targetId: string, request: PolylineConversionRequest) {
+  const result = reserveDocumentIds(() => history.convertToPolyline(targetId, request, () => id("entity")));
+  if (!result.changed) return;
+  selected = new Set(result.ids);
+  authoredContinuation.clear();
+  setTool("select", false);
+  publishDocumentChange();
+  message(`Created ${result.ids.length} ${result.ids.length === 1 ? "polyline" : "polylines"}.`);
+}
+
+function conversionFromCommand(tokens: ReturnType<typeof tokenizeCommand>): PolylineConversionRequest {
+  const syntax = "Use convertpolyline ID [line|arc] [PRECISION] [keep|replace] [tolerance VALUE].";
+  const request: { mode?: "line" | "arc"; precision?: number; tolerance?: number; source?: "keep" | "replace" } = {};
+  if (tokens.some(token => token.quoted)) throw new Error(syntax);
+  for (let i = 0; i < tokens.length; i++) {
+    const option = tokens[i].value.toLowerCase();
+    if ((option === "line" || option === "arc") && request.mode === undefined) request.mode = option;
+    else if ((option === "keep" || option === "replace") && request.source === undefined) request.source = option;
+    else if (option === "tolerance" && request.tolerance === undefined && i + 1 < tokens.length) request.tolerance = scalar(tokens[++i].value);
+    else if (/^\d+$/.test(option) && request.precision === undefined) request.precision = scalar(option);
+    else throw new Error(syntax);
+  }
+  return request;
 }
 
 function activeSplineEditSource(): Extract<Entity, { kind: "spline" }> | undefined {
@@ -3103,6 +3195,10 @@ function command(source: string) {
   if (nameToken.quoted) throw new Error("Enter a command name before quoted text.");
   const name = nameToken.value;
   const keyword = name.toLowerCase();
+  if (keyword === "convertpolyline" && tokens.length) {
+    applyPolylineConversion(tokens[0].value, conversionFromCommand(tokens.slice(1)));
+    return;
+  }
   if (keyword === "splinedit" && tokens.length) {
     const item = history.document.entities.find(entity => entity.id === tokens[0].value);
     if (item?.kind !== "spline") throw new Error("Specify a spline entity ID.");
@@ -3523,7 +3619,7 @@ function addSample() {
 for (const toolKey of Object.keys(toolDefinitions) as Tool[]) {
   const [label, shortcut, path] = toolDefinitions[toolKey];
   const button = document.createElement("button");
-  button.title = `${label} (${shortcut})`;
+  button.title = shortcut ? `${label} (${shortcut})` : label;
   button.dataset.testid = `tool-${toolKey}`;
   button.setAttribute("aria-label", label);
   const icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
@@ -3555,6 +3651,20 @@ html("break-first").addEventListener("click", () => {
   message(instructions());
 });
 html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
+
+for (const control of html("convert-polyline-settings").querySelectorAll("input, select")) {
+  control.addEventListener("input", () => {
+    if (conversionDraft) conversionDraft.preview = undefined;
+    renderPreview();
+  });
+}
+html("convert-polyline-preview").addEventListener("click", () => run(previewPolylineConversion));
+html("convert-polyline-apply").addEventListener("click", () => run(() => {
+  const draft = conversionDraft;
+  if (!draft || draft.serial !== history.changeSerial) throw new Error("Pick a source to convert.");
+  applyPolylineConversion(draft.sourceId, conversionRequest());
+}));
+html("convert-polyline-cancel").addEventListener("click", () => setTool("select"));
 
 splineEditMode.addEventListener("change", () => {
   const source = activeSplineEditSource();
@@ -3749,6 +3859,14 @@ canvas.addEventListener("pointerdown", event => {
   const position = toModel(event.clientX - rect.x, event.clientY - rect.y);
   if (tool === "select") {
     beginSelectionDrag(event, position);
+    return;
+  }
+  if (tool === "convertpolyline") {
+    run(() => {
+      stagePolylineConversion(entityAt(event));
+      updateSelection();
+      message(instructions());
+    });
     return;
   }
   if (tool === "splinedit") {

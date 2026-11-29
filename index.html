@@ -132,6 +132,21 @@
         </div>
         <div class="setting"><button id="spline-undo-point" data-testid="spline-undo-point" type="button">Undo point</button><button id="spline-finish" data-testid="spline-finish" type="button">Finish spline</button></div>
       </div>
+      <div id="convert-polyline-settings" hidden>
+        <div class="setting"><label for="convert-polyline-mode">Spline approximation</label><select id="convert-polyline-mode" data-testid="convert-polyline-mode">
+          <option value="line">Straight segments</option><option value="arc">Circular arcs</option>
+        </select></div>
+        <div class="setting"><label for="convert-polyline-precision">Precision (0–99)</label><input id="convert-polyline-precision" data-testid="convert-polyline-precision" inputmode="numeric" value="10"></div>
+        <div class="setting"><label for="convert-polyline-tolerance">Tolerance (optional drawing units)</label><input id="convert-polyline-tolerance" data-testid="convert-polyline-tolerance" inputmode="decimal"></div>
+        <div class="setting"><label for="convert-polyline-source">Source</label><select id="convert-polyline-source" data-testid="convert-polyline-source">
+          <option value="keep">Keep source</option><option value="replace">Replace source</option>
+        </select></div>
+        <div class="setting">
+          <button id="convert-polyline-preview" data-testid="convert-polyline-preview" type="button">Preview conversion</button>
+          <button id="convert-polyline-apply" data-testid="convert-polyline-apply" type="button">Apply conversion</button>
+          <button id="convert-polyline-cancel" data-testid="convert-polyline-cancel" type="button">Cancel conversion</button>
+        </div>
+      </div>
       <div id="spline-edit-settings" hidden>
         <div class="setting"><label for="spline-edit-operation">Spline edit</label><select id="spline-edit-operation" data-testid="spline-edit-operation">
           <option value="move-control">Move control</option><option value="add-control">Add control</option><option value="delete-control">Delete control</option>

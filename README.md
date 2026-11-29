@@ -153,6 +153,14 @@ For authored fits, **Edit Spline** also offers fit-point markers, Move, Insert a
 
 The corresponding commands are `splinedit ID fit-add N P`, `fit-move N P`, `fit-delete N`, `fit-kink N`, `fit-kink-at U`, `fit-parameterization METHOD`, `fit-tolerance T`, `fit-tangent start|end|seam VECTOR|default`, `fit-open`, `fit-close [closed|periodic]`, and `fit-convert [chord|centripetal|uniform]`. The latter forms use the same `splinedit ID` prefix.
 
+### Convert to Polyline
+
+Choose **Convert to Polyline**, pick a standalone line, arc, or spline, and use **Preview conversion** before applying. A line keeps its endpoints and an arc becomes a single bulged segment where its curvature can be retained at drawing coordinate precision. For splines, choose **Straight segments** or **Circular arcs**. Arc mode may use straight segments where they meet the error allowance. Conversion preserves source order and closed seams, and it creates separate polylines across disconnected spline spans.
+
+Spline precision is an integer from 0 through 99, defaulting to 10. CAD Studio uses the diagonal of the spline control bounds times 2 to the power of −(4 + precision/4) as the model-space allowance. Enter a positive tolerance in drawing units to override it. The conversion checks complete source intervals against the emitted geometry, including endpoint rounding. A very short interval at a turn may be covered by its rounded output vertex when every point in that interval lies within the allowance. If the drawing coordinate precision or the proof budget (65,536 output segments and 256 subdivision levels) prevents conversion, the source stays in place.
+
+**Keep source** adds polylines on the source layer. **Replace source** uses the original ID for the first result and assigns new IDs to any additional paths on that layer. Apply commits a single undoable edit. Cancel discards the preview. Use `convertpolyline ID [line|arc] [PRECISION] [keep|replace] [tolerance VALUE]` for numeric input.
+
 Select a line, circle, arc, or polyline and choose **Offset**. In **Distance** mode, enter a positive distance in drawing units and click the side for the new geometry. **Through point** mode derives the distance from the picked point and checks that the finite result passes through it at drawing coordinate precision. Pick near the middle of a polyline segment if a corner makes the source ambiguous. A point beyond the endpoint of a standalone line requires extending the line first.
 
 For polyline outside corners, choose **Sharp**, **Fillet**, or **Chamfer**. Sharp meets the offset supports, Fillet uses the offset distance as its radius, and Chamfer sets the perpendicular distance from the original corner to the chamfer line. Offset carries widths from the retained source stations. A gap between source segments interpolates between the adjoining widths.

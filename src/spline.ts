@@ -161,40 +161,50 @@ function splineSpanIndex(spline: Spline, parameter: number, side?: "left" | "rig
   return lo - offset + spline.degree;
 }
 
-function spanData(spline: Spline, span: number, origin?: Point) {
+function spanPoles(spline: Spline, span: number) {
   const { degree, controlPoints, weights } = spline;
   const count = controlPoints.length;
-  const controls = Array.from({ length: degree + 1 }, (_, j) => {
+  const poles = Array.from({ length: degree + 1 }, (_, j) => {
     const index = (span - degree + j) % count;
-    return homogeneous(controlPoints[index], weights[index], origin);
+    return { point: controlPoints[index], weight: weights[index] };
   });
   const knots = Array.from({ length: 2 * degree }, (_, j) => splineKnotUnits(spline, span - degree + 1 + j));
-  return { controls, knots };
+  return { poles, knots };
+}
+
+function spanData(spline: Spline, span: number, origin?: Point) {
+  const { poles, knots } = spanPoles(spline, span);
+  return { controls: poles.map(({ point, weight }) => homogeneous(point, weight, origin)), knots };
+}
+
+function spanBlendRow<T>(degree: number, level: number, knots: readonly bigint[], u: bigint,
+    weights: (numerator: bigint, denominator: bigint) => T): readonly T[] {
+  return Array.from({ length: degree - level + 1 }, (_, i) => {
+    const j = degree - i;
+    return weights(u - knots[j - 1], knots[j + degree - level] - knots[j - 1]);
+  });
 }
 
 function spanRow(degree: number, level: number, knots: readonly bigint[], u: bigint): readonly BlendWeights[] {
-  return Array.from({ length: degree - level + 1 }, (_, i) => {
-    const j = degree - i;
-    return blendWeights(u - knots[j - 1], knots[j + degree - level] - knots[j - 1]);
-  });
+  return spanBlendRow(degree, level, knots, u, blendWeights);
 }
 
 // The active homogeneous de Boor recurrence is adapted from
 // b-spline 2.0.2 (Thibaut Séguy, MIT). See THIRD_PARTY_NOTICES.md.
-function spanBlossom(data: ReturnType<typeof spanData>,
-    row: (level: number) => readonly BlendWeights[]): HomogeneousPoint {
+function spanBlossom<T, R>(data: { controls: readonly T[] },
+    row: (level: number) => readonly R[], combine: (a: T, b: T, weights: R) => T): T {
   const work = data.controls.slice();
   const degree = work.length - 1;
   for (let level = 1; level <= degree; level++) {
     const weights = row(level);
-    for (let j = degree; j >= level; j--) work[j] = blend(work[j - 1], work[j], weights[degree - j]);
+    for (let j = degree; j >= level; j--) work[j] = combine(work[j - 1], work[j], weights[degree - j]);
   }
   return work[degree];
 }
 
 function evaluateSpan(spline: Spline, span: number, parameter: bigint): Point {
   const data = spanData(spline, span);
-  return cartesian(spanBlossom(data, level => spanRow(spline.degree, level, data.knots, parameter)));
+  return cartesian(spanBlossom(data, level => spanRow(spline.degree, level, data.knots, parameter), blend));
 }
 
 export type SplineSide = "left" | "right";
@@ -278,7 +288,58 @@ function spanControl(spline: Spline, index: number, first: bigint, last: bigint,
   const left = rows(first);
   const right = rows(last);
   return Array.from({ length: degree + 1 }, (_, j) =>
-    spanBlossom(data, level => (level <= degree - j ? left : right)[level - 1]));
+    spanBlossom(data, level => (level <= degree - j ? left : right)[level - 1], blend));
+}
+
+/** Homogeneous coordinates expressed on the exact binary64 lattice.
+ * All controls in a patch share a common homogeneous denominator.
+ */
+export type ExactBezierPole = Readonly<{ x: bigint; y: bigint; w: bigint }>;
+type RationalBezierPole = ExactBezierPole & Readonly<{ d: bigint }>;
+
+function splineGcd(a: bigint, b: bigint): bigint {
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a < 0n ? -a : a;
+}
+
+function exactPole(pole: RationalBezierPole): RationalBezierPole {
+  const divisor = splineGcd(splineGcd(splineGcd(pole.d, pole.w), pole.x), pole.y);
+  return { x: pole.x / divisor, y: pole.y / divisor, w: pole.w / divisor, d: pole.d / divisor };
+}
+
+export function exactSplineBezierPatch(spline: Spline, span: SplineSpan): readonly ExactBezierPole[] {
+  const { poles, knots } = spanPoles(spline, span.index);
+  const { degree } = spline;
+  const rows = (u: bigint) => Array.from({ length: degree }, (_, i) =>
+    spanBlendRow(degree, i + 1, knots, u, (n, d) => {
+      if (n === 0n || n === d) return { n, d };
+      const factor = splineGcd(d, n);
+      return { n: n / factor, d: d / factor };
+    }));
+  const left = rows(lattice(span.start));
+  const right = rows(lattice(span.end));
+  const weights = poles.map(({ weight }) => lattice(weight));
+  const mass = weights.reduce(splineGcd, 0n);
+  const controls = poles.map(({ point }, i): RationalBezierPole => {
+    const w = weights[i] / mass;
+    return { x: lattice(point.x) * w, y: lattice(point.y) * w, w, d: 1n };
+  });
+  const patch = Array.from({ length: degree + 1 }, (_, j) => spanBlossom({ controls },
+    level => (level <= degree - j ? left : right)[level - 1], (a, b, { n, d }) => {
+      if (!n) return a;
+      if (n === d) return b;
+      const common = splineGcd(a.d, b.d);
+      const m = (d - n) * (b.d / common);
+      const k = n * (a.d / common);
+      return exactPole({ x: m * a.x + k * b.x, y: m * a.y + k * b.y, w: m * a.w + k * b.w, d: a.d * b.d / common * d });
+    }));
+  const denominator = patch.reduce((d, pole) => d / splineGcd(d, pole.d) * pole.d, 1n);
+  const homogeneous = patch.map(({ x, y, w, d }) => {
+    const factor = denominator / d;
+    return { x: x * factor, y: y * factor, w: w * factor };
+  });
+  const divisor = homogeneous.reduce((g, { w, x, y }) => g === 1n ? g : splineGcd(splineGcd(splineGcd(g, w), x), y), 0n);
+  return homogeneous.map(({ x, y, w }) => ({ x: x / divisor, y: y / divisor, w: w / divisor }));
 }
 
 export type SplineJet = Readonly<{ point: Point; first: Point; second: Point }>;

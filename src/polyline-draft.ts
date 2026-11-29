@@ -58,12 +58,17 @@ export function polylineArcByTangent(start: Point, end: Point, tangent: ExactVec
   return arc;
 }
 
-export function polylineArcThroughPoints(start: Point, through: Point, end: Point) {
-  const a = exactDelta(start, through);
-  const b = exactDelta(end, through);
+/** Signed three-point bulge from equally scaled arms directed out of the middle site. */
+export function bulgeThroughArms(a: ExactVector, b: ExactVector): number {
   const c = cross(a, b);
-  if (!c) throw new GeometryDomainError("A three-point arc needs three distinct, noncollinear points.");
-  const arc = polylineArcFromBulge(start, end, halfAngleBulge(-dot(a, b), -c));
+  if (!c) return 0;
+  return halfAngleBulge(-dot(a, b), -c);
+}
+
+export function polylineArcThroughPoints(start: Point, through: Point, end: Point) {
+  const bulge = bulgeThroughArms(exactDelta(start, through), exactDelta(end, through));
+  if (!bulge) throw new GeometryDomainError("A three-point arc needs three distinct, noncollinear points.");
+  const arc = polylineArcFromBulge(start, end, bulge);
   const chord = exactDelta(end, start);
   const arm = exactDelta(through, start);
   const encoded = lattice(arc.bulge);
