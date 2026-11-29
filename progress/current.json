@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:47:20.478368+00:00",
+  "updatedAt": "2026-11-29T07:48:05.717180+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -290,7 +290,7 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "2b70386269690752a006428cb15e02be22ab1c9a",
+  "lastCheckpoint": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f",
   "activeSlice": {
     "milestone": "M49",
     "status": "verified_bounded_slice",
@@ -644,7 +644,8 @@
       "Shared desktop harness now selects expected native version independently of scenario. Current18 default with validated historical override; actual M48 scenario against final M49 package passed after correction.",
       "Root reviewed ownership/consumers and real boundary repairs; supported geometry remains native NURBS, never persisted tessellation."
     ],
-    "verificationCommit": "fdef6e555406667b5765f4a103cf977c8fb68098"
+    "verificationCommit": "fdef6e555406667b5765f4a103cf977c8fb68098",
+    "commit": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f"
   },
   "previousSlice": {
     "milestone": "M48",
@@ -1055,6 +1056,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M48 cad-studio-work after verified public checkpoint2b70386269690752a006428cb15e02be22ab1c9a. Evidence digests and reproducible verifiers retained in existing records. Pre-existing repository outputs preserved. External temporary home recreated for M49 component and implementation work."
+    "lastTemporaryCleanup": "Removed only task-created external M49 cad-studio-work after verified public checkpoint a5d692f44a09b2e4e186831a0a2b0c778c85ce5f. All owned runtimes ended;15 inspected evidence digests,19 immutable fixture hashes and reproducible verifiers retained. Pre-existing repository outputs preserved."
   }
 }
