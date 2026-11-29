@@ -211,17 +211,20 @@
         "progress/m34-checkpoint.json",
         "progress/m34-review.json",
         "progress/m35-checkpoint.json",
-        "progress/m35-review.json"
+        "progress/m35-review.json",
+        "progress/m36-checkpoint.json",
+        "progress/m36-review.json"
       ],
-      "implementedScope": "Legacy center/radius/angles,3P, center/start/end-ray CCW/CW, signed included angle/chord and endpoint signed-radius/included-angle/directed-tangent constructions. Ordinary nativeCCW geometry preserves requested locus; original fit/precision/recovery, Properties/reflection/native and DXF/SVG/PDF verified. Tangent continuation/logical last-point history, prompt permutations and3D/UCS remain unfinished; Linux/WebKit unavailable.",
+      "implementedScope": "Legacy center/radius/angles,3P, center/start/end-ray CCW/CW, signed included angle/chord and endpoint signed-radius/included-angle/directed-tangent constructions. Ordinary nativeCCW geometry preserves requested locus; original fit/precision/recovery, Properties/reflection/native and DXF/SVG/PDF verified. M36 session-owned tangent continuation from authored paths is verified. Closed/imported/copied-source continuation, prompt permutations and3D/UCS remain unfinished; Linux/WebKit unavailable.",
       "implementationStatus": "three_point_center_and_endpoint_construction_modes_verified",
-      "plan": "progress/m35-plan.json",
+      "plan": "progress/m36-plan.json",
       "reviewedSubcases": {
         "threePoints": "Throughpoint selects the requested geometric branch, clockwise or counterclockwise.",
         "endDirection": "Center-based final point defines a ray; output endpoint need not equal it.",
         "signedAngle": "Negative included angle is clockwise.",
         "signedChord": "Negative chord selects a major counterclockwise arc; signed diameter gives semicircle.",
-        "remaining": "Tangent continuation/logical last-point history, prompt permutations and3D/UCS remain unfinished."
+        "remaining": "Closed/imported/copied-source continuation, prompt permutations, LASTPOINT/UCS and3D remain unfinished.",
+        "continuation": "Actual terminal/tangent follows authoredCW/CCW, independent of nativeCCW endpoint order; session lifetime and failure/no-op recovery verified."
       }
     },
     {
@@ -3371,8 +3374,8 @@
     {
       "id": "draw.path-continuation",
       "milestone": "M36",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Continue a tangent arc from the latest authored open path; continue a line from its endpoint or tangent to an authored arc using a length. Keep session authority distinct from canonical geometry.",
       "referenceCommands": [
         {
@@ -3390,8 +3393,16 @@
       "limitations": [
         "Closed paths and implicit imported/copied sources excluded by explicit policy.",
         "Curved-polyline terminal geometry core coverage does not establish public curved-polyline authoring."
-      ]
+      ],
+      "implementationStatus": "bounded_authored_path_continuation_verified",
+      "acceptanceEvidence": [
+        "progress/m36-checkpoint.json",
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ],
+      "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; signedbulge terminal support core-only; Linux/WebKit unverified."
     }
   ],
-  "reviewedAt": "2026-11-29T02:48:34.110153+00:00"
+  "reviewedAt": "2026-11-29T03:08:37.531338+00:00"
 }

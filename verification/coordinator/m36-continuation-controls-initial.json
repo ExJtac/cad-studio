@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Fraction LINE/bulge direction and rational circle equations; Decimal120 native-ARC expected terminals. Actual consumer attachments checked separately.",
+  "passed": {
+    "terminalFrames": 200,
+    "exactTangentDirections": 144,
+    "tangentLines": 200,
+    "tangentArcs": 1200,
+    "closedRefusals": 128
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "30a97dd07a6f0bec6942fa0afa04818b9d70c2421143e3d6c0f84a593d340ed8"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "e166c2cd577f4e4a3684ca7349f5c5c3ea09e2a638238132129d160b178b92bb"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m36-continuation-oracles.json",
+      "sha256": "000dfcda628c216195f77d93bbfa22de489749b0113caed84cfa278ea33035cd"
+    }
+  ],
+  "sourceFilesAfter": [
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "30a97dd07a6f0bec6942fa0afa04818b9d70c2421143e3d6c0f84a593d340ed8"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "e166c2cd577f4e4a3684ca7349f5c5c3ea09e2a638238132129d160b178b92bb"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/geometry.ts",
+      "sha256": "c2124abf0f58e6e5229a41e5d1c972a475fed83aa5f8f8b9897a384ef5e20c1a"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m36-continuation-oracles.json",
+      "sha256": "000dfcda628c216195f77d93bbfa22de489749b0113caed84cfa278ea33035cd"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "milestone": "M36",
+  "reviewedAt": "2026-11-29T03:08:37.531338+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Session-owned authored path continuation and exact directed tangent line/arc construction.",
+  "sourceReview": {
+    "owners": [
+      "src/path-continuation.ts",
+      "src/arc-construction.ts",
+      "src/analytic.ts",
+      "src/app.ts"
+    ],
+    "findings": [
+      "One authored-path authority retains the admitted immutable entity plus authored ARC direction. Identity and visibility prune it; tool drafts and native persistence do not own these facts.",
+      "All ARC numeric modes now retain ArcConstruction through creation. The current stored ARC endpoint and tangent are selected by logical traversal, never by assuming native CCW endpoint order is authored order.",
+      "LINE exact dyadic direction and open POLYLINE active terminal chord/bulge algebra feed a shared directed vector arc producer. Existing degree-heading tangent mode uses the same producer.",
+      "Tangent-line construction encloses exact radical components before adding the origin and rounding, then checks each realized component. Tiny meaningful components survive even when a normalized binary64 unit component would underflow.",
+      "The existing M35 radical enclosure is extracted into a shared analytic helper without changing its formula. Optional prefixes on M35 verifier scripts preserve historical evidence while running siblings.",
+      "Application continuation draft pins monotonic History.changeSerial. Post-commit source capture precedes rendering, while failed/no-op mutations retain reservations and source. Actual browser pointer/keyboard, lifecycle, layer recovery and native reopen controls passed."
+    ]
+  },
+  "validation": {
+    "independentCoordinator": {
+      "terminalFrames": 200,
+      "exactLineAndBulgeDirections": 144,
+      "tangentLines": 200,
+      "tangentArcs": 1200,
+      "closedRefusals": 128,
+      "decimalPrecision": 120,
+      "decimalChecks": 6400,
+      "precisionControls": 16,
+      "M35SiblingConstructions": 1104,
+      "M35SiblingExactRefusals": 34,
+      "M35SiblingPrecisionProbes": 2,
+      "M35SiblingDecimalChecks": 6624,
+      "reports": [
+        "verification/coordinator/m36-continuation-controls-final.json",
+        "verification/coordinator/m36-continuation-incidence-final.json",
+        "verification/coordinator/m36-continuation-precision.json",
+        "verification/coordinator/m36-m35-sibling-controls-final.json",
+        "verification/coordinator/m36-m35-sibling-incidence-final.json"
+      ]
+    },
+    "combinedTests": {
+      "passed": 482,
+      "producer": 109,
+      "independent": 373,
+      "failed": 0,
+      "log": "verification/programmer/m36-macos-combined-tests.log"
+    },
+    "browser": [
+      "verification/m36-chrome-ownership2.log",
+      "verification/m36-firefox-ownership2.log"
+    ],
+    "desktop": {
+      "log": "verification/m36-desktop.log",
+      "scope": "Packaged macOS actual filesystem IPC native-v16 save/reopen of authored line, CW arc and tangent line; source authority absent after reopen. OS save dialog stubbed."
+    },
+    "build": "verification/programmer/m36-macos-build.log",
+    "packageParity": "verification/programmer/m36-macos-package-parity.log",
+    "exchange": "verification/m36-ezdxf.log",
+    "scaledOutput": [
+      "verification/m36-path-svg.log",
+      "verification/m36-path-pdf.log"
+    ],
+    "visualReview": "Coordinator rendered and inspected PDF at254dpi: horizontal source joins the clockwise quarter arc and downward tangent line continuously, with no opposite arc or closing chord."
+  },
+  "reviewFixes": [
+    {
+      "id": "no-op-transform-draft-completion",
+      "rootCause": "Selection transform and erase-source mirror UI adapters unconditionally completed the active tool even when History reported no effective document change. A public selected-source ARC Continue then move0,0 control reproduced disappearance of the pending anchor.",
+      "structuralFix": "Selection Move/Rotate/Scale returns after History reports no change, and Mirror finishes the tool only after a changed result. No continuation-specific snapshot, restoration or alternate comparison was added. Effective edits retain completion and draft invalidation.",
+      "verification": "Before public controls: verification/m36-noop-move-initial2.log and verification/m36-noop-sibling-initial.log. After: verification/m36-noop-sibling-fixed.log verifies M35 endpoint drafts through no-op Move and erase-Mirror with no page errors; verification/m36-chrome-noop-fixed.log and verification/m36-firefox-noop-fixed.log verify continuation draft retention. Final complete regressions pending. Final482 combined tests and exact Chrome/Firefox ownership runs passed."
+    }
+  ],
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Curved-polyline terminal facts are core-only coverage; public authored curved-polyline drawing remains unfinished.",
+    "Closed-polyline seam continuation, imported/copied-source inference, LASTPOINT/UCS semantics and exact proprietary runtime lifecycle parity are not implemented.",
+    "Reference documentation establishes basic continuation workflows; mutation/invalidation and closed-path rules are explicit CAD Studio policies."
+  ],
+  "remainingCleanup": "No known directly related production cleanup remains. Public curved-polyline authoring and excluded feature/platform scope remain explicit."
+}

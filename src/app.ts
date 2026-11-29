@@ -5,7 +5,8 @@ import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportRe
 import { readDwgFile } from "./dwg-open.ts";
 import { GeometryDomainError } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
-import { arcConstruction } from "./arc-construction.ts";
+import { arcConstruction, tangentArcFromVector, unitDirection, type ArcConstruction } from "./arc-construction.ts";
+import { AuthoredContinuation, continuationFrame, tangentLineFromVector } from "./path-continuation.ts";
 import { rectangleConstruction, rectanglePlacementQuadrant, type RectangleCorner, type RectangleDefinition,
   type RectangleOptions, type RectangleQuadrant } from "./rectangle.ts";
 import { threeTangentCircle } from "./three-tangent-circle.ts";
@@ -18,7 +19,7 @@ import {
   History, bounds, createDocument, parseDocument, serializeDocument, validateDocument,
   unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type Unit,
 } from "./cad.ts";
-import { arcFromAngles, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, svgEllipsePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
+import { arcFromAngles, arcPointAt, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, svgEllipsePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
@@ -85,6 +86,8 @@ const arcModeInput = html<HTMLSelectElement>("arc-mode");
 const arcClockwise = html<HTMLInputElement>("arc-clockwise");
 const arcValue = html<HTMLInputElement>("arc-value");
 const arcCreate = html<HTMLButtonElement>("arc-create");
+const continueLatest = html<HTMLButtonElement>("continue-latest");
+const authoredContinuation = new AuthoredContinuation();
 const arcMode = () => arcModeInput.value as ArcMode;
 const numericArcMode = () => arcMode() !== "center" && arcMode() !== "3p";
 const endpointArcMode = () => arcMode() === "radius" || arcMode() === "end-angle" || arcMode() === "tangent";
@@ -231,6 +234,9 @@ function radialMode(): RadialMode | undefined {
 let cornerFirst: CornerOperand | undefined;
 let breakDraft: { id: string; revision: number; first?: { pick: Point; projected: Point }; replaceFirst?: boolean } | undefined;
 let lineRevisions: number[] = [];
+type ContinuationTool = "line" | "arc";
+type ContinuationDraft = Readonly<{ tool: ContinuationTool; serial: number; frame: ReturnType<typeof continuationFrame> }>;
+let continuationDraft: ContinuationDraft | undefined;
 let textAnchor: Point | undefined;
 let cursor: Point | undefined;
 let snapMarker: SnapCandidate | undefined;
@@ -292,11 +298,12 @@ function instructions() {
       ? `${label} · Pick the next extension origin from ${formatPoint(dimensionSeries.anchor)}.`
       : `${label} · Choose First or Second, then pick a visible linear dimension.`;
   }
+  if (continuationDraft) return continuationInstructions(continuationDraft);
   const count = points.length;
   return {
     select: "Click to select. Drag right for Window or left for Crossing. Hold Shift to toggle matches.",
     line: count > 1 ? `Line · ${count - 1} ${count === 2 ? "segment" : "segments"}. Add a point, press Enter to finish, or use “undo”${count > 2 ? " or “close”" : ""}.`
-      : count ? "Line · Specify the first endpoint." : "Line · Specify start point.",
+      : count ? "Line · Specify the first endpoint." : "Line · Specify start point or continue the latest path.",
     ellipse: ellipseInstructions("Ellipse", count),
     ellipticalarc: ellipseInstructions("Elliptical Arc", count),
     arc: arcInstructions(count),
@@ -380,7 +387,7 @@ function circleInstructions(count: number): string {
 function arcInstructions(count: number) {
   const mode = arcMode();
   if (mode === "3p") return ["Arc · Specify start point.", "Arc · Specify a point on the arc.", "Arc · Specify end point."][count];
-  if (!count) return endpointArcMode() ? "Arc · Specify start point." : "Arc · Specify center.";
+  if (!count) return endpointArcMode() ? "Arc · Specify start point or continue the latest path." : "Arc · Specify center or continue the latest path.";
   if (count === 1) return endpointArcMode() ? "Arc · Specify end point." : "Arc · Specify start point.";
   if (numericArcMode()) return `Arc · Enter ${arcValuePrompt()}, then choose Create arc.`;
   return `Arc · Specify end direction. The arc sweeps ${arcClockwise.checked ? "clockwise" : "counterclockwise"}.`;
@@ -400,6 +407,7 @@ function resetDraft() {
   cornerFirst = undefined;
   breakDraft = undefined;
   lineRevisions = [];
+  continuationDraft = undefined;
   clearPointerPreview();
 }
 
@@ -408,6 +416,7 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
+  continueLatest.hidden = tool !== "line" && tool !== "arc";
   coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || isBreakTool(tool) || tool === "offset" || tool === "join";
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
@@ -437,6 +446,11 @@ function setTool(next: Tool, announce = true) {
 }
 
 function updateCoordinatePlaceholder() {
+  if (continuationDraft) {
+    coordinateInput.placeholder = continuationDraft.tool === "line" && continuationDraft.frame.kind === "arc"
+      ? "positive tangent length" : "x,y or @dx,dy";
+    return;
+  }
   const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
   if (tool === "circle" && circleSizeMode()) toolInput.circle = `${circleMode()} or point`;
   if (tool === "arc" && numericArcMode() && points.length === 2) {
@@ -451,7 +465,7 @@ function updateCoordinatePlaceholder() {
     points.length || dimensionSeries?.active ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
 }
 
-function addShapeCommand(shape: Shape): CadCommand {
+function addShapeCommand(shape: Shape): Extract<CadCommand, { type: "add" }> {
   return { type: "add", entity: { ...shape, id: id("entity"), layerId: history.document.activeLayerId } };
 }
 
@@ -474,27 +488,45 @@ function commitCommands(commands: DocumentCommands): boolean {
   return reserveDocumentIds(() => history.execute(typeof commands === "function" ? commands() : commands));
 }
 
-function appendShape(shape: Shape) {
-  execute(() => addShapeCommand(shape));
+function publishDocumentChange() {
+  const resetCorner = cornerFirst !== undefined;
+  cornerFirst = undefined;
+  render();
+  if (resetCorner) message(instructions());
 }
 
-function execute(command: DocumentCommands): boolean {
+function appendAuthoredShapes(shapes: readonly Shape[], clockwise = false, publish = true) {
+  let lastId: string | undefined;
+  const changed = commitCommands(() => shapes.map(shape => {
+    const command = addShapeCommand(shape);
+    lastId = command.entity.id;
+    return command;
+  }));
+  if (!changed) return;
+  authoredContinuation.record(history.document.entities.find(entity => entity.id === lastId), clockwise);
+  if (publish) publishDocumentChange();
+}
+
+function appendShape(shape: Shape, clockwise = false) {
+  appendAuthoredShapes([shape], clockwise);
+}
+
+function execute(command: DocumentCommands, afterCommit?: () => void): boolean {
   const changed = commitCommands(command);
   if (changed) {
-    const resetCorner = cornerFirst !== undefined;
-    cornerFirst = undefined;
-    render();
-    if (resetCorner) message(instructions());
+    afterCommit?.();
+    publishDocumentChange();
   }
   return changed;
 }
 
 function undoOrRedo(which: "undo" | "redo") {
-  if (which === "undo" && tool === "line" && points.length) {
+  if (which === "undo" && tool === "line" && points.length && !continuationDraft) {
     undoLineSegment();
     return;
   }
   if (history[which]()) {
+    authoredContinuation.clear();
     resetDraft();
     updateCoordinatePlaceholder();
     render();
@@ -669,7 +701,27 @@ function renderPreview() {
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
-  if (tool === "arc") {
+  if (continuationDraft) {
+    const { frame, tool: continuedTool } = continuationDraft;
+    const marker = toScreen(frame.point);
+    if (Number.isFinite(marker.x) && Number.isFinite(marker.y)) {
+      preview.append(svg("circle", { cx: marker.x, cy: marker.y, r: 5, class: "break-indicator",
+        "data-testid": "continuation-anchor" }));
+    }
+    if (continuedTool === "arc" || frame.kind === "arc") {
+      previewDirectedGuide(preview, frame.point, unitDirection(frame.tangent), "continuation-tangent-guide");
+    }
+    try {
+      if (continuedTool === "arc" && cursor) draft = tangentArcFromVector(frame.point, cursor, frame.tangent).arc;
+      else if (continuedTool === "line" && frame.kind === "arc" && coordinateInput.value.trim()) {
+        draft = tangentLineFromVector(frame.point, frame.tangent, numericDraftField(coordinateInput));
+      }
+    } catch (error) {
+      if (!(error instanceof GeometryDomainError)) throw error;
+      // A cursor or unfinished scalar can lie outside the construction domain.
+    }
+  }
+  if (tool === "arc" && !continuationDraft) {
     arcCreate.disabled = points.length !== 2;
     for (const [index, pick] of points.entries()) {
       const marker = toScreen(pick);
@@ -830,6 +882,7 @@ function renderPreview() {
       if (tool === "circle") node.setAttribute("data-testid", "circle-preview");
       if (tool === "rectangle") node.setAttribute("data-testid", "rectangle-preview");
       if (tool === "arc") node.setAttribute("data-testid", draft.kind === "arc" ? "arc-preview" : "arc-guide");
+      if (tool === "line" && continuationDraft?.frame.kind === "arc") node.setAttribute("data-testid", "continuation-line-preview");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
       preview.append(node);
     }
@@ -989,6 +1042,15 @@ function updateSelection() {
 }
 
 function render() {
+  authoredContinuation.current(history.document);
+  const staleContinuation = continuationDraft !== undefined && continuationDraft.serial !== history.changeSerial;
+  if (staleContinuation) {
+    continuationDraft = undefined;
+    points = [];
+    coordinateInput.value = "";
+    updateCoordinatePlaceholder();
+    updateArcControls();
+  }
   reportOpen.hidden = history.document.dwgImport === undefined;
   mirrorText.checked = history.document.mirrorText;
   const staleSeries = dimensionSeries !== undefined && !dimensionSeries.active;
@@ -1039,7 +1101,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleArc && tool === "arc") || (staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
+  if (staleContinuation || (staleArc && tool === "arc") || (staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -1193,6 +1255,7 @@ function undoLineSegment() {
   if (revision === undefined) throw new Error("This line sequence has no segment to undo.");
   if (history.revision !== revision) throw new Error("The current change is outside this line sequence. Finish the line before undoing other changes.");
   if (!history.undo(revision)) throw new Error("This segment is beyond the retained Undo history.");
+  authoredContinuation.clear();
   lineRevisions.pop();
   points.pop();
   clearPointerPreview();
@@ -1202,13 +1265,9 @@ function undoLineSegment() {
 
 function createLines(vertices: readonly Point[], closed: boolean) {
   if (vertices.length < (closed ? 3 : 2)) throw new Error(closed ? "Close needs at least two line segments." : "Line needs at least two points.");
-  execute(() => {
-    const commands = vertices.slice(1).map((end, index) => addShapeCommand({ kind: "line", start: vertices[index], end }));
-    if (closed && !samePoint(vertices[0], vertices.at(-1)!)) {
-      commands.push(addShapeCommand({ kind: "line", start: vertices.at(-1)!, end: vertices[0] }));
-    }
-    return commands;
-  });
+  const shapes = vertices.slice(1).map((end, index): Shape => ({ kind: "line", start: vertices[index], end }));
+  if (closed && !samePoint(vertices[0], vertices.at(-1)!)) shapes.push({ kind: "line", start: vertices.at(-1)!, end: vertices[0] });
+  appendAuthoredShapes(shapes);
 }
 
 function finishPolyline(closed: boolean) {
@@ -1346,16 +1405,19 @@ function editDimensionSeries(target: Point) {
   if (!draft?.active) throw new Error("Pick the source dimension first.");
   const properties = chooseSeriesProperties(seriesProperties.value);
   const baseline = draft.mode === "baseline";
+  const originalSerial = history.changeSerial;
   draft.add(target,id("entity"),{
     properties,textHeight:properties === "current" ? scalar(dimensionHeight.value) : undefined,
     spacing:baseline ? scalar(seriesSpacing.value) : undefined,side:baseline ? chooseSeriesSide(seriesSide.value) : undefined,
   });
+  if (history.changeSerial !== originalSerial) authoredContinuation.clear();
   render();
   message(instructions());
 }
 
 function undoDimensionSeriesRow() {
   if (!dimensionSeries?.undo()) throw new Error("There is no retained row to undo in this dimension series.");
+  authoredContinuation.clear();
   render();
   message(`Dimension row undone. ${instructions()}`);
 }
@@ -1384,10 +1446,17 @@ function pointInput(position: Point) {
     textContent.focus();
     return;
   }
+  if (continuationDraft?.tool === "arc") {
+    const { point, tangent } = continuationDraft.frame;
+    finishArc(tangentArcFromVector(point, position, tangent));
+    return;
+  }
   if (tool === "line") {
+    if (continuationDraft?.frame.kind === "arc") throw new Error(continuationInstructions(continuationDraft));
     const last = points.at(-1);
     if (last) {
-      commitCommands(() => addShapeCommand({ kind: "line", start: last, end: position }));
+      appendAuthoredShapes([{ kind: "line", start: last, end: position }], false, false);
+      continuationDraft = undefined;
       lineRevisions.push(history.revision);
     }
     points.push(position);
@@ -1583,7 +1652,6 @@ function editSelection(edit: SelectionEdit) {
     selected = new Set(copies.map(copy => copy.newId));
     updateSelection();
   } else if (!execute({ ...edit, ids })) {
-    setTool("select", false);
     message("Selection already at the requested transform.");
     return;
   }
@@ -1599,7 +1667,7 @@ function defineBlock(name: string, basePoint: Point, keep: boolean) {
     blockId = id("block");
     instanceId = keep ? undefined : id("entity");
     return { type: "define-block", blockId, name, basePoint, sourceIds: [...selected], instanceId };
-  });
+  }, () => { if (instanceId) authoredContinuation.clear(); });
   if (instanceId) {
     selected = new Set([instanceId]);
     updateSelection();
@@ -1632,7 +1700,7 @@ function insertBlock(block: ReturnType<typeof chosenBlock>, position: Point, rot
     const entity: Entity = { kind: "insert", id: instanceId, layerId: history.document.activeLayerId,
       blockId: block.id, position, rotation: normalizeAngle(rotation), scale, handedness: 1 };
     return { type: "add", entity };
-  });
+  }, () => authoredContinuation.clear());
   selected = new Set([instanceId]);
   updateSelection();
   message(`Inserted block ${block.name}.`);
@@ -1656,7 +1724,7 @@ function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
     selected = new Set(copies.map(copy => copy.newId!));
     updateSelection();
   }
-  setTool("select", false);
+  if (changed) setTool("select", false);
   message(changed ? "Selection mirrored." : "The selected geometry is unchanged by this mirror axis.");
 }
 
@@ -1907,8 +1975,8 @@ function retainedEndpoint(source: string): CornerEnd {
 
 function updateArcControls() {
   html("arc-settings").hidden = tool !== "arc";
-  html("arc-numeric-settings").hidden = !numericArcMode();
-  arcClockwise.parentElement!.hidden = arcMode() !== "center" && arcMode() !== "radius";
+  html("arc-numeric-settings").hidden = Boolean(continuationDraft) || !numericArcMode();
+  arcClockwise.parentElement!.hidden = Boolean(continuationDraft) || (arcMode() !== "center" && arcMode() !== "radius");
   const labels = {
     center: "Arc value", "3p": "Arc value", angle: "Included angle (degrees)", chord: "Signed chord length",
     radius: "Signed radius", "end-angle": "Included angle (degrees)", tangent: "Tangent heading (degrees from +X)",
@@ -1916,17 +1984,19 @@ function updateArcControls() {
   html("arc-value-label").textContent = labels[arcMode()];
 }
 
-function previewTangentHeading(preview: Element, construction: ReturnType<typeof arcConstruction>) {
-  const { initialTangent, logicalStart } = construction;
-  if (!initialTangent) return;
-  const { x, y: worldY } = initialTangent;
+function previewTangentHeading(preview: Element, construction: ArcConstruction) {
+  if (construction.initialTangent) previewDirectedGuide(preview, construction.logicalStart, construction.initialTangent, "arc-tangent-guide");
+}
+
+function previewDirectedGuide(preview: Element, anchor: Point, tangent: Point, testId: string) {
+  const { x, y: worldY } = tangent;
   const y = -worldY;
-  const start = toScreen(logicalStart);
+  const start = toScreen(anchor);
   if (!Number.isFinite(start.x) || !Number.isFinite(start.y)) return;
   const at = (along: number, across: number) => `${start.x + x * along - y * across},${start.y + y * along + x * across}`;
   preview.append(svg("path", {
     d: `M${at(2, 0)} L${at(26, 0)} M${at(19, -4)} L${at(26, 0)} L${at(19, 4)}`,
-    class: "preview-geometry", "data-testid": "arc-tangent-guide",
+    class: "preview-geometry", "data-testid": testId,
   }));
 }
 
@@ -1948,43 +2018,44 @@ function arcAtValue(value: number) {
   }
 }
 
-function finishArc(construction: ReturnType<typeof arcConstruction>) {
-  appendShape(construction.arc);
+function finishArc(construction: ArcConstruction) {
+  appendShape(construction.arc, construction.signedSweep < 0);
   message("Arc created.");
 }
 
-function arcFromCommand(args: readonly string[], reference: Point | undefined) {
+function arcFromCommand(args: readonly string[], reference: Point | undefined): ArcConstruction {
   const mode = args[0]?.toLowerCase();
   if (mode === "3p" && args.length === 4) {
     const [start, through, end] = resolvePoints(args.slice(1), reference);
-    return arcConstruction({ kind: "3p", start, through, end }).arc;
+    return arcConstruction({ kind: "3p", start, through, end });
   }
   if (mode === "center" && (args.length === 4 || args.length === 5)) {
     const side = args[4]?.toLowerCase();
     if (side !== undefined && side !== "cw" && side !== "ccw") throw new Error("Use ccw or cw for arc direction.");
     const [center, start, endDirection] = resolvePoints(args.slice(1, 4), reference);
-    return arcConstruction({ kind: "center", center, start, endDirection, clockwise: side === "cw" }).arc;
+    return arcConstruction({ kind: "center", center, start, endDirection, clockwise: side === "cw" });
   }
   if ((mode === "angle" || mode === "chord") && args.length === 4) {
     const [center, start] = resolvePoints(args.slice(1, 3), reference);
     const value = scalar(args[3]);
     return arcConstruction(mode === "angle" ? { kind: "angle", center, start, angle: value } :
-      { kind: "chord", center, start, chord: value }).arc;
+      { kind: "chord", center, start, chord: value });
   }
   if (mode === "radius" && (args.length === 4 || args.length === 5)) {
     const side = args[4]?.toLowerCase();
     if (side !== undefined && side !== "cw" && side !== "ccw") throw new Error("Use ccw or cw for arc direction.");
     const [start, end] = resolvePoints(args.slice(1, 3), reference);
-    return arcConstruction({ kind: "radius", start, end, radius: scalar(args[3]), clockwise: side === "cw" }).arc;
+    return arcConstruction({ kind: "radius", start, end, radius: scalar(args[3]), clockwise: side === "cw" });
   }
   if ((mode === "end-angle" || mode === "tangent") && args.length === 4) {
     const [start, end] = resolvePoints(args.slice(1, 3), reference);
     const value = scalar(args[3]);
     return arcConstruction(mode === "end-angle" ? { kind: "end-angle", start, end, angle: value } :
-      { kind: "tangent", start, end, direction: value }).arc;
+      { kind: "tangent", start, end, direction: value });
   }
   if (args.length === 4 && isPointToken(args[0])) {
-    return arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3]));
+    const arc = arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3]));
+    return { arc, logicalStart: arcPointAt(arc, 0), logicalEnd: arcPointAt(arc, 1), signedSweep: arc.sweepAngle };
   }
   throw new Error("Use arc C R START END, arc 3p P1 P2 P3, arc center C S D [ccw|cw], arc angle C S INCLUDED, arc chord C S LENGTH, arc radius S E SIGNED_R [ccw|cw], arc end-angle S E INCLUDED or arc tangent S E DIRECTION_DEG.");
 }
@@ -2151,7 +2222,77 @@ function finishEllipse(minorRadius: number) {
   message(isFullEllipse(ellipse) ? "Ellipse created." : "Elliptical arc created.");
 }
 
+function continuationInstructions(draft: ContinuationDraft) {
+  if (draft.tool === "arc") return "Arc · Specify an endpoint for the tangent arc.";
+  return draft.frame.kind === "arc" ? "Line · Enter a positive tangent length in Coordinates." : "Line · Specify the next endpoint.";
+}
+
+function latestContinuationFrame() {
+  const source = authoredContinuation.current(history.document);
+  if (!source) throw new Error("Draw a line, open polyline or arc in this session before continuing.");
+  return continuationFrame(source.entity, source.clockwise);
+}
+
+function beginContinuation(next: ContinuationTool) {
+  const frame = latestContinuationFrame();
+  setTool(next, false);
+  continuationDraft = { tool: next, frame, serial: history.changeSerial };
+  if (next === "line" && frame.kind !== "arc") points = [frame.point];
+  updateArcControls();
+  updateCoordinatePlaceholder();
+  renderViewport();
+  message(instructions());
+}
+
+function finishStagedTangentLine(source: string, draft: ContinuationDraft) {
+  if (!source || isPointToken(source)) throw new Error(continuationInstructions(draft));
+  const line = tangentLineFromVector(draft.frame.point, draft.frame.tangent, scalar(source));
+  appendAuthoredShapes([line], false, false);
+  lineRevisions.push(history.revision);
+  continuationDraft = undefined;
+  points = [line.start, line.end];
+  updateCoordinatePlaceholder();
+  render();
+  message("Tangent line created.");
+}
+
+function continueFromCommand(target: ContinuationTool, args: readonly string[]) {
+  if (args.length > 1) throw new Error(target === "arc" ? "Use arc continue [ENDPOINT]." : "Use line continue [ENDPOINT|LENGTH].");
+  if (!args.length) {
+    beginContinuation(target);
+    return;
+  }
+  const frame = latestContinuationFrame();
+  const input = args[0];
+  if (target === "arc") {
+    if (!isPointToken(input)) throw new Error("Arc continuation needs an endpoint.");
+    finishArc(tangentArcFromVector(frame.point, resolvePoint(input, frame.point), frame.tangent));
+  } else if (frame.kind === "arc") {
+    if (isPointToken(input)) throw new Error("A line continuing from an arc needs a positive tangent length.");
+    appendShape(tangentLineFromVector(frame.point, frame.tangent, scalar(input)));
+  } else {
+    if (!isPointToken(input)) throw new Error("A line continuing from a line or polyline needs an endpoint.");
+    appendShape({ kind: "line", start: frame.point, end: resolvePoint(input, frame.point) });
+  }
+  setTool("select", false);
+  message(target === "arc" ? "Arc created." : "Line created.");
+}
+
 function coordinate(source: string) {
+  const draft = continuationDraft;
+  if (!source && !points.length && !draft && (tool === "line" || tool === "arc")) {
+    beginContinuation(tool);
+    return;
+  }
+  if (draft?.tool === "arc") {
+    if (!source || !isPointToken(source)) throw new Error(continuationInstructions(draft));
+    pointInput(resolvePoint(source, draft.frame.point));
+    return;
+  }
+  if (draft && draft.frame.kind === "arc") {
+    finishStagedTangentLine(source, draft);
+    return;
+  }
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
     else if (tool === "polyline") finishPolyline(source === "close");
@@ -2267,10 +2408,12 @@ function command(source: string) {
     const draft = new LinearDimensionSeries(history,mode,tokens[0].value,endpoint);
     const capHeight = tool === "dimension" ? dimensionHeight.value : defaultCapHeight();
     if (point !== undefined) {
+      const originalSerial = history.changeSerial;
       draft.add(resolvePoint(point,draft.anchor),id("entity"),{
         properties:properties ?? "inherit",spacing,side,
         textHeight:properties === "current" ? scalar(capHeight) : undefined,
       });
+      if (history.changeSerial !== originalSerial) authoredContinuation.clear();
     }
     dimensionMode.value = mode;
     setTool("dimension",false);
@@ -2476,6 +2619,10 @@ function command(source: string) {
     editSelection({ type: "scale", base: resolvePoint(args[0], reference), factor: scalar(args[1]) });
     return;
   }
+  if ((keyword === "line" || keyword === "arc") && args[0]?.toLowerCase() === "continue") {
+    continueFromCommand(keyword, args.slice(1));
+    return;
+  }
   if ((keyword === "line" || keyword === "polyline") && args.length >= 2) {
     const closed = args.at(-1)?.toLowerCase() === "close";
     const vertices = resolvePoints(closed ? args.slice(0, -1) : args, reference);
@@ -2487,7 +2634,7 @@ function command(source: string) {
     const [start, end, place] = resolvePoints(args.slice(1, 4), reference);
     appendShape(dimensionFromPoints(args[0].toLowerCase() as DimensionOrientation, start, end, place, scalar(args[4])));
   } else if (keyword === "arc") {
-    appendShape(arcFromCommand(args, reference));
+    finishArc(arcFromCommand(args, reference));
   } else if (keyword === "circle") {
     const mode = args[0].toLowerCase();
     if (mode === "ttt" && args.length === 7) {
@@ -2530,6 +2677,7 @@ function replace(drawing: CadDocument, saved: boolean) {
   const view = fittedView(drawing);
   cancelOpen();
   history.replace(drawing);
+  authoredContinuation.clear();
   generation++;
   center = view.center;
   scale = view.scale;
@@ -2626,6 +2774,14 @@ seriesProperties.addEventListener("change",renderViewport);
 seriesUndo.addEventListener("click",() => run(undoDimensionSeriesRow));
 seriesReselect.addEventListener("click",reselectDimensionSeries);
 html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
+
+continueLatest.addEventListener("click", () => {
+  const active = tool;
+  if (active === "line" || active === "arc") run(() => beginContinuation(active));
+});
+coordinateInput.addEventListener("input", () => {
+  if (continuationDraft?.tool === "line" && continuationDraft.frame.kind === "arc") renderPreview();
+});
 
 arcModeInput.addEventListener("change", () => {
   resetDraft();
@@ -3245,9 +3401,13 @@ window.addEventListener("keydown", event => {
   } else if (key === "delete" || key === "backspace") {
     event.preventDefault();
     run(deleteSelection);
-  } else if (key === "enter" && tool === "line" && !(event.target instanceof HTMLButtonElement)) {
+  } else if (key === "enter" && (tool === "line" || tool === "arc") && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
-    finishLine(false);
+    if (continuationDraft && !points.length) message(continuationInstructions(continuationDraft));
+    else if (!points.length) {
+      const active = tool;
+      run(() => beginContinuation(active));
+    } else if (tool === "line") finishLine(false);
   } else if (key === "enter" && tool === "polyline" && points.length && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     run(() => finishPolyline(false));

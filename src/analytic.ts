@@ -87,6 +87,13 @@ export function floorSquareRoot(value: bigint): bigint {
   }
 }
 
+// Enclose a length at an integer scale below the world-coordinate lattice.
+export function encloseLatticeLength(numerator: bigint, denominator: bigint, scale: bigint): readonly [bigint, bigint] {
+  const scaled = numerator * scale * scale;
+  const lower = floorSquareRoot(scaled / denominator);
+  return [lower, lower * lower * denominator === scaled ? lower : lower + 1n];
+}
+
 // Round sqrt(numerator / denominator) in lattice units directly, without
 // rounding the squared length first. Shallow constructions can make one ulp matter.
 export function roundedLatticeLength(numerator: bigint, denominator: bigint): number {

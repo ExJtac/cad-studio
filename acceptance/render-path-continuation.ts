@@ -1,0 +1,12 @@
+import {writeFileSync} from 'node:fs';
+import {History} from '../src/cad.ts';
+import {continuationFrame,tangentLineFromVector} from '../src/path-continuation.ts';
+import {tangentArcFromVector} from '../src/arc-construction.ts';
+import {writeDxf} from '../src/dxf.ts';
+import {plotPdf,plotSvg} from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const source={kind:'line' as const,start:p(0,0),end:p(10,0)},frame=continuationFrame(source);
+const arc=tangentArcFromVector(frame.point,p(15,-5),frame.tangent),terminal=continuationFrame(arc.arc,true),line=tangentLineFromVector(terminal.point,terminal.tangent,4);
+const h=new History();h.execute([{type:'add',entity:{...source,id:'source',layerId:'0'}},{type:'add',entity:{...arc.arc,id:'arc',layerId:'0'}},{type:'add',entity:{...line,id:'line',layerId:'0'}}]);
+writeFileSync('verification/m36-path.svg',plotSvg(h.document,1));writeFileSync('verification/m36-path.pdf',await plotPdf(h.document,1));writeFileSync('verification/m36-path.dxf',writeDxf(h.document).source);
+writeFileSync('verification/m36-path-samples.json',JSON.stringify({first:p(150,100),middle:p(200+50/Math.sqrt(2),150-50/Math.sqrt(2)),last:p(250,170),fakeChord:p(200+50/Math.sqrt(2),100-50*(Math.sqrt(2)-1))}));

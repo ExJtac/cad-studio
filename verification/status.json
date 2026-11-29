@@ -1326,5 +1326,37 @@
       "The earlier uninstrumented mixed-run browser hang remains inconclusive; bounded isolated huge-line creation and Fit passed",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m36": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "continuation geometry and authority",
+        "evidence": "verification/m36-regression.log, verification/m36-focused-third.log, verification/programmer/m36-macos-combined-tests.log",
+        "details": "482 combined tests (109 producer and 373 independent): actual CW/CCW native endpoint, directed tangent, reversed signed bulges and dormant last vertex (core only), tiny direction, closed rejection, identity/visibility authority and native History persistence."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m36-ezdxf.log, verification/m36-path-svg.log, verification/m36-path-pdf.log",
+        "details": "Independent ezdxf confirms native canonical CW-input arc and logical terminal tangent line; SVG/Poppler PDF at 254dpi show smooth source/arc/tangent geometry and absent opposite locus."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m36-chrome-ownership2.log, verification/m36-firefox-ownership2.log, verification/m36-noop-sibling-fixed.log, verification/m36-desktop.log",
+        "details": "Chrome/Firefox actual pointer CW arc, first-prompt Enter and numeric-only tangent, locked source/destination retry, strict grammar, no-op/failure vs source/draft invalidation, local Undo, hidden source and canceled/failed Open; page errors checked. Mac v16 actual IPC save/reopen proves session source reset; OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "no-op selection completion",
+        "evidence": "verification/m36-noop-move-initial2.log, verification/m36-noop-sibling-initial.log, verification/m36-chrome-ownership2.log, verification/m36-noop-sibling-fixed.log",
+        "details": "Unchanged Move/Mirror no longer switch tools and erase an active continuation or existing numeric arc draft."
+      }
+    ],
+    "unverified": [
+      "Linux M36 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "Curved-polyline continuation is core-only; closed seam, public curved-polyline authoring, UCS and AutoCAD prompt/lifecycle parity remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

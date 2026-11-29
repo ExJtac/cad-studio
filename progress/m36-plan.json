@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M36",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "approvedAt": "2026-11-29T02:48:34.110153+00:00",
   "scope": "Session-owned authored endpoint and tangent continuation for LINE and ARC, with shared exact tangent vector geometry.",
   "nativeVersion": 16,

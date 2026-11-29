@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T00:53:43.952260+00:00",
+  "reviewedAt": "2026-11-29T03:08:37.531338+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4064,6 +4064,137 @@
         "Infeasible corner settings refuse or report explicit documented recovery"
       ],
       "implementationStatus": "planned_not_implemented"
+    },
+    {
+      "id": "continuation.line-to-arc-ccw",
+      "feature": "draw.path-continuation",
+      "reference": "verification/research/m36-continuation-reference.json",
+      "inputs": {
+        "sourceLine": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "endpoint": [
+          15,
+          5
+        ]
+      },
+      "oracle": "Center(10,5),radius5,logicalCCW90; tangent at source endpoint is+X.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ]
+    },
+    {
+      "id": "continuation.line-to-arc-cw",
+      "feature": "draw.path-continuation",
+      "reference": "verification/research/m36-continuation-reference.json",
+      "inputs": {
+        "sourceLine": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "endpoint": [
+          15,
+          -5
+        ]
+      },
+      "oracle": "Center(10,-5),radius5,logicalCW90; nativeCCW starts at new logical endpoint.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ]
+    },
+    {
+      "id": "continuation.cw-arc-to-line",
+      "feature": "draw.path-continuation",
+      "reference": "verification/research/m36-continuation-reference.json",
+      "inputs": {
+        "sourceArc": "previous clockwise continuation",
+        "length": 4
+      },
+      "oracle": "Line from(15,-5) to(15,-9), following the authored terminal rather than canonicalCCW end.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ]
+    },
+    {
+      "id": "continuation.authority-lifecycle",
+      "feature": "draw.path-continuation",
+      "reference": "verification/research/m36-continuation-reference.json",
+      "inputs": {
+        "mutation": "unrelated rename then Undo"
+      },
+      "oracle": "Unrelated rename preserves immutable source authority but invalidates pending draft. Effective Undo clears authority permanently; redo must not revive it.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ]
+    },
+    {
+      "id": "continuation.polyline-directed-terminal",
+      "feature": "draw.path-continuation",
+      "reference": "verification/research/m36-continuation-reference.json",
+      "inputs": {
+        "endpoints": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "bulges": [
+          1,
+          -1
+        ],
+        "dormantLastBulge": 9
+      },
+      "oracle": "Core signedbulge terminal tangents are+Y/-Y; dormant final bulge ignored. Public curvedpolyline authoring remains unimplemented.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ]
+    },
+    {
+      "id": "continuation.closed-policy",
+      "feature": "draw.path-continuation",
+      "reference": "verification/research/m36-continuation-reference.json",
+      "inputs": {
+        "source": "newly authored closed polyline"
+      },
+      "oracle": "Clear previous authority and require a new open authored path; no inferred closing seam. Explicit product policy, not runtime observation.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m36-review.json",
+        "acceptance/path-continuation.test.ts",
+        "acceptance/path-continuation-browser.mjs"
+      ]
     }
   ]
 }

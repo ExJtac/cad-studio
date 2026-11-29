@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "status": "future_candidate_not_approved",
+  "reviewedAt": "2026-11-29T03:00:28.111450+00:00",
+  "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
+  "observed": "PLINE creates one object with line and circular arc segments. It supports switching segment types, tangent arc endpoints, angle/center/direction/radius/three-point arc choices, a segment length following the prior direction, Close and segment Undo. Starting with Enter reuses a prior endpoint. Width and half-width affect upcoming segments, including start/end width defaults; linetype generation has separate per-vertex/continuous behavior.",
+  "candidateScope": "Public mixed line/arc polyline authoring can build on M36 directed terminal facts, existing native-v16 signed bulges and single-entity persistence. Widths and pattern semantics are separately inventoried. No implementation approval yet.",
+  "designQuestionsForNextReview": [
+    "Preserve an existing authored vertex exactly when adding an arc; do not replace it with a rounded standalone ARC endpoint.",
+    "Represent a tangent arc directly in endpoint/bulge facts or validate the conversion to native polyline geometry. Reusing standalone ARC construction must not impose avoidable canonical-angle precision losses on a chord-relative representation.",
+    "Give one draft owner ordered segments and directed terminal facts, including per-segment Undo and line/arc switching; commit a coherent polyline transaction.",
+    "Define the first arc direction and Close semantics from primary documentation where available; label remaining UI choices as product policy.",
+    "Keep public curved authoring coverage separate from existing core-only bulge terminal tests until actual browser/desktop workflows pass."
+  ],
+  "programmerProposal": {
+    "status": "read_only_not_approved",
+    "draftOwner": "Ordered native-v16 vertices and outgoing bulges; accepted segment appends exact authored endpoint and sets preceding bulge. Segment Undo removes the accepted segment and clears pending point/value input; line/arc switching retains accepted geometry. One History commit at Finish.",
+    "candidateModes": [
+      "Inherited directed tangent arc",
+      "Three-point arc, also first-arc fallback",
+      "Endpoint and signed included-angle arc",
+      "Straight segment and optional inherited tangent length"
+    ],
+    "geometry": "Compute tangent bulge directly from exact cross/dot half-angle facts, with stable sign-aware formulas. Three-point bulge follows inscribed-angle dot/cross and exact orientation, validated against the original through-point. Signed angle gives tan(angle/4). Preserve connected endpoint identity and validate actual chord-relative polyline geometry instead of converting through rounded standalone ARC.",
+    "closure": "Candidate explicit straight Close and tangent Close Arc. If a prior segment already returns to the exact first point, remove only the repeated endpoint while retaining closing bulge. Decide valid two-vertex curved closure and invalid duplicate behavior.",
+    "grammarCandidate": "polyline P1 [line P2 | arc tangent P2 | arc 3p THROUGH END | arc angle DEG END]... [close|close-arc]",
+    "deferredCandidates": [
+      "Widths and half-width defaults",
+      "Center/radius modes if not included in first bounded slice",
+      "Linetype generation",
+      "Start from latest session source"
+    ],
+    "next": "Root must review source algebra, native closure and UI semantics, choose bounded scope and commit an approved M37 contract before implementation."
+  }
+}

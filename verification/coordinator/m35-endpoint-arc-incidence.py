@@ -3,7 +3,8 @@ from pathlib import Path
 import json,runpy,sys,hashlib
 helpers=runpy.run_path('verification/coordinator/m34-arc-incidence.py');actual_point=helpers['actual_point'];trig=helpers['trig'];D=Decimal.from_float
 suffix=sys.argv[1] if len(sys.argv)>1 else 'initial'
-p=Path(f'verification/coordinator/m35-endpoint-arc-actuals-{suffix}.log');samples=json.loads(p.read_text());failures=[];counts={'constructions':0,'endpointAndMidpointChecks':0,'sourceEndpointIncidences':0,'requestedRadii':0,'signedAngles':0,'tangents':0};maximum={'point':Decimal(0),'incidence':Decimal(0),'tangent':Decimal(0)}
+prefix=sys.argv[2] if len(sys.argv)>2 else 'm35-endpoint-arc'
+p=Path(f'verification/coordinator/{prefix}-actuals-{suffix}.log');samples=json.loads(p.read_text());failures=[];counts={'constructions':0,'endpointAndMidpointChecks':0,'sourceEndpointIncidences':0,'requestedRadii':0,'signedAngles':0,'tangents':0};maximum={'point':Decimal(0),'incidence':Decimal(0),'tangent':Decimal(0)}
 def vector(p):return D(p['x']),D(p['y'])
 def distance(a,b):return ((a[0]-b[0])**2+(a[1]-b[1])**2).sqrt()
 with localcontext() as ctx:
@@ -23,4 +24,4 @@ with localcontext() as ctx:
     clockwise=sample['actual']['signedSweep']<0;angle=D(arc['startAngle'])+(D(arc['sweepAngle']) if clockwise else 0);co,si=trig(angle);t=(si,-co) if clockwise else (-si,co);wanted=trig(D(definition['direction']));error=distance(t,wanted);maximum['tangent']=max(maximum['tangent'],error);assert error<Decimal(2)**-25,('tangent',str(error));counts['tangents']+=1
    counts['constructions']+=1
   except Exception as error:failures.append({'id':sample['id'],'error':str(error)})
-report={'schemaVersion':1,'method':'Independent Decimal120 reconstruction of stored canonical native arcs: authored endpoints/midpoint, original endpoint-circle incidence, requested radii, signed included angles and directed starting tangent.','passed':counts,'failed':len(failures),'failures':failures,'maxNormalizedErrors':{k:str(v) for k,v in maximum.items()},'input':str(p),'inputSha256':hashlib.sha256(p.read_bytes()).hexdigest()};Path(f'verification/coordinator/m35-endpoint-arc-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2));sys.exit(bool(failures))
+report={'schemaVersion':1,'method':'Independent Decimal120 reconstruction of stored canonical native arcs: authored endpoints/midpoint, original endpoint-circle incidence, requested radii, signed included angles and directed starting tangent.','passed':counts,'failed':len(failures),'failures':failures,'maxNormalizedErrors':{k:str(v) for k,v in maximum.items()},'input':str(p),'inputSha256':hashlib.sha256(p.read_bytes()).hexdigest()};Path(f'verification/coordinator/{prefix}-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2));sys.exit(bool(failures))

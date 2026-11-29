@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T02:48:34.110153+00:00",
+  "updatedAt": "2026-11-29T03:08:37.531338+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M36 authored-path continuation approved",
+  "currentMilestone": "M36 verified; mixed-polyline authoring under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -197,7 +197,12 @@
     "M35 endpoint arcs by signed radius withCCW/CW, signed included angle and directed initial tangent, with original exact fit predicates and ordinary nativev16 geometry",
     "Shared signed-quadrant trigonometry preserves tiny negative directions; document-only ID reservation owner prevents failed/no-op additions and specialized callbacks from consuming IDs, without rolling back draft-owned IDs",
     "474 combined tests108+366 and1104 independent root endpoint arcs pass;34 exactrefusals and2 nativeprecisionprobes,6624Decimal checks,2960M34sibling arcs/14800Decimal checks and598circle siblingcontrols pass",
-    "Final Chrome/Firefox input/draft/ID/layer recovery, bounded huge-line create/Fit, macOS realIPC, independentDXF and254dpi SVG/PDF pass;402packagedfiles match; M35Linux/WebKit unverified"
+    "Final Chrome/Firefox input/draft/ID/layer recovery, bounded huge-line create/Fit, macOS realIPC, independentDXF and254dpi SVG/PDF pass;402packagedfiles match; M35Linux/WebKit unverified",
+    "M36 session-owned authored LINE/open-POLYLINE/ARC continuation uses actual terminal geometry and directed tangent, with logicalCW distinct from nativeCCW order",
+    "Source identity/visibility ownership and separate serial-pinned pending stages preserve unrelated-edit source authority, refuse stale resurrection and reset on New/Open/Undo/Redo",
+    "General no-op transform/Mirror completion fix preserves pending M36 continuation and M35 numeric arc drafts; public before/after controls retained",
+    "482 combined tests109+373 pass;200root terminalframes,144exactdirection checks,200tangentlines,1200tangentarcs,128closedrefusals,6400Decimal checks and16precision controls pass;1104M35sibling arcs+34refusals+2probes and6624Decimal checks pass",
+    "Chrome/Firefox pointer/keyboard/draft/source/layer/no-op and pageerror controls, macOS realIPC/session reset, independentDXF and254dpi SVG/PDF pass;402packagedfiles match; M36Linux/WebKit unverified"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -227,11 +232,12 @@
     "Block expansion uses a measured 64 MiB weighted planning limit, not a process heap guarantee; unrepresentable insertion snaps are reported and omitted, and Explode refuses unfaithful placement",
     "M21b integrated Linux/WebKit and Linux package remain unverified: sharedVM EIO; isolatedCADprofile creation exceeded available disk and was stopped for removal. Last verified namedLinuxpackage remainsM21a.",
     "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only.",
-    "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
+    "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified.",
+    "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Curved-polyline terminal continuation is core-only until public mixed authoring exists."
   ],
   "next": [
-    "Implement and independently verify M36 session-owned LINE/ARC continuation",
-    "Continue feature inventory and bounded releases; full parity remains unproven"
+    "Review and approve public mixed line/arc polyline authoring using native-v16 directed bulges",
+    "Continue versioned feature inventory and bounded releases; full parity remains unproven"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -243,8 +249,12 @@
   "lastCheckpoint": "afbdc28",
   "activeSlice": {
     "milestone": "M36",
-    "status": "approved_for_implementation",
-    "plan": "progress/m36-plan.json"
+    "status": "verified_browser_macos_linux_pending",
+    "plan": "progress/m36-plan.json",
+    "review": "progress/m36-review.json",
+    "checkpoint": "progress/m36-checkpoint.json",
+    "nativeVersion": 16,
+    "combinedTests": 482
   },
   "previousSlice": {
     "id": "M35",
@@ -355,6 +365,11 @@
       "milestone": "M35",
       "scope": "Linux/WebKit and Linux package endpoint arc construction",
       "record": "progress/m35-checkpoint.json"
+    },
+    {
+      "milestone": "M36",
+      "scope": "Linux/WebKit and Linux package authored-path continuation",
+      "record": "progress/m36-checkpoint.json"
     }
   ]
 }

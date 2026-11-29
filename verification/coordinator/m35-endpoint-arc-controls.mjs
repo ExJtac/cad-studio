@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {arcConstruction} from '../../src/arc-construction.ts';
 import {arcPointAt} from '../../src/geometry.ts';
 const suffix=process.argv.includes('--final')?'final':'initial';
+const prefix=process.argv.find(arg=>arg.startsWith('--report-prefix='))?.split('=')[1]??'m35-endpoint-arc';
 const paths=['src/arc-construction.ts','src/circle.ts','src/analytic.ts','src/angles.ts','src/geometry.ts','src/cad.ts','verification/coordinator/m35-endpoint-arc-oracles.json'];
 const hashes=()=>paths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}));
 const before=hashes(),fixtures=JSON.parse(readFileSync(paths.at(-1),'utf8'));
@@ -40,7 +41,7 @@ for(const sample of fixtures.cases){
 for(const sample of fixtures.refusals){try{assert.throws(()=>arcConstruction(sample.input),sample.input.kind==='radius'?/farther.*diameter|larger radius/i:/parallel.*chord|no finite arc/i);counts.exactRefusals++;}catch(error){failures.push({id:sample.id,error:String(error)});}}
 for(const sample of fixtures.probes){try{probes.push({...sample,status:'admitted',actual:arcConstruction(sample.input)});}catch(error){assert.match(String(error),/precision|numeric range/i);probes.push({...sample,status:'native_precision_refusal',error:String(error)});}}
 const after=hashes(),stable=JSON.stringify(before)===JSON.stringify(after);if(!stable)failures.push({id:'source-stability',error:'source changed during control'});
-writeFileSync(`verification/coordinator/m35-endpoint-arc-actuals-${suffix}.log`,JSON.stringify(actuals));
+writeFileSync(`verification/coordinator/${prefix}-actuals-${suffix}.log`,JSON.stringify(actuals));
 const report={schemaVersion:1,method:'Exact Fraction fit/radical center and independent Decimal150 endpoint-mode expectations; native consumer endpoint/midpoint/tangent checks.',passed:counts,failed:failures.length,failures,probes,sourceStable:stable,sourceFiles:before,sourceFilesAfter:after};
-writeFileSync(`verification/coordinator/m35-endpoint-arc-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');
+writeFileSync(`verification/coordinator/${prefix}-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({passed:counts,failed:failures.length,failures:failures.slice(0,25),probes,sourceStable:stable},null,2));process.exitCode=failures.length?1:0;
