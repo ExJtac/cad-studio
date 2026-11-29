@@ -1,0 +1,13 @@
+import {writeFileSync} from 'node:fs';
+import {History,bounds} from '../src/cad.ts';
+import {PolylineDraft} from '../src/polyline-draft.ts';
+import {writeDxf} from '../src/dxf.ts';
+import {plotPdf,plotSvg} from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const direction=new PolylineDraft(p(0,0));direction.append({kind:'direction',directionPoint:p(1,1),end:p(6,0)});
+const h=new History();h.execute({type:'add',entity:{...direction.finish('open'),id:'direction',layerId:'0'}});
+const box=bounds(h.document.entities)!;const pixel=(x:number,y:number)=>p((x-box.minX+10)*10,(box.maxY-y+10)*10);
+writeFileSync('verification/m38-direction.svg',plotSvg(h.document,1));writeFileSync('verification/m38-direction.pdf',await plotPdf(h.document,1));
+writeFileSync('verification/m38-direction-samples.json',JSON.stringify({first:pixel(0,0),middle:pixel(3,-3+3*Math.SQRT2),last:pixel(6,0),fakeChord:pixel(3,0)}));
+const radius=new PolylineDraft(p(20,0));radius.append({kind:'radius',radius:-5,clockwise:true,end:p(26,0)});h.execute({type:'add',entity:{...radius.finish('open'),id:'radius',layerId:'0'}});
+writeFileSync('verification/m38-direction-radius.dxf',writeDxf(h.document).source);

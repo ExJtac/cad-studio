@@ -11,7 +11,10 @@ export type DraftSegment =
   | { kind: "line" | "tangent"; end: Point }
   | { kind: "length"; length: number }
   | { kind: "3p"; through: Point; end: Point }
-  | { kind: "angle"; angle: number; end: Point };
+  | { kind: "angle"; angle: number; end: Point }
+  | { kind: "direction"; directionPoint: Point; end: Point }
+  | { kind: "radius"; radius: number; clockwise?: boolean; end: Point };
+export type PolylinePendingPick = Readonly<{ kind: "through" | "direction"; point: Point }>;
 export type PolylineClosure = "open" | "straight" | "tangent";
 
 const unit = lattice(1);
@@ -33,7 +36,7 @@ function halfAngleBulge(q: bigint, c: bigint): number {
 export function polylineArcByTangent(start: Point, end: Point, tangent: ExactVector) {
   const chord = exactDelta(end, start);
   const c = cross(tangent, chord);
-  if (!c) throw new GeometryDomainError("A tangent arc needs an endpoint off the inherited tangent line.");
+  if (!c) throw new GeometryDomainError("A tangent arc needs an endpoint off the tangent line.");
   const arc = polylineArcFromBulge(start, end, halfAngleBulge(dot(tangent, chord), c));
   const actual = polylineSegmentTangent(arc, 0);
   if (dot(tangent, actual) <= 0n || (cross(tangent, actual) ** 2n << 52n) > dot(tangent, tangent) * dot(actual, actual)) {
@@ -79,13 +82,59 @@ export function polylineArcByAngle(start: Point, end: Point, angle: number) {
   return polylineArcFromBulge(start, end, bulge);
 }
 
+export function polylineArcByDirection(start: Point, directionPoint: Point, end: Point) {
+  const tangent = exactDelta(authoredPoint(directionPoint), authoredPoint(start));
+  if (tangent.x === 0n && tangent.y === 0n) {
+    throw new GeometryDomainError("Choose a direction point distinct from the arc start.");
+  }
+  return polylineArcByTangent(start, authoredPoint(end), tangent);
+}
+
+export function polylineArcByRadius(start: Point, end: Point, radius: number, clockwise = false) {
+  if (!Number.isFinite(radius) || radius === 0) throw new GeometryDomainError("Enter a finite nonzero signed polyline arc radius.");
+  const chord = exactDelta(authoredPoint(end), authoredPoint(start));
+  const chordSquared = dot(chord, chord);
+  if (chordSquared === 0n) throw new GeometryDomainError("Choose distinct arc start and end points.");
+  const requested = lattice(Math.abs(radius));
+  const radicand = 4n * requested * requested - chordSquared;
+  if (radicand < 0n) throw new GeometryDomainError("The endpoints are farther apart than the arc diameter. Use a larger radius.");
+  const major = radius < 0;
+  let magnitude = 1;
+  if (radicand > 0n) {
+    const [chordLow, chordHigh] = encloseLatticeLength(chordSquared, 1n, sublattice);
+    const [offsetLow, offsetHigh] = encloseLatticeLength(radicand, 1n, sublattice);
+    const diameter = 2n * requested * sublattice;
+    // The two roots appear monotonically in opposite sides of this ratio.
+    // Reverse their positions for the reciprocal (major) branch.
+    const low = major ? roundLatticeRatio(unit * (diameter + offsetLow), chordHigh)
+      : roundLatticeRatio(unit * chordLow, diameter + offsetHigh);
+    const high = major ? roundLatticeRatio(unit * (diameter + offsetHigh), chordLow)
+      : roundLatticeRatio(unit * chordHigh, diameter + offsetLow);
+    if (low !== high || !Number.isFinite(low) || (major ? low <= 1 : low <= 0 || low >= 1)) {
+      throw new GeometryDomainError(precision);
+    }
+    magnitude = low;
+  }
+  const arc = polylineArcFromBulge(start, end, clockwise ? -magnitude : magnitude);
+  const bulge = lattice(Math.abs(arc.bulge));
+  const accuracy = 1n << 26n;
+  const actualSquared = chordSquared * ((unit * unit + bulge * bulge) * accuracy) ** 2n;
+  const denominator = 4n * unit * bulge;
+  if (actualSquared < (requested * denominator * (accuracy - 1n)) ** 2n ||
+      actualSquared > (requested * denominator * (accuracy + 1n)) ** 2n ||
+      Math.abs(arc.arc.radius / Math.abs(radius) - 1) > Math.sqrt(Number.EPSILON)) {
+    throw new GeometryDomainError(precision);
+  }
+  return arc;
+}
+
 function authoredPoint(point: Point): Point {
   return Object.freeze({ x: finite(point.x), y: finite(point.y) });
 }
 
 export class PolylineDraft {
   #vertices: PolylineVertex[];
-  #through?: Point;
+  #pending?: PolylinePendingPick;
 
   constructor(start: Point) {
     this.#vertices = [Object.freeze({ point: authoredPoint(start), bulge: 0 })];
@@ -94,16 +143,16 @@ export class PolylineDraft {
   get vertices(): readonly PolylineVertex[] { return this.#vertices.slice(); }
   get start(): Point { return this.#vertices[0].point; }
   get endpoint(): Point { return this.#vertices.at(-1)!.point; }
-  get pendingThrough(): Point | undefined { return this.#through; }
-  get inputReference(): Point { return this.#through ?? this.endpoint; }
+  get pendingPick(): PolylinePendingPick | undefined { return this.#pending; }
+  get inputReference(): Point { return this.#pending?.point ?? this.endpoint; }
   get hasSegment(): boolean { return this.#vertices.length > 1; }
 
-  pickThrough(point: Point) {
-    if (samePoint(this.endpoint, point)) throw new GeometryDomainError("Choose a through point distinct from the arc start.");
-    this.#through = authoredPoint(point);
+  pickPending(kind: PolylinePendingPick["kind"], point: Point) {
+    if (samePoint(this.endpoint, point)) throw new GeometryDomainError(`Choose a ${kind} point distinct from the arc start.`);
+    this.#pending = Object.freeze({ kind, point: authoredPoint(point) });
   }
 
-  clearIncomplete() { this.#through = undefined; }
+  clearIncomplete() { this.#pending = undefined; }
 
   undo() {
     this.clearIncomplete();
@@ -129,6 +178,8 @@ export class PolylineDraft {
     if (input.kind === "tangent") return polylineArcByTangent(start, end, polylineSegmentTangent(this.#terminalEdge(), 1));
     if (input.kind === "3p") return polylineArcThroughPoints(start, input.through, end);
     if (input.kind === "angle") return polylineArcByAngle(start, end, input.angle);
+    if (input.kind === "direction") return polylineArcByDirection(start, input.directionPoint, end);
+    if (input.kind === "radius") return polylineArcByRadius(start, end, input.radius, input.clockwise);
     lineFrame({ start, end });
     return { kind: "line", start, end };
   }

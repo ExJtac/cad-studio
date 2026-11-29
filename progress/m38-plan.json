@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M38",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "approvedAt": "2026-11-29T03:37:10.302055+00:00",
   "scope": "Public explicit-direction and endpoint-radius mixed polyline arc construction, preserving direct native bulges and one draft owner.",
   "nativeVersion": 16,
@@ -24,5 +24,7 @@
   ],
   "reference": "verification/research/m38-polyline-reference.json",
   "implementationOwner": "gpt-6.2-sol /root/programmer",
-  "verificationOwner": "gpt-6.1-terra /root/tester"
+  "verificationOwner": "gpt-6.1-terra /root/tester",
+  "verifiedAt": "2026-11-29T03:46:14.979464+00:00",
+  "review": "progress/m38-review.json"
 }

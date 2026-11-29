@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {polylineArcByTangent,polylineArcThroughPoints,polylineArcByAngle} from '../../src/polyline-draft.ts';
 import {polylineArcPoint} from '../../src/polyline.ts';
 const suffix=process.argv.includes('--final')?'final':'initial';
+const prefix=process.argv.find(value=>value.startsWith('--report-prefix='))?.slice('--report-prefix='.length)??'m37-polyline';
 const paths=['src/curve-projection.ts','src/polyline-draft.ts','src/polyline.ts','src/path-continuation.ts','src/arc-construction.ts','src/analytic.ts','src/angles.ts','src/cad.ts','verification/coordinator/m37-polyline-oracles.json'];
 const hashes=()=>paths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}));
 const before=hashes(),corpus=JSON.parse(readFileSync(paths.at(-1),'utf8'));
@@ -21,6 +22,6 @@ for(const sample of corpus.cases){try{
  actuals.push({id:sample.id,input,expected,actual,consumerPoints:points});counts.constructions++;counts[input.kind]++;
 }catch(error){failures.push({id:sample.id,error:String(error)});}}
 const after=hashes(),stable=JSON.stringify(before)===JSON.stringify(after);if(!stable)failures.push({id:'source-stability',error:'source changed during control'});
-writeFileSync(`verification/coordinator/m37-polyline-actuals-${suffix}.log`,JSON.stringify(actuals));
+writeFileSync(`verification/coordinator/${prefix}-actuals-${suffix}.log`,JSON.stringify(actuals));
 const report={schemaVersion:1,method:'Independent Fraction/Decimal120 bulge and directed branch expectations, exact preserved authored endpoints, and actual chord-relative consumer samples.',passed:counts,failed:failures.length,failures,sourceStable:stable,sourceFiles:before,sourceFilesAfter:after};
-writeFileSync(`verification/coordinator/m37-polyline-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,sourceFiles:undefined,sourceFilesAfter:undefined,failures:failures.slice(0,25)},null,2));process.exitCode=failures.length?1:0;
+writeFileSync(`verification/coordinator/${prefix}-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,sourceFiles:undefined,sourceFilesAfter:undefined,failures:failures.slice(0,25)},null,2));process.exitCode=failures.length?1:0;

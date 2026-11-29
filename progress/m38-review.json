@@ -1,0 +1,71 @@
+{
+  "milestone": "M38",
+  "reviewedAt": "2026-11-29T03:46:14.979464+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Public explicit-direction and endpoint-radius mixed polyline arcs using direct native bulges and one tagged draft input owner.",
+  "sourceReview": {
+    "owners": [
+      "src/polyline-draft.ts",
+      "src/app.ts",
+      "src/command-input.ts"
+    ],
+    "findings": [
+      "Direction construction validates original finite points before exact lattice conversion and shares the existing directed tangent constructor. Initial direction works without a previous accepted segment.",
+      "Radius branch admission uses exact 4R\u00b2\u2212chord\u00b2. Bounded radical intervals produce the minor quotient or its major reciprocal directly; exact diameter is the only admitted semicircle. No intermediate canonical ARC refit.",
+      "Original requested radius is checked against the exact encoded-bulge circle and the realized consumer radius. Accepted source endpoints remain unchanged.",
+      "A single tagged pendingPick owns through/direction input and inputReference. All old through-only accessors are removed from live consumers. Role switches and local Undo clear incomplete state/text; accepted vertices retain existing transaction and invalidation rules.",
+      "Mixed numeric grammar shares one syntax definition with command help; direction endpoint relative input uses the specified direction point, radius endpoint uses current accepted endpoint. Existing successful command completion remains shared."
+    ]
+  },
+  "validation": {
+    "independentCoordinator": {
+      "constructions": 624,
+      "directionArcs": 288,
+      "radiusArcs": 336,
+      "consumerPoints": 3120,
+      "decimalPrecision": 120,
+      "decimalChecks": 4080,
+      "precisionControls": 59,
+      "M37SiblingConstructions": 1088,
+      "M37SiblingDecimalChecks": 7200,
+      "M37SiblingPrecisionControls": 33,
+      "reports": [
+        "verification/coordinator/m38-polyline-controls-final.json",
+        "verification/coordinator/m38-polyline-incidence-final.json",
+        "verification/coordinator/m38-polyline-precision.json",
+        "verification/coordinator/m38-m37-sibling-controls-final.json",
+        "verification/coordinator/m38-m37-sibling-incidence-final.json",
+        "verification/coordinator/m38-m37-sibling-precision.json"
+      ]
+    },
+    "combinedTests": {
+      "passed": 498,
+      "producer": 111,
+      "independent": 387,
+      "failed": 0,
+      "evidence": "verification/programmer/m38-macos-combined-tests.log"
+    },
+    "platformAndOutput": {
+      "browser": [
+        "verification/m38-chrome-final.log",
+        "verification/m38-firefox-final.log"
+      ],
+      "macOS": "verification/m38-desktop.log",
+      "packageParity": "verification/programmer/m38-macos-package-parity.log",
+      "DXF": "verification/m38-ezdxf.log",
+      "SVG": "verification/m38-direction-svg.log",
+      "PDF": "verification/m38-direction-pdf.log",
+      "visualReview": "Coordinator inspected a1400-pixel Poppler rendering of the directed arc PDF: intended smooth upper arc and no straight chord. Independent physical output measurements use254dpi. Radius-major branch verified separately in numeric/DXF/browser/package workflows, not this image.",
+      "dialogLimitation": "Real filesystem IPC verified; native OS save dialog stubbed."
+    }
+  },
+  "reviewFixes": [],
+  "remainingCleanup": "No known directly related cleanup remains. Through-only draft aliases were removed, and the numeric help/error syntax now has one owner. Deferred features and platform gates remain explicit.",
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Center/end-ray, center/angle, center/chord and radius/angle/chord-direction nested modes remain unfinished.",
+    "First-prompt session endpoint reuse, width/halfwidth/taper, PLINEGEN and 3D/UCS remain unfinished.",
+    "Signed radius and explicit orientation follow declared product policy; exact proprietary PLINE runtime interaction equivalence remains unverified.",
+    "Existing native polyline representability limits remain; tested shallow and extreme-scale controls do not establish arbitrary numeric-range completeness."
+  ]
+}

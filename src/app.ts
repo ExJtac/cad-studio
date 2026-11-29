@@ -22,14 +22,14 @@ import {
 import { arcFromAngles, arcPointAt, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, svgEllipsePath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
 import { normalizeAngle } from "./angles.ts";
-import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
+import { commandHelp, isPointToken, mixedPolylineSyntax, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
 import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, arcLengthDimensionFromSource, defaultJogAngle, dimensionFromPoints, dimensionLayout, joggedRadiusDimensionFromSource, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type ArcLengthSpan, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
 import { LinearDimensionSeries, type DimensionSeriesMode, type DimensionSeriesEndpoint, type DimensionSeriesProperties, type DimensionSeriesSide } from "./dimension-series.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
-import { PolylineDraft, type DraftSegment, type PolylineClosure } from "./polyline-draft.ts";
+import { PolylineDraft, type DraftSegment, type PolylineClosure, type PolylinePendingPick } from "./polyline-draft.ts";
 import { polylineSegments, straightPolyline } from "./polyline.ts";
 import { isRoundedPolylineCorner, roundedCornerAtVertex, type PolylineCornerSelection } from "./polyline-corner.ts";
 import type { CornerEnd, CornerOperation, CornerPick } from "./line-corner.ts";
@@ -85,6 +85,8 @@ const rectangleChamferY = html<HTMLInputElement>("rectangle-chamfer-y");
 type ArcMode = "center" | "3p" | "angle" | "chord" | "radius" | "end-angle" | "tangent";
 const polylineMode = html<HTMLSelectElement>("polyline-mode");
 const polylineAngle = html<HTMLInputElement>("polyline-angle");
+const polylineRadius = html<HTMLInputElement>("polyline-radius");
+const polylineClockwise = html<HTMLInputElement>("polyline-clockwise");
 const arcModeInput = html<HTMLSelectElement>("arc-mode");
 const arcClockwise = html<HTMLInputElement>("arc-clockwise");
 const arcValue = html<HTMLInputElement>("arc-value");
@@ -718,12 +720,14 @@ function renderPreview() {
     const input = coordinateInput.value.trim();
     const length = polylineMode.value === "line" && path.hasSegment && document.activeElement === coordinateInput &&
       input && !isPointToken(input) ? previewPolylineNumber(input) : undefined;
-    const angle = polylineMode.value === "angle" ? previewPolylineNumber(polylineAngle.value.trim()) : undefined;
+    const parameterField = polylineParameterField();
+    const parameter = parameterField ? previewPolylineNumber(parameterField.value.trim()) : undefined;
+    const pendingKind = polylinePendingKind();
     let candidate: DraftSegment | undefined;
     if (length !== undefined) candidate = { kind: "length", length };
-    else if (cursor && polylineMode.value === "angle" && angle !== undefined) candidate = { kind: "angle", end: cursor, angle };
-    else if (cursor && polylineMode.value !== "angle" && (polylineMode.value !== "3p" || path.pendingThrough)) {
-      candidate = polylineEndpoint(cursor, path);
+    else if (cursor && (!parameterField || parameter !== undefined) &&
+      (!pendingKind || path.pendingPick?.kind === pendingKind)) {
+      candidate = polylineEndpoint(cursor, path, parameter);
     }
     if (candidate) {
       try { draft = path.preview(candidate); }
@@ -731,7 +735,8 @@ function renderPreview() {
         if (!(error instanceof GeometryDomainError)) throw error;
       }
     }
-    const markers = [[path.start, "polyline-start"], [path.pendingThrough, "polyline-through"]] as const;
+    const pending = path.pendingPick;
+    const markers = [[path.start, "polyline-start"], [pending?.point, `polyline-${pending?.kind}`]] as const;
     for (const [point, testId] of markers) {
       if (!point) continue;
       const position = toScreen(point);
@@ -1320,11 +1325,13 @@ function createLines(vertices: readonly Point[], closed: boolean) {
 function polylineInstructions() {
   const path = polylineDraft?.path;
   if (!path) return "Polyline · Specify first vertex.";
-  if (polylineMode.value === "3p") return path.pendingThrough
-    ? "Polyline · Specify the arc endpoint." : "Polyline · Specify the arc through point.";
+  const pendingKind = polylinePendingKind();
+  if (pendingKind) return path.pendingPick?.kind === pendingKind
+    ? "Polyline · Specify the arc endpoint." : `Polyline · Specify the arc ${pendingKind} point.`;
   if (polylineMode.value === "tangent") return path.hasSegment
     ? "Polyline · Specify the tangent arc endpoint." : "Polyline · Add a line or another arc to establish a direction.";
   if (polylineMode.value === "angle") return "Polyline · Enter a signed included angle and specify the arc endpoint.";
+  if (polylineMode.value === "radius") return "Polyline · Enter a signed radius and specify the arc endpoint.";
   return path.hasSegment ? "Polyline · Specify an endpoint or enter a positive tangent length."
     : "Polyline · Specify the line endpoint.";
 }
@@ -1334,11 +1341,31 @@ function previewPolylineNumber(input: string) {
   catch { return undefined; }
 }
 
-function polylineEndpoint(end: Point, path: PolylineDraft): DraftSegment {
-  if (polylineMode.value === "tangent") return { kind: "tangent", end };
-  if (polylineMode.value === "angle") return { kind: "angle", end, angle: scalar(polylineAngle.value.trim()) };
-  if (polylineMode.value === "3p" && path.pendingThrough) return { kind: "3p", through: path.pendingThrough, end };
-  return { kind: "line", end };
+function polylinePendingKind(): PolylinePendingPick["kind"] | undefined {
+  if (polylineMode.value === "3p") return "through";
+  if (polylineMode.value === "direction") return "direction";
+}
+
+function polylineParameterField() {
+  if (polylineMode.value === "angle") return polylineAngle;
+  if (polylineMode.value === "radius") return polylineRadius;
+}
+
+function polylineEndpoint(end: Point, path: PolylineDraft, parameter?: number): DraftSegment {
+  switch (polylineMode.value) {
+    case "tangent": return { kind: "tangent", end };
+    case "angle": return { kind: "angle", end, angle: parameter ?? scalar(polylineAngle.value.trim()) };
+    case "radius": return {
+      kind: "radius", end, radius: parameter ?? scalar(polylineRadius.value.trim()), clockwise: polylineClockwise.checked,
+    };
+    case "3p":
+      if (path.pendingPick?.kind === "through") return { kind: "3p", through: path.pendingPick.point, end };
+      throw new GeometryDomainError("Specify the arc through point first.");
+    case "direction":
+      if (path.pendingPick?.kind === "direction") return { kind: "direction", directionPoint: path.pendingPick.point, end };
+      throw new GeometryDomainError("Specify the arc direction point first.");
+    default: return { kind: "line", end };
+  }
 }
 
 function finishPolyline(closure: PolylineClosure) {
@@ -1357,7 +1384,7 @@ function undoPolylineSegment() {
 }
 
 function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
-  const usage = "Use polyline mixed P1 [line END | length LENGTH | arc tangent END | arc 3p THROUGH END | arc angle DEGREES END]… [close|close-arc].";
+  const usage = `Use ${mixedPolylineSyntax}.`;
   if (!args[0]) throw new Error(usage);
   const path = new PolylineDraft(resolvePoint(args[0], reference));
   let index = 1;
@@ -1383,6 +1410,14 @@ function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
       } else if (mode === "angle") {
         const angle = scalar(take());
         path.append({ kind: "angle", angle, end: resolvePoint(take(), anchor) });
+      } else if (mode === "direction") {
+        const directionPoint = resolvePoint(take(), anchor);
+        path.append({ kind: "direction", directionPoint, end: resolvePoint(take(), directionPoint) });
+      } else if (mode === "radius") {
+        const radius = scalar(take());
+        const orientation = take().toLowerCase();
+        if (orientation !== "ccw" && orientation !== "cw") throw new Error("Choose ccw or cw for the polyline arc orientation.");
+        path.append({ kind: "radius", radius, clockwise: orientation === "cw", end: resolvePoint(take(), anchor) });
       } else throw new Error(usage);
     } else throw new Error(usage);
   }
@@ -1688,7 +1723,8 @@ function pointInput(position: Point) {
     if (!polylineDraft) polylineDraft = { path: new PolylineDraft(position), serial: history.changeSerial };
     else {
       const { path } = polylineDraft;
-      if (polylineMode.value === "3p" && !path.pendingThrough) path.pickThrough(position);
+      const pendingKind = polylinePendingKind();
+      if (pendingKind && path.pendingPick?.kind !== pendingKind) path.pickPending(pendingKind, position);
       else path.append(polylineEndpoint(position, path));
     }
   } else if (tool === "mirror") {
@@ -2920,11 +2956,14 @@ polylineMode.addEventListener("change", () => {
   polylineDraft?.path.clearIncomplete();
   coordinateInput.value = "";
   polylineAngle.parentElement!.hidden = polylineMode.value !== "angle";
+  html("polyline-radius-settings").hidden = polylineMode.value !== "radius";
   updateCoordinatePlaceholder();
   renderPreview();
   message(instructions());
 });
 polylineAngle.addEventListener("input", renderPreview);
+polylineRadius.addEventListener("input", renderPreview);
+polylineClockwise.addEventListener("change", renderPreview);
 html("polyline-finish").addEventListener("click", () => run(() => finishPolyline("open")));
 html("polyline-close-straight").addEventListener("click", () => run(() => finishPolyline("straight")));
 html("polyline-close-tangent").addEventListener("click", () => run(() => finishPolyline("tangent")));

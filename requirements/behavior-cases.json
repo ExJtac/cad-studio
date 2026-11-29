@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T03:35:01.091384+00:00",
+  "reviewedAt": "2026-11-29T03:46:14.979464+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4302,6 +4302,123 @@
         "progress/m37-review.json",
         "acceptance/polyline-authoring.test.ts",
         "acceptance/polyline-authoring-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-direction-radius.direction-first",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m38-polyline-reference.json",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "direction": [
+          1,
+          1
+        ],
+        "end": [
+          6,
+          0
+        ]
+      },
+      "oracle": "First segment needs no predecessor. Initial tangent follows original S\u2192D; directed minor clockwise arc has b\u2212(sqrt2\u22121). Relative endpoint is anchored to specified D.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-direction-radius.radius-branches",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m38-polyline-reference.json",
+      "inputs": {
+        "start": [
+          20,
+          0
+        ],
+        "end": [
+          26,
+          0
+        ],
+        "radius": -5,
+        "clockwise": true
+      },
+      "oracle": "Negative radius selects major; clockwise gives native b\u22123 with radius5 and preserved exact endpoints. Subsequent authored-source continuation uses actual terminal.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-direction-radius.exact-diameter",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m38-polyline-reference.json",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          10,
+          9.313225746154785e-10
+        ],
+        "radius": 5
+      },
+      "oracle": "Exact chord exceeds diameter although rounded hypot equals10. Refuse without mutation; adjacent lower x gives a valid strict minor/major control.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-direction-radius.tagged-input",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m38-polyline-reference.json",
+      "inputs": {
+        "actions": [
+          "direction pending",
+          "switch to through",
+          "Undo Segment",
+          "invalid numeric orientation",
+          "locked Finish"
+        ]
+      },
+      "oracle": "One pending role supplies inputReference. Role switches and Undo clear incomplete pick/text; invalid command and failed Finish retain valid draft and document state.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-direction-radius.shallow-radius",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m38-polyline-reference.json",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          1,
+          0
+        ],
+        "radius": 549755813888
+      },
+      "oracle": "Native chord-relative b2^-41 retains midpoint sagitta\u22122^-42 even though canonical standalone ARC conversion refuses. Translation that loses sagitta refuses explicitly.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
       ]
     }
   ]

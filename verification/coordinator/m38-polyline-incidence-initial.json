@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Decimal120 verification of actual native circle radius, selected\nbranch, directed initial tangent and consumer positions using original input facts.\n",
+  "passed": {
+    "nativeConsumerPoints": 3120,
+    "requestedRadii": 336,
+    "selectedBranches": 336,
+    "directedTangents": 288
+  },
+  "failed": 0,
+  "failures": [],
+  "maxNormalizedErrors": {
+    "nativeConsumerPoints": "2.50986955563446461689970467228544663597203174545594352261061008534543117725427438686252665093037411177980981520547788966E-10",
+    "requestedRadii": "5.40848892719979518252783943921522033274095690900675065776918018132065080197108813756516751280741481516310606748911897482E-17",
+    "selectedBranches": "0",
+    "directedTangents": "3.90959723551743189095356352405488633337326196131542266019267416091181944013814167455925956983472547871414127688950248055E-120"
+  },
+  "input": "verification/coordinator/m38-polyline-actuals-initial.log",
+  "inputSha256": "945ca9665c2e84f82eebdb09b8577c60577107febc01718e0557be900e8f19eb"
+}

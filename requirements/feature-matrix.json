@@ -87,9 +87,13 @@
         "progress/m37-checkpoint.json",
         "progress/m37-review.json",
         "acceptance/polyline-authoring.test.ts",
-        "acceptance/polyline-authoring-browser.mjs"
+        "acceptance/polyline-authoring-browser.mjs",
+        "progress/m38-checkpoint.json",
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
       ],
-      "implementedScope": "Signed minor/major/closing and dormant bulges introduced in native v4 remain preserved in current v16. M37 adds public mixed tangent/three-point/signed-angle authoring and curved closure alongside Properties/DXF. Shared chord-relative geometry feeds bounds, snapping, selection and vector output. Center/radius/direction modes, widths and curved-polyline Offset remain separate gaps."
+      "implementedScope": "Signed minor/major/closing and dormant bulges introduced in native v4 remain preserved in current v16. M37/M38 add public mixed tangent/three-point/signed-angle/direction/radius authoring and curved closure alongside Properties/DXF. Shared chord-relative geometry feeds bounds, snapping, selection and vector output. Centered/nested modes, widths and curved-polyline Offset remain separate gaps."
     },
     {
       "id": "draw.circle",
@@ -2298,12 +2302,15 @@
         "progress/m37-checkpoint.json",
         "progress/m37-review.json",
         "acceptance/polyline-authoring.test.ts",
-        "acceptance/polyline-authoring-browser.mjs"
+        "acceptance/polyline-authoring-browser.mjs",
+        "progress/m38-checkpoint.json",
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
       ],
-      "plan": "progress/m37-plan.json",
-      "implementationStatus": "bounded_mixed_authoring_verified",
-      "implementedScope": "Public line/tangent-arc/three-point/signed-angle mixed draft, inherited tangent length, local segment Undo and straight/tangent closure; numeric/pointer/coordinate workflows with one native-v16 entity and transaction. Center/radius/direction permutations, widths, PLINEGEN and first-prompt session reuse remain unfinished.",
-      "nextPlan": "progress/m38-plan.json"
+      "plan": "progress/m38-plan.json",
+      "implementationStatus": "bounded_mixed_direction_radius_authoring_verified",
+      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius mixed drafts, inherited tangent length, local segment Undo and straight/tangent closure; pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Centered/nested modes, widths, PLINEGEN and first-prompt session reuse remain unfinished."
     },
     {
       "id": "draw.polyline-widths",
@@ -3415,10 +3422,14 @@
         "progress/m37-checkpoint.json",
         "progress/m37-review.json",
         "acceptance/polyline-authoring.test.ts",
-        "acceptance/polyline-authoring-browser.mjs"
+        "acceptance/polyline-authoring-browser.mjs",
+        "progress/m38-checkpoint.json",
+        "progress/m38-review.json",
+        "acceptance/polyline-direction-radius.test.ts",
+        "acceptance/polyline-direction-radius-browser.mjs"
       ],
-      "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; public signed-bulge authored terminal continuation verified in M37; Linux/WebKit unverified."
+      "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; public signed-bulge authored terminal continuation verified in M37/M38; Linux/WebKit unverified."
     }
   ],
-  "reviewedAt": "2026-11-29T03:37:10.302055+00:00"
+  "reviewedAt": "2026-11-29T03:46:14.979464+00:00"
 }

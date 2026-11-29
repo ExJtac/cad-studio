@@ -31,9 +31,9 @@ test('3P and signed angles preserve directed minor and major bulges',()=>{
 test('preview and incomplete picks do not mutate accepted draft; Undo restores dormant terminal',()=>{
  const d=new PolylineDraft(p(0,0));d.append({kind:'line',end:p(10,0)});const before=d.vertices;
  const preview=d.preview({kind:'tangent',end:p(15,5)});assert.deepEqual(d.vertices,before);assert.equal(preview.vertices.length,3);
- d.pickThrough(p(12,3));assert.deepEqual(d.pendingThrough,p(12,3));d.clearIncomplete();assert.equal(d.pendingThrough,undefined);assert.deepEqual(d.vertices,before);
- d.append({kind:'tangent',end:p(15,5)});d.pickThrough(p(16,6));d.undo();
- assert.equal(d.pendingThrough,undefined);assert.equal(d.vertices.length,2);assert.deepEqual(d.endpoint,p(10,0));assert.equal(d.vertices.at(-1)!.bulge,0);
+ d.pickPending('through',p(12,3));assert.deepEqual(d.pendingPick,{kind:'through',point:p(12,3)});d.clearIncomplete();assert.equal(d.pendingPick,undefined);assert.deepEqual(d.vertices,before);
+ d.append({kind:'tangent',end:p(15,5)});d.pickPending('through',p(16,6));d.undo();
+ assert.equal(d.pendingPick,undefined);assert.equal(d.vertices.length,2);assert.deepEqual(d.endpoint,p(10,0));assert.equal(d.vertices.at(-1)!.bulge,0);
  d.undo();assert.equal(d.vertices.length,1);assert.deepEqual(d.endpoint,p(0,0));d.undo();assert.equal(d.vertices.length,1);
 });
 

@@ -1395,5 +1395,30 @@
       "Polyline width/taper, PLINEGEN, UCS and AutoCAD runtime interaction equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m38": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "direction/radius geometry and History",
+        "evidence": "verification/m38-regression.log, verification/m38-focused-second.log, verification/programmer/m38-macos-combined-tests.log",
+        "details": "498 combined tests (111 producer and 387 independent): first direction, signed radius/CW minor/major, exact diameter/invalid neighbor, shallow chord-relative midpoint, reversed/translated controls, pending-role ownership, continuation and native History."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m38-ezdxf.log, verification/m38-direction-svg.log, verification/m38-direction-pdf.log",
+        "details": "Independent ezdxf verifies directed minor and CW-major signed bulges and radii; SVG/Poppler PDF 254dpi show directed arc with empty chord."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m38-chrome-final.log, verification/m38-firefox-final.log, verification/m38-desktop.log",
+        "details": "Chrome/Firefox actual direction/endpoint pointer picks, preview, radius toolbar, D\u2192E and pending direction relative input, strict errors/locked retry and both public direction/radius\u2192Arc continuation. Packaged Mac v16 IPC save/reopen/session reset with OS save dialog stubbed."
+      }
+    ],
+    "unverified": [
+      "Linux M38 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "Polyline width, UCS and AutoCAD prompt/runtime equivalence remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

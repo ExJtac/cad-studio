@@ -1,0 +1,49 @@
+{
+  "method": "Independent exact Python Fraction arithmetic on original binary64 endpoints; 4R\u00b2\u2212dx\u00b2\u2212dy\u00b2.",
+  "cases": [
+    {
+      "id": "adjacent_inside",
+      "end": {
+        "x": 9.999999999999998,
+        "y": 1.8848643661548967e-07
+      },
+      "radius": 5,
+      "exactDiameterRemainder": "904897196271215/356811923176489970264571492362373784095686656",
+      "sign": 1,
+      "roundedHypot": 10.0
+    },
+    {
+      "id": "adjacent_outside",
+      "end": {
+        "x": 9.999999999999998,
+        "y": 1.884864366154897e-07
+      },
+      "radius": 5,
+      "exactDiameterRemainder": "-10622043706891497/1427247692705959881058285969449495136382746624",
+      "sign": -1,
+      "roundedHypot": 10.0
+    },
+    {
+      "id": "hypot_hidden_outside",
+      "end": {
+        "x": 10.0,
+        "y": 9.313225746154785e-10
+      },
+      "radius": 5,
+      "exactDiameterRemainder": "-1/1152921504606846976",
+      "sign": -1,
+      "roundedHypot": 10.0
+    },
+    {
+      "id": "hypot_hidden_working",
+      "end": {
+        "x": 9.999999999999998,
+        "y": 9.313225746154785e-10
+      },
+      "radius": 5,
+      "exactDiameterRemainder": "11258724190519295/316912650057057350374175801344",
+      "sign": 1,
+      "roundedHypot": 9.999999999999998
+    }
+  ]
+}
