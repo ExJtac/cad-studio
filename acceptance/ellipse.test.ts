@@ -42,7 +42,7 @@ test('translated extreme aspect precision refusal preserves document and redo',(
 test('ellipse edge operations refuse atomically and explode reports unsupported',()=>{
  const h=new History();h.execute([{type:'add',entity:{id:'e',layerId:'0',...ellipse}},{type:'add',entity:{id:'line',layerId:'0',kind:'line',start:p(0,0),end:p(1,1)}}]);h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
  assert.throws(()=>h.execute({type:'trim',targetId:'e',boundaryIds:['line'],pick:p(2,3),splitId:'new'}));
- assert.throws(()=>h.execute({type:'offset',targetId:'e',newId:'new',distance:1,side:p(0,0)}));
+ assert.throws(()=>h.execute({type:'offset',targetId:'e',newIds:['new'],distance:1,side:p(0,0)}));
  assert.throws(()=>h.breakEntity('e',p(1,1),p(2,2),()=> 'new'));
  assert.throws(()=>h.joinEntities('e',['line']));
  const r=h.explodeEntities(['e'],()=> 'new');assert.equal(r.changed,false);assert.ok(r.skipped.some(x=>x.id==='e'&&x.kind==='ellipse'));
