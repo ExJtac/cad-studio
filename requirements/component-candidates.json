@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T06:19:22.855760+00:00",
+  "reviewedAt": "2026-11-29T07:22:36.117372+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -796,6 +796,103 @@
           "sha256": "3db4055484aa9c4b3278f242a0132a1fdc0bb568275854f2522f71bd4585e9dc",
           "storage": "external temporary cad-studio-work; digest retained after cleanup"
         }
+      ]
+    },
+    {
+      "component": "b-spline",
+      "purpose": "Native NURBS evaluator/authoring candidate",
+      "source": "https://github.com/thibauts/b-spline.git",
+      "candidateVersion": "2.0.2",
+      "registrySource": "https://registry.npmjs.org/b-spline/2.0.2",
+      "sourceCommit": "bf9bcfb9b982b96b6ee9749e8ac6be3416fb2a03",
+      "documentedLicense": "MIT",
+      "artifact": {
+        "url": "https://registry.npmjs.org/b-spline/-/b-spline-2.0.2.tgz",
+        "sha256": "b35abb178733b8e57a65198b4821bfa26b046e81a39185355fd2597459351e32",
+        "registryIntegrity": "sha512-RPhM4apTUkejCpKo9sQrOiMdy/rUua4n98oppafwAnT64ZwqJDDp+fUk9+5EBEQNtTS3CsWWFRPukqFM3sasZQ==",
+        "integrityVerified": true,
+        "publisherSignatureVerified": false
+      },
+      "artifactLicenseObservation": "Actual extracted MIT copyright and permission text inspected; full notices required for reused material.",
+      "integrationStatus": "static_algorithm_adaptation_selected_not_yet_integrated",
+      "observed": "Static no-dependency MIT evaluator; ordinary rationalquartercircle works. Actual published code produces Infinity for finite weighted combination and throws for finite overflowing knot-domain subtraction. Linear span scan chooses lower side at repeated knots and copies all controls per evaluation. Reuse scoped deBoor material with owning numerical fixes.",
+      "probeEvidence": {
+        "name": "m49-nurbs-components.log",
+        "sha256": "6b11d54b118ea7d6d13c6db627a882c908a900856e3caf5e8014d51822f4a190"
+      },
+      "remainingChecks": [
+        "Production precision/fit/periodic and all-consumer integration",
+        "Independent browser/DXF/native/output/package checks"
+      ]
+    },
+    {
+      "component": "nurbs",
+      "purpose": "Native NURBS evaluator/authoring candidate",
+      "source": "https://github.com/standardcyborg/nurbs.git",
+      "candidateVersion": "1.1.1",
+      "registrySource": "https://registry.npmjs.org/nurbs/1.1.1",
+      "sourceCommit": "2742ab100c679b9dc9e412a2804ec7762afb3bd0",
+      "documentedLicense": "MIT",
+      "artifact": {
+        "url": "https://registry.npmjs.org/nurbs/-/nurbs-1.1.1.tgz",
+        "sha256": "4e41628c8b0061ca1c6ff2f0ba08af6bb6883ef2f8dbe03cdd897597a6940110",
+        "registryIntegrity": "sha512-BOpYb6U6yBJWD6DwkSdExdhy+RaueZno4YZtvX2oWpSVhDjImNSSSFQXlxPIQIhJR7I4nSWSo9U4fYeoxF+qnw==",
+        "integrityVerified": true,
+        "publisherSignatureVerified": false
+      },
+      "artifactLicenseObservation": "Actual extracted MIT copyright and permission text inspected; full notices required for reused material.",
+      "integrationStatus": "evaluated_direct_runtime_unsuitable",
+      "observed": "Source evaluator/support/transform dynamically compile new Function, incompatible with current strict renderer CSP; no CSP weakening approved.",
+      "probeEvidence": {
+        "name": "m49-nurbs-components.log",
+        "sha256": "6b11d54b118ea7d6d13c6db627a882c908a900856e3caf5e8014d51822f4a190"
+      },
+      "remainingChecks": [
+        "Production precision/fit/periodic and all-consumer integration",
+        "Independent browser/DXF/native/output/package checks"
+      ]
+    },
+    {
+      "component": "verb-nurbs",
+      "purpose": "Native NURBS evaluator/authoring candidate",
+      "source": "https://github.com/pboyer/verb.git",
+      "candidateVersion": "3.0.3",
+      "registrySource": "https://registry.npmjs.org/verb-nurbs/3.0.3",
+      "sourceCommit": "f3ba23cdccbab77102b686021460cf9779df240f",
+      "documentedLicense": "MIT",
+      "artifact": {
+        "url": "https://registry.npmjs.org/verb-nurbs/-/verb-nurbs-3.0.3.tgz",
+        "sha256": "86ab2a0964cf7d2919b45585561b32ff18e11f947819ab09759d7969a40b48b0",
+        "registryIntegrity": "sha512-D0ZrOJh0Yzg5eIsVA0d6QwyXKuSjsDefme1WDNrJQxqLOvc08uPA6tlV2kLR7k6677wFV3BXjAN7vj6v9WsqZQ==",
+        "integrityVerified": true,
+        "publisherSignatureVerified": false
+      },
+      "artifactLicenseObservation": "Actual extracted MIT copyright and permission text inspected; full notices required for reused material.",
+      "integrationStatus": "evaluated_wholesale_runtime_not_selected",
+      "observed": "Published evaluator epsilon-snaps narrow final span to wrong support: u=.99999999993,k=.99999999995 => x=.2 versus .99999999998. Start-only interpolation tangent silently ignored; chord-only dense fit and worker wrapper do not satisfy complete authoring scope.",
+      "probeEvidence": {
+        "name": "m49-nurbs-components.log",
+        "sha256": "6b11d54b118ea7d6d13c6db627a882c908a900856e3caf5e8014d51822f4a190"
+      },
+      "remainingChecks": [
+        "Production precision/fit/periodic and all-consumer integration",
+        "Independent browser/DXF/native/output/package checks"
+      ]
+    },
+    {
+      "component": "TinySpline",
+      "purpose": "Native NURBS kernel candidate",
+      "source": "https://github.com/msteinbeck/tinyspline",
+      "candidateVersion": "0.6.0",
+      "sourceCommit": "5f0e8fad34e86771cfae3dac4beef5f1858d5610",
+      "documentedLicense": "MIT",
+      "artifact": {
+        "sha256": "3ea31b610dd279266f26fd7ad5b5fca7a20c0bbe05c7c32430ed6aa54d57097a"
+      },
+      "integrationStatus": "source_reviewed_not_integrated",
+      "observed": "C kernel and bindings; fixed TS_KNOT_EPSILON1e-4 aliases distinct knots. No releasedJS/WASM asset at inspectedtag observed by programmer. Root inspected source/header/license; did not compile kernel.",
+      "remainingChecks": [
+        "Build/independent runtime verification if reconsidered"
       ]
     }
   ]

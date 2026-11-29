@@ -274,7 +274,7 @@
     },
     {
       "id": "draw.spline",
-      "milestone": "M3",
+      "milestone": "M49",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Create/edit NURBS and fit curves, preserve knots, weights, degree and tolerances.",
@@ -282,10 +282,12 @@
         {
           "name": "SPLINE",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5E7D51E2-1595-4E0C-85F8-2D7CBD166A08.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "implementationStatus": "in_progress",
+      "plannedScope": "Native rational degree/knots/weights/control data, Fit/CV authoring, three fit parameterizations, tangents/tolerance, open/closed/periodic semantics, Properties, transforms/blocks/selection, native18 and planarDXF/sharedvectoroutput."
     },
     {
       "id": "draw.construction",
@@ -3691,5 +3693,5 @@
       ]
     }
   ],
-  "reviewedAt": "2026-11-29T07:14:24.918146+00:00"
+  "reviewedAt": "2026-11-29T07:22:36.117372+00:00"
 }
