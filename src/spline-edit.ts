@@ -135,8 +135,10 @@ function validateEdit(prior: Spline, result: Spline): Spline {
   return result;
 }
 
-function reverseSiteOrder(points: readonly Point[], periodic: boolean): readonly Point[] {
-  if (periodic && points.length) return [points[0], ...points.slice(1).reverse()];
+function reverseSiteOrder(points: readonly Point[], keepSeam: boolean): readonly Point[] {
+  if (keepSeam && points.length > 1 && !samePoint(points[0], points.at(-1)!)) {
+    return [points[0], ...points.slice(1).reverse()];
+  }
   return [...points].reverse();
 }
 

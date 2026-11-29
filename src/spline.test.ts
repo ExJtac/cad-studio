@@ -127,3 +127,27 @@ test("replacing a spline frame preserves independent DXF facts and removes stale
   const modified = replaceSplineFrame(source, createControlSpline(frame.controlPoints, 2, { weights: [1, 2, 1] }));
   assert.deepEqual(modified.exchange, { normalZ: -1, knotTolerance: 1e-8, controlTolerance: 1e-4, fitPoints: [] });
 });
+
+test("reversal preserves explicit and compact imported spline fit seams", () => {
+  const seam = { x: 0, y: 0 };
+  const first = { x: 1, y: 0.25 };
+  const second = { x: 1.5, y: 1 };
+  const frame = createControlSpline([seam, { x: 2, y: 0 }, { x: 2, y: 2 }, seam], 2, { form: "closed" });
+  for (const explicit of [false, true]) {
+    const fitPoints = explicit ? [seam, first, second, seam] : [seam, first, second];
+    const expected = explicit ? [seam, second, first, seam] : [seam, second, first];
+    const history = new History();
+    history.execute({ type: "add", entity: { ...frame, id: "spline", layerId: "0",
+      exchange: { fitPoints, startTangent: { x: 2, y: 0 }, endTangent: { x: 1, y: 3 } },
+    } });
+    const before = history.document;
+    assert.equal(history.editSpline("spline", { kind: "reverse" }).changed, true);
+    const reversed = history.document.entities[0];
+    assert.ok(reversed.kind === "spline");
+    assert.deepEqual(reversed.exchange?.fitPoints, expected);
+    assert.deepEqual(reversed.exchange?.startTangent, { x: -1, y: -3 });
+    assert.deepEqual(reversed.exchange?.endTangent, { x: -2, y: 0 });
+    assert.equal(history.editSpline("spline", { kind: "reverse" }).changed, true);
+    assert.deepEqual(history.document, before);
+  }
+});
