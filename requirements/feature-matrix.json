@@ -653,9 +653,9 @@
     },
     {
       "id": "edit.trim-extend",
-      "milestone": "M2",
+      "milestone": "M57",
       "status": "partial",
-      "verification": "targeted_subcases_passed",
+      "verification": "acceptance_in_progress",
       "requirement": "Compute intersections and retain intended curve intervals; handle tangency and no-intersection cases.",
       "referenceCommands": [
         {
@@ -688,7 +688,9 @@
         "verification/status.json#m46"
       ],
       "implementedScope": "Planar Standard-style finite boundaries; primitive line/arc Trim and Extend, circle-to-arc Trim and atomic split identity. M45 adds open/closed straight and curved polyline Trim targets, with centerline cuts, square caps, tapered widths, signed bulges and retained terminal facts. Shared exact path slicing with Break; rational support intersections preserve shallow/translated curves without standalone ARC conversion. Existing primitive-target curved boundary conversion still has explicit precision limits. M46 adds open polyline Extend on straight/curved terminal segments, nearest exact forward intersection, width continuation and explicit negative endpoint-width clamp to0 without inserted vertices. Dormant terminal fields move unchanged. Quick/Fence/Crossing modes, boundary extrapolation and 3D projection remain pending.",
-      "reviewedAt": "2026-11-29T06:11:16.044204+00:00"
+      "reviewedAt": "2026-11-29T10:29:54.667664+00:00",
+      "implementationStatus": "implementation_in_progress",
+      "plannedScope": "Analytic full/partial ellipse Trim/Extend with finite line/arc/circle/polyline/ellipse boundaries; ellipses as finite boundaries for existing primitive and width-preserving polyline targets."
     },
     {
       "id": "edit.offset",
@@ -2832,9 +2834,9 @@
     },
     {
       "id": "edit.ellipse-curves",
-      "milestone": "M56",
+      "milestone": "M57",
       "status": "partial",
-      "verification": "bounded_named_platform_subcases_tested",
+      "verification": "acceptance_in_progress",
       "requirement": "Trim, extend, break, join, offset and otherwise edit elliptical paths where the reference command supports them, preserving analytic semantics or explicitly reporting representation changes.",
       "referenceCommands": [
         {
@@ -2850,10 +2852,10 @@
         "src/ellipse-break.browser.mjs",
         "verification/status.json#m56"
       ],
-      "implementationStatus": "bounded_slice_verified",
+      "implementationStatus": "implementation_in_progress",
       "implementedScope": "M55 elliptical source Join/Close and connected mixed spline output. M56 adds analytic ellipse Break: certified global-nearest finite original support, open prefix/suffix/point split, full ellipse directed CCW complement, same/distinct/unknown station proof and atomic native parameter/sweep refusals.40 independent geometry cases,42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, original ELLIPSE DXF and physical retained-ink/gap, plus macOS native19 IPC passed.",
-      "plannedScope": "Nearest finite elliptical-arc projection, open sorted interval removal/point split and full ellipse directed CCW removal; preserve analytic support and refuse unresolved cuts atomically.",
-      "reviewedAt": "2026-11-29T10:25:15.132580+00:00",
+      "plannedScope": "Analytic full/partial ellipse Trim/Extend with finite line/arc/circle/polyline/ellipse boundaries; ellipses as finite boundaries for existing primitive and width-preserving polyline targets.",
+      "reviewedAt": "2026-11-29T10:29:54.667664+00:00",
       "remainingScope": "Ellipse Trim/Extend/Offset/Fillet and other edge operations, current Linux/Windows/WebKit/native Safari and exact proprietary runtime equivalence remain unimplemented or unverified."
     },
     {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:26:37.592937+00:00",
+  "updatedAt": "2026-11-29T10:29:54.667664+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M56 native elliptical Break",
+  "currentMilestone": "M57 ellipse Trim/Extend and finite boundaries",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -297,8 +297,8 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Continue remaining ellipse/spline Trim/Extend/Offset/Fillet using reviewed reference contracts and independent geometry evidence.",
-    "Continue full CAD inventory and platform/gesture gaps without claiming full parity."
+    "Complete M57 ellipse Trim/Extend in both target and finite-boundary roles with independent intersections and width evidence.",
+    "Continue native spline edge operations and full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -309,6 +309,46 @@
   ],
   "lastCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c",
   "activeSlice": {
+    "milestone": "M57",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Analytic ellipse Trim/Extend and full/partial ellipses as finite cutting boundaries for existing planar line/arc/circle/polyline targets.",
+    "references": [
+      {
+        "name": "TRIM2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm"
+      },
+      {
+        "name": "EXTEND2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm"
+      },
+      {
+        "name": "About Trimming and Extending Objects2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm"
+      }
+    ],
+    "referenceLimit": "Planar Standard-style selected finite boundaries only. Full Quick/Fence/Crossing,3D/UCS/view projection and extrapolated boundary modes remain distinct future requirements. No proprietary runtime equivalence claim.",
+    "contract": [
+      "Full/partial ellipse targets accept finite LINE,ARC,CIRCLE,POLYLINE and ELLIPSE boundaries; existing primitive/polyline targets accept full/partial elliptical boundaries. Native spline edge operations remain explicitly unsupported in this slice.",
+      "Original exact major-axis/ratio ellipse quarter charts substituted into exact implicit line/circle/bulge/ellipse supports find all degree2/4 contacts, including tangencies and multiple intersections. Never tessellate or canonicalize shallow bulges as a geometry substitute. Preserve witnesses through finite admission on both carriers.",
+      "Separate same-support identity from finite-domain overlap. Positive shared span refuses, disjoint supports/domains yield no isolated cuts, touching endpoint contacts stay explicit. Repeated/shared contacts require equality proof before deduplication; unresolved contact membership/order or native aliases refuse atomically.",
+      "Trim projects the pick globally to the original finite target and removes its containing interval between ordered distinct contacts. Open targets preserve prefix/suffix, closed targets require two distinct cuts and retain the complementary traversal. Pick on a cut refuses; no silent gap bridging.",
+      "Extend chooses a source endpoint and the nearest true forward finite-boundary contact on the original support, preserving existing geometry and refusing full/closed targets or unrepresentable full-turn output. Distant unrepresentable excluded contacts cannot replace or preempt a proven nearer valid contact.",
+      "Ellipse slicing has one producing owner shared with Break. Preserve center,majorAxis,ratio,source parameter correspondence and endpoint fidelity. Ellipse boundary adapters retain original line/curve contact order for existing width/taper owners; active widths remain centered with square ends and extrapolated taper/zero clamp per existing contract.",
+      "Reuse shared numeric/pointer target/boundary selection, preview/retry/cancel and History serial semantics, identities/layers/Undo. No parallel app implementation. Native19 and34 tracked fixtures including20 native remain unchanged.",
+      "Independent original-space intersection/locus/width oracle, finite/tangent/miss/overlap controls, final Chrome/Firefox, macOS IPC, DXF/physical outputs, full combined/build/package gates required."
+    ],
+    "remainingOutsideSlice": [
+      "Native spline Trim/Extend/Offset/Fillet and ellipse Offset/Fillet",
+      "Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view projection modes",
+      "DWG/3D/kernel/toolsets and remaining full inventory",
+      "Unverified platforms/OS picker and historical M39/M46/M51 gesture observations",
+      "Exact proprietary runtime equivalence"
+    ]
+  },
+  "previousSlice": {
     "milestone": "M56",
     "status": "verified_published",
     "nativeVersionTarget": 19,
@@ -391,85 +431,6 @@
       "Ellipse/spline remaining Trim/Extend/Offset/Fillet, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
     ],
     "publicCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c"
-  },
-  "previousSlice": {
-    "milestone": "M55",
-    "status": "verified_published",
-    "nativeVersionTarget": 19,
-    "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester",
-    "scope": "Source spline and source-less mixed native spline/conic/line/polyline Join, plus elliptical-arc source Join/Close.",
-    "references": [
-      {
-        "name": "JOIN 2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm"
-      }
-    ],
-    "referenceLimit": "Planar native entity subset; no 3D/helix/proprietary-runtime equivalence. Source-anchor, endpoint precision, output parameter and metadata policies are explicit CAD Studio behavior.",
-    "contract": [
-      "Reuse the existing endpoint graph, ambiguity, traversal, identity/layer and group ordering. Source spline preserves direction while prepending/appending reversed members as needed. Source-less groups with spline or elliptical arc output spline; ordinary line/arc/polyline groups retain current rules. Closed inputs excluded; ambiguous groups retained/reported, participating locked/hidden layers abort atomically.",
-      "Convert complete original open LINE, ARC, bulged/straight POLYLINE, elliptical arc and raw/fit SPLINE geometry to a common degree through25. Rational conics use positive-weight quadratic spans; retain source curves within checked native precision, never sampled cubic refits or artificial connectors. Mixed cycles become nonperiodic closed splines with actual C0 seam behavior and no invented C1/C2 claim.",
-      "Return explicit per-member/segment source-to-output interval correspondence and orientation. Native spline/line mappings are checked affine; conic rational parameters are not linear angles. Preserve every nonempty source interval under remapping; alternate shift/scale/per-span mapping requires its own shape and interval proof.",
-      "Stored source endpoints do not gain a fuzz distance. Computed conic endpoint reconciliation stays inside attributed per-axis arithmetic cells and local feature geometry bounds; nonzero source gaps must not disappear. Independent unequal seam weights retained by full multiplicity or proven equivalent representation.",
-      "Report discarded authored/imported fit channels, knot/control tolerances, conflicting independent plane normals, active polyline width centerline conversion and dormant bulge/width facts per source. No-op preserves all original facts. No silent geometry or appearance downgrade.",
-      "Explicit elliptical-arc source Join preserves support and source CCW start with gap extension, using declared current ARC subturn policy and explicit Close to full ellipse. Equivalent antipodal axis frames recognized. Source-less elliptical groups require connectivity and output spline, not gap-filled ellipse.",
-      "Shared numeric/pointer/multiple selection, no-op/Undo/Redo, disconnected/ambiguous reporting, source/order IDs and atomic layers. Final build, combined suite, native19/20 immutable fixtures, Chrome/Firefox, independent original-space geometry/DXF and physical kink/conic outputs, actual macOS IPC and package parity."
-    ],
-    "remainingOutsideSlice": [
-      "Spline Trim/Extend/Offset/Fillet and spline-fit polylines",
-      "Other elliptical edge operations, DWG/3D/kernel/toolsets and remaining full inventory",
-      "Unverified platforms and unresolved M39/M46/M51 gesture observations",
-      "Exact proprietary runtime equivalence"
-    ],
-    "producerCommit": "23049ee0771540547b1469e1453ac6493bf3ec13",
-    "independentNumerics": {
-      "verifier": "src/spline-join.numeric.py",
-      "cases": 23,
-      "passed": {
-        "cases": 23,
-        "intervals": 71,
-        "coordinates": 2414,
-        "derivatives": 2244,
-        "conicSupport": 646,
-        "noOps": 1,
-        "ellipseSources": 4,
-        "precisionRefusals": 1
-      },
-      "sourceStable": true,
-      "sourceFiles": {
-        "src/join.ts": "a8c66d4d0a304e506f2d74e8ea9738b8b10e8f22f2e7fe67889802ce950ac3f1",
-        "src/join-spline.ts": "c0786787586ab872e36b8aeb591c1abe04ca9afd58192ca1c60b7ed63a852af4",
-        "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
-        "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
-        "src/ellipse.ts": "22a24570367f5c95c36bd8b81249aaa5ae9ee309d3eee5f33a27c74208e0d012",
-        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
-        "src/angles.ts": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1",
-        "src/cad.ts": "a75e15702718abc8fcafca8ea95fe2b18ef469948742e2ea3172c8b83fdf0907"
-      },
-      "failures": []
-    },
-    "reviewFixes": [
-      "Mixed-graph computed conic contacts no longer swallow a real cardinal endpoint gap; exact contact and 2^-50 gap have paired independent controls.",
-      "Conic conversion verifies corresponding positive rational poles over the entire parameter interval, both tangent-arm components, original midpoint and signed sagitta. Valid translated bulges at 0/1e6/1e12 admit; 1e16 refuses atomically when this declared quadratic representation cannot retain its tangent pole.",
-      "Affine native knot remapping checks every original span; collapsed tiny intervals recover through exact per-span extraction with explicit correspondence."
-    ],
-    "verification": {
-      "record": "verification/status.json#m55",
-      "combinedTests": 721,
-      "independentAcceptanceTests": 12,
-      "nativeVersion": 19,
-      "nativeFixtures": 20,
-      "allTrackedFixtures": 34,
-      "packageSha256": "125402cfacab107386ba14491e06dfa89464b43adca26f157eb3bfc91c56541c",
-      "evidenceDigestCount": 28
-    },
-    "remainingLimitations": [
-      "Finite-precision conic representation can refuse atomically; three translated working controls and one demonstrated tangent-pole refusal recorded.",
-      "Full288-chain legacy width numeric rerun did not complete within60second bound; three bounded cases and combined regressions passed.",
-      "Current Linux/Windows/WebKit/native Safari, real OS picker and exact proprietary runtime equivalence remain unverified.",
-      "Historical M39/M46/M51 gesture observations, remaining spline/ellipse edge operations, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
-    ],
-    "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
   },
   "pendingPlatformGates": [
     {
@@ -626,7 +587,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "main",
+    "branch": "feat/ellipse-trim-extend",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -2150,5 +2111,84 @@
       "sourceStable": true
     },
     "publicCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc"
+  },
+  "archivedSliceM55": {
+    "milestone": "M55",
+    "status": "verified_published",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Source spline and source-less mixed native spline/conic/line/polyline Join, plus elliptical-arc source Join/Close.",
+    "references": [
+      {
+        "name": "JOIN 2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm"
+      }
+    ],
+    "referenceLimit": "Planar native entity subset; no 3D/helix/proprietary-runtime equivalence. Source-anchor, endpoint precision, output parameter and metadata policies are explicit CAD Studio behavior.",
+    "contract": [
+      "Reuse the existing endpoint graph, ambiguity, traversal, identity/layer and group ordering. Source spline preserves direction while prepending/appending reversed members as needed. Source-less groups with spline or elliptical arc output spline; ordinary line/arc/polyline groups retain current rules. Closed inputs excluded; ambiguous groups retained/reported, participating locked/hidden layers abort atomically.",
+      "Convert complete original open LINE, ARC, bulged/straight POLYLINE, elliptical arc and raw/fit SPLINE geometry to a common degree through25. Rational conics use positive-weight quadratic spans; retain source curves within checked native precision, never sampled cubic refits or artificial connectors. Mixed cycles become nonperiodic closed splines with actual C0 seam behavior and no invented C1/C2 claim.",
+      "Return explicit per-member/segment source-to-output interval correspondence and orientation. Native spline/line mappings are checked affine; conic rational parameters are not linear angles. Preserve every nonempty source interval under remapping; alternate shift/scale/per-span mapping requires its own shape and interval proof.",
+      "Stored source endpoints do not gain a fuzz distance. Computed conic endpoint reconciliation stays inside attributed per-axis arithmetic cells and local feature geometry bounds; nonzero source gaps must not disappear. Independent unequal seam weights retained by full multiplicity or proven equivalent representation.",
+      "Report discarded authored/imported fit channels, knot/control tolerances, conflicting independent plane normals, active polyline width centerline conversion and dormant bulge/width facts per source. No-op preserves all original facts. No silent geometry or appearance downgrade.",
+      "Explicit elliptical-arc source Join preserves support and source CCW start with gap extension, using declared current ARC subturn policy and explicit Close to full ellipse. Equivalent antipodal axis frames recognized. Source-less elliptical groups require connectivity and output spline, not gap-filled ellipse.",
+      "Shared numeric/pointer/multiple selection, no-op/Undo/Redo, disconnected/ambiguous reporting, source/order IDs and atomic layers. Final build, combined suite, native19/20 immutable fixtures, Chrome/Firefox, independent original-space geometry/DXF and physical kink/conic outputs, actual macOS IPC and package parity."
+    ],
+    "remainingOutsideSlice": [
+      "Spline Trim/Extend/Offset/Fillet and spline-fit polylines",
+      "Other elliptical edge operations, DWG/3D/kernel/toolsets and remaining full inventory",
+      "Unverified platforms and unresolved M39/M46/M51 gesture observations",
+      "Exact proprietary runtime equivalence"
+    ],
+    "producerCommit": "23049ee0771540547b1469e1453ac6493bf3ec13",
+    "independentNumerics": {
+      "verifier": "src/spline-join.numeric.py",
+      "cases": 23,
+      "passed": {
+        "cases": 23,
+        "intervals": 71,
+        "coordinates": 2414,
+        "derivatives": 2244,
+        "conicSupport": 646,
+        "noOps": 1,
+        "ellipseSources": 4,
+        "precisionRefusals": 1
+      },
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/join.ts": "a8c66d4d0a304e506f2d74e8ea9738b8b10e8f22f2e7fe67889802ce950ac3f1",
+        "src/join-spline.ts": "c0786787586ab872e36b8aeb591c1abe04ca9afd58192ca1c60b7ed63a852af4",
+        "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+        "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+        "src/ellipse.ts": "22a24570367f5c95c36bd8b81249aaa5ae9ee309d3eee5f33a27c74208e0d012",
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/angles.ts": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1",
+        "src/cad.ts": "a75e15702718abc8fcafca8ea95fe2b18ef469948742e2ea3172c8b83fdf0907"
+      },
+      "failures": []
+    },
+    "reviewFixes": [
+      "Mixed-graph computed conic contacts no longer swallow a real cardinal endpoint gap; exact contact and 2^-50 gap have paired independent controls.",
+      "Conic conversion verifies corresponding positive rational poles over the entire parameter interval, both tangent-arm components, original midpoint and signed sagitta. Valid translated bulges at 0/1e6/1e12 admit; 1e16 refuses atomically when this declared quadratic representation cannot retain its tangent pole.",
+      "Affine native knot remapping checks every original span; collapsed tiny intervals recover through exact per-span extraction with explicit correspondence."
+    ],
+    "verification": {
+      "record": "verification/status.json#m55",
+      "combinedTests": 721,
+      "independentAcceptanceTests": 12,
+      "nativeVersion": 19,
+      "nativeFixtures": 20,
+      "allTrackedFixtures": 34,
+      "packageSha256": "125402cfacab107386ba14491e06dfa89464b43adca26f157eb3bfc91c56541c",
+      "evidenceDigestCount": 28
+    },
+    "remainingLimitations": [
+      "Finite-precision conic representation can refuse atomically; three translated working controls and one demonstrated tangent-pole refusal recorded.",
+      "Full288-chain legacy width numeric rerun did not complete within60second bound; three bounded cases and combined regressions passed.",
+      "Current Linux/Windows/WebKit/native Safari, real OS picker and exact proprietary runtime equivalence remain unverified.",
+      "Historical M39/M46/M51 gesture observations, remaining spline/ellipse edge operations, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
+    ],
+    "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
   }
 }
