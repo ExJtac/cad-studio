@@ -127,7 +127,8 @@
       "reviewedSubcases": {
         "tangentAmbiguity": "2027 CIRCLE chooses a prescribed-radius candidate based on tangent points nearest the selected locations. Exact candidate eligibility, distance aggregation and ties remain unresolved.",
         "twoPoint": "The supplied points are diameter endpoints, not arbitrary circumference constraints.",
-        "diameterPointer": "Official2027 illustration shows the selected center-to-second-point distance spanning approximately two drawn radii. Use that distance as diameter, not as radius. This is an inference from the official diagram; separate runtime equivalence remains unverified."
+        "diameterPointer": "Official2027 illustration shows the selected center-to-second-point distance spanning approximately two drawn radii. Use that distance as diameter, not as radius. This is an inference from the official diagram; separate runtime equivalence remains unverified.",
+        "tangentSelectionPolicy": "M31 planned application policy: line supports and full circles; sum squared contact-to-pick distances; analytic least-squares selection for parallel-line and distinct-concentric-circle continua; genuine ties explicit. Exactreference runtime equivalence unverified."
       },
       "verificationScope": "M30:414 source tests; Chrome/Firefox pointer, relative and lifecycle flows; macOS package/IPC; independent ezdxf, scaledSVG/PDF and598 coordinator numeric controls. Tangent methods, Linux and reference-runtime equivalence remain unverified.",
       "referenceImage": {
@@ -137,7 +138,8 @@
         "sha256": "efd94fc9e753ac5c5ac443d0404cc0b5f6a9ad72e1ecdd972c8b47c81a31171d"
       },
       "implementationStatus": "diameter_two_point_three_point_verified",
-      "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope."
+      "proposedFirstSlice": "Reuse existing nativecircle for center/diameter, opposite diameter endpoints and three circumference points. Tangent modes remain explicit unfinished scope.",
+      "nextSlice": "progress/m31-plan.json"
     },
     {
       "id": "draw.rectangle",

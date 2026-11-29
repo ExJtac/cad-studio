@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M31",
+  "status": "approved_for_implementation",
+  "scope": "Tangent-tangent-radius circles from standalone lines and circles, with explicit nearest-contact selection including supported continuous families.",
+  "nativeVersion": 16,
+  "contract": [
+    "Support a free native circle tangent to two standalone visible LINE or CIRCLE entities, with finite positive prescribed radius. Sources remain unchanged. Locked source layers are readable; destination layer must be writable. Reuse nativev16 and preserve historical fixtures/generators.",
+    "LINE means its infinite supporting line, explicitly described in prompts/help; original finite stroke is selected in the UI. CIRCLE means full circumference. ARC/polyline/block/ellipse/spline operands are reported unsupported, not approximated or silently replaced.",
+    "Enumerate signed line-offset and circle sum/difference-radius center loci with branch-owned internal/external tangency metadata. True zero locus yielding identical result/source circle is not isolated tangency. Distinguish exact absent solutions, repeated roots, coincident supports and precision uncertainty. Canonical source ordering must retain correspondence to original picks.",
+    "Choose the valid candidate minimizing the sum of squared model-space distances from its two tangent contacts to their corresponding original picks. This aggregation and tie policy are declared CAD Studio behavior; the primary CIRCLE reference establishes nearest tangent points but not exact aggregation/ties. Indistinguishable distinct winners report ambiguity and retain picks; never depend on enumeration order.",
+    "Distinct parallel lines at exact separation2R admit continuous centers. Minimize the same contact-distance objective analytically: longitudinal coordinate is mean of projected picks; normal coordinate is midway between supports. Other distinct parallel spacings admit no solution. Reversed endpoint direction and source order must not change selected geometry.",
+    "Distinct concentric circles may have a common nonzero center locus. For each eligible signed contact branch, contacts are O+s_i*S_i*u. Minimize the same objective using direction of sum(s_i*S_i*(pick_i\u2212O)); an exact zero vector leaves a true tie. Evaluate eligible branches consistently. Coincident geometric sources/duplicate operands can explicitly refuse as redundant constraints.",
+    "Use original exact dyadic inputs for topology/degeneracy predicates and stable local arithmetic for construction. Do not store rounded synthetic locus geometry and then treat it as exact input. Validate realized center/radius/contact geometry against original source supports at requested-radius/contact local scale, not absolute world coordinates or a huge source radius. Refuse unrepresentable geometry with actionable precision recovery.",
+    "An unresolved or unrepresentable branch must not silently disappear and let a different branch win. Fail explicitly unless a sound comparison proves it cannot affect candidate choice. Deduplicate true repeated candidates without merging distinct nearby solutions by broad epsilon.",
+    "One shared producer supplies preview and commit and returns circle plus named contacts/selection facts. Reuse circleFromRadius, shared History and current source-picking ownership. UI exposes Circle TTR, two actual source clicks, radius input and meaningful source/contact preview; typing a radius and committing follows existing interaction conventions.",
+    "Expose numeric circle ttr ID1 PICK1 ID2 PICK2 R syntax with strict argument counts/types. Picks express preferred tangent locations and may be off support. Relative second pick resolves from first pick. UI actual hits and typed IDs resolve the same supported sources, with visible/nonexistent/unsupported failures explicit.",
+    "Invalid second pick or radius retains useful earlier picks and does not mutate drawing/redo. Successful unrelated edit, globalUndo/Redo, Open and mode change clear staged operands; no stale draft revival. Escape cancels pending construction. Each accepted circle is one atomic History add with ordinary Properties/transforms/native/SVG/PDF/DXF consumers.",
+    "Verify perpendicular/oblique/reversed lines, parallel least-squares placement, line/circle single and double roots, circle/circle internal/external contacts, distinct concentric continua, source-order reversal, exact tied picks/retry, impossible radius, duplicate/unsupported sources, translation/scaling and precision refusals with working controls. Test actual mouse workflow, strict numeric/relative input, failure recovery and draft invalidation.",
+    "Freeze implementation before final combined tests/build/package and independent browser/macOS IPC/vector/exchange checks. Root independently reviews algebra and numerical controls, preserves18historical nativefixtures and hashes final source/acceptance/package. Shared LinuxVM remains untouched; unavailable platforms remain explicitly unverified."
+  ],
+  "deferred": [
+    "ARC,polyline,block,ellipse,spline and3D/UCS tangent operands",
+    "Three-object tangent circles",
+    "Associativity",
+    "ExactAutoCAD candidate eligibility/aggregation/tie runtime equivalence"
+  ],
+  "reference": {
+    "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm",
+    "reviewedAt": "2026-11-29T01:09:36.725250+00:00",
+    "observed": "Prescribed-radius circle tangent to two objects; multiple solutions selected by tangent points closest to selected points.",
+    "unknown": "Exact accepted object types/extensions, distance aggregation, tie behavior and continuous-family policy not established by this page.",
+    "inference": "Line support extension and least-squares contact objective/continuum treatment are declared application policies, not observed AutoCAD runtime behavior."
+  },
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T01:07:45.413000+00:00",
+  "updatedAt": "2026-11-29T01:09:36.725250+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M30 verified; next tangent-circle slice under review",
+  "currentMilestone": "M31 implementation: tangent-tangent-radius circles",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -216,7 +216,7 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review and approve bounded tangent-circle construction contract",
+    "Implement and independently verify M31 TTR line/circle construction",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -226,8 +226,43 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "a69386a",
+  "lastCheckpoint": "0d8c270",
   "activeSlice": {
+    "id": "M31",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Tangent-tangent-radius circles from standalone lines and circles, with explicit nearest-contact selection including supported continuous families."
+    ],
+    "contract": [
+      "Support a free native circle tangent to two standalone visible LINE or CIRCLE entities, with finite positive prescribed radius. Sources remain unchanged. Locked source layers are readable; destination layer must be writable. Reuse nativev16 and preserve historical fixtures/generators.",
+      "LINE means its infinite supporting line, explicitly described in prompts/help; original finite stroke is selected in the UI. CIRCLE means full circumference. ARC/polyline/block/ellipse/spline operands are reported unsupported, not approximated or silently replaced.",
+      "Enumerate signed line-offset and circle sum/difference-radius center loci with branch-owned internal/external tangency metadata. True zero locus yielding identical result/source circle is not isolated tangency. Distinguish exact absent solutions, repeated roots, coincident supports and precision uncertainty. Canonical source ordering must retain correspondence to original picks.",
+      "Choose the valid candidate minimizing the sum of squared model-space distances from its two tangent contacts to their corresponding original picks. This aggregation and tie policy are declared CAD Studio behavior; the primary CIRCLE reference establishes nearest tangent points but not exact aggregation/ties. Indistinguishable distinct winners report ambiguity and retain picks; never depend on enumeration order.",
+      "Distinct parallel lines at exact separation2R admit continuous centers. Minimize the same contact-distance objective analytically: longitudinal coordinate is mean of projected picks; normal coordinate is midway between supports. Other distinct parallel spacings admit no solution. Reversed endpoint direction and source order must not change selected geometry.",
+      "Distinct concentric circles may have a common nonzero center locus. For each eligible signed contact branch, contacts are O+s_i*S_i*u. Minimize the same objective using direction of sum(s_i*S_i*(pick_i\u2212O)); an exact zero vector leaves a true tie. Evaluate eligible branches consistently. Coincident geometric sources/duplicate operands can explicitly refuse as redundant constraints.",
+      "Use original exact dyadic inputs for topology/degeneracy predicates and stable local arithmetic for construction. Do not store rounded synthetic locus geometry and then treat it as exact input. Validate realized center/radius/contact geometry against original source supports at requested-radius/contact local scale, not absolute world coordinates or a huge source radius. Refuse unrepresentable geometry with actionable precision recovery.",
+      "An unresolved or unrepresentable branch must not silently disappear and let a different branch win. Fail explicitly unless a sound comparison proves it cannot affect candidate choice. Deduplicate true repeated candidates without merging distinct nearby solutions by broad epsilon.",
+      "One shared producer supplies preview and commit and returns circle plus named contacts/selection facts. Reuse circleFromRadius, shared History and current source-picking ownership. UI exposes Circle TTR, two actual source clicks, radius input and meaningful source/contact preview; typing a radius and committing follows existing interaction conventions.",
+      "Expose numeric circle ttr ID1 PICK1 ID2 PICK2 R syntax with strict argument counts/types. Picks express preferred tangent locations and may be off support. Relative second pick resolves from first pick. UI actual hits and typed IDs resolve the same supported sources, with visible/nonexistent/unsupported failures explicit.",
+      "Invalid second pick or radius retains useful earlier picks and does not mutate drawing/redo. Successful unrelated edit, globalUndo/Redo, Open and mode change clear staged operands; no stale draft revival. Escape cancels pending construction. Each accepted circle is one atomic History add with ordinary Properties/transforms/native/SVG/PDF/DXF consumers.",
+      "Verify perpendicular/oblique/reversed lines, parallel least-squares placement, line/circle single and double roots, circle/circle internal/external contacts, distinct concentric continua, source-order reversal, exact tied picks/retry, impossible radius, duplicate/unsupported sources, translation/scaling and precision refusals with working controls. Test actual mouse workflow, strict numeric/relative input, failure recovery and draft invalidation.",
+      "Freeze implementation before final combined tests/build/package and independent browser/macOS IPC/vector/exchange checks. Root independently reviews algebra and numerical controls, preserves18historical nativefixtures and hashes final source/acceptance/package. Shared LinuxVM remains untouched; unavailable platforms remain explicitly unverified."
+    ],
+    "deferred": [
+      "ARC,polyline,block,ellipse,spline and3D/UCS tangent operands",
+      "Three-object tangent circles",
+      "Associativity",
+      "ExactAutoCAD candidate eligibility/aggregation/tie runtime equivalence"
+    ],
+    "pendingReview": [
+      "Candidate topology, nearest-contact selection and continuous families",
+      "Numerical fidelity and no silent losing-branch omission",
+      "Independent source/browser/output andmacOSpackage verification"
+    ],
+    "environment": "Host/browser/macOS only; sharedLinuxVM untouched; coordinate resource windows and preserve disk reserve.",
+    "plan": "progress/m31-plan.json"
+  },
+  "previousSlice": {
     "id": "M30",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -254,36 +289,6 @@
     ],
     "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
     "plan": "progress/m30-plan.json"
-  },
-  "previousSlice": {
-    "id": "M29",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Independent linear baseline and continued dimensions from aligned or fixed-axis linear source dimensions"
-    ],
-    "contract": [
-      "Shared owning source frame supplies measured axis/normal and actual source dimension line. New dimensions use fixed-axis linear representation even when targets are off the original source axis. Do not silently measure target Euclidean distance.",
-      "Explicit First/Second source extension selection; keep first baseline anchor fixed. Continued first starts at chosen endpoint and then uses the preceding accepted target. This selection policy is declared CAD Studio behavior, not inferred reference pointer equivalence.",
-      "Continue uses original source line placement without cumulative normal drift. Baseline increments the last accepted dimension line by positive configured spacing along a selected normal side. Derive default side from selected source extension toward its line; exact zero uses positive normal. Expose explicit side.",
-      "Default Inherit uses supported base cap height/font and source layer. Current uses current tool cap height/font and current layer. These are bounded supported properties, not a full DIMSTYLE implementation. Validate target-layer writability; locked source can be read when Current selects writable target layer.",
-      "Each accepted target is a separate immutable dimension and History transaction. Earlier rows remain independent after source changes. Changing spacing affects new rows only.",
-      "Repeated pointer/Coordinates draft owns expected document revision and exactly its committed rows. Session Undo restores prior anchor/line and undoes only latest own row with guarded History undo. Invalid inputs preserve draft and redo. Unrelated successful edit, external/global Undo, Open or mode change invalidate draft; Finish/Escape preserve committed rows.",
-      "Command syntax candidate: dimbaseline ID first|second SPACING [P] and dimcontinue ID first|second [P], with explicit named options for source/current properties and side. Both start the same repeated workflow. Resolve optional point vs options structurally, reject duplicates and surplus tokens.",
-      "Use snap/relative coordinate owner consistently; next feature anchor is fixed baseline source origin or current continued origin. Make anchor and next action visible.",
-      "Verify same physical line for noncardinal and reflected sources, source/target coordinates far from origin, signed direction, selected second origin, off-axis targets, source/current layer and text properties, Undo/retry/reselection, native roundtrip and existing SVG/PDF consumers."
-    ],
-    "deferred": [
-      "Angular/ordinate baseline and continuation",
-      "Full named DIMSTYLE/current-style subsystem and overrides",
-      "Associativity and dimension exchange",
-      "Exact AutoCAD pointer-selection priorities and full automatic session defaults"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only; sharedLinuxVM untouched. Coordinate resource windows and preserve disk reserve.",
-    "plan": "progress/m29-plan.json",
-    "nextSliceDraft": "progress/m30-plan.json"
   },
   "pendingPlatformGates": [
     {
