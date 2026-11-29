@@ -4,7 +4,7 @@ import { normalizeAngle } from "./angles.ts";
 import type { Point, Shape } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
 import { lattice } from "./analytic.ts";
-import { distinctSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
+import { compareCoincidentSplineStations, nearestSplineStation, type SplineStation } from "./spline-projection.ts";
 import { exactSplineBezierPatch, sameExactBezierPoint, spliceSplineIntervals, splineDomain, splineSpans, splineSubcurve, type Spline, type SplineIntervalMapping } from "./spline.ts";
 import { hasSplineFitData, independentFitExchange } from "./spline-edit.ts";
 import { polylineSegments } from "./polyline.ts";
@@ -57,7 +57,7 @@ export function breakSplineGeometry(spline: Spline, first: Point, second?: Point
   const closed = spline.form !== "open";
   if (closed && !second) throw new Error("Break at Point requires an open line, arc, polyline or spline.");
   const a = nearestSplineStation(spline, first);
-  const b = second ? nearestSplineStation(spline, second) : a;
+  const b = second && !samePoint(first, second) ? nearestSplineStation(spline, second) : a;
   const stations = second ? [a, b] : [a];
   const projectedPoints = stations.map(item => item.point);
   const [start, end] = splineDomain(spline);
@@ -74,7 +74,7 @@ export function breakSplineGeometry(spline: Spline, first: Point, second?: Point
   if (a.parameter === b.parameter && !samePoint(a.point, b.point)) {
     throw new Error("The break points are on opposite sides of one discontinuous knot. Choose two distinct parameter locations.");
   }
-  if (a.parameter === b.parameter && distinctSplineStations(a, b)) {
+  if (!closed && a.parameter === b.parameter && compareCoincidentSplineStations(a, b) !== "same") {
     throw new Error("The projected spline cuts cannot be distinguished at available knot precision. Choose more widely spaced cuts.");
   }
   if (closed) {

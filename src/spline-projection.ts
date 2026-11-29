@@ -13,7 +13,7 @@ export type SplineStation = Readonly<{
 type Fraction = Readonly<{ n: bigint; d: bigint }>;
 type Bounds = Readonly<{ lower: Fraction; upper: Fraction }>;
 type Patch = readonly ExactBezierPole[];
-type SpanFrame = Readonly<{ span: SplineSpan; patch: Patch; index: number }>;
+type SpanFrame = Readonly<{ span: SplineSpan; patch: Patch; polynomial: readonly bigint[] }>;
 type ExactCandidate = Bounds & Readonly<{ kind: "point" | "flat"; frame: SpanFrame; part: bigint; depth: number; pole: ExactBezierPole }>;
 type RootCandidate = Bounds & Readonly<{
   kind: "root"; frame: SpanFrame; part: bigint; depth: number;
@@ -117,45 +117,65 @@ function roundedPole(pole: ExactBezierPole): Point {
   return { x: roundLatticeRatio(pole.x, pole.w), y: roundLatticeRatio(pole.y, pole.w) };
 }
 
-const parameterWitness = new WeakMap<SplineStation, readonly [Fraction, Fraction]>();
+type StationWitness = Readonly<{ left: Fraction; right: Fraction; polynomial?: readonly bigint[] }>;
+const parameterWitness = new WeakMap<SplineStation, StationWitness>();
 
-function witnessedStation(station: SplineStation, left: Fraction, right = left): SplineStation {
-  parameterWitness.set(station, [left, right]);
+function witnessedStation(station: SplineStation, left: Fraction, right = left, polynomial?: readonly bigint[]): SplineStation {
+  parameterWitness.set(station, { left, right, polynomial });
   return station;
 }
 
-/** Distinguish two proven source locations that binary64 maps to the same cut. */
-export function distinctSplineStations(a: SplineStation, b: SplineStation): boolean {
+/** Overlap alone cannot prove two independently projected stations equal. */
+export function compareCoincidentSplineStations(a: SplineStation, b: SplineStation): "same" | "distinct" | "unknown" {
+  if (a === b) return "same";
   const first = parameterWitness.get(a);
   const second = parameterWitness.get(b);
-  return Boolean(first && second && (compare(first[1], second[0]) < 0n || compare(second[1], first[0]) < 0n));
+  if (!first || !second) return "unknown";
+  if (compare(first.right, second.left) < 0n || compare(second.right, first.left) < 0n) return "distinct";
+  if (a.span.index === b.span.index && a.side === b.side) {
+    if (compare(first.left, first.right) === 0n && compare(second.left, second.right) === 0n) return "same";
+    // Dyadic brackets within one span are disjoint or nested. Equal
+    // stationary polynomials, each isolating one open root, prove identity
+    // when the brackets have a positive intersection.
+    if (compare(first.right, second.left) > 0n && compare(second.right, first.left) > 0n &&
+        first.polynomial && second.polynomial && first.polynomial.length === second.polynomial.length &&
+        first.polynomial.every((value, i) => value === second.polynomial![i])) return "same";
+  }
+  return "unknown";
 }
 
-function rootStation(candidate: RootCandidate): SplineStation | undefined {
+function faithfulCut(realized: ExactBezierPole, witness: Patch, x: bigint, y: bigint): boolean {
+  const minimumArm = (axis: "x" | "y", pick: bigint): Fraction => {
+    const [min, max] = componentBounds(witness, axis, pick);
+    return min.n > 0n ? min : max.n < 0n ? { n: -max.n, d: max.d } : { n: 0n, d: 1n };
+  };
+  const xArm = minimumArm("x", x);
+  const yArm = minimumArm("y", y);
+  const local = compare(xArm, yArm) > 0n ? xArm : yArm;
+  return (["x", "y"] as const).every(axis => {
+    const bounds = componentBounds(witness, axis);
+    const value = { n: realized[axis], d: realized.w };
+    // Use each coordinate's own representation cell plus the local normal
+    // displacement, never a full-span length or the other coordinate's ULP.
+    const cell = { n: 4n * lattice(coordinateStep(roundLatticeRatio(value.n, value.d))), d: 1n };
+    const allowed = plus(cell, { n: local.n, d: local.d << 26n });
+    return bounds.every(bound =>
+      absolute(compare(bound, value)) * allowed.d <= allowed.n * bound.d * value.d);
+  });
+}
+
+function rootStation(candidate: RootCandidate, x: bigint, y: bigint): SplineStation | undefined {
   if (candidate.variation !== 1) return;
   const left = originalParameter(candidate.frame, candidate.part, candidate.depth);
   const right = originalParameter(candidate.frame, candidate.part + 1n, candidate.depth);
   const parameter = roundLatticeRatio(left.n, left.d);
   if (parameter !== roundLatticeRatio(right.n, right.d)) return;
-  // Carry a bracket narrower than the native parameter cell, so a pair
-  // of independently projected cuts can detect a lost gap in that cell.
-  if ((compare(right, left) << 4n) > lattice(coordinateStep(parameter)) * left.d * right.d) return;
   const { span, patch } = candidate.frame;
   if (!(parameter > span.start && parameter < span.end)) throw new GeometryDomainError(precision);
   const a = lattice(span.start);
   const realized = evaluatePole(patch, lattice(parameter) - a, lattice(span.end) - a);
-  for (const axis of ["x", "y"] as const) {
-    const [min, max] = componentBounds(candidate.patch, axis);
-    const [spanMin, spanMax] = componentBounds(patch, axis);
-    const range = { n: compare(spanMax, spanMin), d: spanMax.d * spanMin.d };
-    const value = { n: realized[axis], d: realized.w };
-    // The rounding check is local to this source span and never enters the
-    // exact candidate distance comparison deciding which branch is nearest.
-    if ([min, max].some(bound => (absolute(compare(bound, value)) << 26n) * range.d > range.n * bound.d * value.d)) {
-      return;
-    }
-  }
-  return witnessedStation({ span, parameter, side: "interior", point: roundedPole(realized) }, left, right);
+  if (!faithfulCut(realized, candidate.patch, x, y)) return;
+  return witnessedStation({ span, parameter, side: "interior", point: roundedPole(realized) }, left, right, candidate.frame.polynomial);
 }
 
 function powerCoefficients(bernstein: readonly bigint[]): readonly bigint[] {
@@ -208,18 +228,14 @@ function squarefreeBernstein(values: readonly bigint[]): readonly bigint[] {
     sum + coefficient * quotient[i] * (common / row[i]), 0n));
 }
 
-function exactInteriorStation(candidate: Pick<ExactCandidate, "frame" | "part" | "depth">, pole: ExactBezierPole): SplineStation | undefined {
+function exactInteriorStation(candidate: ExactCandidate, x: bigint, y: bigint): SplineStation | undefined {
   const original = originalParameter(candidate.frame, candidate.part, candidate.depth);
   const parameter = roundLatticeRatio(original.n, original.d);
   const { span, patch } = candidate.frame;
   if (!(parameter > span.start && parameter < span.end)) return;
   const a = lattice(span.start);
   const actual = evaluatePole(patch, lattice(parameter) - a, lattice(span.end) - a);
-  for (const axis of ["x", "y"] as const) {
-    const [min, max] = componentBounds(patch, axis);
-    if ((absolute(actual[axis] * pole.w - pole[axis] * actual.w) << 26n) * max.d * min.d >
-        compare(max, min) * actual.w * pole.w) return;
-  }
+  if (!faithfulCut(actual, [candidate.pole], x, y)) return;
   return witnessedStation({ span, parameter, side: "interior", point: roundedPole(actual) }, original);
 }
 
@@ -240,15 +256,15 @@ function findNearestSplineStation(spline: Spline, pick: Point): SplineStation {
   };
   let first: ExactCandidate | undefined;
   let previous: ExactCandidate | undefined;
-  for (const [index, span] of spans.entries()) {
+  for (const span of spans) {
     const patch = exactSplineBezierPatch(spline, span);
-    const frame = { span, patch, index };
+    const polynomial = stationaryPolynomial(patch, x, y);
+    const frame = { span, patch, polynomial };
     const start = pointCandidate(frame, 0n, 0, patch[0]);
     const end = pointCandidate(frame, 1n, 0, patch.at(-1)!);
     if (previous && sameExactBezierPoint(previous.pole, start.pole)) queue.pop();
     queue.push(start);
     first ??= start;
-    const polynomial = stationaryPolynomial(patch, x, y);
     if (polynomial.every(value => value === 0n)) queue.push(pointCandidate(frame, 0n, 0, patch[0], "flat"));
     else {
       const root = rootCandidate(frame, 0n, 0, patch, polynomial);
@@ -272,7 +288,7 @@ function findNearestSplineStation(spline: Spline, pick: Point): SplineStation {
       const first = lattice(span.start);
       const last = lattice(span.end);
       if (chosen.depth) {
-        const station = exactInteriorStation(chosen, chosen.pole);
+        const station = exactInteriorStation(chosen, x, y);
         if (!station) throw new GeometryDomainError(precision);
         return station;
       }
@@ -282,7 +298,7 @@ function findNearestSplineStation(spline: Spline, pick: Point): SplineStation {
     }
     if (queue.every(entry => entry.kind !== "root")) throw new GeometryDomainError(ambiguous);
     if (queue.length === 1 && queue[0].kind === "root") {
-      const station = rootStation(queue[0]);
+      const station = rootStation(queue[0], x, y);
       if (station) return station;
     }
     queue = queue.flatMap(entry => {
