@@ -3741,6 +3741,27 @@
       "implementedScope": "M50 CV Add/Delete/Move/Weight with deterministic local knot defaults and advanced overrides; exact refinement and degree elevation through25; rational open/closed/periodic and unclamped data; reverse and fit purge. Public pointer/numeric workflow, atomic History, imported metadata, native/DXF and output verified on Chrome/Firefox/macOS arm64.641 combined tests include10 independent control-editing cases; separate Decimal750193-case gate comprises187 admitted edits and6 demonstrated precision refusals.",
       "remainingScope": "This is the stated bounded control-editing group. M51 fit editing and M52 polyline conversion are verified separately; raw control-only Open/Close, spline edge operations,3D and unverified platforms/runtime equivalence remain outstanding.",
       "plannedScope": "CV add/delete/move/weight with useful default local knot policy; exact knot insertion and shape-preserving degree elevation through25; reverse and fit-data purge; pointer/numeric workflows, periodic and unclamped coverage with independent oracles."
+    },
+    {
+      "id": "edit.spline-control-form",
+      "milestone": "M53",
+      "status": "partial",
+      "verification": "acceptance_in_progress",
+      "implementationStatus": "implementation_in_progress",
+      "requirement": "Open raw-control splines, rebuild periodic closure and clamp nonperiodic closure with explicit shape and provenance contracts, without implicit fit conversion.",
+      "referenceCommands": [
+        {
+          "name": "SPLINEDIT",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-5530922C-6828-48B1-804C-EDD9053535BD.htm",
+          "lookupStatus": "behavior_reviewed"
+        }
+      ],
+      "plannedScope": "Exact retained-prefix Open with explicit cut; current-CV periodic rebuild preserving weights/nonuniform interior knots; exact whole-domain nonperiodic clamp; public History/numeric/Properties workflows.",
+      "acceptanceEvidence": [],
+      "limitations": [
+        "Default raw opening and periodic knot policies are declared CAD Studio behavior; proprietary runtime equivalence unverified."
+      ],
+      "reviewedAt": "2026-11-29T09:18:04.295217+00:00"
     }
   ],
   "reviewedAt": "2026-11-29T08:32:53.156601+00:00"
