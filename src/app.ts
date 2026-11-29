@@ -17,6 +17,7 @@ import { normalizeAngle } from "./angles.ts";
 import { commandHelp, isPointToken, noArgumentCommands, parseDisplacement, pointHelp, resolvePoint, resolvePoints, scalar, tokenizeCommand } from "./command-input.ts";
 import { CAD_TEXT_FONT, projectTextPaths, TEXT_LIMIT } from "./typography.ts";
 import { angularCircleFirstAngle, angularCircleRim, angularCircleWithSecond, angularDimensionFromSource, angularLineVertex, arcLengthDimensionFromSource, defaultJogAngle, dimensionFromPoints, dimensionLayout, joggedRadiusDimensionFromSource, ordinateDimensionFromPoints, radialDimensionFromSource, type AngularCircleSource, type AngularLinePair, type AngularSource, type ArcLengthSpan, type DimensionOrientation, type RadialMode } from "./dimensions.ts";
+import { LinearDimensionSeries, type DimensionSeriesMode, type DimensionSeriesEndpoint, type DimensionSeriesProperties, type DimensionSeriesSide } from "./dimension-series.ts";
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
@@ -55,6 +56,12 @@ const textHeight = html<HTMLInputElement>("text-height");
 const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
+const seriesEndpoint = html<HTMLSelectElement>("dimension-series-endpoint");
+const seriesProperties = html<HTMLSelectElement>("dimension-series-properties");
+const seriesSpacing = html<HTMLInputElement>("dimension-series-spacing");
+const seriesSide = html<HTMLSelectElement>("dimension-series-side");
+const seriesUndo = html<HTMLButtonElement>("dimension-series-undo");
+const seriesReselect = html<HTMLButtonElement>("dimension-series-reselect");
 const ordinateAxis = html<HTMLSelectElement>("ordinate-axis");
 const joggedAngle = html<HTMLInputElement>("jogged-angle");
 const arcLengthPartial = html<HTMLInputElement>("arc-length-partial");
@@ -123,6 +130,32 @@ let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
 let dimensionPointDraftRevision: number | undefined;
+let dimensionSeries: LinearDimensionSeries | undefined;
+function seriesMode(): DimensionSeriesMode | undefined {
+  const mode = dimensionMode.value;
+  return tool === "dimension" && (mode === "baseline" || mode === "continued") ? mode : undefined;
+}
+
+function chooseSeriesEndpoint(value: string): DimensionSeriesEndpoint {
+  if (value !== "first" && value !== "second") throw new Error("Choose the first or second source extension origin.");
+  return value;
+}
+
+function chooseSeriesProperties(value: string): DimensionSeriesProperties {
+  if (value !== "inherit" && value !== "current") throw new Error("Choose properties inherit or current.");
+  return value;
+}
+
+function chooseSeriesSide(value: string): DimensionSeriesSide {
+  if (value !== "auto" && value !== "positive" && value !== "negative") throw new Error("Choose side auto, positive or negative.");
+  return value;
+}
+
+function defaultBaselineSpacing(): string {
+  const unit = history.document.units;
+  const millimetres = unit === "in" || unit === "ft" ? 0.38*unitMillimetres.in : 3.75;
+  return String(Number((millimetres/unitMillimetres[unit]).toPrecision(8)));
+}
 type CurvedDimensionPick = Readonly<{ id: string; index?: number; source: RadialSource; center: Point }>;
 type ArcLengthPick = ReturnType<typeof arcLengthParameterAtPick>;
 let curveDimensionDraft: (CurvedDimensionPick & {revision:number;arcPicks?:readonly ArcLengthPick[]}) | undefined;
@@ -205,6 +238,13 @@ function ellipseInstructions(label: string, count: number) {
 }
 
 function instructions() {
+  const series = seriesMode();
+  if (series) {
+    const label = series === "baseline" ? "Baseline" : "Continued";
+    return dimensionSeries?.active
+      ? `${label} · Pick the next extension origin from ${formatPoint(dimensionSeries.anchor)}.`
+      : `${label} · Choose First or Second, then pick a visible linear dimension.`;
+  }
   const count = points.length;
   return {
     select: "Click to select. Drag right for Window or left for Crossing. Hold Shift to toggle matches.",
@@ -276,6 +316,7 @@ function clearPointerPreview() {
 function resetDraft() {
   points = [];
   dimensionPointDraftRevision = undefined;
+  dimensionSeries = undefined;
   curveDimensionDraft = undefined;
   angularPickDraft = undefined;
   cornerFirst = undefined;
@@ -305,6 +346,7 @@ function setTool(next: Tool, announce = true) {
     dimensionArcExtension.checked = true;
     dimensionArcGap.value = "0";
     joggedAngle.value = String(defaultJogAngle);
+    seriesSpacing.value = defaultBaselineSpacing();
   }
   coordinateInput.value = "";
   updateCoordinatePlaceholder();
@@ -316,7 +358,7 @@ function setTool(next: Tool, announce = true) {
 function updateCoordinatePlaceholder() {
   const toolInput: Partial<Record<Tool, string>> = { circle: "radius or point", rotate: "degrees or point", scale: "factor" };
   coordinateInput.placeholder = isEllipseTool(tool) && points.length === 2 ? "minor radius or point" :
-    points.length ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
+    points.length || dimensionSeries?.active ? toolInput[tool] ?? "x,y or @dx,dy" : "x,y or distance<angle";
 }
 
 function addShapeCommand(shape: Shape): CadCommand {
@@ -412,6 +454,8 @@ function renderViewport() {
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
     const pendingCurve = tool === "dimension" && curveDimensionDraft?.id === item.id ? curveDimensionDraft.source.kind : undefined;
     if (pendingCurve) group.dataset.dimensionSource = pendingCurve;
+    const pendingSeries = dimensionSeries?.active && dimensionSeries.sourceId === item.id;
+    if (pendingSeries) group.dataset.dimensionSource = "linear-series";
     if (tool === "dimension" && angularPickDraft?.kind === "circle" && angularPickDraft.id === item.id) {
       group.dataset.dimensionSource = "circle";
     }
@@ -425,7 +469,7 @@ function renderViewport() {
       if (!shape) continue;
       const layer = layers.get(member.layerId)!;
       const hit = shape.cloneNode(true) as SVGElement;
-      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || (pendingCurve && pendingCurve !== "polyline-arc") ? " pending-corner" : ""}`);
+      shape.setAttribute("class", `geometry${selected.has(item.id) ? " selected" : ""}${pendingCorner || pendingBreak || pendingSeries || (pendingCurve && pendingCurve !== "polyline-arc") ? " pending-corner" : ""}`);
       shape.setAttribute("stroke", layer.color);
       shape.style.color = layer.color;
       hit.setAttribute("class", "hit-target");
@@ -507,8 +551,22 @@ function renderPreview() {
   html("jogged-radius-settings").hidden = !jogged;
   html("dimension-arc-settings").hidden = (!radialMode() && !jogged) || !radial || radial.source.kind === "circle";
   html("dimension-ordinate-settings").hidden = tool !== "dimension" || dimensionMode.value !== "ordinate";
+  const series = seriesMode();
+  html("dimension-series-settings").hidden = !series;
+  html("dimension-baseline-settings").hidden = series !== "baseline";
+  dimensionHeight.parentElement!.hidden = Boolean(series && seriesProperties.value === "inherit");
+  seriesUndo.disabled = !dimensionSeries?.canUndo;
+  seriesReselect.disabled = !dimensionSeries?.active;
   html("arc-length-settings").hidden = tool !== "dimension" || dimensionMode.value !== "arc-length";
   preview.replaceChildren();
+  if (series && dimensionSeries?.active) {
+    const mark = toScreen(dimensionSeries.anchor);
+    if (Number.isFinite(mark.x) && Number.isFinite(mark.y)) preview.append(svg("circle",{
+      cx:mark.x,cy:mark.y,r:5,class:"break-indicator","data-testid":"dimension-series-anchor",
+      "data-endpoint":dimensionSeries.endpoint,
+    }));
+  }
+
   if (jogged) {
     for (const point of points) {
       const marker = toScreen(point);
@@ -756,6 +814,11 @@ function updateSelection() {
 function render() {
   reportOpen.hidden = history.document.dwgImport === undefined;
   mirrorText.checked = history.document.mirrorText;
+  const staleSeries = dimensionSeries !== undefined && !dimensionSeries.active;
+  if (staleSeries) {
+    dimensionSeries = undefined;
+    updateCoordinatePlaceholder();
+  }
   const staleBreak = breakDraft !== undefined && breakDraft.revision !== history.revision;
   if (staleBreak) breakDraft = undefined;
   const staleDimensionCurve = curveDimensionDraft !== undefined && curveDimensionDraft.revision !== history.revision;
@@ -779,7 +842,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if ((staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints) && tool === "dimension")) message(instructions());
+  if ((staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -1079,6 +1142,30 @@ function stageArcLengthPick(position: Point, requireOnSource: boolean) {
   message(instructions());
 }
 
+function editDimensionSeries(target: Point) {
+  const draft = dimensionSeries;
+  if (!draft?.active) throw new Error("Pick the source dimension first.");
+  const properties = chooseSeriesProperties(seriesProperties.value);
+  const baseline = draft.mode === "baseline";
+  draft.add(target,id("entity"),{
+    properties,textHeight:properties === "current" ? scalar(dimensionHeight.value) : undefined,
+    spacing:baseline ? scalar(seriesSpacing.value) : undefined,side:baseline ? chooseSeriesSide(seriesSide.value) : undefined,
+  });
+  render();
+  message(instructions());
+}
+
+function undoDimensionSeriesRow() {
+  if (!dimensionSeries?.undo()) throw new Error("There is no retained row to undo in this dimension series.");
+  render();
+  message(`Dimension row undone. ${instructions()}`);
+}
+
+function finishDimensionSeries() {
+  setTool("select",false);
+  message("Dimension series finished.");
+}
+
 function stageDimensionPoint(position: Point) {
   dimensionPointDraftRevision = history.revision;
   points.push(position);
@@ -1107,6 +1194,10 @@ function pointInput(position: Point) {
     points.push(position);
     if (last) render();
   } else if (tool === "dimension") {
+    if (seriesMode()) {
+      editDimensionSeries(position);
+      return;
+    }
     if (dimensionMode.value === "jogged-radius") {
       const draft = curveDimensionDraft;
       if (!draft || draft.revision !== history.revision) throw new Error("Pick a circle, arc or curved polyline segment first.");
@@ -1610,10 +1701,12 @@ function coordinate(source: string) {
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
     else if (tool === "polyline") finishPolyline(source === "close");
-    else throw new Error("Choose Line or Polyline first.");
+    else if (seriesMode() && source === "finish") finishDimensionSeries();
+    else throw new Error("Choose Line, Polyline or a dimension series first.");
   } else if (source === "u" || source === "undo") {
-    if (tool !== "line") throw new Error("Choose Line to undo a segment in its sequence.");
-    undoLineSegment();
+    if (seriesMode()) undoDimensionSeriesRow();
+    else if (tool === "line") undoLineSegment();
+    else throw new Error("Choose Line or a dimension series to undo a row.");
   } else if (tool === "circle" && points.length && !isPointToken(source)) {
     appendShape({ kind: "circle", center: points[0], radius: scalar(source) });
     points = [];
@@ -1630,7 +1723,7 @@ function coordinate(source: string) {
     const previous = tool === "dimension" && dimensionMode.value === "ordinate" && points.length === 2
       ? points[0] : points.at(-1);
     const jogOrigin = tool === "dimension" && dimensionMode.value === "jogged-radius" && points.length === 2 ? points[0] : undefined;
-    pointInput(resolvePoint(source,jogOrigin ?? curveDimensionDraft?.center ?? angularPickAnchor() ?? previous));
+    pointInput(resolvePoint(source,dimensionSeries?.anchor ?? jogOrigin ?? curveDimensionDraft?.center ?? angularPickAnchor() ?? previous));
   }
 }
 
@@ -1690,6 +1783,50 @@ function command(source: string) {
       defineBlock(name, position, mode === "keep");
     } else if (keyword === "redefine") redefineBlock(namedBlock(name), position);
     else insertBlock(namedBlock(name), position, tokens[2] ? scalar(tokens[2].value) : 0, tokens[3] ? scalar(tokens[3].value) : 1);
+    return;
+  }
+  if (keyword === "dimbaseline" || keyword === "dimcontinue") {
+    const baseline = keyword === "dimbaseline";
+    const syntax = baseline
+      ? "Use dimbaseline ID first|second SPACING [P] [properties inherit|current] [side auto|positive|negative]."
+      : "Use dimcontinue ID first|second [P] [properties inherit|current].";
+    if (tokens.length < (baseline ? 3 : 2) || tokens.slice(1).some(token => token.quoted)) throw new Error(syntax);
+    const endpoint = chooseSeriesEndpoint(tokens[1].value.toLowerCase());
+    const spacing = baseline ? scalar(tokens[2].value) : undefined;
+    if (spacing !== undefined && !(spacing > 0)) throw new Error("Baseline spacing must be positive and finite.");
+    let properties: DimensionSeriesProperties | undefined;
+    let side: DimensionSeriesSide | undefined;
+    let point: string | undefined;
+    for (let index=baseline ? 3 : 2;index<tokens.length;index++) {
+      const token = tokens[index].value;
+      const option = token.toLowerCase();
+      if (option === "properties" && properties === undefined && index+1 < tokens.length) {
+        properties = chooseSeriesProperties(tokens[++index].value.toLowerCase());
+      } else if (baseline && option === "side" && side === undefined && index+1 < tokens.length) {
+        side = chooseSeriesSide(tokens[++index].value.toLowerCase());
+      } else if (point === undefined && isPointToken(token)) point = token;
+      else throw new Error(syntax);
+    }
+    const mode = baseline ? "baseline" : "continued";
+    const draft = new LinearDimensionSeries(history,mode,tokens[0].value,endpoint);
+    const capHeight = tool === "dimension" ? dimensionHeight.value : defaultCapHeight();
+    if (point !== undefined) {
+      draft.add(resolvePoint(point,draft.anchor),id("entity"),{
+        properties:properties ?? "inherit",spacing,side,
+        textHeight:properties === "current" ? scalar(capHeight) : undefined,
+      });
+    }
+    dimensionMode.value = mode;
+    setTool("dimension",false);
+    dimensionSeries = draft;
+    dimensionHeight.value = capHeight;
+    seriesEndpoint.value = endpoint;
+    seriesProperties.value = properties ?? "inherit";
+    seriesSide.value = side ?? "auto";
+    if (spacing !== undefined) seriesSpacing.value = String(spacing);
+    updateCoordinatePlaceholder();
+    render();
+    message(instructions());
     return;
   }
   if (keyword === "dimjogged") {
@@ -1996,8 +2133,22 @@ html("break-first").addEventListener("click", () => {
 html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
 
 joinClose.addEventListener("change", () => message(instructions()));
+function reselectDimensionSeries() {
+  dimensionSeries = undefined;
+  updateCoordinatePlaceholder();
+  renderViewport();
+  if (seriesMode()) message(instructions());
+}
+
+seriesEndpoint.addEventListener("change",reselectDimensionSeries);
+seriesProperties.addEventListener("change",renderViewport);
+seriesUndo.addEventListener("click",() => run(undoDimensionSeriesRow));
+seriesReselect.addEventListener("click",reselectDimensionSeries);
+html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
+
 dimensionMode.addEventListener("change", () => {
   resetDraft();
+  if (seriesMode()) seriesEndpoint.value = seriesMode() === "continued" ? "second" : "first";
   updateCoordinatePlaceholder();
   renderViewport();
   if (tool === "dimension") message(instructions());
@@ -2055,6 +2206,18 @@ canvas.addEventListener("pointerdown", event => {
     run(() => {
       if (selected.size !== 1) throw new Error("Select one entity to offset.");
       offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position);
+    });
+    return;
+  }
+  const mode = seriesMode();
+  if (mode && !dimensionSeries?.active) {
+    run(() => {
+      const sourceId = entityAt(event);
+      if (!sourceId) throw new Error("Pick a visible linear dimension.");
+      dimensionSeries = new LinearDimensionSeries(history,mode,sourceId,chooseSeriesEndpoint(seriesEndpoint.value));
+      updateCoordinatePlaceholder();
+      renderViewport();
+      message(instructions());
     });
     return;
   }
@@ -2538,6 +2701,9 @@ window.addEventListener("keydown", event => {
   } else if (key === "enter" && tool === "polyline" && points.length && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     run(() => finishPolyline(false));
+  } else if (key === "enter" && seriesMode() && !(event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    finishDimensionSeries();
   } else if (event.code === "Space" && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     spaceHeld = true;
@@ -2545,6 +2711,11 @@ window.addEventListener("keydown", event => {
     if (key === "u" && tool === "line") {
       event.preventDefault();
       run(undoLineSegment);
+      return;
+    }
+    if (key === "u" && seriesMode()) {
+      event.preventDefault();
+      run(undoDimensionSeriesRow);
       return;
     }
     const match = (Object.keys(toolDefinitions) as Tool[]).find(item => toolDefinitions[item][1].toLowerCase() === key);

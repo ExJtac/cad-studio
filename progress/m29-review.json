@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M29",
+  "status": "fixed_and_verified_browser_macos_linux_pending",
+  "findings": [
+    {
+      "id": "history-roundtrip-revival",
+      "rootCause": "Document revision identities are revisited by Undo/Redo. Equality with a saved revision does not prove that no external effective edit occurred.",
+      "fix": "History owns a monotonic effective-change serial separate from document revision identity. Series refreshes its serial only after its own accepted add/Undo. No-op edits leave serial unchanged.",
+      "verification": "Independent public edit/Undo roundtrip and no-op controls pass; full408source tests and M4history-cap sibling smoke pass."
+    },
+    {
+      "id": "history-capacity-draft",
+      "rootCause": "Sequence retained checkpoints beyond History available Undo states; canUndo stayed true after100retained rows were exhausted.",
+      "fix": "Use History-owned availability/depth to bound owned checkpoints and Undo status. No duplicated capacity constant.",
+      "verification": "Independent102-row/100-Undo boundary passes after availability fix; checkpoints now trim against History-owned undoDepth."
+    },
+    {
+      "id": "automatic-side-semantic-zero",
+      "rootCause": "Inferring side from rounded drawn endpoint classified a source-normal offset already resolved to zero as negative. At17degrees/end length101, drawn endpointy differed from authored endpoint by7e-15.",
+      "fix": "Linear layout supplies named axis and first/second resolved sourceOffsets. Series canonicalizes their orientation and uses the selected offset; it does not reinterpret rounded display points.",
+      "verification": "verification/programmer/m29-auto-side-reviewed.log confirms zero=>+3 and genuine\u00b11e-6=>\u00b13. Root independent fixed control:verification/coordinator/m29-auto-side-fixed.json."
+    }
+  ],
+  "geometryReview": {
+    "owner": "Shared linearDimensionFrame/linearSeriesDimension derive actual source track and fixed measured direction. Generated native linear snapshots remain v16.",
+    "initialEvidence": "verification/coordinator/m29-line-controls-initial.json",
+    "createdRows": 288,
+    "reflectedRows": 576,
+    "coverage": "Twelve headings including reversed axes, aligned/fixed base, baseline/continued, origin/1e6translation, off-axis targets, signed normal equations and physical reflected endpoints.",
+    "precision": "Same-line error bounded by source/new measurement and ink precision; baseline spacing has its own relative fidelity check. Translated positive control at1e9 with100scaled geometry supplied independently.",
+    "reversedEvidence": "verification/coordinator/m29-line-controls-reversed.json",
+    "finalEvidence": "verification/coordinator/m29-line-controls-final.json"
+  },
+  "pending": [
+    "Linux/WebKit and Linux package unavailable"
+  ],
+  "remainingCleanup": "No duplicate history limit or side classification retained. History owns change serial and retained undo depth; linear layout owns resolved offsets. Angular/ordinate chaining, full styles/associativity and dimension exchange remain later scope."
+}

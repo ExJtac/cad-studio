@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T00:37:17.817012+00:00",
+  "reviewedAt": "2026-11-29T00:53:43.952260+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -3957,9 +3957,14 @@
       },
       "checks": [
         "Baseline retains first origin; continue reuses previous second origin",
-        "Explicit selection may select the other base extension according to pick",
+        "Explicit First/Second selection chooses the base extension; closest-pick AutoCAD behavior remains unverified",
         "Inherited style and layer both obey the selected source/current policy",
         "Command-local Undo must not erase unrelated earlier edits"
+      ],
+      "implementationStatus": "bounded_linear_slice_verified",
+      "evidence": [
+        "progress/m29-checkpoint.json",
+        "acceptance/linear-series.test.ts"
       ]
     },
     {
@@ -3998,6 +4003,67 @@
         "progress/m28-checkpoint.json",
         "acceptance/jogged-radius.test.ts"
       ]
+    },
+    {
+      "id": "draw.circle-three-point-circumcircle",
+      "feature": "draw.circle-methods",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm",
+      "inputs": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "oracle": {
+        "center": [
+          2,
+          1.5
+        ],
+        "radius": 2.5,
+        "basis": "Analytic circumcircle; not reference-runtime measurement."
+      },
+      "checks": [
+        "All three source points lie on resulting circle",
+        "Point permutation preserves physical circle",
+        "Collinear and repeated points refuse atomically; translated working control retains geometry"
+      ],
+      "implementationStatus": "planned_not_implemented"
+    },
+    {
+      "id": "draw.rectangle-area-with-corners",
+      "feature": "draw.rectangle-options",
+      "reference": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-188B2DDA-6CD8-4D37-BF26-E6CF27C34C75.htm",
+      "inputs": {
+        "targetArea": 80,
+        "length": 10,
+        "filletRadius": 1,
+        "alternativeChamferDistances": [
+          1,
+          2
+        ]
+      },
+      "oracle": {
+        "filletedWidth": "(80 + (4-pi))/10",
+        "chamferedWidth": 8.4,
+        "basis": "Analytic area of four equal rounded or chamfered corners; corner distances must fit. No runtime equivalence claim."
+      },
+      "checks": [
+        "Final closed boundary area equals requested value",
+        "Rotation preserves area",
+        "Do not substitute bounding-box area",
+        "Infeasible corner settings refuse or report explicit documented recovery"
+      ],
+      "implementationStatus": "planned_not_implemented"
     }
   ]
 }

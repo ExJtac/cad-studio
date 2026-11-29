@@ -1,0 +1,14 @@
+import { writeFileSync } from 'node:fs';
+import { bounds, History } from '../src/cad.ts';
+import { LinearDimensionSeries } from '../src/dimension-series.ts';
+import { plotPdf, plotSvg } from '../src/plot.ts';
+const p = (x: number, y: number) => ({ x, y });
+const h = new History();
+h.execute({ type: 'add', entity: { kind: 'dimension', mode: 'linear', id: 'base', layerId: '0', start: p(0, 0), end: p(3, 4), placement: p(0, 8), angle: 0, textHeight: .4, fontId: 'noto-sans-regular-5.3.0' } });
+new LinearDimensionSeries(h, 'continued', 'base', 'second').add(p(8, 10), 'continued', { properties: 'inherit' });
+new LinearDimensionSeries(h, 'baseline', 'base', 'first').add(p(8, 10), 'baseline', { properties: 'inherit', spacing: 3, side: 'positive' });
+const box = bounds(h.document.entities)!;
+const pixel = (x: number, y: number) => ({ x: (x - box.minX + 10) * 10, y: (box.maxY - y + 10) * 10 });
+writeFileSync('verification/m29-series.svg', plotSvg(h.document, 1));
+writeFileSync('verification/m29-series.pdf', await plotPdf(h.document, 1));
+writeFileSync('verification/m29-series-samples.json', JSON.stringify({ first: pixel(6, 8), middle: pixel(6, 11), last: pixel(7, 11), fakeChord: pixel(6, 9.5) }));

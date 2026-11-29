@@ -1,0 +1,22 @@
+{
+  "passed": {
+    "rows": 192,
+    "reflected": 384
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceFiles": [
+    {
+      "path": "src/dimensions.ts",
+      "sha256": "b20e40bab0d06612e19d42c7a335bb18e3cf0337f85a8f5a759bb98aa8c79140"
+    },
+    {
+      "path": "src/dimension-series.ts",
+      "sha256": "cf3d7c4d0558bd4e99ff5f0f0fa4818a431c8a7d4bc4261287af4d6ba9bc1c96"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "2c0f7087d8ea04c5f5bb7bf47b4dc0a679870f61a3ff62061e797d701f6f66e0"
+    }
+  ]
+}

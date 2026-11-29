@@ -114,10 +114,23 @@
         {
           "name": "CIRCLE",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "plannedScope": "Center with radius or diameter (numeric or picked); diameter endpoints; three circumference points; tangent to three objects; tangent to two objects with prescribed radius.",
+      "reviewedSubcases": {
+        "tangentAmbiguity": "2027 CIRCLE chooses a prescribed-radius candidate based on tangent points nearest the selected locations. Exact candidate eligibility, distance aggregation and ties remain unresolved.",
+        "twoPoint": "The supplied points are diameter endpoints, not arbitrary circumference constraints.",
+        "diameterPointer": "Official2027 illustration shows the selected center-to-second-point distance spanning approximately two drawn radii. Use that distance as diameter, not as radius. This is an inference from the official diagram; separate runtime equivalence remains unverified."
+      },
+      "verificationScope": "Primary2027 command reviewed; additional construction methods and reference-runtime equivalence unimplemented.",
+      "referenceImage": {
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/images/GUID-4DFD8BC3-5653-4D0F-A9BE-C1DE5744788E.gif",
+        "reviewer": "coordinator",
+        "status": "visually_reviewed",
+        "sha256": "efd94fc9e753ac5c5ac443d0404cc0b5f6a9ad72e1ecdd972c8b47c81a31171d"
+      }
     },
     {
       "id": "draw.rectangle",
@@ -141,15 +154,20 @@
       "milestone": "M2",
       "status": "planned",
       "verification": "not_verified",
-      "requirement": "Support rotated, sized, chamfered, and filleted rectangles with compatible polyline editing.",
+      "requirement": "Create closed rectangular polylines using opposite corners, dimensions or area, with rotation, chamfer/fillet corners, width, elevation and thickness.",
       "referenceCommands": [
         {
           "name": "RECTANG",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-188B2DDA-6CD8-4D37-BF26-E6CF27C34C75.htm",
-          "lookupStatus": "indexed"
+          "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [],
+      "reviewedSubcases": {
+        "area": "Requested enclosed area includes chamfer or fillet corner effects; it is not automatically the bounding-box area.",
+        "output": "A closed rectangular polyline is produced. Width and3D elevation/thickness remain separate from planar corner geometry."
+      },
+      "verificationScope": "Primary2027 command reviewed; extended construction modes unimplemented."
     },
     {
       "id": "draw.arc",
@@ -885,7 +903,7 @@
     },
     {
       "id": "annotation.dimension-types",
-      "milestone": "M28",
+      "milestone": "M29",
       "status": "partial",
       "verification": "targeted_subcases_passed",
       "requirement": "Angular, radial, diameter, ordinate, baseline and continued dimensions.",
@@ -925,11 +943,12 @@
         "progress/m25-checkpoint.json",
         "progress/m26-checkpoint.json",
         "progress/m27-checkpoint.json",
-        "progress/m28-checkpoint.json"
+        "progress/m28-checkpoint.json",
+        "progress/m29-checkpoint.json"
       ],
-      "implementedScope": "Independent radius/diameter annotations from circle, ARC and signed polyline sources; angular annotations from points, ARC, circle and line pairs; datum-based ordinate annotations; full/partial arc-length annotations. Detailed implemented and deferred behavior belongs to the dedicated capability records. Independent jogged-radius annotations retain true source measurement while shortening displayed geometry.",
-      "remainingScope": "Baseline/continued dimensions, associativity, full styles/fit/overrides and dimension exchange remain unfinished.",
-      "verificationScope": "Aggregate of independently verified bounded dimension slices through M28; use each checkpoint for exact test counts, source hashes and platform limits. Linux/WebKit after M21a remains unverified. No full reference-command parity.",
+      "implementedScope": "Independent radius/diameter annotations from circle, ARC and signed polyline sources; angular annotations from points, ARC, circle and line pairs; datum-based ordinate annotations; full/partial arc-length annotations. Detailed implemented and deferred behavior belongs to the dedicated capability records. Independent jogged-radius annotations retain true source measurement while shortening displayed geometry. Linear baseline and continued sequences preserve source measurement direction with independent rows.",
+      "remainingScope": "Angular/ordinate chaining, associativity, full styles/fit/overrides and dimension exchange remain unfinished.",
+      "verificationScope": "Aggregate of independently verified bounded dimension slices through M29; use each checkpoint for exact test counts, source hashes and platform limits. Linux/WebKit after M21a remains unverified. No full reference-command parity.",
       "relatedCapabilities": [
         "annotation.angular-construction",
         "annotation.ordinate",
@@ -3236,8 +3255,8 @@
     {
       "id": "annotation.baseline",
       "milestone": "M29",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Repeated linear, angular and ordinate dimensions sharing a selected baseline, with spacing and source inheritance.",
       "referenceCommands": [
         {
@@ -3257,20 +3276,28 @@
           "referenceVersion": "2026"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m29-checkpoint.json",
+        "acceptance/linear-series.test.ts",
+        "acceptance/linear-series-browser.mjs",
+        "acceptance/m29-desktop.mjs",
+        "verification/coordinator/m29-line-controls-final.json"
+      ],
       "plannedScope": "Linear/angular defaults use the first extension origin; explicit base selection chooses the extension nearest the pick. Ordinate baseline uses the base leader endpoint with new feature positions. Repeated creation supports command-local Undo and changing the selected base. DIMDLI controls baseline spacing.",
       "unresolvedSemantics": "Angular ordering, ordinate leader placement and selection ties need explicit behavior contracts; no inferred chained association.",
-      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
+      "verificationScope": "408combinedtests(306independent),864coordinatorgeometrycontrols, actualChrome/Firefox settings/recovery/pointer workflows, freshmacOSIPC andSVG/PDF track checks. Linux/WebKit M29 unverified.",
       "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors.",
       "spacingContract": "DIMDLI changes affect subsequently created baseline dimensions, not existing ones. Published2026 defaults are0.38imperial/3.75metric; current2027 direct page unavailable. Unit-default adaptation is a product decision separate from geometry.",
-      "implementationStatus": "bounded_linear_slice_in_progress",
-      "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred."
+      "implementationStatus": "bounded_linear_slice_verified",
+      "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred.",
+      "implementedScope": "Repeated independent fixed-axis linear rows from aligned/linear source, explicit First/Second extension, actual same-line continuation or signed baseline spacing, source/current supported cap-height and layer inheritance, guarded command-local Undo and revision invalidation. Nativev16 unchanged.",
+      "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     },
     {
       "id": "annotation.continued",
       "milestone": "M29",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "targeted_subcases_passed",
       "requirement": "Repeated linear, angular and ordinate dimensions continuing from a previous or explicitly selected dimension.",
       "referenceCommands": [
         {
@@ -3284,19 +3311,27 @@
           "lookupStatus": "primary_reference_read"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m29-checkpoint.json",
+        "acceptance/linear-series.test.ts",
+        "acceptance/linear-series-browser.mjs",
+        "acceptance/m29-desktop.mjs",
+        "verification/coordinator/m29-line-controls-final.json"
+      ],
       "plannedScope": "Linear/angular dimensions start the next annotation at the prior second extension origin and align dimension lines. Ordinate creation keeps the base endpoint and accepts another feature. Creation supports selecting a different base and command-local Undo.",
       "unresolvedSemantics": "Continue selection, angular/reflex sectors, chain cancellation and nonassociative versus associative behavior require validation.",
-      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
+      "verificationScope": "408combinedtests(306independent),864coordinatorgeometrycontrols, actualChrome/Firefox settings/recovery/pointer workflows, freshmacOSIPC andSVG/PDF track checks. Linux/WebKit M29 unverified.",
       "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors.",
       "reviewedSubcases": {
         "commandSession": "Current2027 command supports repeated extension/feature picks, selecting a different base and Undo limited to dimensions created in that command session.",
         "geometry": "Linear/angular continuation starts from the prior second extension origin with aligned dimension lines. Ordinate reuses the base leader endpoint.",
         "inheritance": "DIMCONTINUEMODE governs both style and layer; geometry continuity is a separate concern."
       },
-      "implementationStatus": "bounded_linear_slice_in_progress",
-      "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred."
+      "implementationStatus": "bounded_linear_slice_verified",
+      "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred.",
+      "implementedScope": "Repeated independent fixed-axis linear rows from aligned/linear source, explicit First/Second extension, actual same-line continuation or signed baseline spacing, source/current supported cap-height and layer inheritance, guarded command-local Undo and revision invalidation. Nativev16 unchanged.",
+      "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T00:37:17.817012+00:00"
+  "reviewedAt": "2026-11-29T00:53:43.952260+00:00"
 }

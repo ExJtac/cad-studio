@@ -689,13 +689,16 @@ type Revision = Readonly<{ document: CadDocument; id: number }>;
 export class History {
   #current: Revision;
   #nextRevision = 1;
+  #changeSerial = 0;
   #past: Revision[] = [];
   #future: Revision[] = [];
 
   constructor(document = createDocument()) { this.#current = { document: validateDocument(document), id: 0 }; }
   get document() { return this.#current.document; }
   get revision() { return this.#current.id; }
-  get canUndo() { return this.#past.length > 0; }
+  get changeSerial() { return this.#changeSerial; }
+  get undoDepth() { return this.#past.length; }
+  get canUndo() { return this.undoDepth > 0; }
   get canRedo() { return this.#future.length > 0; }
 
   execute(command: CadCommand | readonly CadCommand[]): boolean {
@@ -713,6 +716,7 @@ export class History {
     this.#past.push(this.#current);
     if (this.#past.length > 100) this.#past.shift();
     this.#current = { document: next, id: this.#nextRevision++ };
+    this.#changeSerial++;
     this.#future = [];
     return true;
   }
@@ -848,6 +852,7 @@ export class History {
     if (!previous) return false;
     this.#future.push(this.#current);
     this.#current = previous;
+    this.#changeSerial++;
     return true;
   }
 
@@ -856,11 +861,13 @@ export class History {
     if (!next) return false;
     this.#past.push(this.#current);
     this.#current = next;
+    this.#changeSerial++;
     return true;
   }
 
   replace(document: CadDocument) {
     this.#current = { document: validateDocument(document), id: this.#nextRevision++ };
+    this.#changeSerial++;
     this.#past = [];
     this.#future = [];
   }

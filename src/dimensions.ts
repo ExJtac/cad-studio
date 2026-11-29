@@ -64,6 +64,7 @@ type SpanDimensionLayout = LayoutFacts & Readonly<{
   kind: "span";
   measurementUnit: "drawing" | "degrees";
   center?: Point;
+  linear?: Readonly<{axis:Point;sourceOffsets:Readonly<{first:number;second:number}>}>;
   sourceNodes?: readonly Point[];
   jog?: Readonly<{trueCenter:Point;overrideCenter:Point;rim:Point;midpoint:Point;placement:Point;jogPick:Point}>;
   dimensionLine: Readonly<{ kind: "segment"; start: Point; end: Point }> | ArcOutline | DimensionPath;
@@ -974,20 +975,66 @@ function alignedNormalDistance(start: Point, end: Point, placement: Point, norma
   return determinant < 0n ? -magnitude : magnitude;
 }
 
-function linearLayout(style: LinearDimensionStyle): SpanDimensionLayout {
-  const { start, end, placement, textHeight } = style;
-  const delta = subtract(end, start);
-  const length = Math.hypot(delta.x, delta.y);
+function linearAxes(style: LinearDimensionStyle) {
+  const delta = subtract(style.end,style.start);
+  const length = Math.hypot(delta.x,delta.y);
   if (!Number.isFinite(length)) throw new Error("Dimension origin separation exceeds the numeric range.");
   if (length === 0) throw new Error("Dimension extension origins must differ.");
-  const axis = style.mode === "aligned" ? { x: delta.x / length, y: delta.y / length } : angleComponents(style.angle);
-  const normal = { x: -axis.y, y: axis.x };
+  const axis = style.mode === "aligned" ? {x:delta.x/length,y:delta.y/length} : angleComponents(style.angle);
+  return {delta,length,axis,normal:leftNormal(axis)};
+}
+
+function linearOffsets(style: LinearDimensionStyle, normal: Point) {
+  const {start,end,placement,textHeight} = style;
+  const first = style.mode === "aligned" ? alignedNormalDistance(start,end,placement,normal)
+    : linearNormalDistance(start,placement,normal,textHeight);
+  const second = style.mode === "aligned" ? first : linearNormalDistance(end,placement,normal,textHeight);
+  return {first,second};
+}
+
+export function linearDimensionFrame(style: LinearDimensionStyle) {
+  const layout = dimensionLayout(style);
+  if (layout.dimensionLine.kind !== "segment" || !layout.linear) throw new Error("The selected dimension needs a straight dimension line.");
+  const {axis,sourceOffsets} = layout.linear;
+  const angle = style.mode === "linear" ? style.angle : rayAngle(axis)%180;
+  const fixedAxis = angleComponents(angle);
+  const sign = dot(axis,fixedAxis) < 0 ? -1 : 1;
+  const oriented = {x:axis.x*sign,y:axis.y*sign};
+  return {angle,axis:oriented,normal:leftNormal(oriented),line:layout.dimensionLine,measurement:layout.measurement,
+    sourceOffsets:{first:sourceOffsets.first*sign || 0,second:sourceOffsets.second*sign || 0}};
+}
+
+export function linearSeriesDimension(
+  frame: ReturnType<typeof linearDimensionFrame>, anchor: Point, target: Point,
+  linePoint: Point, textHeight: number, placementStep = 0,
+) {
+  const placement = checkedOffset(linePoint,frame.normal,placementStep);
+  const shape = {kind:"dimension",mode:"linear",start:{...anchor},end:{...target},
+    angle:frame.angle,placement:{...placement},textHeight,fontId:CAD_TEXT_FONT} as const;
+  const made = dimensionLayout(shape);
+  if (made.dimensionLine.kind !== "segment") throw new Error("Expected a linear dimension line.");
+  const sourceHeading = angleComponents(frame.angle);
+  const precision = Math.sqrt(Number.EPSILON);
+  const tolerance = Math.min(frame.measurement,made.measurement,textHeight)*precision;
+  const expected = Math.abs(projectedDistance(target,anchor,frame.axis));
+  const normalError = (point: Point) => Math.abs(projectedDistance(point,linePoint,frame.normal)-placementStep);
+  const referenceDrift = Math.abs(projectedDistance(frame.line.end,frame.line.start,leftNormal(sourceHeading)));
+  if (!retainedDimensionValue(expected,made.measurement,1,precision) || referenceDrift > tolerance ||
+      [made.dimensionLine.start,made.dimensionLine.end].some(point =>
+        normalError(point) > tolerance || (placementStep !== 0 && normalError(point) > Math.abs(placementStep)*precision))) {
+    throw new Error("The new dimension cannot preserve the source dimension line at this coordinate precision. Move it nearer the origin or adjust its geometry.");
+  }
+  return {shape,linePoint:made.dimensionLine.start};
+}
+
+function linearLayout(style: LinearDimensionStyle): SpanDimensionLayout {
+  const {start,end,textHeight} = style;
+  const {delta,length,axis,normal} = linearAxes(style);
   const signedMeasurement = style.mode === "aligned" ? length : dot(delta, axis);
   const measurement = Math.abs(signedMeasurement);
   if (!Number.isFinite(measurement) || measurement === 0) throw new Error("Dimension needs a nonzero projected distance.");
 
-  const firstOffset = style.mode === "aligned" ? alignedNormalDistance(start,end,placement,normal) : linearNormalDistance(start,placement,normal,textHeight);
-  const lastOffset = style.mode === "aligned" ? firstOffset : linearNormalDistance(end,placement,normal,textHeight);
+  const {first:firstOffset,second:lastOffset} = linearOffsets(style,normal);
   const first = checkedOffset(start, normal, firstOffset);
   const last = checkedOffset(first, axis, signedMeasurement);
   if (equal(first, last)) throw new Error("Dimension line is below available coordinate precision.");
@@ -1020,5 +1067,6 @@ function linearLayout(style: LinearDimensionStyle): SpanDimensionLayout {
     text: numberLabel(measurement), height: textHeight, rotation, handedness: 1 as const, fontId: style.fontId,
   };
   const label = placedLabel(labelStyle);
-  return {kind:"span",measurement,measurementUnit:"drawing",dimensionLine:segmentLine(line),extensions,arcExtensions:[],arrows,label};
+  return {kind:"span",measurement,measurementUnit:"drawing",dimensionLine:segmentLine(line),extensions,arcExtensions:[],arrows,label,
+    linear:{axis,sourceOffsets:{first:firstOffset,second:lastOffset}}};
 }

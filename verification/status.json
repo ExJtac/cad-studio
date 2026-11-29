@@ -1122,5 +1122,30 @@
       "Jog geometry and text placement are CAD Studio policy; full DIMSTYLE, associativity and AutoCAD runtime equivalence unverified",
       "Native OS picker, Windows/other architectures, general DWG/DXF parity and production readiness"
     ]
+  },
+  "m29": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "linear source geometry and history",
+        "evidence": "verification/m29-regression.log, verification/m29-focused-third.log, verification/programmer/m29-macos-combined-tests.log",
+        "details": "408 combined tests (102 producer and 306 independent): fixed-axis off-axis measurements, endpoint choice, baseline spacing and inheritance, Auto-side zero/signed controls, noncardinal and scaled translated geometry, guarded session Undo, capacity and ABA invalidation."
+      },
+      {
+        "area": "physical output",
+        "evidence": "verification/m29-series-svg.log, verification/m29-series-pdf.log",
+        "details": "SVG and Poppler PDF at 254dpi show continued and baseline tracks, with an empty false-line sample."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m29-chrome-complete.log, verification/m29-firefox-complete.log, verification/m29-desktop-initial.log, verification/m29-m4-cap.log",
+        "details": "Chrome/Firefox actual source and repeated target clicks, relative Coordinates, spacing/property changes, malformed option rejection, local/global Undo and reselection. Packaged macOS v16 IPC save/reopen with OS save dialog stubbed; continuous LINE capacity regression passed."
+      }
+    ],
+    "unverified": [
+      "Linux M29 package and WebKit unverified: shared VM I/O failure and insufficient disk for an isolated replacement; earlier Linux evidence is separate",
+      "Full DIMSTYLE, associativity, angular/ordinate chains and AutoCAD pointer-priority/runtime equivalence remain unverified",
+      "Native OS picker, Windows/other architectures, general DWG/DXF parity and production readiness"
+    ]
   }
 }
