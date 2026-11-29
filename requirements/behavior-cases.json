@@ -5513,6 +5513,25 @@
         "src/spline.measure.py",
         "verification/status.json#m51"
       ]
+    },
+    {
+      "id": "spline.polyline-conversion-proof-and-history",
+      "feature": "edit.polyline-conversion",
+      "status": "bounded_acceptance_passed",
+      "basis": "Original-space Decimal Cox evaluation, analytic bulge/circle checks and source interval partition audit, separate from production Bernstein certificates",
+      "checks": [
+        "Exact line/arc; true arc approximation of general rational curves and monotone line approximation with endpoint rounding included in bound.",
+        "All source spans partition into segment/constant/vertex correspondence; no invented gap bridge, missing isolated point, lost cusp or unintended split at cyclic seam.",
+        "Positive explicit tolerance and precision0\u201399; tiny/translated/degree25/nonuniform/weighted cases and independently proven precision refusals.",
+        "Prepared preview commits once; stale document, ABA, changed settings, locks and failures preserve source/history; keep/replace IDs and layer policy.",
+        "Actual final Chrome/Firefox, native19 macOS conversion+Undo/Redo+save/reopen, independent DXF and physical outputs."
+      ],
+      "evidence": [
+        "src/polyline-conversion.numeric.py",
+        "src/polyline-conversion.acceptance.test.ts",
+        "src/polyline-conversion.browser.mjs",
+        "verification/status.json#m52"
+      ]
     }
   ]
 }

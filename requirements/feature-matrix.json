@@ -299,7 +299,7 @@
       "implementationStatus": "bounded_slice_verified",
       "plannedScope": "Native rational degree/knots/weights/control data, Fit/CV authoring, three fit parameterizations, tangents/tolerance, open/closed/periodic semantics, Properties, transforms/blocks/selection, native18 and planarDXF/sharedvectoroutput.",
       "implementedScope": "Native18 planar rational NURBS degree1\u201325, original knots and positive weights; CV authoring degree1\u201310 and cubic Fit with chord/centripetal/uniform, tangent directions, meaningful tolerance and periodic closure. Pointer/numeric creation, Properties, atomic history, transforms/nested blocks, snapping/selection, planar DXF and shared SVG/PDF output verified on Chrome, Firefox and macOS arm64.",
-      "remainingScope": "Spline edge operations, raw control-only Open/Close, spline-to-polyline conversion, DWG SPLINE mapping,3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified. M50 control and M51 fit editing verified separately.",
+      "remainingScope": "Spline edge operations, raw control-only Open/Close, DWG SPLINE mapping,3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified. M50 control, M51 fit editing and M52 polyline conversion verified separately.",
       "reviewedAt": "2026-11-29T07:45:15.904767+00:00"
     },
     {
@@ -2420,8 +2420,8 @@
     {
       "id": "edit.polyline-conversion",
       "milestone": "M52",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "verified",
+      "verification": "bounded_named_platform_requirement_tested",
       "requirement": "Explicitly convert lines/arcs/splines into polylines, with source retention choice and bounded spline approximation precision. Distinguish exact circular conversion from spline approximation.",
       "referenceCommands": [
         {
@@ -2430,10 +2430,20 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
-      "implementationStatus": "implementation_in_progress",
+      "acceptanceEvidence": [
+        "verification/status.json#m52",
+        "src/polyline-conversion.numeric.py",
+        "src/polyline-conversion.acceptance.test.ts",
+        "src/polyline-conversion.browser.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "acceptance/m39-desktop.mjs"
+      ],
+      "implementationStatus": "bounded_slice_verified",
       "plannedScope": "Exact line/arc conversion and bounded rational spline-to-polyline in line and arc modes; precision0\u201399/explicit tolerance, source keep/replace and atomic public workflows.",
-      "reviewedAt": "2026-11-29T08:52:56.874036+00:00"
+      "reviewedAt": "2026-11-29T09:09:37.820866+00:00",
+      "implementedScope": "M52 exact line/arc and certified rational spline-to-polyline line/arc modes, integer precision0\u201399(default10) and explicit model tolerance, keep/replace ID/layer policy, shared prepared preview and atomic history. Full source interval/output correspondence retained, cyclic gaps and constant/cusp coverage handled explicitly.680 combined;51 independent cases plus16384-segment precision99 analytic gate; Chrome/Firefox, DXF/SVG/PDF and macOS native19 IPC passed.",
+      "remainingScope": "Bounded planar conversion group only: isolated point components cannot be encoded by current native polyline and refuse explicitly. Exact proprietary precision/command equivalence,3D and other platforms remain unverified. Spline-fit polylines, raw spline Open/Close and spline edge operations remain separate scope."
     },
     {
       "id": "edit.fillet-polyline",
@@ -3699,7 +3709,7 @@
         "Public reference reviewed; no reference-runtime equivalence test."
       ],
       "implementedScope": "M51 dedicated fit Add/Delete/Move, parameterization/tolerance and endpoint/default/seam constraints, actual kink permission via segmented cubic fitting, exact retained-domain Open through degree25 and closed/periodic fitting, explicit shape-changing control-to-cubic-fit conversion. Native19 owns actual parameter sites and preserves legacy absence on read. Properties and Edit share metadata-loss reporting.656 combined,63 independent polynomial cases, Chrome/Firefox, DXF/physical outputs and macOS native19 IPC passed.",
-      "remainingScope": "Raw control-only Open/Close and joined spline continuity/edge operations, spline-to-polyline conversion,3D/kernel and exact proprietary runtime equivalence remain outside this verified fit-data slice. Earlier Firefox source selection miss unclassified; final instrumented run passes.",
+      "remainingScope": "Raw control-only Open/Close and joined spline continuity/edge operations,3D/kernel and exact proprietary runtime equivalence remain outside this verified fit-data slice. M51 earlier Firefox source selection miss unclassified; final instrumented run passes. M52 polyline conversion verified separately.",
       "plannedScope": "Dedicated site Add/Delete/Move, fit settings and endpoint/seam tangents, kink markers with segmented solves, exact retained-curve Open and periodic/nonperiodic Close, explicit control-to-fit conversion and native19 parameter provenance."
     },
     {
@@ -3729,7 +3739,7 @@
         "Public reference reviewed; no reference-runtime equivalence test."
       ],
       "implementedScope": "M50 CV Add/Delete/Move/Weight with deterministic local knot defaults and advanced overrides; exact refinement and degree elevation through25; rational open/closed/periodic and unclamped data; reverse and fit purge. Public pointer/numeric workflow, atomic History, imported metadata, native/DXF and output verified on Chrome/Firefox/macOS arm64.641 combined tests include10 independent control-editing cases; separate Decimal750193-case gate comprises187 admitted edits and6 demonstrated precision refusals.",
-      "remainingScope": "This is the stated bounded control-editing group. Dedicated fit editing is now verified separately in M51; raw control-only Open/Close, polyline conversion, spline edge operations,3D and unverified platforms/runtime equivalence remain outstanding.",
+      "remainingScope": "This is the stated bounded control-editing group. M51 fit editing and M52 polyline conversion are verified separately; raw control-only Open/Close, spline edge operations,3D and unverified platforms/runtime equivalence remain outstanding.",
       "plannedScope": "CV add/delete/move/weight with useful default local knot policy; exact knot insertion and shape-preserving degree elevation through25; reverse and fit-data purge; pointer/numeric workflows, periodic and unclamped coverage with independent oracles."
     }
   ],
