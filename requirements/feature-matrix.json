@@ -275,8 +275,8 @@
     {
       "id": "draw.spline",
       "milestone": "M49",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "named_platform_subcases_tested",
       "requirement": "Create/edit NURBS and fit curves, preserve knots, weights, degree and tolerances.",
       "referenceCommands": [
         {
@@ -285,9 +285,22 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
-      "implementationStatus": "in_progress",
-      "plannedScope": "Native rational degree/knots/weights/control data, Fit/CV authoring, three fit parameterizations, tangents/tolerance, open/closed/periodic semantics, Properties, transforms/blocks/selection, native18 and planarDXF/sharedvectoroutput."
+      "acceptanceEvidence": [
+        "verification/status.json#m49",
+        "src/spline.numeric.py",
+        "src/spline.acceptance.test.ts",
+        "src/spline.browser.mjs",
+        "src/spline.exchange.test.ts",
+        "src/spline.exchange.py",
+        "src/spline.render.ts",
+        "src/spline.measure.py",
+        "src/spline.measure.mjs"
+      ],
+      "implementationStatus": "bounded_slice_verified",
+      "plannedScope": "Native rational degree/knots/weights/control data, Fit/CV authoring, three fit parameterizations, tangents/tolerance, open/closed/periodic semantics, Properties, transforms/blocks/selection, native18 and planarDXF/sharedvectoroutput.",
+      "implementedScope": "Native18 planar rational NURBS degree1\u201325, original knots and positive weights; CV authoring degree1\u201310 and cubic Fit with chord/centripetal/uniform, tangent directions, meaningful tolerance and periodic closure. Pointer/numeric creation, Properties, atomic history, transforms/nested blocks, snapping/selection, planar DXF and shared SVG/PDF output verified on Chrome, Firefox and macOS arm64.",
+      "remainingScope": "Advanced SPLINEDIT, spline edge operations, DWG SPLINE import, 3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified.",
+      "reviewedAt": "2026-11-29T07:45:15.904767+00:00"
     },
     {
       "id": "draw.construction",
@@ -3655,8 +3668,8 @@
     {
       "id": "edit.spline-fit-data",
       "milestone": "backlog",
-      "status": "planned",
-      "verification": "not_tested",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Edit spline fit points, knots/kinks, endpoint tangents and tolerance; purge fit data and define shape changes when switching from control data. Open/close and joined continuity are explicit.",
       "referenceCommands": [
         {
@@ -3665,18 +3678,24 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
-      "implementationStatus": "not_implemented",
-      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "acceptanceEvidence": [
+        "verification/status.json#m49",
+        "src/spline.browser.mjs",
+        "src/spline.acceptance.test.ts"
+      ],
+      "implementationStatus": "properties_subset_verified",
+      "reviewedAt": "2026-11-29T07:45:15.904767+00:00",
       "limitations": [
         "Public reference reviewed; no reference-runtime equivalence test."
-      ]
+      ],
+      "implementedScope": "M49 Properties edits authored fit points, parameterization, tangents, tolerance and form with explicit refitting and atomic validation.",
+      "remainingScope": "Dedicated insertion/deletion/kink/purge workflows, control-to-fit conversion policies and joined continuity remain pending."
     },
     {
       "id": "edit.spline-control-frame",
       "milestone": "backlog",
-      "status": "planned",
-      "verification": "not_tested",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Add/delete/move weighted spline control vertices and elevate degree while preserving the applicable geometric contract; distinguish exact control-frame edits from lossy polyline conversion.",
       "referenceCommands": [
         {
@@ -3685,13 +3704,18 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
-      "implementationStatus": "not_implemented",
-      "reviewedAt": "2026-11-29T04:38:18.807647+00:00",
+      "acceptanceEvidence": [
+        "verification/status.json#m49",
+        "src/spline.browser.mjs"
+      ],
+      "implementationStatus": "properties_subset_verified",
+      "reviewedAt": "2026-11-29T07:45:15.904767+00:00",
       "limitations": [
         "Public reference reviewed; no reference-runtime equivalence test."
-      ]
+      ],
+      "implementedScope": "M49 whole control/weight/knot arrays and degree/form can be edited as a consistent Properties definition; rational weight edit and history independently exercised.",
+      "remainingScope": "Dedicated control insertion/deletion/movement tools, shape-preserving degree elevation and polyline conversion remain pending. Raw definition replacement does not establish those operations."
     }
   ],
-  "reviewedAt": "2026-11-29T07:22:36.117372+00:00"
+  "reviewedAt": "2026-11-29T07:45:15.904767+00:00"
 }

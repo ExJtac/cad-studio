@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:41:03.245000+00:00",
+  "updatedAt": "2026-11-29T07:47:20.478368+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -239,7 +239,11 @@
     "M47 final Chrome/Firefox, ezdxf, SVG/PDF and fresh macOS native17 IPC passed;402 package files matched",
     "M48 Through-point and repeated/Multiple Offset workflows, explicit split-contour choice, local Undo/Exit, source erase and source/current-layer policy",
     "M48 source ties/corner-generated Through distances and exact touching-neck ownership repaired;606 combined tests and456 independent geometry cases passed",
-    "M48 final Chrome/Firefox, Through-generated ezdxf/SVG/PDF and fresh macOS native17 IPC passed;402 package files match and19 native fixtures unchanged"
+    "M48 final Chrome/Firefox, Through-generated ezdxf/SVG/PDF and fresh macOS native17 IPC passed;402 package files match and19 native fixtures unchanged",
+    "M49 native18 planar rational NURBS with original knots/weights/degree; CV and cubic Fit authoring, three parameterizations, endpoint tangents, meaningful tolerance and periodic closure",
+    "M49 per-axis fit/selection precision, original-control affine plotting and reusable span extraction repaired; independent32-curve Decimal points/derivatives/sidedness passed",
+    "M49 622 combined tests and subsequent13 targeted spline/exchange plus2 updated block controls passed; all19 native fixtures unchanged",
+    "M49 exact Chrome/Firefox, ezdxf periodic C2, analytic SVG chord error/translated projection, Poppler PDF and fresh macOS native18 IPC passed;402 packaged files matched"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -272,11 +276,12 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified.",
     "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Public authored curved-polyline continuation is verified in M37.",
     "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression.",
-    "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed."
+    "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed.",
+    "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified."
   ],
   "next": [
-    "Implement and verify full M49 native spline authoring contract without shrinking it to cubic-only or open-only.",
-    "Continue remaining original feature inventory and platform verification after verified checkpoint."
+    "Continue advanced spline editing and original CAD feature inventory without reducing goal.",
+    "Retain DWG SPLINE, platform and proprietary runtime gaps until separately implemented and verified."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -288,7 +293,7 @@
   "lastCheckpoint": "2b70386269690752a006428cb15e02be22ab1c9a",
   "activeSlice": {
     "milestone": "M49",
-    "status": "final_verification_in_progress",
+    "status": "verified_bounded_slice",
     "nativeVersionTarget": 18,
     "scope": "Native planar rational NURBS and cubic fit-point spline authoring, editing represented fields, periodic closure, transforms/blocks/selection, planar DXF exchange and shared precision-controlled display/SVG/PDF. Reuse suitable static open-source algorithm material with reviewed numerical ownership.",
     "implementationOwner": "gpt-6.2-sol /root/programmer",
@@ -392,13 +397,9 @@
           "finding": "Finite native periodic domains can require unrepresentable expanded DXF ghost knots. Plan validates and retains expansions before output, omits only unsupported spline or dependent blocks with warning, and retains native source and valid siblings."
         }
       ],
-      "independentAcceptance": "Terra reports9/9 targetednative/migration/splinechecks and4DXFexchangecontrols; ezdxfweightedperiodic C2 position/first/secondderivatives withuniform/nonuniformcycles andreflectedframe. UI/output/packagefinalgates pending.",
+      "independentAcceptance": "Final browser, output, independent ezdxf and packaged IPC passed; 622 combined plus later13 targeted and2 updated block controls. Full original objective remains active.",
       "publicImplementation": "Producer source locked at public e5708b81497dd3f05aeb656bab959ab09058af4c; independent browser verifier 4cd5fdd. Exact rebuilt Chrome/Firefox workflow passes reported. Full combined/package/output checkpoint pending.",
-      "remainingConcreteWork": [
-        "Final combined source suite, exact fresh macOS package/parity/smoke/native18 IPC",
-        "Independent final spline SVG/PDF physical precision and expanded DXF boundary evidence",
-        "DWG SPLINE remains explicitly unsupported; future validated mapping tracked separately"
-      ],
+      "remainingConcreteWork": [],
       "performanceObservation": {
         "source": "m49-spline-projection-cost.log",
         "sha256": "53080033868609ea7b34700c4882f4b9bbf75f931a9d6f9b669be6691095dda5",
@@ -428,7 +429,222 @@
         ],
         "method": "Frozen same-object extent cache; stroke recomputed. Same output hashes cold/repeat. Shared per-span coefficient rows replace repeated extraction work. Raw log records input and source hashes. Prior operation observations and cancelled case are not an equivalent completed before benchmark; no speedup multiplier claimed."
       }
-    }
+    },
+    "inspectedTemporaryEvidence": [
+      {
+        "name": "m49-build-final.log",
+        "sha256": "01448b7f69e7edb41dd263443371bc47ec8d912eeae0677cd0ff9da38590c19c",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-combined-splines-final.log",
+        "sha256": "97e0589008372f3831c93d136d85c8c002fe7197531379abff20e30bcdef77dc",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-independent-final.log",
+        "sha256": "63c8c9b64974174ef3008a432bef8b80901924c7ce7bf9a7ee90d226a7e6598f",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-spline-locked.log",
+        "sha256": "5ba6e20fccc953d4ca3645079dc013ab1c2ba5271dacc75fad505b945b069124",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-chrome-final.log",
+        "sha256": "c7b1dcf8f74492958ba62b26e1ded29c48ce886fdf9618e0e6f607fa7b975239",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-firefox-final.log",
+        "sha256": "c7b1dcf8f74492958ba62b26e1ded29c48ce886fdf9618e0e6f607fa7b975239",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-ezdxf-final.log",
+        "sha256": "0ec40c2ef0a870b787bdecd019ca28dd3b093464637e4e4940dbbd85f50abee1",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-svg-physical.log",
+        "sha256": "fd96ee79c23a502113d18b0f9c9c06809518f4b861c9b8e7a403d80278fffa12",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-pdf-physical.log",
+        "sha256": "4ddaf08bc34be1b974bd5c1370ca14e6a975601819fb42c76fb3ad1e67f65bfb",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-package-final.log",
+        "sha256": "967d6e7b1e1d54d94313ea6326b6bfbc86a08f312974e89fa28d763d6f100d10",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-package-parity-final.log",
+        "sha256": "0067741a4e3e7c9ca90179a9afac2cdfb3524ceb7e73210946770fdc04b7f8f9",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-desktop-smoke.log",
+        "sha256": "ed3e31f30c3961183211feb7139d42f824444cf165a2a8ca63797ee93e0d0f1a",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-ipc.log",
+        "sha256": "659ca11a98ce3aa900913b58e46b0ce75523d3dd6b814a33f30f1a56416945a1",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-spline-projection-cost.log",
+        "sha256": "53080033868609ea7b34700c4882f4b9bbf75f931a9d6f9b669be6691095dda5",
+        "status": "inspected"
+      },
+      {
+        "name": "m49-prior-scenario-ipc.log",
+        "sha256": "75ea18b5447c019766e54457f1c24c333d86afc68817e924ba0081cda3a3099e",
+        "status": "inspected"
+      }
+    ],
+    "historicalFixtures": [
+      {
+        "path": "acceptance/fixtures/m1-v1.cadstudio",
+        "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+      },
+      {
+        "path": "acceptance/fixtures/m10-produced-v4.cadstudio",
+        "sha256": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3"
+      },
+      {
+        "path": "acceptance/fixtures/m10-rounded-v4.cadstudio",
+        "sha256": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08"
+      },
+      {
+        "path": "acceptance/fixtures/m16-produced-v4.cadstudio",
+        "sha256": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a"
+      },
+      {
+        "path": "acceptance/fixtures/m17-produced-v5.cadstudio",
+        "sha256": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835"
+      },
+      {
+        "path": "acceptance/fixtures/m18-produced-v6.cadstudio",
+        "sha256": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2"
+      },
+      {
+        "path": "acceptance/fixtures/m19-produced-v7.cadstudio",
+        "sha256": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df"
+      },
+      {
+        "path": "acceptance/fixtures/m2-v2.cadstudio",
+        "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+      },
+      {
+        "path": "acceptance/fixtures/m20-produced-v8.cadstudio",
+        "sha256": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e"
+      },
+      {
+        "path": "acceptance/fixtures/m21b-produced-v9.cadstudio",
+        "sha256": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb"
+      },
+      {
+        "path": "acceptance/fixtures/m22-produced-v10.cadstudio",
+        "sha256": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755"
+      },
+      {
+        "path": "acceptance/fixtures/m23-produced-v11.cadstudio",
+        "sha256": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9"
+      },
+      {
+        "path": "acceptance/fixtures/m24-produced-v12.cadstudio",
+        "sha256": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3"
+      },
+      {
+        "path": "acceptance/fixtures/m25-produced-v13.cadstudio",
+        "sha256": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734"
+      },
+      {
+        "path": "acceptance/fixtures/m26-produced-v14.cadstudio",
+        "sha256": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314"
+      },
+      {
+        "path": "acceptance/fixtures/m27-produced-v15.cadstudio",
+        "sha256": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f"
+      },
+      {
+        "path": "acceptance/fixtures/m28-produced-v16.cadstudio",
+        "sha256": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd"
+      },
+      {
+        "path": "acceptance/fixtures/m7-v3.cadstudio",
+        "sha256": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
+      },
+      {
+        "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
+        "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2"
+      }
+    ],
+    "implementationCommit": "e5708b81497dd3f05aeb656bab959ab09058af4c",
+    "verificationEvidence": [
+      "verification/status.json#m49",
+      "src/spline.numeric.py",
+      "src/spline.acceptance.test.ts",
+      "src/spline.exchange.test.ts",
+      "src/spline.exchange.py",
+      "src/spline.browser.mjs",
+      "src/spline.render.ts",
+      "src/spline.measure.py",
+      "src/spline.measure.mjs",
+      "acceptance/m39-desktop.mjs"
+    ],
+    "validation": {
+      "combined": {
+        "passed": 622,
+        "failed": 0,
+        "skipped": 0,
+        "note": "Exact complete run before three subsequent targeted test additions; do not sum overlapping suites."
+      },
+      "subsequentTargeted": {
+        "splineAcceptanceAndExchange": 13,
+        "updatedBlockPropagation": 2,
+        "failed": 0
+      },
+      "independentNumeric": {
+        "curves": 32,
+        "pointCoordinates": 562,
+        "derivativeCoordinates": 1124,
+        "sidedKnotCoordinates": 24,
+        "periodicPositionSeams": 6,
+        "failed": 0
+      },
+      "browser": "Exact final index-D39AdWpi.js: Chrome and Firefox actual CV/Fit pointer/numeric, Properties, periodic closure, draft Undo/Escape and invalid edit atomicity passed.",
+      "exchange": "Independent ezdxf rational/repeated knot facts and weighted periodic position/first/second derivative seams; planar normal signs and explicit partial omission controls passed.",
+      "output": {
+        "svgSegments": 64,
+        "quarterRadiusMillimetres": 50,
+        "maximumSagittaMillimetres": 0.004188264594162661,
+        "requestedErrorMillimetres": 0.02,
+        "checks": "Every vertex on analytic circle; full monotonic quarter coverage/endpoints; translated X1e16 path identical. SVG and Poppler PDF ink/void samples passed. Root visually inspected rendered PDF. Bounded quarter-circle evidence, not proof for all splines."
+      },
+      "macos": {
+        "packageFilesMatched": 402,
+        "decoderAssets": 389,
+        "asarSHA256": "f42deaf67f1e1d58d49feb863177677d7f0afc314fdbd036396d30c93377611c",
+        "asarBytes": 68689412,
+        "smoke": "passed",
+        "native18IPC": "Rational control and positive-tolerance fit actual save/reopen passed; OS picker stubbed."
+      },
+      "nativeFixturesUnchanged": 19
+    },
+    "verificationNotes": [
+      "Two legacy block tests expected now-supported SPLINE omission. Retained immutable fixtures; assert valid spline preservation then substitute truly unsupported HELIX token in memory for omission propagation control.",
+      "Browser test evidence was strengthened from status text to saved native facts, actual pointer operations, meaningful control shape change and invalid edit preservation.",
+      "Output verifier verifies analytic locus/coverage before chord error, avoiding a false pass from a negative sagitta or incomplete path.",
+      "Shared desktop harness now selects expected native version independently of scenario. Current18 default with validated historical override; actual M48 scenario against final M49 package passed after correction.",
+      "Root reviewed ownership/consumers and real boundary repairs; supported geometry remains native NURBS, never persisted tessellation."
+    ],
+    "verificationCommit": "fdef6e555406667b5765f4a103cf977c8fb68098"
   },
   "previousSlice": {
     "milestone": "M48",
@@ -817,6 +1033,11 @@
       "milestone": "M48",
       "scope": "Linux/Windows/current WebKit Through and repeated Offset workflows",
       "record": "verification/status.json#m48"
+    },
+    {
+      "milestone": "M49",
+      "scope": "Linux/Windows/current WebKit planar native spline authoring and exchange",
+      "record": "verification/status.json#m49"
     }
   ],
   "fileDiscipline": {

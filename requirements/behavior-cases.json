@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T07:14:24.918146+00:00",
+  "reviewedAt": "2026-11-29T07:45:15.904767+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5371,6 +5371,57 @@
         "acceptance/offset.test.ts",
         "src/offset.browser.mjs",
         "verification/status.json#m48"
+      ]
+    },
+    {
+      "id": "spline.rational-original-domain",
+      "feature": "draw.spline",
+      "basis": "Independent Decimal220 Cox basis and differentiated rational quotient; scoped static MIT de Boor adaptation",
+      "checks": [
+        "Rational quarter circles across scale, translation and reversal; degree1/2/3/10/25; common extreme weights without spurious overflow",
+        "Original wide and narrow knot domains, repeated-knot sidedness, periodic compact cycles and weighted C2 exchange seams",
+        "Derivative error allowance uses per-axis control variation and original parameter length, not translated origin"
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline.numeric.py",
+        "src/spline.exchange.py",
+        "verification/status.json#m49"
+      ]
+    },
+    {
+      "id": "spline.fit-authoring-atomicity",
+      "feature": "draw.spline",
+      "basis": "Reviewed SPLINE reference with declared CAD Studio cubic fitting policy; exact proprietary fit equivalence unverified",
+      "checks": [
+        "Chord, centripetal and uniform cubic Fit; independent endpoint tangent directions; meaningful bounded positive tolerance; exact open endpoints and nonperiodic shared seam within coordinate precision",
+        "Pointer CV/Fit preview, draft Undo/Escape, periodic closure, Properties changes, failed edit preserves native facts and history",
+        "Native18 stores resolved control geometry separately from authored fit provenance; actual prior17 fixture migrates without source mutation"
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline.acceptance.test.ts",
+        "src/spline.browser.mjs",
+        "verification/status.json#m49"
+      ]
+    },
+    {
+      "id": "spline.shared-consumers-and-exchange",
+      "feature": "draw.spline",
+      "checks": [
+        "Rational transformations/nested blocks preserve weights/knots; snap and Window/Crossing consumers use shared spline owner",
+        "Per-axis selection precision rejects translated-X false Y hit; affine plot projects original control vertices before rounded samples",
+        "Independent ezdxf planar controls, weights, repeated knots, periodic derivative seams, explicit unknown imported fit method; \u00b1Z WCS normals accepted, tilted normal and unrepresentable periodic extension reported with valid sibling retained",
+        "SVG analytic quarter-circle chord error below0.02mm, original and X1e16-translated local paths identical; SVG and Poppler physical ink/void controls; actual macOS native18 IPC save/reopen"
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline.acceptance.test.ts",
+        "src/spline.exchange.test.ts",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "src/spline.measure.mjs",
+        "verification/status.json#m49"
       ]
     }
   ]
