@@ -1,0 +1,40 @@
+"""Generate independent DXF controls or verify CAD Studio exports with ezdxf."""
+import math
+import os
+import sys
+from pathlib import Path
+import ezdxf
+
+out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
+if out == Path.cwd() or Path.cwd() in out.parents:
+    raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
+out.mkdir(parents=True, exist_ok=True)
+if '--check' in sys.argv:
+    quarter, repeated = list(ezdxf.readfile(out / 'm49-export.dxf').modelspace())
+    assert quarter.dxf.degree == 2 and list(quarter.knots) == [0, 0, 0, 1, 1, 1]
+    assert all(abs(a-b) < 1e-14 for a, b in zip(quarter.weights, [1, math.sqrt(.5), 1]))
+    midpoint = quarter.construction_tool().point(.5)
+    assert abs(midpoint.x-math.sqrt(.5)) < 1e-14 and abs(midpoint.y-math.sqrt(.5)) < 1e-14
+    assert list(repeated.knots) == [0, 0, 0, .25, .25, 1, 1, 1]
+    for spline in ezdxf.readfile(out / 'm49-periodic.dxf').modelspace():
+        knots = list(spline.knots)
+        assert spline.dxf.degree == 3 and len(spline.control_points) == 7
+        # ezdxf normalizes the entire expanded knot vector to [0, 1].
+        first = (knots[3]-knots[0])/(knots[-1]-knots[0])
+        last = (knots[-4]-knots[0])/(knots[-1]-knots[0])
+        left = spline.construction_tool().derivative(first, 2)
+        right = spline.construction_tool().derivative(last, 2)
+        for a, b in zip(left, right):
+            assert (a-b).magnitude < 1e-9, (a, b)
+    print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
+    sys.exit()
+doc = ezdxf.new('R2010')
+s = doc.modelspace().add_spline(); s.dxf.degree = 2; s.dxf.flags = 4
+s.control_points = [(1,0,0),(1,1,0),(0,1,0)]; s.knots = [0,0,0,1,1,1]
+s.weights = [1,math.sqrt(.5),1]; s.fit_points = [(1,0,0),(.7,.7,0),(0,1,0)]
+doc.saveas(out / 'm49-independent.dxf')
+doc = ezdxf.new('R2010'); doc.modelspace().add_spline(fit_points=[(0,0,0),(1,1,0),(2,0,0),(3,1,0)])
+doc.saveas(out / 'm49-fit-only.dxf')
+doc = ezdxf.new('R2010'); s = doc.modelspace().add_spline(); s.dxf.degree = 2
+s.control_points = [(0,0,0),(1,1,1),(2,0,0)]; s.knots = [0,0,0,1,1,1]
+doc.modelspace().add_line((0,0),(2,0)); doc.saveas(out / 'm49-nonplanar.dxf')
