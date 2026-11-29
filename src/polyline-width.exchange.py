@@ -6,9 +6,10 @@ import ezdxf
 out = Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if out == Path.cwd() or Path.cwd() in out.parents:
     raise ValueError('CAD_OUTPUT_DIR must be outside the checkout')
-if '--check-offset' in sys.argv:
+if '--check-offset' in sys.argv or '--check-through' in sys.argv:
     import math
-    items=[e for e in ezdxf.readfile(out / 'm47-offset.dxf').modelspace() if e.dxftype()=='LWPOLYLINE']
+    filename = 'm48-through.dxf' if '--check-through' in sys.argv else 'm47-offset.dxf'
+    items=[e for e in ezdxf.readfile(out / filename).modelspace() if e.dxftype()=='LWPOLYLINE']
     assert len(items)==2
     paths=[list(e.get_points('xyseb')) for e in items]
     result=next(path for path in paths if math.isclose(path[0][1],2,abs_tol=1e-9))

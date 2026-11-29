@@ -194,3 +194,86 @@ test('non-tangent arc-to-arc corner has sharp, fillet and chamfer loci',()=>{
   if(mode===2)for(const v of [shape.vertices[1].point,shape.vertices[2].point])assert.ok(Math.abs(Math.abs((v.x-10-v.y)/Math.SQRT2)-1)<1e-9);
  }
 });
+
+test('Through point lies on finite offset including endpoint; beyond-end does not fabricate a result',async()=>{
+ const {offsetRequestGeometry}=await import('../src/offset.ts');const line={kind:'line' as const,start:p(0,0),end:p(10,0)};
+ for(const point of [p(5,2),p(0,2),p(10,2)]){const result=offsetRequestGeometry(line,{kind:'through',point});assert.deepEqual(result,[{kind:'line',start:p(0,2),end:p(10,2)}]);}
+ assert.throws(()=>offsetRequestGeometry(line,{kind:'through',point:p(11,2)}),/through|finite|point|end/i);
+ const circle=offsetRequestGeometry({kind:'circle',center:p(0,0),radius:5},{kind:'through',point:p(0,7)});assert.deepEqual(circle,[{kind:'circle',center:p(0,0),radius:7}]);
+});
+
+test('Through erase/current-layer transaction retains source on failure and restores it on Undo',()=>{
+ const h=new History();h.execute({type:'put-layer',layer:{id:'dest',name:'Destination',color:'#ffffff',visible:true,locked:false}});
+ h.execute({type:'add',entity:{kind:'line',id:'source',layerId:'0',start:p(0,0),end:p(10,0)}});h.execute({type:'activate-layer',id:'dest'});
+ h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;let ids=0;
+ assert.throws(()=>h.offsetEntityRequest('source',{kind:'through',point:p(11,2)},()=>`out-${++ids}`,{eraseSource:true,layer:'current'}));assert.equal(ids,0);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+ const result=h.offsetEntityRequest('source',{kind:'through',point:p(5,2)},()=>`out-${++ids}`,{eraseSource:true,layer:'current'});assert.equal(result.changed,true);assert.equal(h.document.entities.some(e=>e.id==='source'),false);assert.equal(h.document.entities.find(e=>e.id==='out-1')?.layerId,'dest');
+ h.undo();assert.deepEqual(h.document,before);
+});
+
+test('Through respects finite arc sweep and retains valid endpoint and interior picks', async () => {
+ const {offsetRequestGeometry}=await import('../src/offset.ts');
+ const arc={kind:'arc' as const,center:p(0,0),radius:5,startAngle:0,sweepAngle:90};
+ for(const point of [p(7,0),p(0,7),p(7/Math.SQRT2,7/Math.SQRT2)]) {
+  const result=offsetRequestGeometry(arc,{kind:'through',point});
+  assert.equal(result.length,1);assert.equal(result[0].kind,'arc');
+  if(result[0].kind==='arc')assert.ok(Math.abs(result[0].radius-7)<1e-12);
+ }
+ assert.throws(()=>offsetRequestGeometry(arc,{kind:'through',point:p(-7,0)}),/through|finite|point|arc/i);
+});
+
+test('split erase is one atomic transaction and empty or colliding results retain source and redo', () => {
+ const points=[p(0,0),p(4,0),p(4,1.5),p(8,1.5),p(8,0),p(12,0),p(12,4),p(8,4),p(8,2.5),p(4,2.5),p(4,4),p(0,4)];
+ const h=new History();h.execute({type:'add',entity:{kind:'polyline',id:'source',layerId:'0',closed:true,vertices:points.map(point=>({point,bulge:0}))}});
+ h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;
+ assert.throws(()=>h.offsetEntityRequest('source',{kind:'distance',distance:.6,side:p(2,2)},()=> 'duplicate',{eraseSource:true,gapMode:1}));
+ assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+ let n=0;const result=h.offsetEntityRequest('source',{kind:'distance',distance:.6,side:p(2,2)},()=>`piece-${++n}`,{eraseSource:true,gapMode:1});
+ assert.deepEqual(result.outputIds,['piece-1','piece-2']);assert.equal(h.document.entities.length,2);assert.ok(h.document.entities.every(e=>e.id!=='source'));
+ h.undo();assert.deepEqual(h.document,before);
+ const empty=new History();empty.execute({type:'add',entity:{id:'square',layerId:'0',...square}});empty.execute({type:'rename',name:'Changed'});empty.undo();const prior=empty.document;let allocated=0;
+ const noResult=empty.offsetEntityRequest('square',{kind:'distance',distance:6,side:p(5,5)},()=>`unused-${++allocated}`,{eraseSource:true});
+ assert.equal(noResult.changed,false);assert.equal(allocated,0);assert.equal(empty.document,prior);assert.equal(empty.canRedo,true);
+});
+
+test('Through corner derives an incident sharp, round or chamfer gap at its own distance', async () => {
+ const {offsetRequestGeometry}=await import('../src/offset.ts');
+ for(const mode of [0,1,2] as const) {
+  const inside=offsetRequestGeometry(L,{kind:'through',point:p(8,2)},mode);
+  assert.equal(inside.length,1);assert.equal(inside[0].kind,'polyline');
+  if(inside[0].kind==='polyline')assert.ok(inside[0].vertices.some(v=>Math.hypot(v.point.x-8,v.point.y-2)<1e-10));
+  const outside=offsetRequestGeometry(L,{kind:'through',point:p(12,-2)},mode);
+  assert.equal(outside.length,1);assert.equal(outside[0].kind,'polyline');
+  if(outside[0].kind!=='polyline')throw new Error('expected polyline');
+  const vertices=outside[0].vertices;
+  if(mode===0)assert.ok(vertices.some(v=>Math.hypot(v.point.x-12,v.point.y+2)<1e-10));
+  if(mode===1){const arc=vertices.find(v=>v.bulge!==0);assert.ok(arc);assert.ok(Math.abs(Math.hypot(arc.point.x-10,arc.point.y)-Math.sqrt(8))<1e-10);assert.ok(Math.abs(arc.bulge-(Math.SQRT2-1))<1e-10);}
+  if(mode===2){const [a,b]=vertices.slice(1,3).map(v=>v.point);assert.ok(Math.abs((b.x-a.x)*(-2-a.y)-(b.y-a.y)*(12-a.x))<1e-9);assert.ok((12-a.x)*(12-b.x)+(-2-a.y)*(-2-b.y)<=0);}
+ }
+});
+
+test('Through a touching pair of rounded corners retains the full offset result', async () => {
+ const {offsetRequestGeometry}=await import('../src/offset.ts');
+ const points=[p(0,0),p(13,0),p(13,8),p(23,8),p(23,22),p(10,22),p(10,12),p(0,12)];
+ const shape={kind:'polyline' as const,closed:true,vertices:points.map(point=>({point,bulge:0}))};
+ const touch=offsetRequestGeometry(shape,{kind:'through',point:p(11.5,10)},1);
+ const exact=offsetGeometry(shape,2.5,p(5,5),1);
+ assert.deepEqual(touch,exact);assert.equal(touch.length,1);
+ assert.equal(offsetGeometry(shape,2.5-1e-6,p(5,5),1).length,1);
+ assert.equal(offsetGeometry(shape,2.5+1e-6,p(5,5),1).length,2);
+});
+
+test('Through erase respects blocked destination and source layers without consuming IDs or redo', () => {
+ for(const blocked of ['locked','hidden'] as const){
+  const h=new History();h.execute({type:'put-layer',layer:{id:'dest',name:'Destination',color:'#ffffff',visible:true,locked:false}});
+  h.execute({type:'add',entity:{id:'source',layerId:'0',kind:'line',start:p(0,0),end:p(10,0)}});h.execute({type:'activate-layer',id:'dest'});
+  h.execute({type:'put-layer',layer:{id:'dest',name:'Destination',color:'#ffffff',visible:blocked!=='hidden',locked:blocked==='locked'}});
+  h.execute({type:'rename',name:'Changed'});h.undo();const before=h.document,revision=h.revision;let count=0;
+  assert.throws(()=>h.offsetEntityRequest('source',{kind:'through',point:p(5,2)},()=>`out-${++count}`,{eraseSource:true,layer:'current'}));
+  assert.equal(count,0);assert.equal(h.document,before);assert.equal(h.revision,revision);assert.equal(h.canRedo,true);
+  const working=h.offsetEntityRequest('source',{kind:'through',point:p(5,2)},()=>`out-${++count}`,{eraseSource:true,layer:'source'});
+  assert.equal(working.changed,true);assert.equal(h.document.entities.find(e=>e.id==='out-1')?.layerId,'0');h.undo();assert.deepEqual(h.document,before);
+  h.execute({type:'put-layer',layer:{id:'0',name:'0',color:'#b5d9e8',visible:blocked!=='hidden',locked:blocked==='locked'}});const blockedSource=h.document;count=0;
+  assert.throws(()=>h.offsetEntityRequest('source',{kind:'through',point:p(5,2)},()=>`out-${++count}`,{eraseSource:true,layer:'source'}));assert.equal(count,0);assert.equal(h.document,blockedSource);
+ }
+});

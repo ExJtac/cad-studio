@@ -65,4 +65,5 @@ test('Offset exports editable mixed curve and propagated width channels',async()
  const {History}=await import('./cad.ts');const h=new History(),q=Math.SQRT2-1;
  h.execute({type:'add',entity:{kind:'polyline',id:'source',layerId:'0',closed:false,vertices:[{point:{x:0,y:0},bulge:0,width:{start:2,end:4}},{point:{x:10,y:0},bulge:q,width:{start:6,end:8}},{point:{x:15,y:5},bulge:.5,width:{start:3,end:7}}]}});
  h.offsetEntity('source',2,{x:5,y:3},()=> 'offset',1);writeFileSync(join(dir,'m47-offset.dxf'),writeDxf(h.document).source);
+ const through=new History();through.execute({type:'add',entity:h.document.entities.find(e=>e.id==='source')!});through.offsetEntityRequest('source',{kind:'through',point:{x:5,y:2}},()=> 'offset',{gapMode:1});writeFileSync(join(dir,'m48-through.dxf'),writeDxf(through.document).source);
 });

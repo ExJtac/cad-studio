@@ -1737,5 +1737,35 @@
       "Offset Through/chained/erase/current-layer variants and full proprietary runtime equivalence remain outside slice.",
       "Native OS picker and production readiness."
     ]
+  },
+  "m48": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "combined source and fixtures",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m48-combined-exchange-final.log",
+        "details": "606 tests passed, including 456 independent; 19 historical native fixtures retained."
+      },
+      {
+        "area": "browser and native IPC",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m48-chrome-final.log",
+        "details": "Chrome and Firefox actual Through, repeated and chained offsets, split choice and Undo; packaged macOS native v17 save/reopen with OS save dialog stubbed. Package ASAR SHA-256 d7a9833079ce93963c1b6b88a5ab076d345c5f66ec2c8069e6091648365bb243; 402 asset parity including 389 decoder assets."
+      },
+      {
+        "area": "exchange and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m48-ezdxf.log",
+        "details": "Independent ezdxf consumed Through-derived curved and tapered widths. SVG and PDF physical ink/void probes passed; no claim of specific folded-lobe raster coverage."
+      }
+    ],
+    "verificationNotes": [
+      "Chrome and Firefox logs SHA-256 14fac94f802bb0f35cd119b2150a42ad4e7f7535eca3dd50f915153ce3ee6692; IPC 75ea18b5447c019766e54457f1c24c333d86afc68817e924ba0081cda3a3099e; ezdxf 2a2e9d1c2bcabd689313303b4751fb8cee87908bf16c7e3f828b1f09f5f09362.",
+      "PDF physical log de917268b04b7db21ac286e410e248a4f498ca6ad5d714579713a2e48a693f12; SVG physical log 930756fb811ba23d5a8d49528a159070f35c67678ad3b5c037f81118ef84bca8.",
+      "External evidence is retained until coordinator records digests and cleans the task-owned workspace.",
+      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved."
+    ],
+    "unverified": [
+      "Linux, Windows and current WebKit M48.",
+      "Full proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }
