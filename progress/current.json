@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M43 width-preserving Break",
+  "currentMilestone": "M44 width-preserving Join",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -275,72 +275,36 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "8dc4944",
+  "lastCheckpoint": "6d0b69f264eb7935cd275561bba5a2e9f8429629",
   "activeSlice": {
-    "milestone": "M43",
-    "status": "targeted_verification_passed",
+    "milestone": "M44",
+    "status": "approved_for_implementation",
     "nativeVersionTarget": 17,
-    "scope": "Break and Break at Point preserve straight/curved polyline widths, taper and dormant source facts through finite retained intervals, closed seams and existing atomic History.",
+    "scope": "Join preserves outgoing straight/curved polyline width channels through forward/reversed assembly, mixed entities and closed seams; explicitly report lost dormant terminal widths.",
     "references": [
       {
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-LT-MAC/files/GUID-7F63FF08-BF72-4975-8AFA-B6B3DC058F35.htm",
-        "reviewedAt": "2026-11-29T05:22:09.256040+00:00",
-        "facts": "BREAK projects off-object picks to the selected object, removes the interval between picks, and allows coincident points to split without a gap. Polylines are supported. Public reference does not specify numerical width interpolation or full closed-polyline identity policy."
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
+        "facts": "Join result depends on source type and selected geometry. Polyline source accepts contiguous coplanar lines/arcs/polylines; source-line collinearity and source-arc concentricity differ. Exact width-channel and dormant-field policies are not specified by this public reference."
       }
     ],
     "contract": [
-      "One current checkout on feat/width-preserving-break; Sol6.2 implementation, Terra6.1 independent testing, coordinator requirements/source/numeric review. Latest intended source pushed to public GitHub, Bidlark private. No new per-task reports/plans/hold files; feature source/tests in their existing homes. All generated output external cad-studio-work and cleaned after checkpoint. Preserve existing files and all19 historical native fixtures.",
-      "Use existing Break Station/projectFiniteEdge and slicedBulge owners. Remove width refusal only when width-preserving slices are available. Resolve original cyclic source segment and retained [low,high] once; do not infer widths later from output vertices or display paths. Source-width interpolation follows the already-authored linear-arclength definition on curved segments and linear parameter on straight segments.",
-      "Factor one exact binary64 convex width interpolation owner shared by curved ink and Break. Preserve endpoint values exactly at0/1, zero omission normalization and dormant source fields. Avoid transient overflow from subtract/add or underflow tozero for a mathematically positive retained width; refuse actual unrepresentability with recovery and a working control. Do not duplicate raw width interpretation in Break.",
-      "Whole retained source outgoing vertices preserve authored point/bulge/width facts. Partial segments use existing precise projected endpoints and sliced bulge, with widths W(low),W(high). Verify actual retained ink and width gradients, not just assigned scalars. Support increasing/decreasing/zero widths, signed minor/major and shallow arcs, and h=R/center-crossing taper.",
-      "For pieces ending at the original open terminal preserve its dormant bulge and width exactly. Cut-created terminals and terminals made from a closed path have no invented outgoing facts. At an original width-step vertex preserve the correct outgoing channel on the following piece. Recompute joins only for adjacency still present; two coincident cut caps form a zero-gap Break at Point.",
-      "Closed paths keep existing declared forward B-to-A wrapped traversal. Cover cuts on the same original segment with wrapping, original seam and mixed straight/arc widths. Keep explicit existing ambiguity and unsupported single-point closed-path behavior; do not silently substitute a new traversal policy.",
-      "Visible filled-ink pointer hit selects the polyline, then Break projects to centerline using existing nearest-station semantics. Explain that distinction at point of use if needed; source centerline ambiguity is not resolved by arbitrary width-patch order. Preserve pending picks on failure, layer/lock checks, identity, ID reservation, no-op behavior, redo and single atomic transaction.",
-      "Downstream native17, DXF, bounds/selection, transformed blocks, SVG/PDF must retain width facts and visible ink on produced fragments. No native version bump without representation change. Explode/Offset/Trim/Join/Fillet remain separately scoped and must not acquire silent flattening through shared changes.",
-      "Independent oracles: straight0..10 widths2..6 cut2..8 yields retained widths2..2.8 and5.2..6; Break at5 gives adjoining width4. R5 quarter taper2..4 cut at equal angular fractions gives linearly interpolated widths and corresponding retained radial bands. Check reversed picks, reversed traversal, signed major arcs, closed seam/same edge wrapping, width-step vertices, zero width, center-crossing and native dormant facts.",
-      "Verify actual public History/commands and pointer browser workflow, precision refusal with unchanged document/revision/redo and paired valid geometry, real external ezdxf fragment pairs/bulges and scaled SVG/PDF ink. Run source/typecheck/build, Chrome/Firefox, fresh macOS package parity/smoke/real IPC. Coordinate costly checks; preserve M42 numeric sibling corpora and all fixture hashes. Keep Linux/Windows/current WebKit and complete AutoCAD runtime parity unverified until real evidence."
+      "One checkout, feat/width-preserving-join. Latest intended source public GitHub; Bidlark private. No task report/plan files. Generated output only external cad-studio-work, cleaned after checkpoint; preserve all 19 historical native fixtures and existing repository output.",
+      "Reuse endpointGraph and assemblePath as the sole ordering owner. Forward outgoing vertices preserve source facts. Reversal takes original previous outgoing channel, negates its bulge and swaps start/end widths. Never activate dormant terminal widths. Plain LINE/ARC channels have omitted zero widths.",
+      "Preserve current authored endpoint matching and ARC endpoint fitting/precision rules; no fuzz merging. New adjacency may add the declared outside bevel. Verify individual segment ink invariance while allowing that specified new junction ink.",
+      "Retain original dormant terminal fields only when final component is an unreversed open polyline. Otherwise return explicit lostDormantWidths entries with source id and original pair alongside lostDormantBulges, through JoinPlan, both History results and UI. No loss report for skipped/no-op geometry. Closed seam contains only actual active outgoing channel.",
+      "Keep anchored LINE-only-collinear and ARC-only-concentric source policies. Width-bearing incompatible candidates are skipped under source policy, not a blanket refusal of unrelated valid joins. Multiple mode keeps homogeneous native results and mixed connected polyline results. Deterministic retained id/layer stays unchanged.",
+      "Preserve independent ambiguous-group skipping, anchored branch refusal, disconnected/no-op behavior, layer lock checks, identity, redo and atomic transaction. Invalid resulting geometry fails before mutation or ID reservation.",
+      "Cover reversed straight tapers, signed minor/major/center-crossing curves, width steps including zero, mixed closing seams, dormant fields on one/two/neither end, exact endpoint gaps, branch/disconnected/locked groups and source-policy controls.",
+      "Verify public History and pointer UI, actual segment ink/bounds/selection, native17 save/reopen, independent DXF width/bulge consumer, SVG/PDF and transformed blocks. Run focused then combined source tests, typecheck/build, Chrome/Firefox, fresh macOS package parity/smoke/real IPC. Coordinate expensive gates.",
+      "Retain M43 exact-station and M42/M41 independent numeric sibling controls. Linux/Windows/current WebKit and proprietary-runtime equivalence remain unverified without real evidence. Offset/Trim/Extend/Fillet and other feature groups remain separately scoped."
     ],
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
     "remainingOutsideSlice": [
-      "Width-preserving Offset/Trim/Extend/Join/Fillet and separate Explode semantics",
-      "Full proprietary runtime equivalence and other original CAD feature requirements",
+      "Width-preserving Offset/Trim/Extend/Fillet and separate Explode semantics",
+      "Full feature parity and proprietary runtime equivalence",
       "Remaining platform verification"
-    ],
-    "reviewProgress": {
-      "source": "src/break-width.numeric.py",
-      "rootControls": {
-        "lines": 169,
-        "arcs": 128,
-        "widthValues": 1180,
-        "projectionCoordinates": 338,
-        "precisionRefusals": 2,
-        "retainedInkSelections": 256,
-        "nativeHistory": 295,
-        "endpointNoops": 2
-      },
-      "curvedSibling": {
-        "curves": 218,
-        "bounds": 872,
-        "railComponents": 4352,
-        "inside": 218,
-        "outside": 218,
-        "hole": 130,
-        "window": 218,
-        "precisionRefusals": 1
-      },
-      "straightSibling": {
-        "regularStrips": 300,
-        "capComponents": 2174,
-        "bounds": 1208,
-        "insideSelections": 300,
-        "outsideSelections": 300,
-        "precision": 4
-      },
-      "review": "One shared exact convex width owner serves rails and Break. Whole outgoing vertices and retained open terminal facts remain owned by source. Exact finite-line projection fixes distant-pick cancellation; exact line Station ratios preserve tiny representable cuts and avoid rounded endpoint identity. Retained line-span validation prevents a translated cut rotating a wide cap. Independent oracles verify source points, widths, native history and actual retained ink.",
-      "gates": "546 combined, Chrome/Firefox, independent ezdxf and SVG/PDF, macOS package parity/smoke/real IPC passed. All19 fixture hashes unchanged.",
-      "visualReview": "Coordinator1200px PDF review confirms two correctly tapered retained strips and empty removed interval."
-    }
+    ]
   },
   "previousSlice": {
     "milestone": "M43",
@@ -377,7 +341,7 @@
     },
     "review": "One shared exact convex width owner serves rails and Break. Whole outgoing vertices and retained open terminal facts remain owned by source. Exact finite-line projection fixes distant-pick cancellation; exact line Station ratios preserve tiny representable cuts and avoid rounded endpoint identity. Retained line-span validation prevents a translated cut rotating a wide cap. Independent oracles verify source points, widths, native history and actual retained ink.",
     "knownObservation": "M39 correct-hit-to-Window observation remains unclassified; no recurrence in ordinary M43 smoke.",
-    "temporaryEvidencePolicy": "External M43 output pending cleanup after checkpoint; retained digests identify inspected bytes, not permanent downloadable artifacts.",
+    "temporaryEvidencePolicy": "M43-created external workspace cleaned after public checkpoint. Recorded hashes and reproducible source remain; raw logs and package are not retained downloadable artifacts. Pre-existing repository outputs preserved.",
     "package": {
       "platform": "darwin-arm64",
       "electron": "45.5.0",
@@ -571,8 +535,17 @@
       {
         "name": "m43-desktop.log",
         "sha256": "09ff0006193848f345ab0eea21ee4ffac7791048837b57df77819a722d36aa6f"
+      },
+      {
+        "name": "m43-width-precision.log",
+        "sha256": "f65f1832a6d2941e6c90d1e71fc428fb7ce87ccb61d18caab9aba206c9904be1"
+      },
+      {
+        "name": "m43-width-closed.log",
+        "sha256": "26389ebd1b4a5331b1d65e49d68bcb4469fa7051f3f4cbc8c4146fa51dc40b82"
       }
-    ]
+    ],
+    "commit": "6d0b69f264eb7935cd275561bba5a2e9f8429629"
   },
   "pendingPlatformGates": [
     {
