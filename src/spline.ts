@@ -12,6 +12,7 @@ export type SplineFit = Readonly<{
 }>;
 export type SplineExchange = Readonly<{
   fitPoints: readonly Point[];
+  normalZ?: -1 | 1;
   fitTolerance?: number;
   knotTolerance?: number;
   controlTolerance?: number;

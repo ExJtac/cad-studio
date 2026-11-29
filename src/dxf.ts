@@ -173,6 +173,12 @@ function splinePoints(groups: readonly Pair[], xCode: number): Point[] {
 
 function readSpline(groups: Pair[]): Spline {
   const flags = integer(text(groups, 70), 70, 0);
+  const normal = text(groups, 230);
+  const normalZ = normal === undefined ? undefined : value(normal, 230);
+  if (value(text(groups, 210), 210, 0) !== 0 || value(text(groups, 220), 220, 0) !== 0 ||
+      (normalZ !== undefined && normalZ !== -1 && normalZ !== 1)) {
+    throw new GeometryDomainError("Nonplanar SPLINE normal.");
+  }
   if (flags < 0 || (flags & ~31) !== 0) throw new GeometryDomainError("Unsupported SPLINE flags.");
   const degree = integer(text(groups, 71), 71);
   const form: SplineForm = flags & 2 ? "periodic" : flags & 1 ? "closed" : "open";
@@ -201,6 +207,7 @@ function readSpline(groups: Pair[]): Spline {
   const controlTolerance = tolerance(43);
   const exchange: SplineExchange = {
     fitPoints,
+    ...(normalZ === undefined ? {} : { normalZ }),
     ...(startTangent ? { startTangent } : {}), ...(endTangent ? { endTangent } : {}),
     ...(fitTolerance === undefined ? {} : { fitTolerance }),
     ...(knotTolerance === undefined ? {} : { knotTolerance }),
@@ -314,7 +321,8 @@ export function readDxf(source: string, name = "Imported DXF"): { document: CadD
     const omit = (reason: string): undefined => { recordOmission(reason); return undefined; };
     if (!["LINE", "CIRCLE", "ARC", "ELLIPSE", "LWPOLYLINE", "TEXT", "INSERT", "SPLINE"].includes(type)) return omit(type || "unnamed entity");
     if (integer(text(groups, 67), 67, 0) !== 0 || (text(groups, 410) ?? "Model").toLowerCase() !== "model") { return omit("paper-space entities"); }
-    if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) && value(raw, code) !== (code === 230 ? 1 : 0))) {
+    if (groups.some(([code, raw]) => [30, 31, 38, 39, 210, 220, 230].includes(code) &&
+        !(type === "SPLINE" && code >= 210) && value(raw, code) !== (code === 230 ? 1 : 0))) {
       return omit(`non-planar ${type} geometry`);
     }
     let importedPolyline: Polyline | undefined;
@@ -518,8 +526,16 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
   const encoder = new TextEncoder();
   type ExchangePrimitive = Exclude<PrimitiveEntity, { kind: "dimension" }>;
   type ExchangeEntity = ExchangePrimitive | BlockInstance;
+  const splineData = new WeakMap<Spline, ReturnType<typeof expandPeriodicSpline>>();
   const primitiveOmission = (item: PrimitiveEntity): string | undefined => {
     if (item.kind === "dimension") return "dimension annotations";
+    if (item.kind === "spline") {
+      try { splineData.set(item, expandPeriodicSpline(item)); }
+      catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+        return "a periodic spline whose extension knots cannot be preserved in interoperable DXF";
+      }
+    }
     if (item.kind === "text" && (usesDxfTextCodes(item.text) || encoder.encode(item.text).length > 255)) {
       return "text exceeding 255 UTF-8 bytes or containing DXF text control syntax";
     }
@@ -556,6 +572,7 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     const reason = primitiveOmission(item);
     if (!reason) return true;
     if (item.kind === "dimension") omittedDimensions++;
+    else if (item.kind === "spline") warnings.add("A periodic spline was omitted because its extension knots cannot be preserved in interoperable DXF. Native save retains it.");
     else warnings.add("Some text was omitted because it exceeded 255 UTF-8 bytes or contained DXF text control syntax.");
     return false;
   });
@@ -626,14 +643,14 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
       add(31, 0, 40, item.ratio, 41, item.startParameter, 42,
         isFullEllipse(item) ? fullTurn : normalizeEllipseParameter(item.startParameter + item.sweepParameter));
     } else if (item.kind === "spline") {
-      const { knots, weights, controlPoints } = expandPeriodicSpline(item);
+      const { knots, weights, controlPoints } = splineData.get(item)!;
       const fit = item.exchange;
       const fitPoints = item.fit?.points ?? fit?.fitPoints ?? [];
       const startTangent = item.fit?.startTangent ?? fit?.startTangent;
       const endTangent = item.fit?.endTangent ?? fit?.endTangent;
       const rational = weights.some(weight => weight !== 1);
       const flags = (item.form === "open" ? 0 : item.form === "closed" ? 1 : 3) | (rational ? 4 : 0) | 8;
-      add(100, "AcDbSpline", 210, 0, 220, 0, 230, 1, 70, flags, 71, item.degree, 72, knots.length,
+      add(100, "AcDbSpline", 210, 0, 220, 0, 230, fit?.normalZ ?? 1, 70, flags, 71, item.degree, 72, knots.length,
         73, controlPoints.length, 74, fitPoints.length);
       const fitTolerance = item.fit?.tolerance ?? fit?.fitTolerance;
       if (fit?.knotTolerance !== undefined) add(42, fit.knotTolerance);

@@ -273,6 +273,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
       if (data.exchange !== undefined) {
         const input = record(data.exchange, "spline exchange facts");
         if (!Array.isArray(input.fitPoints)) throw new Error("Invalid spline exchange fit points.");
+        if (input.normalZ !== undefined && input.normalZ !== -1 && input.normalZ !== 1) throw new Error("Invalid planar spline normal.");
         const tolerance = (raw: unknown, name: string) => {
           const parsed = number(raw, name);
           if (parsed < 0) throw new Error(`${name} cannot be negative.`);
@@ -280,6 +281,7 @@ function parsePrimitiveEntity(value: unknown, version: DocumentVersion): Primiti
         };
         exchange = Object.freeze({
           fitPoints: Object.freeze(input.fitPoints.map(point)),
+          ...(input.normalZ === undefined ? {} : { normalZ: input.normalZ }),
           ...(input.fitTolerance === undefined ? {} : { fitTolerance: tolerance(input.fitTolerance, "spline fit tolerance") }),
           ...(input.controlTolerance === undefined ? {} : { controlTolerance: tolerance(input.controlTolerance, "spline control tolerance") }),
           ...(input.knotTolerance === undefined ? {} : { knotTolerance: tolerance(input.knotTolerance, "spline knot tolerance") }),

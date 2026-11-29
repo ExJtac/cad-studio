@@ -192,7 +192,7 @@ function fitMatches(spline: Spline, fit: SplineFit, parameters: readonly number[
     const u = t === 0 ? first : t === 1 ? last : (1 - t) * first + t * last;
     const actual = splinePoint(spline, u);
     const expected = fit.points[i];
-    const endpoint = spline.form === "open" && (i === 0 || i === fit.points.length - 1);
+    const endpoint = spline.form !== "periodic" && (i === 0 || (spline.form === "open" && i === fit.points.length - 1));
     const allowance = endpoint ? 0 : fit.tolerance;
     if (allowance) {
       if (Math.hypot(actual.x - expected.x, actual.y - expected.y) > allowance) return false;
