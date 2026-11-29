@@ -1,4 +1,4 @@
-import type { OffsetGapMode } from "./offset.ts";
+import type { OffsetGapMode, OffsetOptions, OffsetRequest } from "./offset.ts";
 import { arcLengthParameterAtPick, pickProjectedSegment } from "./curve-projection.ts";
 import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
@@ -123,6 +123,11 @@ const arcLengthSymbol = html<HTMLSelectElement>("arc-length-symbol");
 const dimensionArcExtension = html<HTMLInputElement>("dimension-arc-extension");
 const dimensionArcGap = html<HTMLInputElement>("dimension-arc-gap");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
+const offsetMode = html<HTMLSelectElement>("offset-mode");
+const offsetLayer = html<HTMLSelectElement>("offset-layer");
+const offsetErase = html<HTMLInputElement>("offset-erase");
+const offsetMultiple = html<HTMLInputElement>("offset-multiple");
+const offsetUndo = html<HTMLButtonElement>("offset-undo");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
 const offsetGap = html<HTMLSelectElement>("offset-gap");
 const ellipseStart = html<HTMLInputElement>("ellipse-start");
@@ -192,6 +197,9 @@ type TangentOperand = Readonly<{ id: string; pick: Point }>;
 let tangentPicks: readonly TangentOperand[] = [];
 let tangentTriplePreview: ReturnType<typeof threeTangentCircle> | undefined;
 let dimensionPointDraftRevision: number | undefined;
+type OffsetPosition = Readonly<{ sourceId?: string; choices?: readonly string[]; revision: number }>;
+type OffsetDraft = { position: OffsetPosition; prior: OffsetPosition[]; serial: number };
+let offsetDraft: OffsetDraft | undefined;
 let dimensionSeries: LinearDimensionSeries | undefined;
 function seriesMode(): DimensionSeriesMode | undefined {
   const mode = dimensionMode.value;
@@ -367,7 +375,7 @@ function instructions() {
     join: joinClose.checked ? "Join Close · Pick the arc to turn into a circle." : selected.size
       ? "Join · Pick the source to keep, or choose Join selected groups."
       : "Join · Select the objects to join, then choose Join and pick the source to keep.",
-    offset: selected.size === 1 ? "Offset · Enter a distance and click the side for the new geometry." : "Offset · Select one source entity before choosing Offset.",
+    offset: offsetInstructions(),
     fillet: cornerInstructions("fillet"),
     chamfer: cornerInstructions("chamfer"),
     pan: "Pan · Drag to move the view.",
@@ -417,6 +425,7 @@ function resetDraft() {
   tangentTriplePreview = undefined;
   dimensionPointDraftRevision = undefined;
   dimensionSeries = undefined;
+  offsetDraft = undefined;
   curveDimensionDraft = undefined;
   angularPickDraft = undefined;
   cornerFirst = undefined;
@@ -447,6 +456,7 @@ function setTool(next: Tool, announce = true) {
   html("break-settings").hidden = tool !== "break";
   html("join-settings").hidden = tool !== "join";
   html("offset-settings").hidden = tool !== "offset";
+  updateOffsetControls();
   html("dimension-settings").hidden = tool !== "dimension";
   if (tool === "dimension") {
     dimensionHeight.value = defaultCapHeight();
@@ -549,8 +559,11 @@ function undoOrRedo(which: "undo" | "redo") {
   }
   if (history[which]()) {
     authoredContinuation.clear();
-    resetDraft();
-    updateCoordinatePlaceholder();
+    if (tool === "offset") setTool("select", false);
+    else {
+      resetDraft();
+      updateCoordinatePlaceholder();
+    }
     render();
     message(which === "undo" ? "Change undone." : "Change redone.");
   }
@@ -1117,6 +1130,11 @@ function render() {
   }
   reportOpen.hidden = history.document.dwgImport === undefined;
   mirrorText.checked = history.document.mirrorText;
+  const staleOffset = offsetDraft !== undefined && offsetDraft.serial !== history.changeSerial;
+  if (staleOffset && tool === "offset") {
+    selected.clear();
+    setTool("select", false);
+  }
   const staleSeries = dimensionSeries !== undefined && !dimensionSeries.active;
   if (staleSeries) {
     dimensionSeries = undefined;
@@ -1165,6 +1183,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
+  if (staleOffset) message("Offset finished because the drawing changed.");
   if (stalePolyline || staleContinuation || (staleArc && tool === "arc") || (staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
@@ -2125,11 +2144,141 @@ function offsetGapMode(value: string): OffsetGapMode {
   throw new Error("Choose Offset gap 0 (sharp), 1 (fillet), or 2 (chamfer).");
 }
 
-function offsetTarget(targetId: string, distance: number, side: Point, gapMode: OffsetGapMode) {
-  const result = reserveDocumentIds(() => history.offsetEntity(targetId, distance, side, () => id("entity"), gapMode));
-  if (result.changed) render();
-  const count = result.outputIds.length;
-  message(count === 1 ? "Offset created." : count > 1 ? `Offset created ${count} contours.` : "The offset leaves no contours. The source is unchanged.");
+function offsetInstructions(): string {
+  if (offsetDraft?.position.choices) return "Offset · Pick one of the new contours to continue the chain.";
+  if (!offsetDraft?.position.sourceId && (offsetDraft || selected.size !== 1)) return "Offset · Pick a source object.";
+  return offsetMode.value === "through" ? "Offset · Specify a through point."
+    : "Offset · Enter a distance and click the side for the new geometry.";
+}
+
+function updateOffsetControls() {
+  offsetDistance.parentElement!.hidden = offsetMode.value === "through";
+  offsetUndo.disabled = !offsetDraft?.prior.length || !history.canUndo;
+}
+
+function offsetTarget(targetId: string, request: OffsetRequest, options: OffsetOptions = {}) {
+  return reserveDocumentIds(() => history.offsetEntityRequest(targetId, request, () => id("entity"), options));
+}
+
+function offsetStatus(count: number): string {
+  return count === 1 ? "Offset created." : count > 1 ? `Offset created ${count} contours.`
+    : "The offset leaves no contours. The source is unchanged.";
+}
+
+function offsetSelection(position: OffsetPosition) {
+  selected = new Set(position.choices ?? (position.sourceId ? [position.sourceId] : []));
+}
+
+function startOffsetDraft(): OffsetDraft {
+  return offsetDraft ??= {
+    position: { sourceId: selected.size === 1 ? [...selected][0] : undefined, revision: history.revision },
+    prior: [], serial: history.changeSerial,
+  };
+}
+
+function chooseOffsetSource(sourceId: string | undefined) {
+  const draft = startOffsetDraft();
+  const choices = draft.position.choices;
+  if (!sourceId || (choices && !choices.includes(sourceId))) throw new Error(offsetInstructions());
+  const source = visibleEntities(history.document).find(entity => entity.id === sourceId);
+  if (!source || !["line", "arc", "circle", "polyline"].includes(source.kind)) {
+    throw new Error("Pick a visible line, arc, circle or polyline to offset.");
+  }
+  draft.position = { sourceId, revision: history.revision };
+  offsetSelection(draft.position);
+  updateSelection();
+  message(offsetInstructions());
+}
+
+function offsetAtPoint(pick: Point) {
+  const draft = startOffsetDraft();
+  const prior = draft.position;
+  if (!prior.sourceId) throw new Error(offsetInstructions());
+  const request: OffsetRequest = offsetMode.value === "through" ? { kind: "through", point: pick }
+    : { kind: "distance", distance: scalar(offsetDistance.value.trim()), side: pick };
+  const { changed, outputIds } = offsetTarget(prior.sourceId, request, {
+    gapMode: offsetGapMode(offsetGap.value), eraseSource: offsetErase.checked,
+    layer: offsetLayer.value === "current" ? "current" : "source",
+  });
+  if (changed) {
+    draft.prior.push(prior);
+    const discarded = draft.prior.length - history.undoDepth;
+    if (discarded > 0) draft.prior.splice(0, discarded);
+    draft.serial = history.changeSerial;
+    draft.position = {
+      sourceId: offsetMultiple.checked ? outputIds.length === 1 ? outputIds[0] : undefined
+        : offsetErase.checked ? undefined : prior.sourceId,
+      choices: offsetMultiple.checked && outputIds.length > 1 ? outputIds : undefined,
+      revision: history.revision,
+    };
+    offsetSelection(draft.position);
+    updateOffsetControls();
+    render();
+  }
+  const status = offsetStatus(outputIds.length);
+  message(changed && (offsetMultiple.checked || offsetErase.checked) ? `${status} ${offsetInstructions()}` : status);
+}
+
+function undoOffsetStep() {
+  const draft = offsetDraft;
+  const previous = draft?.prior.at(-1);
+  if (!draft || !previous || draft.serial !== history.changeSerial || !history.undo(draft.position.revision)) {
+    throw new Error("There is no retained Offset step to undo.");
+  }
+  draft.prior.pop();
+  draft.position = previous;
+  draft.serial = history.changeSerial;
+  offsetSelection(previous);
+  updateOffsetControls();
+  render();
+  message(`Offset undone. ${offsetInstructions()}`);
+}
+
+function finishOffset() {
+  setTool("select", false);
+  message("Offset finished.");
+}
+
+function offsetCommand(tokens: ReturnType<typeof tokenizeCommand>) {
+  const syntax = "Use offset targetId distance|through P [0|1|2] [erase] [source|current].";
+  const subcommand = !tokens[0].quoted ? tokens[0].value.toLowerCase() : undefined;
+  if (tokens.length === 1 && (subcommand === "undo" || subcommand === "exit" || subcommand === "multiple")) {
+    if (subcommand === "multiple") {
+      if (tool !== "offset") setTool("offset", false);
+      offsetMultiple.checked = true;
+      message(offsetInstructions());
+    } else {
+      if (tool !== "offset") throw new Error("There is no active Offset workflow.");
+      if (subcommand === "undo") undoOffsetStep();
+      else finishOffset();
+    }
+    return;
+  }
+  if (tokens.length === 2 && (subcommand === "choose" || subcommand === "next")) {
+    if (tool !== "offset") throw new Error("Choose Offset first.");
+    if (subcommand === "choose") chooseOffsetSource(tokens[1].value);
+    else {
+      if (tokens[1].quoted) throw new Error("Use offset next P.");
+      offsetAtPoint(resolvePoint(tokens[1].value));
+    }
+    return;
+  }
+  if (tokens.length < 3 || tokens.slice(1).some(token => token.quoted)) throw new Error(syntax);
+  const [target, mode, point, ...flags] = tokens;
+  const options: { gapMode?: OffsetGapMode; eraseSource?: boolean; layer?: OffsetOptions["layer"] } = {};
+  for (const { value } of flags) {
+    const flag = value.toLowerCase();
+    if (options.gapMode === undefined && (flag === "0" || flag === "1" || flag === "2")) options.gapMode = offsetGapMode(flag);
+    else if (options.eraseSource === undefined && flag === "erase") options.eraseSource = true;
+    else if (!options.layer && (flag === "source" || flag === "current")) options.layer = flag;
+    else throw new Error(syntax);
+  }
+  const pick = resolvePoint(point.value);
+  const request: OffsetRequest = mode.value.toLowerCase() === "through" ? { kind: "through", point: pick }
+    : { kind: "distance", distance: scalar(mode.value), side: pick };
+  const { changed, outputIds } = offsetTarget(target.value, request, options);
+  if (changed) render();
+  message(offsetStatus(outputIds.length));
 }
 
 function applyCorner(operation: CornerOperation, first: CornerOperand, second: CornerOperand, trim: boolean) {
@@ -2836,10 +2985,7 @@ function command(source: string) {
     return;
   }
   if (keyword === "offset" && tokens.length) {
-    if ((tokens.length !== 3 && tokens.length !== 4) || tokens.slice(1).some(token => token.quoted)) {
-      throw new Error("Use offset targetId distance P [0|1|2].");
-    }
-    offsetTarget(tokens[0].value, scalar(tokens[1].value), resolvePoint(tokens[2].value), offsetGapMode(tokens[3]?.value ?? "0"));
+    offsetCommand(tokens);
     return;
   }
   if (isEdgeTool(keyword) && tokens.length) {
@@ -3046,6 +3192,13 @@ html("break-first").addEventListener("click", () => {
 });
 html("join-multiple").addEventListener("click", () => run(joinMultipleSelection));
 
+offsetMode.addEventListener("change", () => {
+  updateOffsetControls();
+  message(offsetInstructions());
+});
+offsetUndo.addEventListener("click", () => run(undoOffsetStep));
+html("offset-exit").addEventListener("click", finishOffset);
+
 joinClose.addEventListener("change", () => message(instructions()));
 function reselectDimensionSeries() {
   dimensionSeries = undefined;
@@ -3216,8 +3369,8 @@ canvas.addEventListener("pointerdown", event => {
   }
   if (tool === "offset") {
     run(() => {
-      if (selected.size !== 1) throw new Error("Select one entity to offset.");
-      offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position, offsetGapMode(offsetGap.value));
+      if (startOffsetDraft().position.sourceId) offsetAtPoint(position);
+      else chooseOffsetSource(entityAt(event));
     });
     return;
   }
@@ -3722,6 +3875,9 @@ window.addEventListener("keydown", event => {
   } else if (key === "enter" && tool === "polyline" && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     run(() => coordinate(""));
+  } else if (key === "enter" && tool === "offset" && !(event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    finishOffset();
   } else if (key === "enter" && seriesMode() && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     finishDimensionSeries();
@@ -3737,6 +3893,11 @@ window.addEventListener("keydown", event => {
     if (key === "u" && tool === "line") {
       event.preventDefault();
       run(undoLineSegment);
+      return;
+    }
+    if (key === "u" && tool === "offset") {
+      event.preventDefault();
+      run(undoOffsetStep);
       return;
     }
     if (key === "u" && seriesMode()) {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { History, type Point, type Shape } from "../src/cad.ts";
 import { straightPolyline } from "../src/polyline.ts";
-import { offsetGeometry } from "../src/offset.ts";
+import { offsetGeometry, offsetRequestGeometry } from "../src/offset.ts";
 
 const p = (x: number, y: number): Point => ({ x, y });
 const line = (x: number, y: number, x2: number, y2: number) => ({ kind: "line", start: p(x, y), end: p(x2, y2) } as const);
@@ -168,4 +168,26 @@ test("near reversal validates the extended miter against both original carriers"
   for (const delta of [1e-8, 1e-10]) {
     assert.throws(() => offsetGeometry(open(delta), 1, p(8, 5)), /distance cannot be represented/);
   }
+});
+
+test("Through resolves the finite support of an asymmetric sharp corner", () => {
+  const source = polyline([[0, 0], [10, 0], [10, 10]], false);
+  const result = offsetRequestGeometry(source, { kind: "through", point: p(13, -2) });
+  assert.deepEqual(result, [polyline([[0, -3], [13, -3], [13, 10]], false)]);
+});
+
+test("Through distinguishes an oblique arc endpoint from a point beyond a cardinal endpoint", () => {
+  const center = p(1.25, 3.75);
+  const angle = 313 * Math.PI / 180;
+  const arc = { kind: "arc", center, radius: 10, startAngle: 313, sweepAngle: 270 } as const;
+  const point = p(center.x + 12 * Math.cos(angle), center.y + 12 * Math.sin(angle));
+  const result = offsetRequestGeometry(arc, { kind: "through", point });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].kind, "arc");
+  if (result[0].kind === "arc") assert.ok(Math.abs(result[0].radius - 12) <= 2e-15);
+
+  const quadrant = { ...arc, center: p(0, 0), startAngle: 0, sweepAngle: 90 };
+  assert.throws(() => offsetRequestGeometry(quadrant, { kind: "through", point: p(12, -1e-30) }), /finite offset/);
+  assert.deepEqual(offsetRequestGeometry(quadrant, { kind: "through", point: p(12, 0) }),
+    [{ ...quadrant, radius: 12 }]);
 });

@@ -1,4 +1,4 @@
-import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, orientation, roundLatticeRatio } from "./analytic.ts";
+import { encloseLatticeLength, exactDelta, GeometryDomainError, lattice, orientation, roundedLatticeLength, roundLatticeRatio } from "./analytic.ts";
 import type { Point } from "./cad.ts";
 import { projectFiniteEdge, type EdgeParameter } from "./curve-projection.ts";
 import { samePoint } from "./geometry.ts";
@@ -147,12 +147,41 @@ function nearestContact<T extends { point: Point }>(contacts: readonly T[], corn
   return best;
 }
 
-function lineBefore(distance: number, corner: Point, before: Vector, after: Vector): PolylineSegment {
+function cornerBisector(before: Vector, after: Vector): Vector {
   const a = stableUnit(before);
   const b = stableUnit(after);
-  // Left of the sum of tangents is the bisector of the two left normals.
-  // Move this line a perpendicular distance d from the original corner.
-  const bisector = { x: lattice(a.x + b.x), y: lattice(a.y + b.y) };
+  // The left of the sum of tangents bisects the two left normals.
+  return { x: lattice(a.x + b.x), y: lattice(a.y + b.y) };
+}
+
+export function signedNormalDistance(origin: Point, tangent: Vector, pick: Point): number {
+  const area = cross(tangent, exactDelta(pick, origin));
+  return (area < 0n ? -1 : 1) * roundedLatticeLength(area * area, dot(tangent, tangent));
+}
+
+export function cornerGapThroughDistance(prior: PolylineSegment, next: PolylineSegment, pick: Point, mode: OffsetGapMode): number | undefined {
+  if (mode === 0) return;
+  const a = polylineSegmentTangent(prior, 1);
+  const b = polylineSegmentTangent(next, 0);
+  const turn = cross(a, b);
+  if (!turn) return;
+  const sign = turn > 0n ? -1 : 1;
+  const corner = prior.end;
+  if (mode === 2) {
+    const signed = signedNormalDistance(corner, cornerBisector(a, b), pick);
+    return Math.sign(signed) === sign ? signed : undefined;
+  }
+  const ray = exactDelta(pick, corner);
+  const normal = ({ x, y }: Vector): Vector => ({ x: -BigInt(sign) * y, y: BigInt(sign) * x });
+  const before = normal(a);
+  const after = normal(b);
+  // A fillet owns only the sector between the offset endpoint normals.
+  if (cross(before, ray) * turn < 0n || cross(ray, after) * turn < 0n) return;
+  return sign * roundedLatticeLength(dot(ray, ray), 1n);
+}
+
+function lineBefore(distance: number, corner: Point, before: Vector, after: Vector): PolylineSegment {
+  const bisector = cornerBisector(before, after);
   const center = offsetNormalPoint(corner, bisector, distance);
   const along = { x: bisector.y, y: -bisector.x };
   return {

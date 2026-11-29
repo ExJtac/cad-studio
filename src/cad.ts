@@ -12,7 +12,7 @@ import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type AngularSource, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
-import { offsetGeometry, type OffsetGapMode } from "./offset.ts";
+import { offsetRequestGeometry, type OffsetGapMode, type OffsetOptions, type OffsetRequest } from "./offset.ts";
 import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
 import type { Handedness } from "./orientation.ts";
@@ -74,7 +74,8 @@ export type CadCommand =
   | { type: "redefine-block"; blockId: string; basePoint: Point; sourceIds: readonly string[] }
   | { type: "trim"; targetId: string; boundaryIds: readonly string[]; pick: Point; splitId?: string }
   | { type: "extend"; targetId: string; boundaryIds: readonly string[]; endpoint: ExtendEndpoint }
-  | { type: "offset"; targetId: string; newIds: readonly string[]; distance: number; side: Point; gapMode?: OffsetGapMode }
+  | ({ type: "offset"; targetId: string; newIds: readonly string[] } &
+      ({ distance: number; side: Point; gapMode?: OffsetGapMode } | { request: OffsetRequest; options?: OffsetOptions }))
   | ({ type: "fillet"; radius: number } & CornerCommandFacts)
   | ({ type: "chamfer"; firstDistance: number; secondDistance: number } & CornerCommandFacts)
   | { type: "put-layer"; layer: Layer }
@@ -572,8 +573,10 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       return { ...document, entities };
     }
     case "offset": {
-      const { source, shapes } = planOffset(document, command.targetId, command.distance, command.side, command.gapMode);
-      return applyOffsetResult(document, source, shapes, command.newIds);
+      const plan = "request" in command
+        ? planOffset(document, command.targetId, command.request, command.options)
+        : planOffset(document, command.targetId, { kind: "distance", distance: command.distance, side: command.side }, { gapMode: command.gapMode });
+      return applyOffsetResult(document, plan, command.newIds);
     }
     case "trim":
     case "extend": {
@@ -688,20 +691,26 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
   }
 }
 
-function planOffset(document: CadDocument, targetId: string, distance: number, side: Point, gapMode: OffsetGapMode = 0) {
+type OffsetPlan = Readonly<{ source: Entity; shapes: readonly Shape[]; layerId: string; eraseSource: boolean }>;
+
+function planOffset(document: CadDocument, targetId: string, request: OffsetRequest, options: OffsetOptions = {}): OffsetPlan {
   const source = document.entities.find(entity => entity.id === targetId);
   if (!source) throw new Error(`Entity "${targetId}" does not exist.`);
   requireEditableLayer(document, source.layerId);
   if (source.kind === "insert") throw new Error("Explode the block instance before Offset.");
   if (source.kind === "ellipse") throw new Error("Offset is not available for ellipses. Use an ellipse with the required axis lengths.");
-  return { source, shapes: offsetGeometry(source, distance, side, gapMode) };
+  const layerId = options.layer === "current" ? document.activeLayerId : source.layerId;
+  requireEditableLayer(document, layerId);
+  return { source, layerId, eraseSource: options.eraseSource ?? false, shapes: offsetRequestGeometry(source, request, options.gapMode) };
 }
 
-function applyOffsetResult(document: CadDocument, source: Entity, shapes: readonly Shape[], ids: readonly string[]): CadDocument {
+function applyOffsetResult(document: CadDocument, { source, shapes, layerId, eraseSource }: OffsetPlan, ids: readonly string[]): CadDocument {
   if (shapes.length !== ids.length) throw new Error("Provide one new entity ID for each Offset result.");
   if (!shapes.length) return document;
-  const copies = shapes.map((shape, index): Entity => ({ ...shape, id: ids[index], layerId: source.layerId }));
-  return { ...document, entities: document.entities.flatMap(entity => entity === source ? [source, ...copies] : [entity]) };
+  const copies = shapes.map((shape, index): Entity => ({ ...shape, id: ids[index], layerId }));
+  if (eraseSource && ids.includes(source.id)) throw new Error("Offset requires a new entity ID even when Erase is enabled.");
+  return { ...document, entities: document.entities.flatMap(entity => entity !== source ? [entity]
+    : eraseSource ? copies : [source, ...copies]) };
 }
 
 type Revision = Readonly<{ document: CadDocument; id: number }>;
@@ -742,11 +751,16 @@ export class History {
   }
 
   offsetEntity(targetId: string, distance: number, side: Point, createId: () => string, gapMode: OffsetGapMode = 0) {
+    return this.offsetEntityRequest(targetId, { kind: "distance", distance, side }, createId, { gapMode });
+  }
+
+  offsetEntityRequest(targetId: string, request: OffsetRequest, createId: () => string, options?: OffsetOptions) {
     const start = this.#current;
-    const { source, shapes } = planOffset(start.document, targetId, distance, side, gapMode);
-    const outputIds = shapes.map(() => createId());
-    if (start !== this.#current) throw new Error("The drawing changed while preparing the offset.");
-    const next = applyOffsetResult(start.document, source, shapes, outputIds);
+    const serial = this.changeSerial;
+    const plan = planOffset(start.document, targetId, request, options);
+    const outputIds = plan.shapes.map(() => createId());
+    if (serial !== this.changeSerial) throw new Error("The drawing changed while preparing the offset.");
+    const next = applyOffsetResult(start.document, plan, outputIds);
     const changed = next === start.document ? false : this.#commit(validateDocument(next));
     return { changed, outputIds };
   }
