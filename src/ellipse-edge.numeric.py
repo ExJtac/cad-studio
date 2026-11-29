@@ -219,6 +219,7 @@ def cases():
     addcase('extend-start-before-unrepresentable-later-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(0,-2e16),p(0,2e16)),line(p(-.001,-2e16),p(-.001,2e16))],endpoint='start')
     addcase('extend-unrepresentable-only-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(-.001,-2e16),p(-.001,2e16))],endpoint='end',error='precision')
     addcase('extend-unrepresentable-nearest-contact',ellipse(major=p(1e16,0),ratio=1.,sweep=math.pi/4),[line(p(0,-2e16),p(0,2e16)),line(p(.001,-2e16),p(.001,2e16))],endpoint='end',error='precision')
+    addcase('trim-selected-neighbors-before-unused-aliases',ellipse(major=p(1e16,0),ratio=1.),[line(p(0,-2e16),p(0,2e16)),line(p(-.001,-2e16),p(-.001,2e16))],p(1e16,0))
     return out
 
 

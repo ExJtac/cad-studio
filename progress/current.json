@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:53:09.917874+00:00",
+  "updatedAt": "2026-11-29T10:58:05.394089+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -259,7 +259,10 @@
     "M55 native mixed spline Join preserves source intervals, rational conics, direction and metadata-loss reports; elliptical source gap extension/Close and equivalent axes implemented.",
     "M55 independent23 cases plus721 combined tests, final Chrome/Firefox, original DXF/physical outputs and macOS native19 IPC passed;401 package files match and34 tracked fixtures including20 native remain unchanged.",
     "M56 native elliptical Break preserves analytic support and original retained intervals through globally nearest stationary/endpoint projection, same-station algebra proof and explicit atomic precision refusals.",
-    "M56 independent40 cases plus42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, independent ELLIPSE DXF/physical gap and macOS native19 IPC passed;402 packaged inputs match and34 tracked fixtures remain unchanged."
+    "M56 independent40 cases plus42 Decimal420 trig enclosures,730 combined tests, Chrome/Firefox, independent ELLIPSE DXF/physical gap and macOS native19 IPC passed;402 packaged inputs match and34 tracked fixtures remain unchanged.",
+    "M57 analytic ellipse Trim/Extend and elliptical finite boundaries preserve original support, target contact order and tapered polyline widths.",
+    "Review fixes preserve exact wrapped phases and original contact certificates, distinguish finite endpoint contact/real gaps and same-support touch/overlap, and select exact nearest/neighbor contacts before native realization.",
+    "M57 passes740 combined tests,64 independent geometry controls,10 existing numeric regressions, final Chrome/Firefox pointer workflows, independent DXF and physical ink/gap checks, and macOS native19 IPC/package parity."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -297,7 +300,7 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Complete M57 ellipse Trim/Extend in both target and finite-boundary roles with independent intersections and width evidence.",
+    "Publish the verified M57 checkpoint and remove only its task-created external outputs after digest validation.",
     "Continue native spline edge operations and full CAD inventory."
   ],
   "resumeInstructions": [
@@ -310,7 +313,7 @@
   "lastCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c",
   "activeSlice": {
     "milestone": "M57",
-    "status": "final_verification_in_progress",
+    "status": "verified_pending_public_main",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -347,15 +350,15 @@
       "Unverified platforms/OS picker and historical M39/M46/M51 gesture observations",
       "Exact proprietary runtime equivalence"
     ],
-    "producerCommit": "0638417e48d8d9f5a106fa2242f052b1c67e420a",
+    "producerCommit": "d125949926fc69348abdf5f0a4d45174cf854d3a",
     "independentNumerics": {
-      "cases": 59,
+      "cases": 64,
       "passed": {
-        "cases": 59,
-        "retainedIntervals": 51,
-        "coordinates": 1204,
+        "cases": 64,
+        "retainedIntervals": 54,
+        "coordinates": 1306,
         "widths": 16,
-        "refusals": 16
+        "refusals": 18
       },
       "sourceStable": true,
       "sourceFiles": {
@@ -367,8 +370,8 @@
         "src/dxf.ts": "1dd62cb17d4f846f9596f5e32d0addfb4fdaefcab0b1b2a104ec911e7e2b089e",
         "src/edge-edits.ts": "2dc00352622095bbc77078732aa0084a9727433a4469891811487de10d947ce4",
         "src/ellipse-chart.ts": "5454c6b0a3139850163b06d69f1424765a1f3a346dba06ee54b575e0bb99a7df",
-        "src/ellipse-contacts.ts": "877d6b96e8583b91acbf122a4c0318da1f9606ac7debfb6c0671fc5a08961127",
-        "src/ellipse-edge-edits.ts": "0f520def5fb3b438fe1dac57a567c9bfd0b1ea66c583ec4550a17b451ee97eed",
+        "src/ellipse-contacts.ts": "a2140f7922f8199f62077358e12cef0af5addaa0491879ab0fd57a512de275fc",
+        "src/ellipse-edge-edits.ts": "1507b3e4c2a37a89487751e403d306d14c61c2724717f8c6c4a5a5eb5f519962",
         "src/ellipse-projection.ts": "2136a715c8322dfa2249bb8481a8f0cf986f75da0e60827f420430b450114922",
         "src/ellipse-slice.ts": "579173b0a5a1412626cfd48da0e023da179ce772cff9b0f914bfc343a79a98f7",
         "src/ellipse.ts": "c337b6c56a89fb3c49ca21e0c15abc837032948a480104e678c84b5cf2ca2542",
@@ -384,15 +387,15 @@
         "src/transform.ts": "97bede75f1ed022386ebe15b3c50a06dd411e82adfef9bde72a387a47d673d6e"
       },
       "failures": [],
-      "verifier": "src/ellipse-edge.numeric.py",
-      "coverageNote": "59 held-source cases passed; a further nearest-contact-before-unused-precision control is under review, so checkpoint is not final."
+      "verifier": "src/ellipse-edge.numeric.py"
     },
     "reviewFixes": [
       "Normalize wrapped native ellipse phases in their exact source lattice before rounding; share owner with Mirror, DXF/DWG import and output.",
       "Carry original root contact witnesses through native slice realization; certify actual endpoints rather than an intermediate rounded endpoint. Preserve demonstrated large-scale angle aliases and translated cancellation refusals.",
       "Use original target rational parameters for line contacts and original rational bulge charts for all curved-target cutters; preserve distinct stations, taper and duplicate-contact identity.",
       "Separate same-support identity from finite domain overlap; exact common-frame cyclic phases distinguish noncardinal touch from positive overlap.",
-      "Reject proved out-of-target contacts before finite cutter proof; certify algebraic finite circular degree endpoints with exact common-root identity and distinguish nearby real gaps."
+      "Reject proved out-of-target contacts before finite cutter proof; certify algebraic finite circular degree endpoints with exact common-root identity and distinguish nearby real gaps.",
+      "Order and deduplicate exact source contact witnesses before selecting retained Trim neighbors or nearest Extend endpoint; realize only selected cuts. Paired controls distinguish unused distant aliases from a genuinely unrepresentable selected endpoint."
     ],
     "regressionNumerics": {
       "spline-fit": {
@@ -532,6 +535,17 @@
         "sourceStable": true,
         "failures": []
       }
+    },
+    "verification": {
+      "record": "verification/status.json#m57",
+      "combinedTests": 740,
+      "independentAcceptanceTests": 9,
+      "independentGeometryCases": 64,
+      "nativeVersion": 19,
+      "nativeFixtures": 20,
+      "allTrackedFixtures": 34,
+      "packageSha256": "83a748c0ee9181a157a46e7e91f5c45e9cdd987293ea00ec44a388bb0ffafafb",
+      "evidenceDigestCount": 59
     }
   },
   "previousSlice": {
