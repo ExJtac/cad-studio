@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:28:07.997199+00:00",
+  "updatedAt": "2026-11-29T07:36:30.632319+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -335,38 +335,57 @@
     "inProgressEvidence": {
       "rootNumeric": {
         "source": "src/spline.numeric.py",
-        "cases": 31,
+        "cases": 32,
         "passed": {
-          "curves": 31,
-          "coordinates": 544,
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
           "periodicSeams": 6
         },
         "sourceStable": true,
         "sourceFiles": {
-          "src/spline.ts": "2d40edefe15c08c8eef2a1155ec8784c4a5147029e68ab2dd5cce3d37addfa03",
+          "src/spline.ts": "0611a7b57ad03bea0b30476764cbf2a381e82c08993942b21028b883eb5d9bd5",
           "src/spline-fit.ts": "4f4f6c60a0fb6e860185610a1eaaa5b8503683d8bd528a8fdda3e25bdeca2d26",
           "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
         },
         "evidence": {
-          "name": "m49-spline-initial.log",
-          "sha256": "ec7e8cb7942f60d5c1c3e20c4837596385e3e791c989b769c766286deb305b4e"
+          "name": "m49-spline-sided.log",
+          "sha256": "796021a299171882d9504f46796e01a7e4884a99eb566adfb454986dfff30e02"
         },
-        "scope": "IndependentDecimal220Coxbasis sums versusproducerdeBoor; originalbinary64knots/weights/CVs, degree1/2/3/10/25, rationalquarter, narrow/repeated/wideknots, extremecommonweights andperiodicpositionseams. Initialcoreonly; derivatives, fit, persistence/consumerintegration stillpending."
+        "scope": "IndependentDecimal220Coxbasis and differentiatedrationalquotient:32curves,562pointcoordinates,1124first/secondderivativecoordinates,24sidedknotcoordinates,6periodicpositionseams. Derivative allowance uses per-axisCVvariation/domainlength powers, preventinglargeorigin frommaskingderivativeerror. Initialheldcore only; later projection optimization and final integration gates pending.",
+        "harnessCorrection": "Domain-end basis now selects only left interval, includingunclampedperiodic knots. Initialpointquotient had equivalent doubled endpointbasis contributions; corrected beforederivative assertions. Pointcases stillpass."
       },
       "findings": [
         {
-          "status": "fix_pending",
+          "status": "fixed_targeted_regression_passed",
           "owner": "src/spline-fit.ts fitMatches",
           "reproduction": "CubicCVs x1e16+[0,2,8,10],all y1; attachuniformfit with endpoints(x1e16,y0),(x1e16+10,y0),tolerance0. checkSplineFit incorrectlyaccepts because combinedXYroundoff fromlargeX masksYerror1.",
-          "requiredFix": "Compare residualagainstper-axisroundingcells plusindependentrequestedfitdistance; retainvalidtranslatedcontrols."
+          "requiredFix": "Compare residualagainstper-axisroundingcells plusindependentrequestedfitdistance; retainvalidtranslatedcontrols.",
+          "fix": "Per-component roundingcells and actualrequestedresidual; root independently verified incorrectY1rejectsandY0controlpasses. Fit frame usesoriginal exactDelta."
         },
         {
-          "status": "architecture_review",
+          "status": "resolved_adapter_tested",
           "owner": "DXFfitmetadataadapter",
-          "finding": "DXFknownfitpoints/tangents/tolerances do not bythemselves establish chord/centripetal/uniform authoredmethod. Preserve explicitunknown/provenance and resolvedcontrols; neverrefit onimport/read."
+          "finding": "DXFknownfitpoints/tangents/tolerances do not bythemselves establish chord/centripetal/uniform authoredmethod. Preserve explicitunknown/provenance and resolvedcontrols; neverrefit onimport/read.",
+          "resolution": "Imported exchange facts kept separately from authoredFit; controls define geometry. Fit-onlyfile reconstruction declareschosenpolicy withwarning andretainsunknownauthorship. Independentezdxfchecks pass."
+        },
+        {
+          "status": "fixed_targeted_regression_passed",
+          "owner": "shared spline projection/region owner",
+          "reproduction": "CubicCV xbase+[0,2,8,10],y[0,1,1,0]; crossingboxxbase+[4,6],y[.05,.1] falselyselectedatbase1e16 butnotorigin. LargeXroundingexpandedYbox.",
+          "fix": "Affine display/plot maps originalCVs before homogeneous extraction; region-local controls andcomponent-specificuncertainty. Public pairedmiss/hit checks nowpass."
         }
       ],
-      "independentAcceptance": "Terra verifies rationalquarter,2pointcubic, meaningfulpositive-tolerancechange for3parameterizations; contradictorytranslatedfit case preserved. FullM49notverified."
+      "independentAcceptance": "Terra reports9/9 targetednative/migration/splinechecks and4DXFexchangecontrols; ezdxfweightedperiodic C2 position/first/secondderivatives withuniform/nonuniformcycles andreflectedframe. UI/output/packagefinalgates pending.",
+      "publicImplementation": "Coherent producerWIP f21eca312dcb0cd6b88c7f09d1c4df72d93ce9a7; independentDXF0541c6e andmigration/selection2d2dc03 public. FullM49checkpoint notyetverified.",
+      "remainingConcreteWork": [
+        "ActualbrowserFit/CV/Properties/periodicclosure workflows andprecision-controlledSVG/PDF verification",
+        "Conditioned projection performance boundedobservations and finalheldsource verification",
+        "Finalcombinedsource suite, exactfreshmacOSpackage/parity/smoke/native18IPC",
+        "CurrentDWGdecoder exposesSPLINEfields butreaderallowlist omitsSPLINE; futurevalidatedmapping remains explicit, not silentlyadvertised"
+      ],
+      "performanceObservation": "Programmer found supporteddegree25 repeatedspan extraction work:28CV operation observations748ms extent/472ms stroke;80CV cancelledafter>6sCPU. Shared coefficientrows reuse produced observed97/55ms andcompleted80CV938/1264ms. These are single operation observations, not comparable full-task benchmark or speedupclaim; bounded wall/CPU/memory evidence requested before final record."
     }
   },
   "previousSlice": {
