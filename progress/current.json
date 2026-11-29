@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T05:44:46.006626+00:00",
+  "updatedAt": "2026-11-29T05:45:55.770592+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M44 width-preserving Join",
+  "currentMilestone": "M45 polyline Trim targets",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -276,53 +276,43 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "6d0b69f264eb7935cd275561bba5a2e9f8429629",
+  "lastCheckpoint": "20795fd4cbd3e996c4ebd9bc916392abb9211b1e",
   "activeSlice": {
-    "milestone": "M44",
-    "status": "targeted_verification_passed",
+    "milestone": "M45",
+    "status": "approved_for_implementation",
     "nativeVersionTarget": 17,
-    "scope": "Join preserves outgoing straight/curved polyline width channels through forward/reversed assembly, mixed entities and closed seams; explicitly report lost dormant terminal widths.",
+    "scope": "Trim open and closed polyline targets with straight and curved segments, preserving tapered widths and source facts through shared exact path stations and slicing. Existing finite-boundary standard workflow; full Trim modes remain separately tracked.",
     "references": [
       {
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4D2A28C3-3E7F-4830-BE6A-7C9907C95488.htm",
-        "facts": "Join result depends on source type and selected geometry. Polyline source accepts contiguous coplanar lines/arcs/polylines; source-line collinearity and source-arc concentricity differ. Exact width-channel and dormant-field policies are not specified by this public reference."
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm",
+        "reviewedAt": "2026-11-29T05:45:55.770592+00:00",
+        "facts": "Wide polylines trim at centerlines with square end caps and taper continuation. Source also describes Quick/Standard workflows, Extend and projections; this slice adds target geometry to current finite-boundary standard workflow."
+      },
+      {
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm",
+        "reviewedAt": "2026-11-29T05:45:55.770592+00:00",
+        "facts": "Selection point selects the part to remove. Standard mode selects cutting edges first; No Extend uses finite boundaries. Quick mode, Fence/Crossing, projected/extrapolated edges and erase fallback are distinct behavior, not implied by geometry support."
       }
     ],
     "contract": [
-      "One checkout, feat/width-preserving-join. Latest intended source public GitHub; Bidlark private. No task report/plan files. Generated output only external cad-studio-work, cleaned after checkpoint; preserve all 19 historical native fixtures and existing repository output.",
-      "Reuse endpointGraph and assemblePath as the sole ordering owner. Forward outgoing vertices preserve source facts. Reversal takes original previous outgoing channel, negates its bulge and swaps start/end widths. Never activate dormant terminal widths. Plain LINE/ARC channels have omitted zero widths.",
-      "Preserve current authored endpoint matching and ARC endpoint fitting/precision rules; no fuzz merging. New adjacency may add the declared outside bevel. Verify individual segment ink invariance while allowing that specified new junction ink.",
-      "Retain original dormant terminal fields only when final component is an unreversed open polyline. Otherwise return explicit lostDormantWidths entries with source id and original pair alongside lostDormantBulges, through JoinPlan, both History results and UI. No loss report for skipped/no-op geometry. Closed seam contains only actual active outgoing channel.",
-      "Keep anchored LINE-only-collinear and ARC-only-concentric source policies. Width-bearing incompatible candidates are skipped under source policy, not a blanket refusal of unrelated valid joins. Multiple mode keeps homogeneous native results and mixed connected polyline results. Deterministic retained id/layer stays unchanged.",
-      "Preserve independent ambiguous-group skipping, anchored branch refusal, disconnected/no-op behavior, layer lock checks, identity, redo and atomic transaction. Invalid resulting geometry fails before mutation or ID reservation.",
-      "Cover reversed straight tapers, signed minor/major/center-crossing curves, width steps including zero, mixed closing seams, dormant fields on one/two/neither end, exact endpoint gaps, branch/disconnected/locked groups and source-policy controls.",
-      "Verify public History and pointer UI, actual segment ink/bounds/selection, native17 save/reopen, independent DXF width/bulge consumer, SVG/PDF and transformed blocks. Run focused then combined source tests, typecheck/build, Chrome/Firefox, fresh macOS package parity/smoke/real IPC. Coordinate expensive gates.",
-      "Retain M43 exact-station and M42/M41 independent numeric sibling controls. Linux/Windows/current WebKit and proprietary-runtime equivalence remain unverified without real evidence. Offset/Trim/Extend/Fillet and other feature groups remain separately scoped."
+      "One checkout on feat/polyline-trim. Sol6.2 implementation, Terra6.1 independent tests, coordinator source/numeric review. Meaningful WIP source pushed public; Bidlark private. No task report/plan/hold files. All generated outputs external cad-studio-work and cleaned at checkpoint. Preserve19 historical native fixtures and pre-existing repo output.",
+      "Polyline Trim target support is currently absent even for widthless paths. Implement open/closed straight and curved target segments with optional widths. Keep plain LINE/ARC/CIRCLE behavior and Extend unchanged except directly related shared fixes. Do not substitute straight-only target support for the full approved slice.",
+      "Factor current Break path Station ordering, nearest projection, retained slicing and width interpolation into one owning source module reused by both operations. Preserve exact rational line station identity and original projected point, curved source-bulge facts, endpoint canonicalization and concrete M43 cap-direction/width precision checks. Avoid duplicated downstream width interpretation or rounded-point reprojection.",
+      "Intersect actual finite target centerline segments with selected LINE/ARC/CIRCLE/polyline boundary centerlines. Preserve original chord/bulge representation for curved targets; do not silently degrade a well-defined curve through unchecked canonical center/radius conversion. Reuse validated existing intersection owners where accurate, improve the owning representation when source-relative intersections need it. Include signed minor/major/shallow and translated curves with working controls and meaningful explicit precision recovery.",
+      "Exact line-line determinant fractions must reach path stations without normal-distance cancellation, double rounding or tolerance-based merging of distinguishable cuts. Curved intersections require source-interval admission and precise endpoint identity. Normalize duplicate shared-vertex/seam cuts once by path station; genuine distinct visits at self-crossings remain distinct stations.",
+      "Trim removes the interval containing the projected centerline pick, bounded by adjacent cuts or open endpoints. Open output retains one/two positive pieces; closed targets keep the wrapped complement and require enough distinct cuts to define it. Preserve current ambiguous pick, pick-on-cut, coincident-overlap and no-interior-cut explicit errors; do not invent Quick erase semantics. Tangencies and shared boundary vertices must not manufacture duplicate cuts.",
+      "Retained whole outgoing channels stay unchanged; partial straight and curved channels use the same authored width interpolation and sliced bulge owner as Break. Keep correct width-step outgoing channel, original dormant terminal only when retained, no invented dormant facts for cut/closed ends. Square caps follow retained centerline direction even for oblique cutting boundaries.",
+      "Use current applyCommand transaction owner for result pieces, identity/layer/order, new-ID allocation and redo. Wire numeric and pointer Trim adapters to actual polyline support. Filled strip hit selects target then centerline projection chooses interval; explain at point of use. Layer-lock, failure, cancellation and missing-boundary cases preserve document/history/pending picks as appropriate.",
+      "Independent examples: line0..10 width2..6 cut at2/8 removes picked middle and retains2..2.8 and5.2..6; endpoint-side pick retains correct remainder. Quarter circle cuts at known angles retain corresponding bulges/taper and actual radial ink. Cover mixed closed seam/wrap, same-edge cuts, width steps, center-crossing bands, reversed traversal/boundary order, tangent duplicates, finite missed/overlap boundaries, exact tiny cuts and translated precision failures with working controls.",
+      "Verify public History/commands, Chrome/Firefox actual filled-hit pointer workflows, independent DXF width/bulge output, SVG/PDF actual caps/removed interval, native17 save/reopen and fresh macOS package parity/smoke/IPC. Run source/typecheck/build and relevant M41-M44 numeric siblings after shared refactor; coordinate costly gates. Preserve all19 fixture hashes. Linux/Windows/current WebKit and exact proprietary-runtime parity remain unverified until actual evidence."
     ],
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
     "remainingOutsideSlice": [
-      "Width-preserving Offset/Trim/Extend/Fillet and separate Explode semantics",
-      "Full feature parity and proprietary runtime equivalence",
-      "Remaining platform verification"
-    ],
-    "reviewProgress": {
-      "source": "src/join-width.numeric.py",
-      "controls": {
-        "chains": 288,
-        "outgoingChannels": 1728,
-        "dormantReports": 576,
-        "inside": 1728,
-        "outside": 1728,
-        "joinedInk": 1728,
-        "witnessBounds": 1728,
-        "nativeHistory": 288
-      },
-      "sourceReview": "Single graph/assembly owner preserves outgoing width channels and dormant terminal policy. Concrete reversal near-center crossing defect fixed by measuring the same internal rail frame from the representable end; authored section order and sides restored for transform consumers. No endpoint clamping or source schema change.",
-      "visualReview": "1200px PDF review: continuous straight-to-curved tapered fill, visible inner opening and correct empty opposite side.",
-      "remaining": "All targeted M44 gates passed; Linux/Windows/current WebKit and complete proprietary runtime equivalence remain unverified.",
-      "gates": "556 combined tests, Chrome/Firefox pointer and Multiple Join, independent ezdxf/SVG/PDF, fresh macOS package402 parity/smoke/real IPC. All19 historical fixture hashes unchanged."
-    }
+      "Polyline Extend targets and width-preserving Offset/Fillet/Chamfer; Explode semantics",
+      "Trim Quick/Fence/Crossing/projected and extrapolated boundary modes beyond current finite-boundary workflow",
+      "Full original feature parity and remaining platform verification"
+    ]
   },
   "previousSlice": {
     "milestone": "M44",
@@ -369,7 +359,7 @@
     },
     "review": "Single graph/assembly owner preserves outgoing width channels and dormant terminal policy. Concrete reversal near-center crossing defect fixed by measuring the same internal rail frame from the representable end; authored section order and sides restored for transform consumers. No endpoint clamping or source schema change.",
     "knownObservation": "M39 correct-hit-to-Window observation remains unclassified; no recurrence in ordinary M43 smoke.",
-    "temporaryEvidencePolicy": "M44-created external outputs pending cleanup after public checkpoint. Digests identify inspected bytes, not permanent downloadable artifacts.",
+    "temporaryEvidencePolicy": "M44-created external workspace cleaned after public checkpoint; source, summaries and inspected digests retained. Raw logs and package are not retained downloadable artifacts. Pre-existing repository outputs preserved.",
     "package": {
       "platform": "darwin-arm64",
       "electron": "45.5.0",
@@ -575,7 +565,8 @@
         "name": "m44-join-producer.log",
         "sha256": "a10bd4bcbe810656a2a15282a8d07127599cdca28137752333c0cab0b71a2c6d"
       }
-    ]
+    ],
+    "commit": "20795fd4cbd3e996c4ebd9bc916392abb9211b1e"
   },
   "pendingPlatformGates": [
     {

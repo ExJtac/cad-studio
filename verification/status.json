@@ -1629,6 +1629,7 @@
       "Linux/Windows/current WebKit M44 unverified.",
       "Other width-preserving edge edits and full proprietary runtime equivalence remain outside slice.",
       "Native OS picker and production readiness."
-    ]
+    ],
+    "temporaryEvidence": "Cleaned after public checkpoint 20795fd4cbd3e996c4ebd9bc916392abb9211b1e. Source, summaries and inspected digests retained in progress/current.json and Git history; prior paths identify runs, not retained artifacts."
   }
 }
