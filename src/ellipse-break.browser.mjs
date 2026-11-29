@@ -1,0 +1,32 @@
+import {launchBrowser} from '../acceptance/browser-launch.mjs';
+import assert from 'node:assert/strict';
+const browser=await launchBrowser();
+try{
+ const context=await browser.newContext(),errors=[];context.on('page',page=>page.on('pageerror',error=>errors.push(String(error))));
+ await context.addInitScript(()=>{window.showSaveFilePicker=async()=>({createWritable:async()=>({write:async value=>{window.testSaved=value;},close:async()=>{},abort:async()=>{}})});});
+ const page=await context.newPage();page.setDefaultTimeout(8000);await page.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5179/');
+ await page.getByTestId('tool-ellipse').waitFor();await page.getByTestId('grid-snap').uncheck();await page.getByTestId('object-snap').uncheck();
+ const command=async value=>{await page.locator('#command-input').fill(value);await page.locator('#command-input').press('Enter');};
+ const save=async()=>{await page.locator('#save-native').click();await page.getByText('Drawing saved.',{exact:true}).waitFor();return JSON.parse(await page.evaluate(()=>window.testSaved));};
+ await command('ellipticalarc 0,0 40,0 20 0 90');await page.getByTestId('entity-entity-1').waitFor({state:'attached'});await page.locator('#fit').click();
+ await page.getByTestId('tool-break').click();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const path=page.getByTestId('entity-entity-1').locator('.geometry');
+ const point=async fraction=>path.evaluate((e,f)=>{const q=e.getPointAtLength(e.getTotalLength()*f);return new DOMPoint(q.x,q.y).matrixTransform(e.getScreenCTM());},fraction);
+ const first=await point(.25);assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-entity-id]')?.getAttribute('data-entity-id'),first),'entity-1');await page.mouse.click(first.x,first.y);await page.getByTestId('break-first-marker').waitFor();
+ await page.getByTestId('break-first').click();const replacement=await point(.35);await page.mouse.click(replacement.x,replacement.y);await page.getByTestId('break-first-marker').waitFor();
+ const second=await point(.75);await page.mouse.click(second.x,second.y);assert.match(await page.locator('#status').innerText(),/2 pieces/i);
+ let doc=await save();assert.equal(doc.entities.length,2);assert.ok(doc.entities.every(e=>e.kind==='ellipse'&&e.layerId==='0'));assert.equal(doc.entities[0].id,'entity-1');
+ await page.locator('#undo').click();doc=await save();assert.equal(doc.entities.length,1);assert.equal(doc.entities[0].kind,'ellipse');
+ await page.getByTestId('tool-break').click();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const pending=await point(.5);await page.mouse.click(pending.x,pending.y);await page.getByTestId('break-first-marker').waitFor();
+ await page.locator('#drawing-name').fill('Renamed');await page.locator('#drawing-name').press('Tab');await page.getByTestId('break-first-marker').waitFor({state:'detached'});
+ const fresh=await point(.5);await page.mouse.click(fresh.x,fresh.y);await page.getByTestId('break-first-marker').waitFor();await page.locator('#drawing-name').fill('Renamed');await page.locator('#drawing-name').press('Tab');assert.equal(await page.getByTestId('break-first-marker').count(),1);
+ await page.keyboard.press('Escape');await page.getByTestId('break-first-marker').waitFor({state:'detached'});
+ await command('breakatpoint entity-1 28.2842712474619,14.14213562373095');assert.match(await page.locator('#status').innerText(),/2 pieces/i);doc=await save();assert.equal(doc.entities.length,2);
+ const fullPage=await context.newPage();fullPage.setDefaultTimeout(8000);await fullPage.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5179/');
+ await fullPage.getByTestId('grid-snap').uncheck();await fullPage.getByTestId('object-snap').uncheck();await fullPage.locator('#command-input').fill('ellipse 0,0 40,0 20');await fullPage.locator('#command-input').press('Enter');await fullPage.getByTestId('entity-entity-1').waitFor({state:'attached'});await fullPage.locator('#fit').click();
+ await fullPage.getByTestId('tool-break').click();await fullPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const ellipse=fullPage.getByTestId('entity-entity-1').locator('.geometry');const geometry=await ellipse.evaluate(e=>{const m=e.getScreenCTM(),b=e.getBBox(),first=e.getPointAtLength(e.getTotalLength()*.1),second=e.getPointAtLength(e.getTotalLength()*.4);return {center:new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(m),first:new DOMPoint(first.x,first.y).matrixTransform(m),second:new DOMPoint(second.x,second.y).matrixTransform(m)}});
+ await fullPage.mouse.click(geometry.first.x,geometry.first.y);await fullPage.getByTestId('break-first-marker').waitFor();await fullPage.mouse.click(geometry.center.x,geometry.center.y);assert.equal(await fullPage.locator('#status').getAttribute('data-error'),'true');assert.equal(await fullPage.getByTestId('break-first-marker').count(),1);
+ await fullPage.mouse.click(geometry.second.x,geometry.second.y);assert.match(await fullPage.locator('#status').innerText(),/1 piece/i);await fullPage.locator('#save-native').click();await fullPage.getByText('Drawing saved.',{exact:true}).waitFor();const fullDoc=JSON.parse(await fullPage.evaluate(()=>window.testSaved));assert.equal(fullDoc.entities.length,1);assert.equal(fullDoc.entities[0].kind,'ellipse');assert.ok(fullDoc.entities[0].sweepParameter<2*Math.PI);
+ await fullPage.close();assert.deepEqual(errors,[]);console.log('PASS pointer elliptical arc override/Undo and full ellipse ambiguous retry');await context.close();
+}finally{await browser.close();}

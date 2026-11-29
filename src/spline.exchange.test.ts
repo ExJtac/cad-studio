@@ -76,3 +76,9 @@ test('mixed spline and ellipse source Join export editable native DXF geometry',
   {kind:'ellipse',id:'other',layerId:'0',center:p(20,0),majorAxis:p(-4,0),ratio:.5,startParameter:0,sweepParameter:Math.PI/2}]});
  h.joinEntities('s',['line']);h.joinEntities('ellipse',['other']);writeFileSync(join(dir,'m55-joined.dxf'),writeDxf(h.document).source);
 });
+test('ellipse Break exports genuine retained ELLIPSE intervals',()=>{
+ const h=new History();const shape={kind:'ellipse' as const,center:p(0,0),majorAxis:p(4,0),ratio:.5,startParameter:0,sweepParameter:Math.PI/2};
+ h.execute({type:'add',entity:{...shape,id:'source',layerId:'0'}});
+ h.breakEntity('source',p(4*Math.cos(Math.PI/6),2*Math.sin(Math.PI/6)),p(4*Math.cos(Math.PI/3),2*Math.sin(Math.PI/3)),()=> 'second');
+ writeFileSync(join(dir,'m56-break.dxf'),writeDxf(h.document).source);
+});

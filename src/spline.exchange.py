@@ -116,6 +116,18 @@ if '--check' in sys.argv:
         assert math.hypot(r.x+.5,r.y-1)<1e-9
         assert abs(ellipse.dxf.start_param)<1e-12 and abs(ellipse.dxf.end_param-1.5*math.pi)<1e-12
         print('PASS joined rational/line spline and extended ellipse via ezdxf')
+    if '--m56' in sys.argv:
+        first,last=list(ezdxf.readfile(out / 'm56-break.dxf').modelspace())
+        assert first.dxftype()=='ELLIPSE' and last.dxftype()=='ELLIPSE'
+        for entity,start,end in [(first,0,math.pi/6),(last,math.pi/3,math.pi/2)]:
+            assert math.hypot(entity.dxf.major_axis.x-4,entity.dxf.major_axis.y)<1e-10
+            assert abs(entity.dxf.ratio-.5)<1e-12
+            assert abs(entity.dxf.start_param-start)<1e-8 and abs(entity.dxf.end_param-end)<1e-8
+            for fraction in [0,.25,.5,.75,1]:
+                angle=start+(end-start)*fraction
+                point=next(entity.construction_tool().vertices([angle]))
+                assert math.hypot(point.x-4*math.cos(angle),point.y-2*math.sin(angle))<1e-8
+        print('PASS retained elliptical DXF intervals via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

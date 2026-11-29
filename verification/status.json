@@ -3531,5 +3531,23 @@
       "Firefox initial perimeter harness hit missed after pixel rounding; interior pick plus selected-state assertion passed. Historical selection observations remain unresolved."
     ],
     "publicCheckpoint": "e317ea0c59bbfe077ed308d7784e17f15243f8c1"
+  },
+  "m56": {
+    "scope": "Elliptical Break for full ellipses and open elliptical arcs; exact support and retained parameters, finite nearest-point projection, directed full-ellipse complement, History and atomic failure.",
+    "validation": {
+      "combined": "730/730, zero skips; initial 729/730 failure was an obsolete unsupported-Break expectation subsequently migrated",
+      "independentAcceptance": "8/8 analytic and History cases; root independent 40-case geometry oracle and 42 trigonometric controls",
+      "browsers": "Chrome and Firefox against m56-final, actual pointer override, retry, ambiguity and draft lifecycle",
+      "exchange": "ezdxf verifies retained ELLIPSE intervals and original-space sample points",
+      "physicalOutput": "SVG and 254 dpi PDF bounded retained-ink and gap samples",
+      "macOS": "native19 packaged IPC: ellipse Break, Undo/Redo, save and reopen; OS save dialog stubbed",
+      "asarSha256": "46b419caa948a7840ec1254565ad4ac4f2f60184eb8239d5a16d89d0836e047b",
+      "ipcLog": "m56-ipc.log"
+    },
+    "limitations": [
+      "Full ellipse CCW removal and open single-point split are declared CAD Studio policies, not claims of complete proprietary parity.",
+      "Linux, Windows and current WebKit unverified. Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved.",
+      "Evidence remains in the task-created external workspace pending coordinator checkpoint and cleanup."
+    ]
   }
 }
