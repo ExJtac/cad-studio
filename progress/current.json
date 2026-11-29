@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T09:18:04.295217+00:00",
+  "updatedAt": "2026-11-29T09:22:48.145285+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -300,7 +300,7 @@
   "lastCheckpoint": "d06bc60bf8b34ae13d704efb5ab67faf30a19734",
   "activeSlice": {
     "milestone": "M53",
-    "status": "implementation_in_progress",
+    "status": "final_package_verification",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -339,7 +339,25 @@
       "Spline Join/Trim/Extend/Break/Offset/Fillet and spline-fit polylines",
       "DWG/3D/kernel/toolsets and full original CAD inventory",
       "Unverified platforms and unresolved M39/M46/M51 gesture observations"
-    ]
+    ],
+    "independentNumerics": {
+      "verifier": "src/spline-form.numeric.py",
+      "cases": 94,
+      "operationsPassed": 94,
+      "noOps": 29,
+      "pointCoordinates": 5316,
+      "derivativeCoordinates": 10632,
+      "periodicSeams": 9,
+      "sourceStable": true,
+      "regressions": {
+        "evaluatorCases": 32,
+        "controlEditCases": 193,
+        "fitCases": 63,
+        "conversionCases": 51,
+        "precision99LineSegments": 16384
+      }
+    },
+    "reviewFix": "Replaced ill-conditioned basis reexpression for exact subcurves with exact homogeneous Boehm boundary insertion and slice, sharing insertion topology with refinement and retaining complete-span/endpoint-jet verification. High-degree periodic clamp/Open controls now pass independent original-parameter Cox checks."
   },
   "previousSlice": {
     "milestone": "M52",
@@ -820,7 +838,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/spline-fit-editing",
+    "branch": "feat/spline-form-editing",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,

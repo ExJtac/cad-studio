@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T08:20:39.303715+00:00",
+  "reviewedAt": "2026-11-29T09:22:48.145285+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5531,6 +5531,28 @@
         "src/polyline-conversion.acceptance.test.ts",
         "src/polyline-conversion.browser.mjs",
         "verification/status.json#m52"
+      ]
+    },
+    {
+      "id": "spline.raw-control-form-contract",
+      "feature": "edit.spline-control-form",
+      "status": "final_package_verification",
+      "basis": "Independent Fraction knot construction and Decimal400 Cox locus/sided derivative oracle; declared Open cut and shape-changing Close policies distinct from full-curve exact clamping.",
+      "checks": [
+        "Open preserves original-domain prefix and degree; default final positive span or single-span Greville cut; explicit interior cut; no implicit fit conversion.",
+        "Periodic rebuilding preserves all ordered CVs and weights, active domain and interior knots; widest representable interval midpoint with leftmost tie; seam continuity only degree-appropriate.",
+        "Nonperiodic conversion preserves entire rational curve and exchange facts via exact homogeneous boundary insertion, including degree25/q5 and wide domains.",
+        "No-op/blocked/invalid operations preserve History/redo; numeric, actual pointer preview, Properties form-only and combined frame/form refusal use shared owner.",
+        "Independent DXF sampled locus, nonblank identical SVG/PDF controls, final Chrome/Firefox and packaged native19 IPC."
+      ],
+      "evidence": [
+        "src/spline-form.numeric.py",
+        "src/spline-form.acceptance.test.ts",
+        "src/spline-form.browser.mjs",
+        "src/spline-form.measure.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "verification/status.json#m53"
       ]
     }
   ]
