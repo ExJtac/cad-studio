@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T08:47:54.273274+00:00",
+  "updatedAt": "2026-11-29T08:48:58.564746+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -296,7 +296,7 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "f0c102f407cb626a2c801453f39398c5bc41a53b",
+  "lastCheckpoint": "fcd75acaba4da33bacaaad2d58575e2435127b1f",
   "activeSlice": {
     "milestone": "M51",
     "status": "verified_bounded_slice",
@@ -623,14 +623,15 @@
         "independentAcceptance": "28064bc",
         "defaultTestDiscovery": "874260b518c3ddc8f30b0e781349cdc68f057dcb"
       },
-      "temporaryEvidenceStatus": "Task-owned external output still present; all owned runtimes closed. Coordinator will remove after public checkpoint."
+      "temporaryEvidenceStatus": "Removed only task-created external M51 cad-studio-work after verified public main checkpoint. All owned runtimes ended;29 evidence digests,20 native fixture hashes, exact ASAR identity and reproducible verifiers remain recorded. Pre-existing checkout files preserved."
     },
     "remainingLimitations": [
       "An initial Firefox Properties source click missed without contemporaneous hit trace; final settled instrumented run passed. Root cause unclassified, not declared repaired.",
       "M39 correct-hit Window-selection and M46 one-sided plain-LINE Trim observations remain unresolved.",
       "Current Linux/Windows/WebKit/native Safari and native OS picker unverified; shared VM left untouched.",
       "Original complete AutoCAD replacement scope remains active: raw control-only Open/Close, spline-to-polyline/edge operations, DWG spline mapping,3D and specialized toolsets/runtime equivalence."
-    ]
+    ],
+    "commit": "fcd75acaba4da33bacaaad2d58575e2435127b1f"
   },
   "previousSlice": {
     "milestone": "M50",
@@ -1179,7 +1180,7 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external M50 cad-studio-work after verified public checkpoint f0c102f407cb626a2c801453f39398c5bc41a53b. All owned runtimes ended;23 inspected evidence digests,19 unchanged fixture hashes and reproducible verifiers remain. Pre-existing checkout outputs preserved. External task home recreated for M51."
+    "lastTemporaryCleanup": "Removed only task-created external M51 cad-studio-work after verified public main checkpoint. All owned runtimes ended;29 evidence digests,20 native fixture hashes, exact ASAR identity and reproducible verifiers remain recorded. Pre-existing checkout files preserved."
   },
   "archivedSliceM49": {
     "milestone": "M49",

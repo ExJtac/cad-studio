@@ -1849,7 +1849,7 @@
     "verificationNotes": [
       "Initial Firefox Properties selection missed; no contemporaneous hit trace exists, so the cause remains unclassified. Final settled run checked the intended DOM hit and passed.",
       "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved.",
-      "External evidence is retained until coordinator records digests and cleans task-owned workspace."
+      "Coordinator verified29 recorded evidence digests and exact ASAR, then deleted task-owned external M51 output. Reproducible verifiers, fixture hashes and evidence digests are committed."
     ],
     "unverified": [
       "Linux, Windows, current WebKit and DWG spline editing.",
@@ -2111,6 +2111,7 @@
         "acceptance/fixtures/m7-v3.cadstudio": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5",
         "acceptance/fixtures/m51-produced-v18.cadstudio": "fbc8c604b726a29fc3c02141ad5669046f1bcba2dbb9f7a1849d02ea18a586a6"
       }
-    }
+    },
+    "commit": "fcd75acaba4da33bacaaad2d58575e2435127b1f"
   }
 }
