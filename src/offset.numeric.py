@@ -174,6 +174,27 @@ def generate_through():
             TARGETS.append(target)
 
 
+def generate_through_corners():
+    for scale, rotation, reverse, gap, x in itertools.product([2.**-30, 1., 2.**30], [0, 1], [False, True], [0, 1, 2], [12, 13]):
+        def transform(x, y):
+            x, y = D(x)*D(scale), D(y)*D(scale)
+            return (-y, x) if rotation else (x, y)
+        # Sharp: the surviving vertical rail supplies the farther normal.
+        # Round: distance from original corner. Chamfer: corner-bisector normal.
+        d = D(x-10) if gap == 0 else length(D(x-10), D(2)) if gap == 1 else D(x-8)/D(2).sqrt()
+        corner = [(10+d, -d)] if gap == 0 else [(10, -d), (10+d, 0)] if gap == 1 else [(10+d*(D(2).sqrt()-1), -d), (10+d, -d*(D(2).sqrt()-1))]
+        expected = [transform(a, b) for a, b in [(0, -d), *corner, (10+d, 10)]]
+        source = [point(*transform(a, b)) for a, b in [(0, 0), (10, 0), (10, 10)]]
+        bulges = [D(0)]*len(expected)
+        if gap == 1: bulges[1] = D(2).sqrt()-1
+        if reverse:
+            source.reverse(); expected.reverse()
+            bulges = [-b for b in reversed(bulges[:-1])]+[D(0)]
+        add(f'through_corner_{len(SAMPLES)}', shape(source), float(d*D(scale)), point(*transform(x, -2)),
+            {'kind': 'corner', 'points': expected, 'bulges': bulges, 'vertex': transform(10, 0), 'gap': gap}, gap)
+        SAMPLES[-1]['through'] = SAMPLES[-1]['side']
+
+
 def hashes():
     paths = ['src/cad.ts', 'src/analytic.ts', 'src/polyline.ts', 'src/polyline-width.ts',
              'src/polyline-intersections.ts', 'src/path-slice.ts']
@@ -321,18 +342,26 @@ def verify(sample, target, actual):
             near(float(got), expected, sample['distance'], 'coordinate')
     if 'through' in sample:
         q = dec(sample['through'])
-        a, b = dec(vertices[0]['point']), dec(vertices[1]['point'])
         tolerance = D(sample['distance'])*D('2e-8') + max(D(math.ulp(float(q[0]))), D(math.ulp(float(q[1]))))*2
-        if target['kind'] == 'parallel-line':
-            dx, dy = b[0]-a[0], b[1]-a[1]
-            t = ((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy)
-            t = min(D(1), max(D(0), t))
-            miss = length(q[0]-a[0]-t*dx, q[1]-a[1]-t*dy)
-        else:
-            cx, cy, radius = circle(vertices[0]['point'], vertices[1]['point'], vertices[0]['bulge'])
-            miss = abs(length(q[0]-cx, q[1]-cy)-radius)
-            # Existing independent endpoints/midpoint and signed bulge checks
-            # establish the intended finite arc, not only its support circle.
+        misses = []
+        for first, second in zip(vertices, vertices[1:]):
+            a, b = dec(first['point']), dec(second['point'])
+            if not first['bulge']:
+                dx, dy = b[0]-a[0], b[1]-a[1]
+                t = ((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy)
+                t = min(D(1), max(D(0), t))
+                misses.append(length(q[0]-a[0]-t*dx, q[1]-a[1]-t*dy))
+            else:
+                cx, cy, radius = circle(first['point'], second['point'], first['bulge'])
+                radial = abs(length(q[0]-cx, q[1]-cy)-radius)
+                # Signed angular membership is independent of production projection.
+                start_angle = math.atan2(float(a[1]-cy), float(a[0]-cx))
+                query_angle = math.atan2(float(q[1]-cy), float(q[0]-cx))
+                sweep = 4*math.atan(first['bulge'])
+                travel = ((query_angle-start_angle) * (1 if sweep > 0 else -1)) % (2*math.pi)
+                endpoint = min(length(q[0]-a[0], q[1]-a[1]), length(q[0]-b[0], q[1]-b[1]))
+                misses.append(min(endpoint, radial) if travel <= abs(sweep)+2e-14 else endpoint)
+        miss = min(misses)
         assert miss <= tolerance, ('Through point missed output locus', str(miss), str(tolerance))
     if target['kind'].startswith('parallel-'):
         for v, original in zip(vertices, sample['shape']['vertices'], strict=True):
@@ -344,6 +373,7 @@ with localcontext() as ctx:
     ctx.prec = 180
     generate()
     generate_through()
+    generate_through_corners()
     before = hashes()
     result = subprocess.run([os.environ.get('CAD_NODE', 'node'), '--experimental-strip-types', '--input-type=module', '--eval', JS],
                             cwd=ROOT, input=json.dumps(SAMPLES), text=True, capture_output=True, check=True)
