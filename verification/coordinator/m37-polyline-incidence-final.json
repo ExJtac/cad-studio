@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Decimal120 checks of encoded native bulges and consumer positions.\nMeasures native-circle samples, original through-point incidence and branch,\ndirected tangent agreement, and included-angle realization without canonical ARC.\n",
+  "passed": {
+    "nativeConsumerPoints": 5440,
+    "throughIncidence": 672,
+    "throughBranch": 672,
+    "directedTangents": 224,
+    "includedAngles": 192
+  },
+  "failed": 0,
+  "failures": [],
+  "maxNormalizedErrors": {
+    "nativeConsumerPoints": "4.84835196106145851633227278358535534963952255243640078145141967871578264601534270176966671209000753516781761036795270310E-10",
+    "throughIncidence": "1.03565098924636782515667070287072702904119881992723371202771220630363090019981175908240545085756673820912578690256541675E-16",
+    "throughBranch": "0",
+    "directedTangents": "2.42244394313312843494980998955321049523838362427894442005177973928447062029705218852669987433572044996896243697860679194E-120",
+    "includedAngles": "1.48968238599918730536458468417468551235884339529314863993658068548840771502296358177050098344585221442453333333333333333E-16"
+  },
+  "input": "verification/coordinator/m37-polyline-actuals-final.log",
+  "inputSha256": "f45753f867c6eefdf2aae834b8705850479395d8fe6ec6aca5947231915925ee"
+}

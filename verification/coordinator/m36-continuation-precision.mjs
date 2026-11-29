@@ -3,7 +3,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {continuationFrame,tangentLineFromVector} from '../../src/path-continuation.ts';
 import {tangentArcFromVector} from '../../src/arc-construction.ts';
-const paths=['src/path-continuation.ts','src/arc-construction.ts','src/analytic.ts','src/angles.ts'];
+const prefix=process.argv.find(arg=>arg.startsWith('--report-prefix='))?.split('=')[1]??'m36-continuation';
+const paths=['src/polyline.ts','src/path-continuation.ts','src/arc-construction.ts','src/analytic.ts','src/angles.ts'];
 const hash=()=>paths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}));
 const before=hash(),checks=[];
 function run(id,work){try{checks.push({id,passed:true,result:work()});}catch(error){checks.push({id,passed:false,error:String(error)});}}
@@ -22,4 +23,4 @@ run('zero-terminal-vector',()=>{assert.throws(()=>tangentLineFromVector({x:0,y:0
 for(const value of [0,-1,Infinity,NaN])run(`invalid-length_${value}`,()=>{assert.throws(()=>tangentLineFromVector({x:0,y:0},{x:1n,y:0n},value),/positive/);return 'refused';});
 const after=hash(),stable=JSON.stringify(before)===JSON.stringify(after);assert.ok(stable);
 const report={method:'Directed tiny components preserved even where a normalized binary64 unit component underflows; component collapse refusal paired with representable same-source control.',passed:checks.filter(x=>x.passed).length,failed:checks.filter(x=>!x.passed).length,checks,sourceStable:stable,sourceFiles:before};
-writeFileSync('verification/coordinator/m36-continuation-precision.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));process.exitCode=report.failed?1:0;
+writeFileSync(`verification/coordinator/${prefix}-precision.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));process.exitCode=report.failed?1:0;

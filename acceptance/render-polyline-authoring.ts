@@ -1,0 +1,12 @@
+import {writeFileSync} from 'node:fs';
+import {History} from '../src/cad.ts';
+import {PolylineDraft} from '../src/polyline-draft.ts';
+import {writeDxf} from '../src/dxf.ts';
+import {plotPdf,plotSvg} from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const d=new PolylineDraft(p(0,0));d.append({kind:'line',end:p(10,0)});d.append({kind:'tangent',end:p(15,-5)});d.append({kind:'length',length:4});
+const h=new History();h.execute({type:'add',entity:{...d.finish('open'),id:'mixed',layerId:'0'}});
+writeFileSync('verification/m37-polyline.svg',plotSvg(h.document,1));writeFileSync('verification/m37-polyline.pdf',await plotPdf(h.document,1));
+writeFileSync('verification/m37-polyline-samples.json',JSON.stringify({first:p(150,100),middle:p(200+50/Math.sqrt(2),150-50/Math.sqrt(2)),last:p(250,170),fakeChord:p(200+50/Math.sqrt(2),100-50*(Math.sqrt(2)-1))}));
+const ring=new PolylineDraft(p(30,0));ring.append({kind:'angle',angle:180,end:p(40,0)});h.execute({type:'add',entity:{...ring.finish('tangent'),id:'ring',layerId:'0'}});
+writeFileSync('verification/m37-polyline.dxf',writeDxf(h.document).source);

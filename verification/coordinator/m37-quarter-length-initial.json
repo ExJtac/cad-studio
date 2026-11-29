@@ -1,0 +1,130 @@
+{
+  "method": "Observed ordinary quarter-arc to inherited length versus distinct near-cardinal control after the initial quantization recovery implementation. Pre-fix refusal is recorded separately by independent acceptance logs.",
+  "cases": [
+    {
+      "y": 5,
+      "bulge": 0.41421356237309503,
+      "terminalXOverY": 2.4495905685556e-17,
+      "source": {
+        "kind": "polyline",
+        "vertices": [
+          {
+            "point": {
+              "x": 0,
+              "y": 0
+            },
+            "bulge": 0
+          },
+          {
+            "point": {
+              "x": 10,
+              "y": 0
+            },
+            "bulge": 0.41421356237309503
+          },
+          {
+            "point": {
+              "x": 15,
+              "y": 5
+            },
+            "bulge": 0
+          }
+        ],
+        "closed": false
+      },
+      "result": "accepted",
+      "end": {
+        "x": 15,
+        "y": 9
+      }
+    },
+    {
+      "y": -5,
+      "bulge": -0.41421356237309503,
+      "terminalXOverY": -2.4495905685556e-17,
+      "source": {
+        "kind": "polyline",
+        "vertices": [
+          {
+            "point": {
+              "x": 0,
+              "y": 0
+            },
+            "bulge": 0
+          },
+          {
+            "point": {
+              "x": 10,
+              "y": 0
+            },
+            "bulge": -0.41421356237309503
+          },
+          {
+            "point": {
+              "x": 15,
+              "y": -5
+            },
+            "bulge": 0
+          }
+        ],
+        "closed": false
+      },
+      "result": "accepted",
+      "end": {
+        "x": 15,
+        "y": -9
+      }
+    },
+    {
+      "y": 5.000001,
+      "bulge": 0.4142136209517342,
+      "terminalXOverY": -1.99999980063845e-07,
+      "source": {
+        "kind": "polyline",
+        "vertices": [
+          {
+            "point": {
+              "x": 0,
+              "y": 0
+            },
+            "bulge": 0
+          },
+          {
+            "point": {
+              "x": 10,
+              "y": 0
+            },
+            "bulge": 0.4142136209517342
+          },
+          {
+            "point": {
+              "x": 15,
+              "y": 5.000001
+            },
+            "bulge": 0
+          }
+        ],
+        "closed": false
+      },
+      "result": "accepted",
+      "end": {
+        "x": 14.99999920000008,
+        "y": 9.00000099999992
+      }
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "b545fc83eb8dd7eaeb63d43ff80501d2e50ce719d9a9e7a5fbe3d1ae8508f38e"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    }
+  ]
+}

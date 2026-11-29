@@ -1,0 +1,93 @@
+{
+  "milestone": "M37",
+  "reviewedAt": "2026-11-29T03:35:01.091384+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Public mixed straight/circular polyline authoring with direct native bulges, one draft owner, inherited tangent length, segment Undo and explicit closure.",
+  "sourceReview": {
+    "owners": [
+      "src/polyline-draft.ts",
+      "src/polyline.ts",
+      "src/path-continuation.ts",
+      "src/app.ts",
+      "src/curve-projection.ts"
+    ],
+    "findings": [
+      "Original endpoint coordinates and exact dot/cross half-angle facts produce native signed bulges without a rounded standalone ARC. Three-point construction additionally proves an altitude-relative implicit circle residual and actual finite-segment through-point membership.",
+      "PolylineDraft owns accepted immutable vertices, outgoing bulges and incomplete through input. Mode changes clear incomplete input; segment Undo remains outside History; Finish creates one document transaction. Existing accepted endpoints remain exact.",
+      "Shared polylineSegmentTangent owns directed chord/bulge interpretation for both the new draft and M36 continuation. Exact tangentLineFromVector behavior is retained.",
+      "Named tangentLineFromSegment retains the original segment provenance. It admits a collapsed transverse component only when endpoint rounding already yields no change and an exact source-bulge rounding cell contains the matching directed cardinal. The remaining component still passes the original length/direction proof.",
+      "Exact doubled-lattice rounding cells include asymmetric spacing at powers of two and tie-to-even ownership. Adjacent bulges, reflection/reversal and deliberately noncardinal controls distinguish this bounded quantization policy from a general angular snapping threshold.",
+      "PolylineDraft.inputReference supplies pendingThrough or accepted endpoint to both coordinate and numeric-command adapters. Numeric mixed creation shares the existing successful command completion path. Undo and explicit invalidation clear incomplete Coordinates text.",
+      "Historical native-v16 semantics are unchanged. Curved closures preserve the closing bulge when an already repeated first point is compacted. Closed output clears M36 continuation authority according to its existing session policy.",
+      "Existing matchesAtCoordinatePrecision is exported without changing its body and reused for actual through-point projection after the exact implicit-circle residual proof. Final coordinator hashes include this owner."
+    ]
+  },
+  "validation": {
+    "independentCoordinator": {
+      "constructions": 1088,
+      "tangentArcs": 224,
+      "threePointArcs": 672,
+      "signedAngleArcs": 192,
+      "consumerPoints": 5440,
+      "decimalPrecision": 120,
+      "decimalChecks": 7200,
+      "precisionAndClosureControls": 33,
+      "M36SiblingTerminalFrames": 200,
+      "M36SiblingExactDirections": 144,
+      "M36SiblingTangentLines": 200,
+      "M36SiblingTangentArcs": 1200,
+      "M36SiblingClosedRefusals": 128,
+      "M36SiblingDecimalChecks": 6400,
+      "M36SiblingStrictPrecisionControls": 16,
+      "reports": [
+        "verification/coordinator/m37-polyline-controls-final.json",
+        "verification/coordinator/m37-polyline-incidence-final.json",
+        "verification/coordinator/m37-polyline-precision.json",
+        "verification/coordinator/m37-m36-sibling-controls-final.json",
+        "verification/coordinator/m37-m36-sibling-incidence-final.json",
+        "verification/coordinator/m37-m36-sibling-precision.json"
+      ]
+    },
+    "combinedTests": {
+      "passed": 490,
+      "producer": 110,
+      "independent": 380,
+      "failed": 0,
+      "evidence": "verification/programmer/m37-macos-combined-tests.log"
+    },
+    "platformAndOutput": {
+      "browser": [
+        "verification/m37-chrome-ownership.log",
+        "verification/m37-firefox-ownership.log"
+      ],
+      "macOS": "verification/m37-desktop.log",
+      "packageParity": "verification/programmer/m37-macos-package-parity.log",
+      "DXF": "verification/m37-ezdxf.log",
+      "SVG": "verification/m37-polyline-svg.log",
+      "PDF": "verification/m37-polyline-pdf.log",
+      "visualReview": "Coordinator inspected 254dpi PDF rendering of the open mixed path: line, clockwise round and terminal line follow the intended locus. Closed ring verified separately by geometry and DXF, not this image.",
+      "dialogLimitation": "Real filesystem IPC verified; native OS save dialog stubbed."
+    }
+  },
+  "reviewFixes": [
+    {
+      "id": "bulge-quantization-terminal-length",
+      "rootCause": "A quarter-circle needs an irrational bulge; its nearest binary64 encoding leaves a tiny nonzero transverse terminal tangent component. The previous exact-vector per-component realization rule refused an ordinary length4 continuation when that derived component rounded away at the endpoint.",
+      "structuralFix": "Keep the exact directed tangent fact and strict vector-only API. A segment-aware realization owner uses original bulge provenance to prove that the corresponding cardinal lies inside its exact half-ULP rounding cell before allowing an already-rounded-away component. This permits a bounded angular adjustment consistent with bulge quantization; it does not assert literal exact tangency to the encoded bulge.",
+      "verification": "Independent before failure: verification/m37-focused-initial.log; genuine-near-cardinal working control: verification/m37-near-cardinal-initial.log. After: verification/m37-focused-fixed.log, root verification/coordinator/m37-quarter-length-initial.json and 33 precision controls including closest/adjacent cells, reflections/reversals and preserved deliberate transverse displacement."
+    },
+    {
+      "id": "draft-input-and-command-completion-ownership",
+      "rootCause": "The new mixed numeric branch initially bypassed shared successful command completion, and active relative input could select the accepted endpoint despite an incomplete through-point. Segment Undo retained unsubmitted Coordinates text.",
+      "structuralFix": "Use the existing creation completion branch, one PolylineDraft.inputReference fact for both adapters, and clear unsubmitted input at the same Undo boundary as incomplete through-point state.",
+      "verification": "Chrome/Firefox expanded and ownership workflows verify successful mixed-command completion, both numeric relative first-token paths after a pending through-point, Undo clearing incomplete text, and draft lifecycle. Full source, fresh package IPC and output gates passed."
+    }
+  ],
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "Width/halfwidth/tapered joins, center/radius/direction prompt permutations, PLINEGEN, first-prompt session-source reuse and 3D/UCS remain unfinished.",
+    "Cardinal recovery is an explicit stored-bulge quantization policy; exact proprietary runtime equivalence is unverified.",
+    "Existing native polyline representability limits remain; chord-relative shallow controls do not establish arbitrary numeric-range completeness."
+  ],
+  "remainingCleanup": "No known directly related cleanup remains after producer and consumer review; deferred features and unavailable platforms are explicitly recorded."
+}

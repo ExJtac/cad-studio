@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T03:12:25.011755+00:00",
+  "updatedAt": "2026-11-29T03:35:01.091384+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M37 mixed-polyline authoring approved",
+  "currentMilestone": "M37 mixed-polyline authoring verified; remaining construction modes under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -202,7 +202,11 @@
     "Source identity/visibility ownership and separate serial-pinned pending stages preserve unrelated-edit source authority, refuse stale resurrection and reset on New/Open/Undo/Redo",
     "General no-op transform/Mirror completion fix preserves pending M36 continuation and M35 numeric arc drafts; public before/after controls retained",
     "482 combined tests109+373 pass;200root terminalframes,144exactdirection checks,200tangentlines,1200tangentarcs,128closedrefusals,6400Decimal checks and16precision controls pass;1104M35sibling arcs+34refusals+2probes and6624Decimal checks pass",
-    "Chrome/Firefox pointer/keyboard/draft/source/layer/no-op and pageerror controls, macOS realIPC/session reset, independentDXF and254dpi SVG/PDF pass;402packagedfiles match; M36Linux/WebKit unverified"
+    "Chrome/Firefox pointer/keyboard/draft/source/layer/no-op and pageerror controls, macOS realIPC/session reset, independentDXF and254dpi SVG/PDF pass;402packagedfiles match; M36Linux/WebKit unverified",
+    "M37 public mixed line/arc polyline draft: tangent, three-point, signed angle, inherited length, segment Undo and straight/tangent closure; one native-v16 entity and transaction",
+    "M37 quarter-arc inherited length recovered only within exact source-bulge rounding cell; strict vector API and genuine near-cardinal components preserved",
+    "M37 490 combined tests (110 producer and380 independent), Chrome/Firefox workflows, fresh macOS package IPC and independent DXF/SVG/PDF passed",
+    "M37 coordinator 1088 constructions,5440 consumer samples,7200 Decimal checks and33 precision/closure controls; M36 sibling6400 Decimal checks and16 strict precision controls passed"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -214,7 +218,7 @@
     "Linux test uses Debian12 arm64 container/Xvfb and test-only --no-sandbox; physical desktop/OSsandbox/other architectures unverified",
     "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending",
     "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
-    "Curved polyline creation currently uses numeric Properties or DXF; interactive tangent/angle/radius modes and widths pending",
+    "Mixed polyline tangent/three-point/angle authoring is public; center/radius/direction modes, width/taper and PLINEGEN remain unfinished.",
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
     "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
     "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified",
@@ -233,10 +237,10 @@
     "M21b integrated Linux/WebKit and Linux package remain unverified: sharedVM EIO; isolatedCADprofile creation exceeded available disk and was stopped for removal. Last verified namedLinuxpackage remainsM21a.",
     "Patched DWG build has reviewedsourcepatch and realzero/nonzerothicknesscontrols; independentcleanfullrebuild applied to unpatchedbaseline only.",
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified.",
-    "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Curved-polyline terminal continuation is core-only until public mixed authoring exists."
+    "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Public authored curved-polyline continuation is verified in M37."
   ],
   "next": [
-    "Implement and independently verify M37 public mixed line/arc polyline authoring",
+    "Research and specify remaining polyline center/radius/direction construction modes, then implement and independently verify the next bounded release",
     "Continue feature inventory and bounded releases; full parity remains unproven"
   ],
   "resumeInstructions": [
@@ -249,9 +253,12 @@
   "lastCheckpoint": "5558817",
   "activeSlice": {
     "milestone": "M37",
-    "status": "approved_for_implementation",
+    "status": "verified_browser_macos_linux_pending",
     "plan": "progress/m37-plan.json",
-    "nativeVersion": 16
+    "nativeVersion": 16,
+    "review": "progress/m37-review.json",
+    "checkpoint": "progress/m37-checkpoint.json",
+    "combinedTests": 490
   },
   "previousSlice": {
     "milestone": "M36",
@@ -342,6 +349,11 @@
       "milestone": "M36",
       "scope": "Linux/WebKit and Linux package authored-path continuation",
       "record": "progress/m36-checkpoint.json"
+    },
+    {
+      "milestone": "M37",
+      "scope": "Linux/WebKit and Linux package mixed polyline authoring",
+      "record": "progress/m37-checkpoint.json"
     }
   ]
 }

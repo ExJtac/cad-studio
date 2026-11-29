@@ -83,9 +83,13 @@
         "verification/status.json",
         "verification/m8-regression.log",
         "verification/external-bulge.log",
-        "verification/bulge-render.log"
+        "verification/bulge-render.log",
+        "progress/m37-checkpoint.json",
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
       ],
-      "implementedScope": "Native v4 ordered point/bulge vertices preserve signed minor/major/closing and dormant terminal arcs. Numeric Properties and DXF can create/edit mixed curves; shared chord-relative geometry feeds bounds, snapping, selection and vector output. Small-arc rotation and cardinal extrema verified. Interactive tangent/angle/radius construction, width behavior and active curved-polyline Offset remain separate gaps."
+      "implementedScope": "Signed minor/major/closing and dormant bulges introduced in native v4 remain preserved in current v16. M37 adds public mixed tangent/three-point/signed-angle authoring and curved closure alongside Properties/DXF. Shared chord-relative geometry feeds bounds, snapping, selection and vector output. Center/radius/direction modes, widths and curved-polyline Offset remain separate gaps."
     },
     {
       "id": "draw.circle",
@@ -2280,8 +2284,8 @@
     {
       "id": "draw.polyline-construction",
       "milestone": "M3",
-      "status": "planned",
-      "verification": "not_verified",
+      "status": "partial",
+      "verification": "some_subcases_tested",
       "requirement": "Interactive line/arc switching, tangent continuation, arc angle/center/radius/direction/three-point construction, segment length, Close and segment Undo. Numeric bulge editing alone does not fulfill these workflows.",
       "referenceCommands": [
         {
@@ -2290,9 +2294,15 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "progress/m37-checkpoint.json",
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
+      ],
       "plan": "progress/m37-plan.json",
-      "implementationStatus": "approved_bounded_mixed_authoring_slice"
+      "implementationStatus": "bounded_mixed_authoring_verified",
+      "implementedScope": "Public line/tangent-arc/three-point/signed-angle mixed draft, inherited tangent length, local segment Undo and straight/tangent closure; numeric/pointer/coordinate workflows with one native-v16 entity and transaction. Center/radius/direction permutations, widths, PLINEGEN and first-prompt session reuse remain unfinished."
     },
     {
       "id": "draw.polyline-widths",
@@ -3393,18 +3403,21 @@
       ],
       "plan": "progress/m36-plan.json",
       "limitations": [
-        "Closed paths and implicit imported/copied sources excluded by explicit policy.",
-        "Curved-polyline terminal geometry core coverage does not establish public curved-polyline authoring."
+        "Closed paths and implicit imported/copied sources excluded by explicit policy."
       ],
       "implementationStatus": "bounded_authored_path_continuation_verified",
       "acceptanceEvidence": [
         "progress/m36-checkpoint.json",
         "progress/m36-review.json",
         "acceptance/path-continuation.test.ts",
-        "acceptance/path-continuation-browser.mjs"
+        "acceptance/path-continuation-browser.mjs",
+        "progress/m37-checkpoint.json",
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
       ],
-      "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; signedbulge terminal support core-only; Linux/WebKit unverified."
+      "implementedScope": "Session-owned continuation from explicit authored LINE/openPOLYLINE/ARC. Tangent ARC endpoint and ARC\u2192LINE positive length, numeric/pointer/Enter workflows, actual clockwise terminal, source/draft lifetime, native and DXF/SVG/PDF verified on Chrome/Firefox/macOS. Closed/imported/copied sources excluded; public signed-bulge authored terminal continuation verified in M37; Linux/WebKit unverified."
     }
   ],
-  "reviewedAt": "2026-11-29T03:12:25.011755+00:00"
+  "reviewedAt": "2026-11-29T03:35:01.091384+00:00"
 }

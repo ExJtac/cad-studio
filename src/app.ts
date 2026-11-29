@@ -29,6 +29,7 @@ import { LinearDimensionSeries, type DimensionSeriesMode, type DimensionSeriesEn
 import { createGeometryEditor } from "./properties-editor.ts";
 import { selectInRegion, type RegionSelectionMode } from "./selection.ts";
 import { chooseExtendEndpoint, type ExtendEndpoint } from "./edge-edits.ts";
+import { PolylineDraft, type DraftSegment, type PolylineClosure } from "./polyline-draft.ts";
 import { polylineSegments, straightPolyline } from "./polyline.ts";
 import { isRoundedPolylineCorner, roundedCornerAtVertex, type PolylineCornerSelection } from "./polyline-corner.ts";
 import type { CornerEnd, CornerOperation, CornerPick } from "./line-corner.ts";
@@ -82,6 +83,8 @@ const rectangleRadius = html<HTMLInputElement>("rectangle-radius");
 const rectangleChamferX = html<HTMLInputElement>("rectangle-chamfer-x");
 const rectangleChamferY = html<HTMLInputElement>("rectangle-chamfer-y");
 type ArcMode = "center" | "3p" | "angle" | "chord" | "radius" | "end-angle" | "tangent";
+const polylineMode = html<HTMLSelectElement>("polyline-mode");
+const polylineAngle = html<HTMLInputElement>("polyline-angle");
 const arcModeInput = html<HTMLSelectElement>("arc-mode");
 const arcClockwise = html<HTMLInputElement>("arc-clockwise");
 const arcValue = html<HTMLInputElement>("arc-value");
@@ -173,6 +176,7 @@ let saving = false;
 let tool: Tool = "select";
 let selected = new Set<string>();
 let points: Point[] = [];
+let polylineDraft: { path: PolylineDraft; serial: number } | undefined;
 let circleDraftRevision: number | undefined;
 let rectangleDraftRevision: number | undefined;
 let arcDraftRevision: number | undefined;
@@ -338,7 +342,7 @@ function instructions() {
       ? "Dimension · Specify the second extension origin."
       : "Dimension · Choose an orientation and specify the first extension origin.",
     circle: circleInstructions(count),
-    polyline: count ? `Polyline · ${count} vertices. Add a vertex, or enter “finish” or “close”.` : "Polyline · Specify first vertex.",
+    polyline: polylineInstructions(),
     move: !selected.size ? "Move · Select geometry first." : count ? "Move · Specify destination." : "Move · Specify base point, or type “move dX,dY” in Command.",
     copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
     mirror: !selected.size ? "Mirror · Select geometry first." : count
@@ -395,6 +399,8 @@ function arcInstructions(count: number) {
 
 function resetDraft() {
   points = [];
+  if (polylineDraft) coordinateInput.value = "";
+  polylineDraft = undefined;
   circleDraftRevision = undefined;
   rectangleDraftRevision = undefined;
   arcDraftRevision = undefined;
@@ -422,6 +428,7 @@ function setTool(next: Tool, announce = true) {
   html("fillet-settings").hidden = tool !== "fillet";
   html("chamfer-settings").hidden = tool !== "chamfer";
   html("circle-settings").hidden = tool !== "circle";
+  html("polyline-settings").hidden = tool !== "polyline";
   updateRectangleControls();
   updateArcControls();
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
@@ -449,6 +456,11 @@ function updateCoordinatePlaceholder() {
   if (continuationDraft) {
     coordinateInput.placeholder = continuationDraft.tool === "line" && continuationDraft.frame.kind === "arc"
       ? "positive tangent length" : "x,y or @dx,dy";
+    return;
+  }
+  if (tool === "polyline" && polylineDraft) {
+    coordinateInput.placeholder = polylineMode.value === "line" && polylineDraft.path.hasSegment
+      ? "x,y, @dx,dy or tangent length" : "x,y or @dx,dy";
     return;
   }
   const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
@@ -699,7 +711,35 @@ function renderPreview() {
         catch { /* An unfinished cursor preview can be outside the allowed axis or parameter range. */ }
       }
     }
-    if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
+  }
+  if (tool === "polyline" && polylineDraft) {
+    const { path } = polylineDraft;
+    if (path.hasSegment) draft = path.preview();
+    const input = coordinateInput.value.trim();
+    const length = polylineMode.value === "line" && path.hasSegment && document.activeElement === coordinateInput &&
+      input && !isPointToken(input) ? previewPolylineNumber(input) : undefined;
+    const angle = polylineMode.value === "angle" ? previewPolylineNumber(polylineAngle.value.trim()) : undefined;
+    let candidate: DraftSegment | undefined;
+    if (length !== undefined) candidate = { kind: "length", length };
+    else if (cursor && polylineMode.value === "angle" && angle !== undefined) candidate = { kind: "angle", end: cursor, angle };
+    else if (cursor && polylineMode.value !== "angle" && (polylineMode.value !== "3p" || path.pendingThrough)) {
+      candidate = polylineEndpoint(cursor, path);
+    }
+    if (candidate) {
+      try { draft = path.preview(candidate); }
+      catch (error) {
+        if (!(error instanceof GeometryDomainError)) throw error;
+      }
+    }
+    const markers = [[path.start, "polyline-start"], [path.pendingThrough, "polyline-through"]] as const;
+    for (const [point, testId] of markers) {
+      if (!point) continue;
+      const position = toScreen(point);
+      if (Number.isFinite(position.x) && Number.isFinite(position.y)) {
+        preview.append(svg("circle", { cx: position.x, cy: position.y, r: testId === "polyline-start" ? 4 : 6,
+          class: "break-indicator", "data-testid": testId }));
+      }
+    }
   }
   if (continuationDraft) {
     const { frame, tool: continuedTool } = continuationDraft;
@@ -881,6 +921,7 @@ function renderPreview() {
       node.setAttribute("class", "preview-geometry");
       if (tool === "circle") node.setAttribute("data-testid", "circle-preview");
       if (tool === "rectangle") node.setAttribute("data-testid", "rectangle-preview");
+      if (tool === "polyline") node.setAttribute("data-testid", "polyline-preview");
       if (tool === "arc") node.setAttribute("data-testid", draft.kind === "arc" ? "arc-preview" : "arc-guide");
       if (tool === "line" && continuationDraft?.frame.kind === "arc") node.setAttribute("data-testid", "continuation-line-preview");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
@@ -1043,6 +1084,12 @@ function updateSelection() {
 
 function render() {
   authoredContinuation.current(history.document);
+  const stalePolyline = polylineDraft !== undefined && polylineDraft.serial !== history.changeSerial;
+  if (stalePolyline) {
+    polylineDraft = undefined;
+    coordinateInput.value = "";
+    updateCoordinatePlaceholder();
+  }
   const staleContinuation = continuationDraft !== undefined && continuationDraft.serial !== history.changeSerial;
   if (staleContinuation) {
     continuationDraft = undefined;
@@ -1101,7 +1148,7 @@ function render() {
   renderLayers();
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
-  if (staleContinuation || (staleArc && tool === "arc") || (staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
+  if (stalePolyline || staleContinuation || (staleArc && tool === "arc") || (staleRectangle && tool === "rectangle") || (staleCircle && tool === "circle") || (staleBreak && isBreakTool(tool)) || ((staleDimensionCurve || staleAngularPick || staleDimensionPoints || staleSeries) && tool === "dimension")) message(instructions());
 }
 
 function fit() {
@@ -1270,11 +1317,76 @@ function createLines(vertices: readonly Point[], closed: boolean) {
   appendAuthoredShapes(shapes);
 }
 
-function finishPolyline(closed: boolean) {
-  appendShape(straightPolyline(points, closed));
-  points = [];
-  renderViewport();
-  message(closed ? "Closed polyline created." : "Polyline created.");
+function polylineInstructions() {
+  const path = polylineDraft?.path;
+  if (!path) return "Polyline · Specify first vertex.";
+  if (polylineMode.value === "3p") return path.pendingThrough
+    ? "Polyline · Specify the arc endpoint." : "Polyline · Specify the arc through point.";
+  if (polylineMode.value === "tangent") return path.hasSegment
+    ? "Polyline · Specify the tangent arc endpoint." : "Polyline · Add a line or another arc to establish a direction.";
+  if (polylineMode.value === "angle") return "Polyline · Enter a signed included angle and specify the arc endpoint.";
+  return path.hasSegment ? "Polyline · Specify an endpoint or enter a positive tangent length."
+    : "Polyline · Specify the line endpoint.";
+}
+
+function previewPolylineNumber(input: string) {
+  try { return scalar(input); }
+  catch { return undefined; }
+}
+
+function polylineEndpoint(end: Point, path: PolylineDraft): DraftSegment {
+  if (polylineMode.value === "tangent") return { kind: "tangent", end };
+  if (polylineMode.value === "angle") return { kind: "angle", end, angle: scalar(polylineAngle.value.trim()) };
+  if (polylineMode.value === "3p" && path.pendingThrough) return { kind: "3p", through: path.pendingThrough, end };
+  return { kind: "line", end };
+}
+
+function finishPolyline(closure: PolylineClosure) {
+  const path = polylineDraft?.path;
+  if (!path) throw new Error("Specify a polyline start and at least one segment.");
+  appendShape(path.finish(closure));
+  message(closure === "open" ? "Polyline created." : "Closed polyline created.");
+}
+
+function undoPolylineSegment() {
+  polylineDraft?.path.undo();
+  coordinateInput.value = "";
+  updateCoordinatePlaceholder();
+  renderPreview();
+  message(polylineInstructions());
+}
+
+function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
+  const usage = "Use polyline mixed P1 [line END | length LENGTH | arc tangent END | arc 3p THROUGH END | arc angle DEGREES END]… [close|close-arc].";
+  if (!args[0]) throw new Error(usage);
+  const path = new PolylineDraft(resolvePoint(args[0], reference));
+  let index = 1;
+  const take = () => {
+    const value = args[index++];
+    if (value === undefined) throw new Error(usage);
+    return value;
+  };
+  while (index < args.length) {
+    const anchor = path.endpoint;
+    const keyword = take().toLowerCase();
+    if ((keyword === "close" || keyword === "close-arc") && index === args.length) {
+      return path.finish(keyword === "close" ? "straight" : "tangent");
+    }
+    if (keyword === "line") path.append({ kind: "line", end: resolvePoint(take(), anchor) });
+    else if (keyword === "length") path.append({ kind: "length", length: scalar(take()) });
+    else if (keyword === "arc") {
+      const mode = take().toLowerCase();
+      if (mode === "tangent") path.append({ kind: "tangent", end: resolvePoint(take(), anchor) });
+      else if (mode === "3p") {
+        const through = resolvePoint(take(), anchor);
+        path.append({ kind: "3p", through, end: resolvePoint(take(), through) });
+      } else if (mode === "angle") {
+        const angle = scalar(take());
+        path.append({ kind: "angle", angle, end: resolvePoint(take(), anchor) });
+      } else throw new Error(usage);
+    } else throw new Error(usage);
+  }
+  return path.finish();
 }
 
 function defaultCapHeight() {
@@ -1573,9 +1685,12 @@ function pointInput(position: Point) {
       stageDimensionPoint(position);
     }
   } else if (tool === "polyline") {
-    const last = points.at(-1);
-    if (last && last.x === position.x && last.y === position.y) throw new Error("Polyline has a duplicate vertex.");
-    points.push(position);
+    if (!polylineDraft) polylineDraft = { path: new PolylineDraft(position), serial: history.changeSerial };
+    else {
+      const { path } = polylineDraft;
+      if (polylineMode.value === "3p" && !path.pendingThrough) path.pickThrough(position);
+      else path.append(polylineEndpoint(position, path));
+    }
   } else if (tool === "mirror") {
     if (!selected.size) throw new Error("Select geometry to mirror.");
     if (first) {
@@ -2293,9 +2408,21 @@ function coordinate(source: string) {
     finishStagedTangentLine(source, draft);
     return;
   }
+  if (tool === "polyline") {
+    const path = polylineDraft?.path;
+    if (source === "u" || source === "undo") undoPolylineSegment();
+    else if (source === "finish" || !source) finishPolyline("open");
+    else if (source === "close" || source === "close-arc") finishPolyline(source === "close" ? "straight" : "tangent");
+    else if (polylineMode.value === "line" && path && !isPointToken(source)) {
+      path.append({ kind: "length", length: scalar(source) });
+      updateCoordinatePlaceholder();
+      renderPreview();
+      message(polylineInstructions());
+    } else pointInput(resolvePoint(source, path?.inputReference));
+    return;
+  }
   if (source === "finish" || source === "close" || (!source && tool === "line")) {
     if (tool === "line") finishLine(source === "close");
-    else if (tool === "polyline") finishPolyline(source === "close");
     else if (seriesMode() && source === "finish") finishDimensionSeries();
     else throw new Error("Choose Line, Polyline or a dimension series first.");
   } else if (source === "u" || source === "undo") {
@@ -2582,7 +2709,7 @@ function command(source: string) {
     }
     return;
   }
-  const reference = keyword === tool ? points.at(-1) : undefined;
+  const reference = keyword === tool ? polylineDraft?.path.inputReference ?? points.at(-1) : undefined;
   if (keyword === "text" && tokens.length) {
     if (tokens.length !== 4 || tokens.slice(0, 3).some(token => token.quoted) || !tokens[3].quoted) {
       throw new Error('Use text X,Y height degrees "content".');
@@ -2603,7 +2730,11 @@ function command(source: string) {
   if (keyword === "delete") { deleteSelection(); return; }
   if (keyword === "explode") { explodeSelection(); return; }
   if (keyword === "fit") { fit(); return; }
-  if (keyword === "finish" || keyword === "close") { coordinate(keyword); return; }
+  if (keyword === "finish" || keyword === "close" || keyword === "close-arc") {
+    if (keyword === "close-arc" && tool !== "polyline") throw new Error("Choose Polyline before closing with a tangent arc.");
+    coordinate(keyword);
+    return;
+  }
   if (keyword === "help") {
     message(`${pointHelp} ${commandHelp}`);
     return;
@@ -2623,7 +2754,9 @@ function command(source: string) {
     continueFromCommand(keyword, args.slice(1));
     return;
   }
-  if ((keyword === "line" || keyword === "polyline") && args.length >= 2) {
+  if (keyword === "polyline" && args[0]?.toLowerCase() === "mixed") {
+    appendShape(mixedPolylineFromCommand(args.slice(1), reference));
+  } else if ((keyword === "line" || keyword === "polyline") && args.length >= 2) {
     const closed = args.at(-1)?.toLowerCase() === "close";
     const vertices = resolvePoints(closed ? args.slice(0, -1) : args, reference);
     if (keyword === "line") createLines(vertices, closed);
@@ -2780,8 +2913,22 @@ continueLatest.addEventListener("click", () => {
   if (active === "line" || active === "arc") run(() => beginContinuation(active));
 });
 coordinateInput.addEventListener("input", () => {
-  if (continuationDraft?.tool === "line" && continuationDraft.frame.kind === "arc") renderPreview();
+  if (polylineDraft || (continuationDraft?.tool === "line" && continuationDraft.frame.kind === "arc")) renderPreview();
 });
+
+polylineMode.addEventListener("change", () => {
+  polylineDraft?.path.clearIncomplete();
+  coordinateInput.value = "";
+  polylineAngle.parentElement!.hidden = polylineMode.value !== "angle";
+  updateCoordinatePlaceholder();
+  renderPreview();
+  message(instructions());
+});
+polylineAngle.addEventListener("input", renderPreview);
+html("polyline-finish").addEventListener("click", () => run(() => finishPolyline("open")));
+html("polyline-close-straight").addEventListener("click", () => run(() => finishPolyline("straight")));
+html("polyline-close-tangent").addEventListener("click", () => run(() => finishPolyline("tangent")));
+html("polyline-undo").addEventListener("click", undoPolylineSegment);
 
 arcModeInput.addEventListener("change", () => {
   resetDraft();
@@ -3042,9 +3189,9 @@ html("snap-modes-none").addEventListener("click", () => {
 });
 syncSnapModes();
 canvas.addEventListener("contextmenu", event => {
-  if (tool !== "polyline" || points.length < 2) return;
+  if (tool !== "polyline" || !polylineDraft?.path.hasSegment) return;
   event.preventDefault();
-  run(() => finishPolyline(false));
+  run(() => finishPolyline("open"));
 });
 
 const resize = new ResizeObserver(([entry]) => {
@@ -3069,6 +3216,7 @@ coordinateForm.addEventListener("submit", event => {
   run(() => {
     coordinate(coordinateInput.value.trim().toLowerCase());
     coordinateInput.value = "";
+    if (polylineDraft) renderPreview();
   });
 });
 
@@ -3408,9 +3556,9 @@ window.addEventListener("keydown", event => {
       const active = tool;
       run(() => beginContinuation(active));
     } else if (tool === "line") finishLine(false);
-  } else if (key === "enter" && tool === "polyline" && points.length && !(event.target instanceof HTMLButtonElement)) {
+  } else if (key === "enter" && tool === "polyline" && polylineDraft && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
-    run(() => finishPolyline(false));
+    run(() => finishPolyline("open"));
   } else if (key === "enter" && seriesMode() && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     finishDimensionSeries();
@@ -3418,6 +3566,11 @@ window.addEventListener("keydown", event => {
     event.preventDefault();
     spaceHeld = true;
   } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (key === "u" && tool === "polyline") {
+      event.preventDefault();
+      undoPolylineSegment();
+      return;
+    }
     if (key === "u" && tool === "line") {
       event.preventDefault();
       run(undoLineSegment);

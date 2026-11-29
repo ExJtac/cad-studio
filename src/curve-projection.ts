@@ -81,7 +81,7 @@ export function pickProjectedSegment(segments: readonly PolylineSegment[], pick:
 }
 
 
-function matchesAtCoordinatePrecision(projection: EdgeProjection, pick: Point): boolean {
+export function matchesAtCoordinatePrecision(projection: EdgeProjection, pick: Point): boolean {
   if (projection.distance <= projection.uncertainty) return true;
   return (["x","y"] as const).every(axis => {
     const source = projection.point[axis];

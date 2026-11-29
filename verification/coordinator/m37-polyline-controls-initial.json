@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "method": "Independent Fraction/Decimal120 bulge and directed branch expectations, exact preserved authored endpoints, and actual chord-relative consumer samples.",
+  "passed": {
+    "constructions": 1088,
+    "tangent": 224,
+    "3p": 672,
+    "angle": 192,
+    "consumerPoints": 5440
+  },
+  "failed": 0,
+  "failures": [],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "b545fc83eb8dd7eaeb63d43ff80501d2e50ce719d9a9e7a5fbe3d1ae8508f38e"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m37-polyline-oracles.json",
+      "sha256": "40f4fba489945119c452cf0f108906fad55ec8e882c5ae550b35699b966b15ba"
+    }
+  ],
+  "sourceFilesAfter": [
+    {
+      "path": "src/polyline-draft.ts",
+      "sha256": "b545fc83eb8dd7eaeb63d43ff80501d2e50ce719d9a9e7a5fbe3d1ae8508f38e"
+    },
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    },
+    {
+      "path": "src/cad.ts",
+      "sha256": "28b6979b1b641d7a5ef9412926a6c22017b9e2e266b818f0417c79b23c486752"
+    },
+    {
+      "path": "verification/coordinator/m37-polyline-oracles.json",
+      "sha256": "40f4fba489945119c452cf0f108906fad55ec8e882c5ae550b35699b966b15ba"
+    }
+  ]
+}

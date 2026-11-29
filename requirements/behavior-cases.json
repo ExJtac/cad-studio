@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T03:08:37.531338+00:00",
+  "reviewedAt": "2026-11-29T03:35:01.091384+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4173,12 +4173,13 @@
         ],
         "dormantLastBulge": 9
       },
-      "oracle": "Core signedbulge terminal tangents are+Y/-Y; dormant final bulge ignored. Public curvedpolyline authoring remains unimplemented.",
+      "oracle": "Core signedbulge terminal tangents are+Y/-Y; dormant final bulge ignored. Public curved-polyline authoring and continuation subsequently verified in M37.",
       "status": "bounded_acceptance_passed",
       "evidence": [
         "progress/m36-review.json",
         "acceptance/path-continuation.test.ts",
-        "acceptance/path-continuation-browser.mjs"
+        "acceptance/path-continuation-browser.mjs",
+        "progress/m37-review.json"
       ]
     },
     {
@@ -4194,6 +4195,113 @@
         "progress/m36-review.json",
         "acceptance/path-continuation.test.ts",
         "acceptance/path-continuation-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-authoring.quarter-length",
+      "feature": "draw.polyline-construction",
+      "reference": "progress/m37-plan.json",
+      "inputs": {
+        "start": [
+          0,
+          0
+        ],
+        "lineEnd": [
+          10,
+          0
+        ],
+        "tangentEnd": [
+          15,
+          5
+        ],
+        "length": 4
+      },
+      "oracle": "One mixed path ends at15,9. Segment-aware cardinal recovery requires exact bulge rounding-cell proof; literal vector-only API retains strict refusal.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-authoring.through-relative",
+      "feature": "draw.polyline-construction",
+      "reference": "progress/m37-plan.json",
+      "inputs": {
+        "mode": "3P",
+        "input": "relative endpoint after pending through-point"
+      },
+      "oracle": "Both coordinate and numeric adapters anchor to the pending through-point. Through-point belongs to the actual directed finite curved segment, including major branches.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-authoring.curved-closure",
+      "feature": "draw.polyline-construction",
+      "reference": "progress/m37-plan.json",
+      "inputs": {
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "bulges": [
+          1,
+          1
+        ]
+      },
+      "oracle": "Closed two-arc circle retains both closing bulges. Duplicate-first compaction removes only repeated endpoint and preserves authored closure.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-authoring.draft-ownership",
+      "feature": "draw.polyline-construction",
+      "reference": "progress/m37-plan.json",
+      "inputs": {
+        "actions": [
+          "mode switch",
+          "Undo Segment",
+          "Finish",
+          "global Undo",
+          "failed locked Finish"
+        ]
+      },
+      "oracle": "Accepted draft segments survive mode switch; segment Undo clears incomplete picks/text and removes a segment outside History. Finish is one transaction; effective document edits invalidate draft and failure preserves it.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-authoring.precision",
+      "feature": "draw.polyline-construction",
+      "reference": "progress/m37-plan.json",
+      "inputs": {
+        "controls": "nearest and adjacent quarter bulges, reflections/reversals, shallow bulge +/-2^-40"
+      },
+      "oracle": "Only matching original rounding cells permit cardinal recovery; deliberate transverse components remain. Shallow native geometry may succeed even when canonical standalone ARC conversion refuses.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "progress/m37-review.json",
+        "acceptance/polyline-authoring.test.ts",
+        "acceptance/polyline-authoring-browser.mjs"
       ]
     }
   ]

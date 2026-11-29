@@ -1,0 +1,88 @@
+import { launchBrowser } from './browser-launch.mjs';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const browser=await launchBrowser();
+try{
+ const context=await browser.newContext(),errors=[];context.on('page',p=>p.on('pageerror',e=>errors.push(String(e))));
+ await context.addInitScript(()=>{window.showSaveFilePicker=async()=>({createWritable:async()=>({write:async value=>{window.testSaved=value;},close:async()=>{},abort:async()=>{}})});});
+ const page=await context.newPage();page.setDefaultTimeout(8000);await page.goto(process.env.CAD_BASE_URL||'http://127.0.0.1:5179/');
+ const seed=readFileSync('verification/m30-browser-seed.cadstudio');
+ await page.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:seed});await page.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();
+ const command=async value=>{await page.locator('#command-input').fill(value);await page.locator('#command-input').press('Enter');};
+ const coordinate=async value=>{await page.locator('#coordinate-input').fill(value);await page.locator('#coordinate-input').press('Enter');};
+ await command('polyline mixed 0,0 line 10,0 arc tangent 15,-5');await page.getByText('Polyline created.',{exact:true}).waitFor();assert.equal(await page.getByTestId('tool-select').getAttribute('aria-pressed'),'true');
+ await command('arc continue @5,-5');await page.getByText('Arc created.',{exact:true}).waitFor();
+ await command('polyline mixed 30,0 arc angle 180 40,0 close-arc');await page.getByText('Polyline created.',{exact:true}).waitFor();assert.equal(await page.getByTestId('tool-select').getAttribute('aria-pressed'),'true');
+ await page.locator('#save-native').click();await page.getByText('Drawing saved.',{exact:true}).waitFor();
+ let drawing=JSON.parse(await page.evaluate(()=>window.testSaved));let polys=drawing.entities.filter(e=>e.kind==='polyline');assert.equal(polys.length,2);
+ assert.equal(polys[0].closed,false);assert.equal(polys[0].vertices.length,3);assert.ok(Math.abs(polys[0].vertices[1].bulge+(Math.SQRT2-1))<1e-10);
+ const continued=drawing.entities.find(e=>e.kind==='arc');assert.ok(Math.abs(continued.center.x-20)<1e-8&&Math.abs(continued.center.y+5)<1e-8&&Math.abs(continued.radius-5)<1e-8);
+ assert.equal(polys[1].closed,true);assert.equal(polys[1].vertices.length,2);for(const v of polys[1].vertices)assert.ok(Math.abs(v.bulge-1)<1e-10);
+ console.log('PASS numeric mixed tangent, publicly authored curved continuation, and tangent two-arc closure');
+ await page.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:seed});await page.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();await page.locator('#fit').click();
+ await page.getByTestId('tool-polyline').click();await page.getByTestId('grid-snap').uncheck();await page.getByTestId('object-snap').uncheck();
+ const ends=await page.getByTestId('entity-reference').locator('.geometry').evaluate(e=>{const a=e.points.getItem(0),b=e.points.getItem(1),m=e.getScreenCTM();return[new DOMPoint(a.x,a.y).matrixTransform(m),new DOMPoint(b.x,b.y).matrixTransform(m)];});
+ const scale=(ends[1].x-ends[0].x)/10;const screen=(x,y)=>({x:ends[0].x+x*scale,y:ends[0].y-y*scale});
+ for(const [x,y] of [[1,0],[5,0]]){const q=screen(x,y);await page.mouse.click(q.x,q.y);}
+ assert.equal(await page.locator('[data-kind="polyline"]').count(),0);
+ await page.getByTestId('polyline-mode').selectOption('tangent');const q=screen(7,2);await page.mouse.move(q.x,q.y);await page.getByTestId('polyline-preview').waitFor();await page.mouse.click(q.x,q.y);
+ await page.getByTestId('polyline-mode').selectOption('line');await coordinate('2');
+ await page.getByTestId('polyline-finish').click();await page.getByText('Polyline created.',{exact:true}).waitFor();
+ await page.locator('#save-native').click();await page.getByText('Drawing saved.',{exact:true}).waitFor();
+ drawing=JSON.parse(await page.evaluate(()=>window.testSaved));polys=drawing.entities.filter(e=>e.kind==='polyline');assert.equal(polys.length,1);
+ assert.equal(polys[0].vertices.length,4);assert.ok(Math.abs(polys[0].vertices[1].bulge-(Math.SQRT2-1))<.03);
+ const end=polys[0].vertices.at(-1).point;assert.ok(Math.abs(end.x-7)<=3/scale&&Math.abs(end.y-4)<=3/scale);
+ console.log('PASS actual mixed draft pointer/preview, inherited length and single-entity Finish');
+ await page.getByTestId('tool-polyline').click();await page.getByTestId('polyline-mode').selectOption('line');
+ await coordinate('0,0');await coordinate('10,0');await page.getByTestId('polyline-mode').selectOption('3p');await coordinate('12,3');
+ await page.getByTestId('polyline-through').waitFor();await page.locator('#coordinate-input').fill('14,4');await page.getByTestId('polyline-undo').click();
+ assert.equal(await page.getByTestId('polyline-through').count(),0);assert.equal(await page.locator('#coordinate-input').inputValue(),'');await page.getByTestId('polyline-start').waitFor();
+ assert.equal(await page.locator('[data-kind="polyline"]').count(),1,'segment undo cannot remove document History');
+ await page.getByTestId('polyline-mode').selectOption('tangent');await coordinate('5,5');assert.match(await page.locator('#status').innerText(),/direction|segment/i);
+ await page.getByTestId('polyline-mode').selectOption('line');await coordinate('4,0');await coordinate('4,3');
+ await page.getByTestId('polyline-close-straight').click();await page.getByText('Closed polyline created.',{exact:true}).waitFor();
+ assert.equal(await page.locator('[data-kind="polyline"]').count(),2);await page.locator('#undo').click();assert.equal(await page.locator('[data-kind="polyline"]').count(),1);
+ console.log('PASS through+unsubmitted input undo, first-tangent refusal, straight close and one History transaction');
+ for(const mixed of [false,true]){
+  await page.getByTestId('tool-polyline').click();await page.getByTestId('polyline-mode').selectOption('line');await coordinate('0,0');await coordinate('4,0');
+  await page.getByTestId('polyline-mode').selectOption('3p');await coordinate('5,-2');await page.getByTestId('polyline-through').waitFor();
+  await command(mixed?'polyline mixed @1,0 line @2,0':'polyline @1,0 @2,0');await page.getByText('Polyline created.',{exact:true}).waitFor();
+  await page.locator('#save-native').click();await page.getByText('Drawing saved.',{exact:true}).waitFor();
+  const saved=JSON.parse(await page.evaluate(()=>window.testSaved)),last=saved.entities.filter(e=>e.kind==='polyline').at(-1);
+  assert.deepEqual(last.vertices.map(v=>v.point),[{x:6,y:-2},{x:8,y:-2}]);
+ }
+ console.log('PASS legacy and mixed relative first token anchor to pending 3P through point');
+ await command('polyline mixed 0,0 arc 3p 5,5 @5,-5');await page.getByText('Polyline created.',{exact:true}).waitFor();
+ const countBeforeInvalid=await page.locator('[data-kind="polyline"]').count();
+ for(const invalid of ['polyline mixed 0,0 arc tangent 1,1','polyline mixed 0,0 line 1,0 close line 2,0','polyline mixed 0,0 arc angle 90']){
+  await command(invalid);assert.match(await page.locator('#status').innerText(),/use|direction|segment|point/i);assert.equal(await page.locator('[data-kind="polyline"]').count(),countBeforeInvalid);
+ }
+ await page.getByTestId('tool-polyline').click();await page.getByTestId('polyline-mode').selectOption('line');await coordinate('0,0');await coordinate('10,0');
+ await page.getByTestId('polyline-mode').selectOption('3p');await coordinate('12,3');await page.getByTestId('polyline-through').waitFor();
+ await page.getByTestId('polyline-mode').selectOption('line');assert.equal(await page.getByTestId('polyline-through').count(),0);await page.getByTestId('polyline-start').waitFor();
+ await coordinate('10,3');await page.getByTestId('polyline-finish').click();await page.getByText('Polyline created.',{exact:true}).waitFor();
+ await page.locator('#save-native').click();await page.getByText('Drawing saved.',{exact:true}).waitFor();
+ let saved=JSON.parse(await page.evaluate(()=>window.testSaved)),last=saved.entities.filter(e=>e.kind==='polyline').at(-1);
+ assert.deepEqual(last.vertices.map(v=>v.point),[{x:0,y:0},{x:10,y:0},{x:10,y:3}]);
+ const threePoint=saved.entities.filter(e=>e.kind==='polyline').at(-2);assert.ok(Math.abs(threePoint.vertices[0].bulge+1)<1e-10);assert.deepEqual(threePoint.vertices[1].point,{x:10,y:0});
+ await page.getByTestId('layer-0').getByRole('button',{name:/Lock layer/}).click();
+ await page.getByTestId('tool-polyline').click();await coordinate('0,0');await coordinate('4,0');await page.getByTestId('polyline-finish').click();
+ assert.match(await page.locator('#status').innerText(),/locked/i);await page.getByTestId('polyline-start').waitFor();
+ await page.getByTestId('layer-0').getByRole('button',{name:/Unlock layer/}).click();assert.equal(await page.getByTestId('polyline-start').count(),0);
+ await page.getByTestId('tool-polyline').click();await coordinate('0,0');await coordinate('4,0');await coordinate('4,3');await page.getByTestId('polyline-close-straight').click();await page.getByText('Closed polyline created.',{exact:true}).waitFor();
+ await command('line continue @1,0');assert.match(await page.locator('#status').innerText(),/draw|source|continu/i);
+ console.log('PASS 3P authored-order relative grammar, strict failures, mode-switch retention, locked retry and closed-source clearing');
+ await page.getByTestId('tool-polyline').click();await coordinate('0,0');await coordinate('4,0');
+ await page.locator('#drawing-name').fill('Untitled drawing');await page.locator('#drawing-name').press('Tab');
+ await command('circle 0,0 -1');assert.match(await page.locator('#status').innerText(),/positive|radius/i);await page.getByTestId('polyline-start').waitFor();
+ await page.locator('#drawing-name').fill('Changed');await page.locator('#drawing-name').press('Tab');assert.equal(await page.getByTestId('polyline-start').count(),0);
+ await coordinate('0,0');await coordinate('4,0');await page.locator('#undo').click();assert.equal(await page.getByTestId('polyline-start').count(),0);
+ await coordinate('0,0');await coordinate('4,0');await page.locator('#redo').click();assert.equal(await page.getByTestId('polyline-start').count(),0);
+ await coordinate('0,0');await coordinate('4,0');await page.keyboard.press('Escape');assert.equal(await page.getByTestId('polyline-start').count(),0);
+ await page.getByTestId('tool-polyline').click();await coordinate('0,0');await coordinate('4,0');page.once('dialog',dialog=>dialog.accept());await page.locator('#new-native').click();
+ assert.equal(await page.getByTestId('polyline-start').count(),0);
+ await page.getByTestId('tool-polyline').click();await coordinate('0,0');await coordinate('4,0');
+ await page.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:seed});await page.getByText('Opened "Untitled drawing".',{exact:true}).waitFor();assert.equal(await page.getByTestId('polyline-start').count(),0);
+ console.log('PASS no-op/failed retention and edit/Undo/Redo/Escape/New/Open draft invalidation');
+ assert.deepEqual(errors,[]);await context.close();
+}finally{await browser.close();}

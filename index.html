@@ -106,6 +106,23 @@
         <div class="setting"><label for="offset-distance">Offset distance</label><input id="offset-distance" data-testid="offset-distance" value="10" inputmode="decimal" title="Positive distance in drawing units"></div>
       </div>
       <button type="button" id="continue-latest" data-testid="continue-latest" hidden>Continue latest</button>
+      <div id="polyline-settings" hidden>
+        <div class="setting"><label for="polyline-mode">Segment mode</label><select id="polyline-mode" data-testid="polyline-mode">
+          <option value="line">Line</option>
+          <option value="tangent">Tangent Arc</option>
+          <option value="3p">Three-Point Arc</option>
+          <option value="angle">Included-Angle Arc</option>
+        </select></div>
+        <div class="setting" hidden><label for="polyline-angle">Signed included angle (degrees)</label><input id="polyline-angle" data-testid="polyline-angle" value="90" inputmode="decimal"></div>
+        <div class="setting">
+          <button id="polyline-finish" data-testid="polyline-finish" type="button">Finish</button>
+          <button id="polyline-undo" data-testid="polyline-undo" type="button">Undo Segment</button>
+        </div>
+        <div class="setting">
+          <button id="polyline-close-straight" data-testid="polyline-close-straight" type="button">Close Straight</button>
+          <button id="polyline-close-tangent" data-testid="polyline-close-tangent" type="button">Close Tangent Arc</button>
+        </div>
+      </div>
       <div id="arc-settings" hidden>
         <div class="setting"><label for="arc-mode">Arc mode</label><select id="arc-mode" data-testid="arc-mode">
           <option value="center">Center, Start, End Direction</option>

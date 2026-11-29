@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M37",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "approvedAt": "2026-11-29T03:12:25.011755+00:00",
   "scope": "Public mixed line/arc polyline authoring with a single ordered draft owner, directed bulge geometry, segment Undo and explicit closure.",
   "nativeVersion": 16,
@@ -32,5 +32,7 @@
     "applicationPolicy": "Explicit mixed grammar, direct bulge construction, scalar-only inherited length and named straight/tangent closure actions; broader runtime equivalence unverified."
   },
   "implementationOwner": "gpt-6.2-sol /root/programmer",
-  "verificationOwner": "gpt-6.1-terra /root/tester"
+  "verificationOwner": "gpt-6.1-terra /root/tester",
+  "verifiedAt": "2026-11-29T03:35:01.091384+00:00",
+  "review": "progress/m37-review.json"
 }

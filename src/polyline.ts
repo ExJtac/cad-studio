@@ -1,4 +1,4 @@
-import { alongAxis, checkRadialExtent, dot, finite, GeometryDomainError, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
+import { alongAxis, checkRadialExtent, coordinateStep, dot, exactDelta, finite, GeometryDomainError, lattice, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 
@@ -48,6 +48,36 @@ export function polylineArcFromBulge(start: Point, end: Point, bulge: number): C
   // Numeric range is determined by the actual chord-relative extrema, not unused supporting-circle points.
   polylineArcQuadrants(segment);
   return segment;
+}
+
+function rotatedChord(chord: ReturnType<typeof exactDelta>, bulge: bigint, unit: bigint, endpoint: 0 | 1) {
+  // The common positive denominator of the rotation by 2 atan(b) cancels.
+  const cosine = unit * unit - bulge * bulge;
+  const sine = (endpoint === 0 ? -2n : 2n) * unit * bulge;
+  return { x: cosine * chord.x - sine * chord.y, y: sine * chord.x + cosine * chord.y };
+}
+
+export function polylineSegmentTangent(segment: PolylineSegment, endpoint: 0 | 1) {
+  const chord = exactDelta(segment.end, segment.start);
+  if (segment.kind === "line") return chord;
+  return rotatedChord(chord, lattice(segment.bulge), lattice(1), endpoint);
+}
+
+export function polylineTerminalCardinalUncertainty(segment: CurvedPolylineSegment): "x" | "y" | undefined {
+  const chord = exactDelta(segment.end, segment.start);
+  const bulge = lattice(segment.bulge);
+  const magnitude = bulge < 0n ? -bulge : bulge;
+  const step = lattice(coordinateStep(segment.bulge));
+  const towardZero = (magnitude & (magnitude - 1n)) === 0n && step > 1n ? step / 2n : step;
+  // Exact half-ULP endpoints in the doubled lattice, including the
+  // asymmetric rounding cell at a power of two.
+  const lower = rotatedChord(chord, 2n * bulge - (bulge > 0n ? towardZero : step), 2n * lattice(1), 1);
+  const upper = rotatedChord(chord, 2n * bulge + (bulge > 0n ? step : towardZero), 2n * lattice(1), 1);
+  const ownsExactTie = bulge % (2n * step) === 0n;
+  const crossesZero = (a: bigint, b: bigint) => a * b < 0n || (ownsExactTie && a * b === 0n);
+  if (crossesZero(lower.x, upper.x) && lower.y * upper.y > 0n) return "x";
+  if (crossesZero(lower.y, upper.y) && lower.x * upper.x > 0n) return "y";
+  return undefined;
 }
 
 export function polylineSegments(shape: Polyline): readonly PolylineSegment[] {

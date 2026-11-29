@@ -1,0 +1,210 @@
+{
+  "method": "Directed tiny components preserved even where a normalized binary64 unit component underflows; component collapse refusal paired with representable same-source control.",
+  "passed": 16,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "tiny-component_100000000000000000000_0.017453292519943295",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 100000000000000000000,
+          "y": 0.017453292519943295
+        }
+      }
+    },
+    {
+      "id": "tiny-component_100000000000000000000_-0.017453292519943295",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 100000000000000000000,
+          "y": -0.017453292519943295
+        }
+      }
+    },
+    {
+      "id": "tiny-component_1e+308_1e-100",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1e+308,
+          "y": 1e-100
+        }
+      }
+    },
+    {
+      "id": "tiny-component_1e+308_-1e-100",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1e+308,
+          "y": -1e-100
+        }
+      }
+    },
+    {
+      "id": "tiny-component_1e-200_1e-300",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1e-200,
+          "y": 1e-300
+        }
+      }
+    },
+    {
+      "id": "tiny-component_1e-200_-1e-300",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1e-200,
+          "y": -1e-300
+        }
+      }
+    },
+    {
+      "id": "tiny-component_1e-300_1e-320",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1e-300,
+          "y": 1e-320
+        }
+      }
+    },
+    {
+      "id": "tiny-component_1e-300_-1e-320",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1e-300,
+          "y": -1e-320
+        }
+      }
+    },
+    {
+      "id": "transverse-collapse_1",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 1
+        },
+        "end": {
+          "x": 100000000000000000000,
+          "y": 1.0000000000000009
+        }
+      }
+    },
+    {
+      "id": "transverse-collapse_-1",
+      "passed": true,
+      "result": {
+        "kind": "line",
+        "start": {
+          "x": 0,
+          "y": 1
+        },
+        "end": {
+          "x": 100000000000000000000,
+          "y": 0.9999999999999991
+        }
+      }
+    },
+    {
+      "id": "true-collinearity",
+      "passed": true,
+      "result": "refused"
+    },
+    {
+      "id": "zero-terminal-vector",
+      "passed": true,
+      "result": "refused"
+    },
+    {
+      "id": "invalid-length_0",
+      "passed": true,
+      "result": "refused"
+    },
+    {
+      "id": "invalid-length_-1",
+      "passed": true,
+      "result": "refused"
+    },
+    {
+      "id": "invalid-length_Infinity",
+      "passed": true,
+      "result": "refused"
+    },
+    {
+      "id": "invalid-length_NaN",
+      "passed": true,
+      "result": "refused"
+    }
+  ],
+  "sourceStable": true,
+  "sourceFiles": [
+    {
+      "path": "src/polyline.ts",
+      "sha256": "26e27449462a033cc521acd22f88ac2f294e44aaaca9d41eed484b0b4c176b16"
+    },
+    {
+      "path": "src/path-continuation.ts",
+      "sha256": "deef7cde788db1094cc70542da369c096288b902bd99ecbdaf1bafd719c09dc4"
+    },
+    {
+      "path": "src/arc-construction.ts",
+      "sha256": "d07868a6b15fdc565ce68c2b34be6ed22cd7a6ff9c5640dec7c32770039209d9"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "0944c02da93a1c4cd1329c440e18fb9dab5e3f91d397f659124817af6fe550a1"
+    },
+    {
+      "path": "src/angles.ts",
+      "sha256": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1"
+    }
+  ]
+}
