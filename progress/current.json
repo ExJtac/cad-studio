@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T01:29:27.304927+00:00",
+  "updatedAt": "2026-11-29T01:44:29.361185+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M32 implementation: three-object tangent circles",
+  "currentMilestone": "M32 verified; next drafting feature contract under review",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -184,7 +184,8 @@
     "408combinedtests(306independent),864coordinatorgeometrycontrols, Chrome/Firefoxsettings/recovery/pointer andfreshMacIPC pass",
     "600heldinputs zero mismatches,402packagedfiles match; nativev16 and18historicalfixtures unchanged",
     "M30 circle diameter/2P/3P:414 source tests,598 coordinator numeric controls, Chrome/Firefox andmacOSpackage/IPC, ezdxf andscaledSVG/PDF passed; nativev16 preserved.",
-    "M31 TTR standalone line/circle construction:424 combinedtests,720 coordinatorcases plus3degeneracies/6precisioncontrols and5760incidencechecks; Chrome/Firefox,macOSpackage/IPC,ezdxf andscaledSVG/PDF verified; nativev16 unchanged."
+    "M31 TTR standalone line/circle construction:424 combinedtests,720 coordinatorcases plus3degeneracies/6precisioncontrols and5760incidencechecks; Chrome/Firefox,macOSpackage/IPC,ezdxf andscaledSVG/PDF verified; nativev16 unchanged.",
+    "M32 all standalone line/circle three-object tangencies:439 combined tests;2640 exact Fraction and240 nominal irrational-support cases;34560 independent incidence checks; Chrome/Firefox,macOSpackage/IPC andindependentDXF/scaledSVG/PDF passed. Shared tiny-source tangency fix verified in TTR andTTT."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -217,7 +218,7 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Implement and independently verify M32 three-object tangent construction",
+    "Review next drawing construction feature contract",
     "Continue feature and component inventory"
   ],
   "resumeInstructions": [
@@ -230,7 +231,7 @@
   "lastCheckpoint": "374cf56",
   "activeSlice": {
     "id": "M32",
-    "sourceStatus": "implementation_in_progress",
+    "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
       "Three-object tangent circles for all standalone line/circle combinations, unknown positive radius, complete signed candidates and explicit ambiguity/nonisolated handling."
     ],
@@ -257,9 +258,7 @@
       "Exact AutoCAD candidate eligibility and selection/tie runtime equivalence"
     ],
     "pendingReview": [
-      "Exact candidate/rank/admissibility signs and shared interval ownership",
-      "Independent geometry, full input permutation and degeneracy coverage",
-      "Browser/output and fresh macOS package gates"
+      "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
     "plan": "progress/m32-plan.json"
@@ -352,6 +351,11 @@
       "milestone": "M31",
       "scope": "Linux/WebKit and Linux package tangent-circle construction",
       "record": "progress/m31-checkpoint.json"
+    },
+    {
+      "milestone": "M32",
+      "scope": "Linux/WebKit and Linux package three-object tangency",
+      "record": "progress/m32-checkpoint.json"
     }
   ]
 }

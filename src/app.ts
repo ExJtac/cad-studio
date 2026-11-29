@@ -5,6 +5,7 @@ import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportRe
 import { readDwgFile } from "./dwg-open.ts";
 import { GeometryDomainError } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
+import { threeTangentCircle } from "./three-tangent-circle.ts";
 import { tangentCircle, type TangencyPick } from "./tangent-circle.ts";
 import { ellipseFromAxis, isFullEllipse } from "./ellipse.ts";
 import { projectBreakPoint } from "./break.ts";
@@ -58,11 +59,13 @@ const textPosition = html<HTMLInputElement>("text-position");
 const textHeight = html<HTMLInputElement>("text-height");
 const textRotation = html<HTMLInputElement>("text-rotation");
 const textContent = html<HTMLInputElement>("text-content");
-type CircleMode = "radius" | "diameter" | "2p" | "3p" | "ttr";
+type CircleMode = "radius" | "diameter" | "2p" | "3p" | "ttr" | "ttt";
 const circleModeInput = html<HTMLSelectElement>("circle-mode");
 const tangentRadius = html<HTMLInputElement>("circle-tangent-radius");
 const tangentCreate = html<HTMLButtonElement>("circle-tangent-create");
 const circleMode = () => circleModeInput.value as CircleMode;
+const tangentMode = () => tool === "circle" && (circleMode() === "ttr" || circleMode() === "ttt");
+const tangentOperandCount = () => circleMode() === "ttt" ? 3 : 2;
 const circleSizeMode = () => circleMode() === "radius" || circleMode() === "diameter";
 const dimensionMode = html<HTMLSelectElement>("dimension-mode");
 const seriesEndpoint = html<HTMLSelectElement>("dimension-series-endpoint");
@@ -141,6 +144,7 @@ let points: Point[] = [];
 let circleDraftRevision: number | undefined;
 type TangentOperand = Readonly<{ id: string; pick: Point }>;
 let tangentPicks: readonly TangentOperand[] = [];
+let tangentTriplePreview: ReturnType<typeof threeTangentCircle> | undefined;
 let dimensionPointDraftRevision: number | undefined;
 let dimensionSeries: LinearDimensionSeries | undefined;
 function seriesMode(): DimensionSeriesMode | undefined {
@@ -332,6 +336,9 @@ function circleInstructions(count: number): string {
     case "ttr": return tangentPicks.length === 2
       ? "Tangent Circle · Enter the radius and create, or repick the second source."
       : `Tangent Circle · Pick the ${tangentPicks.length ? "second" : "first"} line or circle. Lines extend beyond their endpoints.`;
+    case "ttt": return tangentPicks.length === 3
+      ? "Tangent Circle · Create the previewed circle, or repick the third source."
+      : `Tangent Circle · Pick the ${["first", "second", "third"][tangentPicks.length]} line or circle. Lines extend beyond their endpoints.`;
     case "2p": return count ? "Circle · Specify opposite diameter endpoint." : "Circle · Specify first diameter endpoint.";
     case "3p": return ["Circle · Specify first circumference point.", "Circle · Specify second circumference point.",
       "Circle · Specify third circumference point."][count];
@@ -342,6 +349,7 @@ function resetDraft() {
   points = [];
   circleDraftRevision = undefined;
   tangentPicks = [];
+  tangentTriplePreview = undefined;
   dimensionPointDraftRevision = undefined;
   dimensionSeries = undefined;
   curveDimensionDraft = undefined;
@@ -386,8 +394,9 @@ function setTool(next: Tool, announce = true) {
 function updateCoordinatePlaceholder() {
   const toolInput: Partial<Record<Tool, string>> = { rotate: "degrees or point", scale: "factor" };
   if (tool === "circle" && circleSizeMode()) toolInput.circle = `${circleMode()} or point`;
-  if (tool === "circle" && circleMode() === "ttr") {
-    coordinateInput.placeholder = tangentPicks.length === 2 ? "tangent radius" : "pick a line or circle";
+  if (tangentMode()) {
+    coordinateInput.placeholder = tangentPicks.length < tangentOperandCount() ? "pick a line or circle"
+      : circleMode() === "ttr" ? "tangent radius" : "use Create circle";
     return;
   }
   coordinateInput.placeholder = isEllipseTool(tool) && points.length === 2 ? "minor radius or point" :
@@ -485,7 +494,7 @@ function renderViewport() {
     const group = svg("g", { "data-testid": `entity-${item.id}`, "data-entity-id": item.id, "data-kind": item.kind });
     const pendingCorner = cornerFirst?.id === item.id && isCornerTool(tool);
     const pendingBreak = isBreakTool(tool) && breakDraft?.id === item.id;
-    const tangentOperand = tool === "circle" && circleMode() === "ttr" ? tangentPicks.findIndex(pick => pick.id === item.id) : -1;
+    const tangentOperand = tangentMode() ? tangentPicks.findIndex(pick => pick.id === item.id) : -1;
     if (tangentOperand >= 0) group.dataset.circleTangentOperand = String(tangentOperand + 1);
     const pendingCurve = tool === "dimension" && curveDimensionDraft?.id === item.id ? curveDimensionDraft.source.kind : undefined;
     if (pendingCurve) group.dataset.dimensionSource = pendingCurve;
@@ -589,14 +598,16 @@ function renderPreview() {
     }
     if (tool === "polyline") draft = straightPolyline([...points, cursor], false);
   }
-  const tangent = tool === "circle" && circleMode() === "ttr";
+  const tangent = tangentMode();
   html("circle-tangent-settings").hidden = !tangent;
-  tangentCreate.disabled = tangentPicks.length !== 2;
-  if (tangent && tangentPicks.length === 2) {
+  tangentRadius.parentElement!.hidden = circleMode() !== "ttr";
+  const tangentReady = tangent && tangentPicks.length === tangentOperandCount();
+  tangentCreate.disabled = !tangentReady;
+  if (tangentReady) {
     try {
-      const construction = solveTangentPicks(tangentRadius.value);
-      draft = construction.circle;
-      for (const contact of construction.contacts) {
+      const construction = circleMode() === "ttt" ? tangentTriplePreview : solveTangentPicks(tangentRadius.value);
+      draft = construction?.circle;
+      for (const contact of construction?.contacts ?? []) {
         const p = toScreen(contact);
         if (Number.isFinite(p.x) && Number.isFinite(p.y)) {
           preview.append(svg("circle", { cx: p.x, cy: p.y, r: 5, class: "break-indicator",
@@ -890,6 +901,7 @@ function render() {
   if (staleCircle) {
     points = [];
     tangentPicks = [];
+    tangentTriplePreview = undefined;
     circleDraftRevision = undefined;
     updateCoordinatePlaceholder();
   }
@@ -1791,9 +1803,14 @@ function pickTangentOperand(entityId: string | undefined, pick: Point) {
   if (!entityId) throw new Error("Pick a visible line or circle.");
   const operand = { id: entityId, pick };
   tangentOperand(operand);
-  const first = tangentPicks[0];
-  if (first?.id === entityId) throw new Error("Pick a different line or circle for the second source.");
-  tangentPicks = first ? [first, operand] : [operand];
+  const count = tangentOperandCount();
+  const previous = tangentPicks.slice(0, count - 1);
+  if (previous.some(item => item.id === entityId)) throw new Error("Pick a different line or circle for the next source.");
+  const next = [...previous, operand];
+  if (count === 3 && next.length === 3) {
+    tangentTriplePreview = threeTangentCircle(tangentOperand(next[0]), tangentOperand(next[1]), tangentOperand(next[2]));
+  }
+  tangentPicks = next;
   circleDraftRevision = history.revision;
   updateCoordinatePlaceholder();
   renderViewport();
@@ -1807,7 +1824,8 @@ function circleAtPoint(position: Point) {
     case "diameter": return circleFromDiameter(first, distance(first, position));
     case "2p": return circleFromDiameterEndpoints(first, position);
     case "3p": return circleThroughPoints(first, second, position);
-    case "ttr": throw new Error("Pick two line or circle strokes first.");
+    case "ttr":
+    case "ttt": throw new Error("Pick the source line or circle strokes first.");
   }
 }
 
@@ -1835,7 +1853,8 @@ function coordinate(source: string) {
     if (seriesMode()) undoDimensionSeriesRow();
     else if (tool === "line") undoLineSegment();
     else throw new Error("Choose Line or a dimension series to undo a row.");
-  } else if (tool === "circle" && circleMode() === "ttr") {
+  } else if (tangentMode()) {
+    if (circleMode() === "ttt") throw new Error("Pick three visible source strokes and choose Create circle.");
     finishCircle(solveTangentPicks(source).circle);
   } else if (tool === "circle" && points.length && circleSizeMode() && !isPointToken(source)) {
     const construct = circleMode() === "diameter" ? circleFromDiameter : circleFromRadius;
@@ -2162,7 +2181,15 @@ function command(source: string) {
     appendShape(arcFromAngles(resolvePoint(args[0], reference), scalar(args[1]), scalar(args[2]), scalar(args[3])));
   } else if (keyword === "circle") {
     const mode = args[0].toLowerCase();
-    if (mode === "ttr" && args.length === 6) {
+    if (mode === "ttt" && args.length === 7) {
+      const ids = [args[1], args[3], args[5]];
+      if (new Set(ids).size !== 3) throw new Error("Choose three different line or circle IDs.");
+      const [pick1, pick2, pick3] = resolvePoints([args[2], args[4], args[6]]);
+      const first = tangentOperand({ id: ids[0], pick: pick1 });
+      const second = tangentOperand({ id: ids[1], pick: pick2 });
+      const third = tangentOperand({ id: ids[2], pick: pick3 });
+      appendShape(threeTangentCircle(first, second, third).circle);
+    } else if (mode === "ttr" && args.length === 6) {
       const [id1, id2] = [args[1], args[3]];
       if (id1 === id2) throw new Error("Choose two different line or circle IDs.");
       const [pick1, pick2] = resolvePoints([args[2], args[4]]);
@@ -2178,7 +2205,7 @@ function command(source: string) {
     } else if (args.length === 2 && isPointToken(args[0])) {
       appendShape(circleFromRadius(resolvePoint(args[0], reference), scalar(args[1])));
     } else {
-      throw new Error("Use circle C R, circle diameter C D, circle 2p P1 P2, circle 3p P1 P2 P3 or circle ttr ID1 PICK1 ID2 PICK2 R.");
+      throw new Error("Use circle C R, circle diameter C D, circle 2p P1 P2, circle 3p P1 P2 P3, circle ttr ID1 PICK1 ID2 PICK2 R or circle ttt ID1 PICK1 ID2 PICK2 ID3 PICK3.");
     }
   } else if (args.length === 0 && isPointToken(name) && !coordinateForm.hidden) {
     coordinate(name);
@@ -2304,7 +2331,13 @@ tangentRadius.addEventListener("keydown", event => {
   event.preventDefault();
   run(() => finishCircle(solveTangentPicks(tangentRadius.value).circle));
 });
-tangentCreate.addEventListener("click", () => run(() => finishCircle(solveTangentPicks(tangentRadius.value).circle)));
+tangentCreate.addEventListener("click", () => run(() => {
+  if (circleMode() !== "ttt") {
+    finishCircle(solveTangentPicks(tangentRadius.value).circle);
+  } else if (tangentTriplePreview) {
+    finishCircle(tangentTriplePreview.circle);
+  }
+}));
 
 dimensionMode.addEventListener("change", () => {
   resetDraft();
@@ -2342,7 +2375,7 @@ canvas.addEventListener("pointerdown", event => {
     beginSelectionDrag(event, position);
     return;
   }
-  if (tool === "circle" && circleMode() === "ttr") {
+  if (tangentMode()) {
     run(() => pickTangentOperand(entityAt(event), position));
     return;
   }
@@ -2442,7 +2475,7 @@ canvas.addEventListener("pointermove", event => {
   const raw = toModel(event.clientX - rect.x, event.clientY - rect.y);
   moveSelectionDrag(event, raw);
   if (!panStart && tool !== "select" && tool !== "pan" && tool !== "offset" && !isEdgeTool(tool) && !isCornerTool(tool)
-      && !(tool === "circle" && circleMode() === "ttr")) {
+      && !tangentMode()) {
     cursor = snapped(raw);
     cursorReadout(cursor);
     renderPreview();

@@ -1,0 +1,59 @@
+{
+  "passed": 240,
+  "failed": 0,
+  "failures": [],
+  "sourceFilesAtStart": [
+    {
+      "path": "src/three-tangent-circle.ts",
+      "sha256": "8d6d83283d8682fb53290b7b1c2a492f697405c32f9ccf53a85dbe20b38adc6d"
+    },
+    {
+      "path": "src/tangent-algebra.ts",
+      "sha256": "1886d41e44615eff7f8091d2011e13756f87fb117b0813bfe2a7de9fdbee7d6c"
+    },
+    {
+      "path": "src/tangent-support.ts",
+      "sha256": "76436fd18ebfbf5e4c48b41bb085bd745afe1b3dedad1d77faaac829ec65d091"
+    },
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "2c37fa18cd7a54e56da4df2ff620a068e6d755ed2ab64f3ac3df36a9480e2f62"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "verification/coordinator/m32-irrational-support-oracles.json",
+      "sha256": "2e3c61429357ef33f4a25c3df807015bc99e44d27ef3678154ed56be8b2e5169"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/three-tangent-circle.ts",
+      "sha256": "8d6d83283d8682fb53290b7b1c2a492f697405c32f9ccf53a85dbe20b38adc6d"
+    },
+    {
+      "path": "src/tangent-algebra.ts",
+      "sha256": "1886d41e44615eff7f8091d2011e13756f87fb117b0813bfe2a7de9fdbee7d6c"
+    },
+    {
+      "path": "src/tangent-support.ts",
+      "sha256": "76436fd18ebfbf5e4c48b41bb085bd745afe1b3dedad1d77faaac829ec65d091"
+    },
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "2c37fa18cd7a54e56da4df2ff620a068e6d755ed2ab64f3ac3df36a9480e2f62"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "verification/coordinator/m32-irrational-support-oracles.json",
+      "sha256": "2e3c61429357ef33f4a25c3df807015bc99e44d27ef3678154ed56be8b2e5169"
+    }
+  ],
+  "sourceStable": true,
+  "elapsedMs": 1837.623292
+}

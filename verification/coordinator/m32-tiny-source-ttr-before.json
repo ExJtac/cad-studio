@@ -1,0 +1,93 @@
+{
+  "inputs": [
+    {
+      "source": {
+        "kind": "circle",
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "radius": 1
+      },
+      "pick": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "source": {
+        "kind": "circle",
+        "center": {
+          "x": 4,
+          "y": 0
+        },
+        "radius": 1
+      },
+      "pick": {
+        "x": 4,
+        "y": 1
+      }
+    }
+  ],
+  "results": [
+    {
+      "radius": 1024,
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": 2,
+            "y": 1024.9980487786306
+          },
+          "radius": 1024
+        },
+        "contacts": [
+          {
+            "x": 0.001951219512195122,
+            "y": 0.9999980963693957
+          },
+          {
+            "x": 3.998048780487805,
+            "y": 0.9999980963693957
+          }
+        ],
+        "locus": "isolated"
+      },
+      "independentAnalysis": {
+        "nearestTangencyGapOverSourceRadius": "1.5950838184822470574467481928078725889276097827325909460471692396574410359370724889E-14",
+        "externalGapOverSourceRadius": "1.5950838184822470574467481928078725889276097827325909460471692396574410359370724889E-14",
+        "calculation": "Decimal100 from actual stored binary64 circle and source; local source radius1."
+      }
+    },
+    {
+      "radius": 10000000000000000,
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": 2,
+            "y": 10000000000000000
+          },
+          "radius": 10000000000000000
+        },
+        "contacts": [
+          {
+            "x": 1.9999999999999997e-16,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "locus": "isolated"
+      },
+      "independentAnalysis": {
+        "nearestTangencyGapOverSourceRadius": "0.99999999999999980000000000000000000000000000000199999999999999999999999999999996000",
+        "externalGapOverSourceRadius": "0.99999999999999980000000000000000000000000000000199999999999999999999999999999996000",
+        "calculation": "Decimal100 from actual stored binary64 circle and source; local source radius1."
+      }
+    }
+  ],
+  "sourceHash": "019149388bf0d4df6d32adbd3fa09baf43fe2c1c7df85b3ffef3f44509d06d45"
+}

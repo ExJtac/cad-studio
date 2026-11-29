@@ -47,7 +47,9 @@ Use `circle C R`, `circle diameter C D`, `circle 2p P1 P2`, or `circle 3p P1 P2 
 
 In **Tangent, Tangent, Radius**, click two standalone lines or circles and enter a positive radius. A line can contribute contact anywhere on its infinite supporting line. When several circles fit, CAD Studio minimizes the sum of the squared distances from each contact to its corresponding pick. If the closest candidates cannot be distinguished, repick closer to the desired contacts. The same objective selects a position when parallel lines or distinct concentric circles admit a continuous family. The preview shows the circle and both contacts. Choose **Create circle** or press Enter in the radius field. The source geometry stays unchanged.
 
-Use `circle ttr ID1 PICK1 ID2 PICK2 R` for the same construction. PICK2 can be relative to PICK1. Picks may be off the source geometry. Arc, polyline, block and ellipse operands, three-object tangency and associativity remain planned.
+Use `circle ttr ID1 PICK1 ID2 PICK2 R` for the same construction. PICK2 can be relative to PICK1. Picks may be off the source geometry. Arc, polyline, block and ellipse operands and associativity remain planned.
+
+In **Tangent, Tangent, Tangent**, pick three standalone lines or circles in any combination. The same contact-distance rule selects the preview and solves the radius. Choose **Create circle** to commit it. Tied choices, a continuous family, and results that exceed local coordinate precision require different picks or supports. Use `circle ttt ID1 PICK1 ID2 PICK2 ID3 PICK3` to construct it directly. Each relative pick is measured from the preceding pick.
 
 Object Snap can combine Endpoint, Midpoint, Center, Quadrant, Insertion and Node. Use the Snap modes panel to enable the modes you need. Midpoint follows the arc sweep or the selected straight segment, including a closed polyline’s return segment. The marker indicates the selected snap mode.
 

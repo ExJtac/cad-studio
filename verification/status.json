@@ -1204,5 +1204,37 @@
       "ARC/polyline/block/ellipse/spline tangent operands, associativity, 3D and AutoCAD candidate/tie runtime equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m32": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "three-tangent geometry and history",
+        "evidence": "verification/m32-regression.log, verification/m32-focused-third.log, verification/m32-tiny-source-ttr-initial.log, verification/programmer/m32-macos-combined-tests.log",
+        "details": "439 combined tests (104 producer and 335 independent). All LINE/CIRCLE combinations, six permutations, reversed endpoints, internal/external branches, parallel, tie/family/no-positive cases, translated/scaled controls and shared tiny-source precision refusal."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "verification/m32-ezdxf.log, verification/m32-three-tangent-svg.log, verification/m32-three-tangent-pdf.log",
+        "details": "Independent ezdxf verifies C(1,1), R1; SVG and Poppler PDF at 254dpi show the expected 2mm physical circle with empty center."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "verification/m32-chrome-expanded2.log, verification/m32-firefox-expanded2.log, verification/m32-desktop-initial.log",
+        "details": "Chrome/Firefox actual three-line and locked circle source picks, marker positions, invalid third retry, relative command, typed source restrictions and lifecycle. Packaged Mac v16 IPC save/reopen with OS save dialog stubbed."
+      }
+    ],
+    "fixedDuringTesting": [
+      {
+        "area": "shared tiny-source fidelity",
+        "evidence": "verification/m32-tiny-source-ttr-initial.log, verification/m32-focused-third.log",
+        "details": "Target-radius-scale checks now refuse huge candidate circles that cannot retain unit-sized source tangency, with well-resolved working controls."
+      }
+    ],
+    "unverified": [
+      "Linux M32 package and WebKit unverified: shared VM I/O failure and insufficient disk for isolated replacement; earlier Linux evidence is separate",
+      "ARC/polyline/block/ellipse/spline operands, associativity, 3D and AutoCAD candidate/tie runtime equivalence remain deferred or unverified",
+      "Native OS picker, Windows/other architectures and production readiness"
+    ]
   }
 }

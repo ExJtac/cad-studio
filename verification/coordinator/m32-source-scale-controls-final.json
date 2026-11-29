@@ -1,0 +1,89 @@
+{
+  "passed": 4,
+  "failed": 0,
+  "rows": [
+    {
+      "kind": "TTR",
+      "radius": 1024,
+      "admitted": true,
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": 2,
+            "y": 1024.9980487786306
+          },
+          "radius": 1024
+        },
+        "contacts": [
+          {
+            "x": 0.001951219512195122,
+            "y": 0.9999980963693957
+          },
+          {
+            "x": 3.998048780487805,
+            "y": 0.9999980963693957
+          }
+        ],
+        "locus": "isolated"
+      }
+    },
+    {
+      "kind": "TTR",
+      "radius": 10000000000000000,
+      "admitted": false
+    },
+    {
+      "kind": "TTT",
+      "height": 0.01,
+      "admitted": true,
+      "result": {
+        "circle": {
+          "kind": "circle",
+          "center": {
+            "x": 0,
+            "y": -199.995
+          },
+          "radius": 199.005
+        },
+        "contacts": [
+          {
+            "x": -1.9900002499937501,
+            "y": -0.9999500012499688
+          },
+          {
+            "x": 1.9900002499937501,
+            "y": -0.9999500012499688
+          },
+          {
+            "x": 0,
+            "y": -0.99
+          }
+        ]
+      }
+    },
+    {
+      "kind": "TTT",
+      "height": 1e-16,
+      "admitted": false
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "2c37fa18cd7a54e56da4df2ff620a068e6d755ed2ab64f3ac3df36a9480e2f62"
+    },
+    {
+      "path": "src/three-tangent-circle.ts",
+      "sha256": "8d6d83283d8682fb53290b7b1c2a492f697405c32f9ccf53a85dbe20b38adc6d"
+    },
+    {
+      "path": "src/tangent-support.ts",
+      "sha256": "76436fd18ebfbf5e4c48b41bb085bd745afe1b3dedad1d77faaac829ec65d091"
+    },
+    {
+      "path": "src/tangent-algebra.ts",
+      "sha256": "1886d41e44615eff7f8091d2011e13756f87fb117b0813bfe2a7de9fdbee7d6c"
+    }
+  ]
+}

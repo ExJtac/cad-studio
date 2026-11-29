@@ -1,0 +1,74 @@
+{
+  "milestone": "M32",
+  "reviewedAt": "2026-11-29T01:43:10.839036+00:00",
+  "status": "verified_browser_macos_linux_pending",
+  "scope": "Three-object tangency for all standalone line/circle combinations, unknown positive radius, independent native v16 circles.",
+  "sourceReview": {
+    "owners": [
+      "src/three-tangent-circle.ts",
+      "src/tangent-algebra.ts",
+      "src/tangent-support.ts",
+      "src/tangent-circle.ts"
+    ],
+    "findings": [
+      "Signed branch equations retain original source/pick correspondence and canonical source order.",
+      "Exact radical-sign recursion handles dependent line-length radicals; exact rank, quadratic degree/discriminant and radius/coincidence predicates precede interval construction.",
+      "Rank-deficient cone feasibility distinguishes absent configurations from nonisolated families; no unresolved branch becomes absent.",
+      "Ideal candidate scoring precedes winner realization; actual branch, local source-scale incidence and normals are checked against original supports.",
+      "The shared tangency owner replaces duplicated M31 arithmetic and now validates both two- and three-object tangency.",
+      "TTT preview is solved once for the staged picks, consumed by commit and cleared with the revision-owned draft; relative CLI points resolve before canonical ordering."
+    ]
+  },
+  "validation": {
+    "combinedTests": 439,
+    "producerTests": 104,
+    "independentTests": 335,
+    "coordinatorCases": {
+      "exactFractionCorpus": 2640,
+      "nominalIrrationalSupportCorpus": 240,
+      "actualIncidenceChecks": 34560,
+      "tinySourceControls": 4,
+      "M31SiblingConstructions": 720,
+      "M31SiblingDegeneracies": 3,
+      "M31SiblingPrecisionControls": 6,
+      "failed": 0
+    },
+    "records": [
+      "verification/coordinator/m32-three-tangent-controls-final.json",
+      "verification/coordinator/m32-three-tangent-controls-nominal-final.json",
+      "verification/coordinator/m32-three-tangent-incidence-final.json",
+      "verification/coordinator/m32-three-tangent-incidence-nominal-final.json",
+      "verification/coordinator/m32-source-scale-controls-final.json",
+      "verification/coordinator/m32-ttr-sibling-controls.json",
+      "verification/coordinator/m32-ttr-sibling-precision.json"
+    ],
+    "browserLogs": [
+      "verification/m32-chrome-expanded2.log",
+      "verification/m32-firefox-expanded2.log"
+    ],
+    "macOSLog": "verification/m32-desktop-initial.log",
+    "outputLogs": [
+      "verification/m32-ezdxf.log",
+      "verification/m32-three-tangent-svg.log",
+      "verification/m32-three-tangent-pdf.log"
+    ],
+    "preview": "verification/coordinator/m32-three-tangent-preview.png",
+    "sourceHold": "verification/coordinator/m32-final-hold-review.json"
+  },
+  "reviewFixes": [
+    {
+      "id": "tiny-source-tangency-fidelity",
+      "rootCause": "A tolerance based only on the result radius allowed a very large stored circle to miss tangency to small source circles. Root reproduced TTR with unit source circles at(0,0)/(4,0), targetR1e16; actual tangency gap was almost one source radius. TTT also risked accepting a rounded internal branch as an external/coincident result.",
+      "structuralFix": "Shared branch facts now retain side and ideal offset sign. Both TTR and TTT require the achieved offset sign, noncoincidence, exact-lattice source/result incidence and contact normal. Contact realization/verification uses the smaller source/result radius. Losing/nearest candidate selection remains based on ideal branches before rounding.",
+      "verification": "Independent TTR1024 working/1e16 refused and TTT height.01 working/1e-16 refused; producer LLC tiny-source control; full sibling and triple corpora pass. Before evidence:verification/coordinator/m32-tiny-source-ttr-before.json."
+    }
+  ],
+  "limitations": [
+    "Linux/WebKit, Windows, other architectures and native OS dialog UI remain unverified.",
+    "ARC/polyline/block/ellipse/spline tangent operands, 3D/UCS and associativity remain incomplete.",
+    "Nonisolated families require different supports rather than an arbitrary radius. Exact AutoCAD candidate eligibility/selection/ties remain unverified.",
+    "Nominal irrational-line corpus uses rounded trigonometric supports and an approximate target; exact Fraction corpus covers rational-length line fixtures separately.",
+    "Isolated older OCCT probe is an independent research cross-check, not production integration or a completeness oracle."
+  ],
+  "remainingCleanup": "No known directly related production cleanup remains after shared tangency ownership extraction; unfinished feature/platform scope remains explicit."
+}

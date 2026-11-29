@@ -113,3 +113,14 @@ test('supporting lines are intentionally infinite even beyond finite source stro
   point(result.circle.center,p(18,2));
   point(result.contacts[0],p(18,0)); point(result.contacts[1],p(20,2));
 });
+
+test('small source circles must not be crossed by an unrepresentable huge tangent circle', () => {
+  const a = input(circle(p(0,0),1),p(0,1));
+  const b = input(circle(p(4,0),1),p(4,1));
+  const control = tangentCircle(a,b,1024);
+  for (const [i,operand] of [a,b].entries()) {
+    near(Math.hypot(control.contacts[i].x-operand.source.center.x,control.contacts[i].y-operand.source.center.y),1,1e-8);
+    near(Math.hypot(control.contacts[i].x-control.circle.center.x,control.contacts[i].y-control.circle.center.y),1024,1e-8);
+  }
+  assert.throws(()=>tangentCircle(a,b,1e16),/precision|represent|nearer/i);
+});

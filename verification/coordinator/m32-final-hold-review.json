@@ -1,0 +1,14 @@
+{
+  "milestone": "M32",
+  "checkedAt": "2026-11-29T01:44:29.361185+00:00",
+  "files": 683,
+  "mismatches": [],
+  "hold": "verification/programmer/m32-source-hold.log",
+  "holdSha256": "7e7a22e12dfb2ccd8c1699f19719f9c21d4eee61e151fe6528c689d71a828242",
+  "historicalNativeFixtures": 18,
+  "changedHistoricalNativeFixtures": [],
+  "finalNumericControlHashesMatch": true,
+  "numericCorpusStartEndHashesStable": true,
+  "packagedAsarSha256": "8d0408d78aa12fe0a0ebb75920a25a7f1a49fd661a64d19488de79761700ade2",
+  "note": "All held inputs independently compared before subsequent coordinator current/plan/feature metadata updates and checkpoint creation. Application, acceptance and package remain unchanged."
+}

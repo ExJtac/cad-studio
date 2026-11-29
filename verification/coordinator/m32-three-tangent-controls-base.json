@@ -1,0 +1,31 @@
+{
+  "passed": 528,
+  "failed": 0,
+  "failures": [],
+  "sourceFiles": [
+    {
+      "path": "src/three-tangent-circle.ts",
+      "sha256": "b005327be24bed21ff88be31637890accd5dd53008d1e90db2fee7873ab3ee32"
+    },
+    {
+      "path": "src/tangent-algebra.ts",
+      "sha256": "1886d41e44615eff7f8091d2011e13756f87fb117b0813bfe2a7de9fdbee7d6c"
+    },
+    {
+      "path": "src/tangent-support.ts",
+      "sha256": "82566c2b472e8fdc21519de756e810be85df7d13e1030deba9ee3b94a6f6b28d"
+    },
+    {
+      "path": "src/tangent-circle.ts",
+      "sha256": "019149388bf0d4df6d32adbd3fa09baf43fe2c1c7df85b3ffef3f44509d06d45"
+    },
+    {
+      "path": "src/analytic.ts",
+      "sha256": "1a6b8fdb9890bdd6fb10de8ac298845b41a1e128dccb4eda8949792ff9e37ba5"
+    },
+    {
+      "path": "verification/coordinator/m32-three-tangent-oracles.json",
+      "sha256": "afb6dc25312b9307700f917596bd7139acd2faddb5506f4ee95e864d43b6cf3d"
+    }
+  ]
+}

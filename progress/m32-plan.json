@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M32",
-  "status": "approved_for_implementation",
+  "status": "verified_browser_macos_linux_pending",
   "scope": "Three-object tangent circles for all standalone line/circle combinations, unknown positive radius, complete signed candidates and explicit ambiguity/nonisolated handling.",
   "nativeVersion": 16,
   "contract": [
