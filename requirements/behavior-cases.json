@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T07:45:15.904767+00:00",
+  "reviewedAt": "2026-11-29T08:20:39.303715+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5422,6 +5422,74 @@
         "src/spline.measure.py",
         "src/spline.measure.mjs",
         "verification/status.json#m49"
+      ]
+    },
+    {
+      "id": "spline.control-edit-structure",
+      "feature": "edit.spline-control-frame",
+      "basis": "Reviewed SPLINEDIT capability with explicit CAD Studio local knot policy",
+      "checks": [
+        "Default Add after first control of clamped quadratic inserts Greville midpoint knot.25; all prior knot/control/weight facts retained. Delete inserted CV restores original frame. Periodic final-to-first addition and explicit override admission tested.",
+        "Move/Weight obey explicit closed seam ownership; do not couple unrelated coincident controls or overwrite distinct endpoint weights.",
+        "Named shape edits purge stale fit channels within same Undo transaction while preserving independent imported normal and knot/control tolerances; raw Properties uses same owner.",
+        "No-op preserves source/redo; malformed indices/weights/limits and locked/hidden source reject atomically."
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline-edit.acceptance.test.ts",
+        "src/spline-edit.browser.mjs",
+        "verification/status.json#m50"
+      ]
+    },
+    {
+      "id": "spline.exact-refinement-and-elevation",
+      "feature": "edit.spline-control-frame",
+      "basis": "Independent Decimal750 Cox-basis locus/derivative oracle and analytic/ezdxf controls",
+      "checks": [
+        "Original-domain knot insertion and degree elevation through25 preserve applicable geometry and interior knot multiplicity+degree increment; no tessellated or sampled-fit native replacement.",
+        "Rational clamped/unclamped/open/closed/periodic, repeated/discontinuous/narrow spans and wide domains; both knot sides and local normalized first/second derivatives.",
+        "Direct Boehm fixes ordinary degree25 false refusal; scaled encoding retains tiny positive control coordinates under uneven weights.",
+        "Independent canonical controls establish real representability limits at X1e16 and1e300 weight ratio; paired admitted controls distinguish numerical bugs from explicit precision refusals."
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline-edit.numeric.py",
+        "src/spline.test.ts",
+        "src/spline.exchange.py",
+        "verification/status.json#m50"
+      ]
+    },
+    {
+      "id": "spline.direction-and-provenance",
+      "feature": "edit.spline-control-frame",
+      "checks": [
+        "Reverse matches original geometry at reflected parameter and derivative direction, including cyclic control ownership and original domain; double reverse checked.",
+        "Authored compact closed fit sequences and imported explicit repeated-seam sequences have distinct ordering rules; retain all fit points and reverse/swap endpoint tangents.",
+        "Purge changes only fit channels, retaining resolved control geometry and applicable independent metadata. Native and DXF round-trips preserve reversed imported facts."
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline-edit.numeric.py",
+        "src/spline-edit.acceptance.test.ts",
+        "verification/status.json#m50"
+      ]
+    },
+    {
+      "id": "spline.edit-public-workflow-and-output",
+      "feature": "edit.spline-control-frame",
+      "checks": [
+        "Actual pointer CV selection/navigation, Add/Move preview/cancel/apply, numeric eight-operation commands with saved native facts; stale preview and Escape preserve source.",
+        "Imported raw Properties no-op/edit/Undo retain independent normal/tolerances and report fit loss.",
+        "Edited rational quarter DXF checked against independent analytic x(t),y(t); mandatory M50 output controls cannot silently skip missing files.",
+        "Edited SVG full monotonic quarter coverage and maximum chord sagitta0.01489642mm within0.02mm budget; Poppler physical ink/void and fresh macOS native18 IPC."
+      ],
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "src/spline-edit.browser.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "acceptance/m39-desktop.mjs",
+        "verification/status.json#m50"
       ]
     }
   ]

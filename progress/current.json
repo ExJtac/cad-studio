@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T08:09:08.000320+00:00",
+  "updatedAt": "2026-11-29T08:24:01.784218+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -243,7 +243,11 @@
     "M49 native18 planar rational NURBS with original knots/weights/degree; CV and cubic Fit authoring, three parameterizations, endpoint tangents, meaningful tolerance and periodic closure",
     "M49 per-axis fit/selection precision, original-control affine plotting and reusable span extraction repaired; independent32-curve Decimal points/derivatives/sidedness passed",
     "M49 622 combined tests and subsequent13 targeted spline/exchange plus2 updated block controls passed; all19 native fixtures unchanged",
-    "M49 exact Chrome/Firefox, ezdxf periodic C2, analytic SVG chord error/translated projection, Poppler PDF and fresh macOS native18 IPC passed;402 packaged files matched"
+    "M49 exact Chrome/Firefox, ezdxf periodic C2, analytic SVG chord error/translated projection, Poppler PDF and fresh macOS native18 IPC passed;402 packaged files matched",
+    "M50 eight spline control operations: CV Add/Delete/Move/Weight, exact Refine/Elevate through25, Reverse and fit-data Purge with original parameter/form ownership",
+    "M50 precision review repaired ordinary degree25 refinement refusal and weighted-coordinate cancellation;193 independent cases distinguish187 admitted edits from6 proven precision refusals",
+    "M50641 combined tests,10 subsequent focused controls, Chrome/Firefox actual point editing, imported Properties and native/DXF provenance passed",
+    "M50 edited DXF analytic parameter locus, SVG0.014897mm chord bound and PDF ink/void passed; fresh macOS notice package smoke,402 payload parity and identical-runtime native18 IPC verified"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -277,11 +281,12 @@
     "Session continuation has explicit identity/visibility/invalidation rules; closed-path, imported/copied-source and LASTPOINT/UCS parity remain unfinished. Public authored curved-polyline continuation is verified in M37.",
     "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression.",
     "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed.",
-    "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified."
+    "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified.",
+    "M50 control editing/refinement/elevation/reverse/purge is bounded-verified on Chrome/Firefox/macOS arm64. Dedicated fit-point/kink/conversion workflows, spline edge operations,3D, DWG SPLINE and remaining platforms/reference runtime parity stay open. Unrepresentable refined controls refuse explicitly without mutation."
   ],
   "next": [
-    "Implement and independently verify complete M50 control-editing contract.",
-    "Continue all remaining original CAD inventory and platform gates after bounded checkpoint."
+    "Continue dedicated fit-point editing, kinks and conversion from the original spline feature inventory.",
+    "Continue remaining CAD feature groups and revalidate outstanding platform gates without modifying shared runtimes without authorization."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -293,7 +298,7 @@
   "lastCheckpoint": "a5d692f44a09b2e4e186831a0a2b0c778c85ce5f",
   "activeSlice": {
     "milestone": "M50",
-    "status": "implementation_in_progress",
+    "status": "verified_bounded_slice",
     "nativeVersionTarget": 18,
     "scope": "CV add/delete/move/weight, shape-preserving knot insertion/refinement and degree elevation, direction reversal and fit-data purge, with public pointer/numeric editing and atomic history for supported planar native NURBS.",
     "implementationOwner": "gpt-6.2-sol /root/programmer",
@@ -336,8 +341,206 @@
       "decision": "Narrow MIT ezdxf Boehm update adapted with complete packaged notice. Bernstein elevation/re-expression uses existing exact-knot/scaled homogeneous owner and coefficient reconstruction with whole-span verification. Other candidate source limitations retained in component-candidates.",
       "observedLimit": "Sol and Terra independently reproduced ezdxf1.4.3 elevate success for clamped weighted curves but broadcast ValueError on valid unclamped data. Root Decimal and separate locus/jet comparisons required for broader forms."
     },
-    "inProgressEvidence": {
-      "publicImplementation": "e0d0f6632c80856f4a5331482ab735f2a3dc595b; coherent UI/core WIP, not a verified milestone",
+    "inspectedTemporaryEvidence": [
+      {
+        "name": "m50-build-final.log",
+        "sha256": "1f987e793c118144aa4be1a7baaefa0410e0cdd60fe3309aec949ff59bbcb3ab",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-combined-final.log",
+        "sha256": "36b38f1b2a9da67f16fc6ee9d01feb03ab2066b572744884723d549720cd8172",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-acceptance-final.log",
+        "sha256": "4aca3814834d74bc4c32035734704f5ae9f0a5eb04efa8149ea6cf8e2f935966",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-acceptance-overrides.log",
+        "sha256": "197cd89bfad7917e56d98b10cda81256e55bfa36838a0f6090239b48b25302b0",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-edits-final.log",
+        "sha256": "cdea3ac8e1862053c231a7a1c89e3c47f83c2dfea502545f2a79a2eb4dc100da",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-evaluator-final.log",
+        "sha256": "d49c4f5f808119863e3f960993810f0e18d58bba271e9e112af3698822a8a74b",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-chrome-final.log",
+        "sha256": "c37e2c50b5717f7a9495977bf303c807c9ecf7796ce9edee2bcabb4b9d21c407",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-firefox-final.log",
+        "sha256": "c37e2c50b5717f7a9495977bf303c807c9ecf7796ce9edee2bcabb4b9d21c407",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-exchange.log",
+        "sha256": "4000984388635e25d96ee0104b3536544ed61e88bc408a65962ea420602c34f2",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-ezdxf.log",
+        "sha256": "bb0908ee7f3b2eb61236e4e60f20ad183e6c9dd99129e70d2b9a8fe2af6fa012",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-physical.log",
+        "sha256": "e681c8e61b3d5804c5d9e820a3be745a51c13299fa89f8e30559e99e4ac86704",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-package-final.log",
+        "sha256": "23f95053d49ea80f4817b8cae93c95c4026d9be2e0971ec400fe4330a5b736b1",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-package-parity-verified.log",
+        "sha256": "286f7f3de70f314a1eec0f206df7ee4fecc71f24ba68fa34335b4e834df1df18",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-desktop-smoke.log",
+        "sha256": "91aed20264391701e36213d4f26b63af2d98a159aaa8772ac066d1a8de6cf1ec",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-ipc.log",
+        "sha256": "028712a23fda5152e56dcae2ca451b3288c341a8ca8bb753c90f4c92cb361caf",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-build-notice-final.log",
+        "sha256": "96766020c6d3b6b3779af00cc19cc25a1ca48b97016d5c42fc93124bbfc1c078",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-package-notice-final.log",
+        "sha256": "936c46220aa80587b99087de1fef445a3e54c7024efe504cc897e1a85aaece33",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-package-notice-parity-verified.log",
+        "sha256": "36b187fcfc974a754e9a592902591f1cd530e627963f89cfd1f657f05b1b9c50",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-desktop-notice-smoke.log",
+        "sha256": "6b72e664795b5217f232c2d9616e386cd0cb52aefdf167dfa42ee272ddfa7db9",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-component-pins.log",
+        "sha256": "326a1756531203072571dc619eafa811474bfadc9d3629959a2c65029722683f",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-component-boundaries.log",
+        "sha256": "3e4b718960339d42131722ab8d63ac49312e9152c620e69a466d85bcfc3f74a9",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-ezdxf-elevation-probe.log",
+        "sha256": "a8ceb7cd0bf8de7a52dbf6b50c627d5d5ec943867fc917e3a7af14fd142f7d55",
+        "status": "inspected"
+      },
+      {
+        "name": "m50-refine-encoding.log",
+        "sha256": "21a5b25c2c5454e6944371b8be3e9a88e75c7556268910cf65f048130310eee9",
+        "status": "inspected"
+      }
+    ],
+    "historicalFixtures": [
+      {
+        "path": "acceptance/fixtures/m1-v1.cadstudio",
+        "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+      },
+      {
+        "path": "acceptance/fixtures/m10-produced-v4.cadstudio",
+        "sha256": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3"
+      },
+      {
+        "path": "acceptance/fixtures/m10-rounded-v4.cadstudio",
+        "sha256": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08"
+      },
+      {
+        "path": "acceptance/fixtures/m16-produced-v4.cadstudio",
+        "sha256": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a"
+      },
+      {
+        "path": "acceptance/fixtures/m17-produced-v5.cadstudio",
+        "sha256": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835"
+      },
+      {
+        "path": "acceptance/fixtures/m18-produced-v6.cadstudio",
+        "sha256": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2"
+      },
+      {
+        "path": "acceptance/fixtures/m19-produced-v7.cadstudio",
+        "sha256": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df"
+      },
+      {
+        "path": "acceptance/fixtures/m2-v2.cadstudio",
+        "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+      },
+      {
+        "path": "acceptance/fixtures/m20-produced-v8.cadstudio",
+        "sha256": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e"
+      },
+      {
+        "path": "acceptance/fixtures/m21b-produced-v9.cadstudio",
+        "sha256": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb"
+      },
+      {
+        "path": "acceptance/fixtures/m22-produced-v10.cadstudio",
+        "sha256": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755"
+      },
+      {
+        "path": "acceptance/fixtures/m23-produced-v11.cadstudio",
+        "sha256": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9"
+      },
+      {
+        "path": "acceptance/fixtures/m24-produced-v12.cadstudio",
+        "sha256": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3"
+      },
+      {
+        "path": "acceptance/fixtures/m25-produced-v13.cadstudio",
+        "sha256": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734"
+      },
+      {
+        "path": "acceptance/fixtures/m26-produced-v14.cadstudio",
+        "sha256": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314"
+      },
+      {
+        "path": "acceptance/fixtures/m27-produced-v15.cadstudio",
+        "sha256": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f"
+      },
+      {
+        "path": "acceptance/fixtures/m28-produced-v16.cadstudio",
+        "sha256": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd"
+      },
+      {
+        "path": "acceptance/fixtures/m7-v3.cadstudio",
+        "sha256": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
+      },
+      {
+        "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
+        "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2"
+      }
+    ],
+    "implementationCommit": "d0195cfd6bdf98968bf0d5ac4b0a81e0579a6d4e",
+    "noticeCommit": "b4b7bb75dd22777afb7d18e235762ddb7085bc48",
+    "verificationCommit": "5a7f2b6baf8d7396bb08431a2029eb16458399c0",
+    "reviewEvidence": {
+      "publicImplementation": "Production d0195cf plus source-attribution b4b7bb7; independent acceptance5a7f2b6 and root numeric54c9f67. Final bounded milestone verified; complete CAD goal remains active.",
       "independentEdits": {
         "cases": 193,
         "passed": {
@@ -350,14 +553,15 @@
         "sourceStable": true,
         "sourceFiles": {
           "src/spline.ts": "737b87664369b25fe80d60c98781a518355b90b52f3a40eb9a13a5309d6e67a6",
-          "src/spline-edit.ts": "a923496c9ed3752f0e3dd62091f4a73304bc8f1b3d42c0713e1dfaa81016a1ed",
+          "src/spline-edit.ts": "3933eb5c49cf5b11664789a45963f933333f8d7065d041cfa269c9a7aa5ed338",
           "src/spline-fit.ts": "2c43e422efba228c83c493631fbcd427448f1323730e843ed2361ffc1104dea1",
           "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
-        }
+        },
+        "independentlyEstablishedPrecisionBoundaries": 2
       },
       "editEvidence": {
-        "name": "m50-edits-repaired.log",
-        "sha256": "99c61103e5eb2604eddbf8d13dd2370ff7ee85363fc663b18cc1d7829a1e3b5f"
+        "name": "m50-edits-final.log",
+        "sha256": "cdea3ac8e1862053c231a7a1c89e3c47f83c2dfea502545f2a79a2eb4dc100da"
       },
       "existingEvaluator": {
         "cases": 32,
@@ -400,17 +604,76 @@
           }
         },
         {
-          "status": "fixed_targeted_owner_test_pending_independent_ui",
+          "status": "fixed_independent_browser_passed",
           "owner": "Properties geometry producer",
           "finding": "Raw control Properties replacement dropped independent imported normal/tolerances. Shared fit-pruning owner now retains independent exchange facts and reports stale fit loss, with no-op preservation."
+        },
+        {
+          "status": "fixed_targeted_independent_exchange_passed",
+          "owner": "closed fit-site reversal boundary",
+          "finding": "Imported closed fit lists can explicitly repeat their seam point. Applying compact-cycle reversal moved the explicit terminal seam to the front and broke traversal metadata. Distinguish compact-cycle versus explicit repeated endpoint and reverse complete explicit lists without dropping facts; native/DXF/tangent/double-reverse controls passed.",
+          "publicFix": "d0195cfd6bdf98968bf0d5ac4b0a81e0579a6d4e"
         }
       ],
-      "remainingConcreteWork": [
-        "Complete independent public History and actual UI coverage of all eight operations including locked layers, no-op and stale preview recovery",
-        "Independent edited DXF/output and native18 packaged IPC",
-        "Final combined suite, exact final build/package parity, public bounded checkpoint and task-output cleanup"
-      ]
-    }
+      "remainingConcreteWork": [],
+      "verifierSources": {
+        "src/spline.numeric.py": "9067a78269c029bef7470243e0f18c42103f863b8fca6632266299d0573df88b",
+        "src/spline-edit.numeric.py": "ce08145542ce42101184962943d62e6b489340f3d7c8e7d381c638d2fef49b1f"
+      }
+    },
+    "validation": {
+      "combined": {
+        "passed": 641,
+        "failed": 0,
+        "skipped": 0,
+        "independentEditTestsIncluded": 10
+      },
+      "subsequentFocused": {
+        "passed": 10,
+        "reason": "Added explicit successful knot Add/Delete override assertions after combined run; same production bytes, focused10 rerun passed."
+      },
+      "independentNumeric": {
+        "cases": 193,
+        "admittedEdits": 187,
+        "verifiedPrecisionRefusals": 6,
+        "pointCoordinates": 14584,
+        "derivativeCoordinates": 29168,
+        "doubleReversals": 39,
+        "independentBoundaryProofs": 2,
+        "failures": 0
+      },
+      "priorEvaluatorRegression": {
+        "curves": 32,
+        "failures": 0
+      },
+      "browser": "Exact index-B5frE_YN.js Chrome/Firefox: actual pointer Add/Move preview/cancel/apply, CV selection/navigation, eight numeric commands, stale preview/Escape and imported raw Properties no-op/edit/Undo. Native saved facts checked.",
+      "exchange": "Mandatory --m50 independent ezdxf analytic rational-quarter x(t),y(t) after knot insertion/elevation; imported explicit-seam order/tangents/normal native and DXF controls.",
+      "output": {
+        "editedQuarterRadiusMillimetres": 50,
+        "maximumSagittaMillimetres": 0.014896416459997397,
+        "budgetMillimetres": 0.02,
+        "checks": "Full monotonic quarter locus and endpoints plus physical PDF ink/void. Root visually inspected final edited PDF. Bounded analytic control, not proof for every spline."
+      },
+      "macos": {
+        "runtimeTestedAsar": "6a72908262d4321cb18a4f9b3529b375563559c11eb9b882aec1b95dff2e46c1",
+        "finalAsar": "9a1a24c77dda82ed711f10aa6dfbc50193c166085abe73ec7cf02ea912a77458",
+        "finalAsarBytes": 68712883,
+        "payloadFilesMatched": 402,
+        "rendererFiles": 397,
+        "decoderAssets": 389,
+        "noticeParity": "Compared2694 extracted ASAR entries: only two notice copies changed.272 outer paths: ASAR, plist integrity and Framework digest/signature only; Framework bytes equal outside documented32-byte digest and LC_CODE_SIGNATURE.",
+        "freshNoticePackageSmoke": "passed",
+        "native18IPC": "Refined/elevated spline actual save/reopen passed on identical application runtime payload; OS save dialog stubbed."
+      },
+      "nativeFixturesUnchanged": 19
+    },
+    "verificationNotes": [
+      "Component candidate limits were executed or source-inspected as explicitly labeled; installed ezdxf is not an independent all-form elevation oracle.",
+      "Numerical tests evaluate original and resulting definitions through separate Decimal basis; six representability refusals are distinguished from187 successful edits.",
+      "Mandatory selected M50 DXF/output verifiers fail for missing inputs; analytic parameter values and monotonic coverage prevent radial-only or incomplete-path false passes.",
+      "Final notice-only rebuild preserved all application code; full-package byte comparison accounts explicitly for Electron integrity digest/signature changes, and fresh smoke passed.",
+      "Public default/override CV operations tested; advanced fit-specific and edge-editing gaps remain in original inventory."
+    ]
   },
   "previousSlice": {
     "milestone": "M49",
@@ -913,6 +1176,11 @@
       "milestone": "M49",
       "scope": "Linux/Windows/current WebKit planar native spline authoring and exchange",
       "record": "verification/status.json#m49"
+    },
+    {
+      "milestone": "M50",
+      "scope": "Linux/Windows/current WebKit spline control editing/refinement and exchange",
+      "record": "verification/status.json#m50"
     }
   ],
   "fileDiscipline": {

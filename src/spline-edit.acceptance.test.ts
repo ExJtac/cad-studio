@@ -185,6 +185,13 @@ test('default Add and Delete use a useful knot without changing existing frame f
     assert.equal(restored.kind, 'spline');
     if (restored.kind === 'spline')
         assert.deepEqual({ ...restored, id: undefined, layerId: undefined }, { ...original, id: undefined, layerId: undefined });
+    history.editSpline('s', { kind: 'add-control', after: 1, point: p(1.2, .2), knot: .75 });
+    const overridden = history.document.entities[0];
+    assert.equal(overridden.kind, 'spline');
+    if (overridden.kind === 'spline')
+        assert.deepEqual(overridden.knots, [0, 0, 0, .75, 1, 1, 1]);
+    history.editSpline('s', { kind: 'delete-control', index: 2, knotIndex: 4 });
+    assert.deepEqual(history.document.entities[0], restored);
 });
 test('periodic Add after last control and invalid explicit override preserve session facts', () => {
     const shape = createControlSpline([p(0, 0), p(3, 0), p(3, 2), p(0, 2)], 3, { form: 'periodic', knots: [0, 1, 3, 4, 6], weights: [1, 2, 1, .5] });

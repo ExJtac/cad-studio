@@ -1808,7 +1808,7 @@
       {
         "area": "browser and package",
         "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m50-chrome-final.log",
-        "details": "Chrome and Firefox actual pointer Add/Move preview, cancel and apply, control navigation, numeric edits and imported Properties provenance. macOS native18 IPC save/reopen passed with OS save dialog stubbed; package ASAR 6a72908262d4321cb18a4f9b3529b375563559c11eb9b882aec1b95dff2e46c1, parity 402."
+        "details": "Chrome and Firefox actual pointer Add/Move preview, cancel and apply, control navigation, numeric edits and imported Properties provenance. macOS native18 IPC save/reopen passed with OS save dialog stubbed; package ASAR 6a72908262d4321cb18a4f9b3529b375563559c11eb9b882aec1b95dff2e46c1, parity 402. Final notice-only ASAR9a1a24c77dda82ed711f10aa6dfbc50193c166085abe73ec7cf02ea912a77458 has identical application runtime payload; fresh smoke and complete allowed-change package comparison passed."
       },
       {
         "area": "exchange and physical output",
@@ -1818,7 +1818,8 @@
     ],
     "verificationNotes": [
       "External temporary evidence is retained until coordinator records digests and cleans task-owned workspace.",
-      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved."
+      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved.",
+      "Subsequent focused10/10 rerun adds successful explicit Add/Delete knot overrides; no production changes. Final ASAR entry/outer seal comparison details and evidence digests retained in progress/current.json."
     ],
     "unverified": [
       "Linux, Windows, current WebKit and DWG spline editing.",
