@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M33",
+  "status": "approved_for_implementation",
+  "scope": "Planar rectangle construction by corners, dimensions or enclosed area, with rotation and sharp, filleted or chamfered corners including exact meeting setbacks.",
+  "nativeVersion": 16,
+  "contract": [
+    "Create ordinary closed native-v16 polylines from opposite theoretical corners, positive length and width, or positive enclosed area and one positive known side. Preserve original rectangle P1 P2 behavior and all historical fixtures/generators; no new persisted rectangle identity or schema.",
+    "One rectangleConstruction owner resolves a local orthogonal frame, side lengths, quadrant, corner treatment, final vertices and validation. Preview, command and commit consume that same result. Existing v1 migration rectangleShape remains compatible; avoid changing legacy fixture meaning.",
+    "Rotation is finite degrees counterclockwise about the first theoretical corner. Local X follows that heading and local Y its left normal. Opposite-corner construction projects the second point through the actual basis norm squared; both signed local extents must be nonzero. Dimension/area modes have positive side sizes and explicit independent X/Y signs. Numeric default is ++; pointer placement uses the cursor quadrant in the rotated frame, with axis ambiguity reported rather than an arbitrary sign.",
+    "Chamfer distances are local-X and local-Y setbacks, independent of traversal direction or quadrant. This is declared CAD Studio policy; the primary reference does not establish unequal-distance mapping. Fillet uses one radius. Sharp, fillet and chamfer modes are mutually exclusive. Sizes must be finite and nonnegative. Fillet zero is sharp; if either chamfer setback is zero the outline is the sharp rectangle, without redundant collinear vertices or a spurious fit restriction on the unused other setback.",
+    "For positive chamfer setbacks require 2*dX <= length and 2*dY <= width; fillet requires 2*r <= both dimensions. Exact equality is supported: capsule, four-quarter-arc circle, six-vertex chamfer and diamond outcomes retain valid ordinary polylines. Only analytically zero generated straight spans may be compacted, including the closing seam, preserving the following segment bulge. Never use an epsilon to merge distinct vertices or silently overlap corners. Validate positivity/fit using original binary64 facts with stable or exact predicates where cancellation matters.",
+    "Construct all four corners atomically. Do not reuse the generic all-corner editing API partial-skip behavior or change its retained-edge contract merely to assemble a rectangle. Reuse existing angle, analytic, polyline and corner facts where applicable; a bounded rectangle-specific local outline is preferable to duplicating a general corner solver.",
+    "Area means actual enclosed area after corner treatment: sharp L*W, chamfer L*W-2*dX*dY, fillet L*W-(4-pi)*r*r. Solve the missing side stably without needless intermediate overflow/underflow. Reject infeasible area/side/corner combinations with useful recovery. Validate actual stored polyline signed area from localized geometry and curved-segment contribution, and actual dimensions/setbacks/arc radii; area agreement alone cannot hide distorted corners.",
+    "Fidelity checks use relevant local feature dimensions, setback/radius and requested area, not absolute world coordinates or only the largest side. Preserve representable translated/small/large controls and refuse lost geometry explicitly. Exact geometric degeneracy is distinct from a valid shape that binary64/native consumers cannot represent. Validate through existing native polyline admission and consumers; keep one owner for geometry facts.",
+    "Expose Rectangle controls for Corners, Dimensions and Area (known Length or Width), rotation, corner type, radius or X/Y setbacks. First actual click anchors the theoretical corner. Corners mode second click supplies opposite corner; dimensions/area second click supplies placement quadrant. Show meaningful shared geometry preview and first-corner feedback. Invalid input or second click retains useful draft for retry; Escape, mode change, Open, effective external edits and global Undo/Redo clear it; failed/no-op unrelated edits preserve it. No stale draft revival.",
+    "Numeric grammar: rectangle P1 P2 remains valid; rectangle dimensions P1 LENGTH WIDTH and rectangle area P1 AREA length|width KNOWN add modes. Optional explicit clauses rotation DEGREES, quadrant ++|+-|-+|-- (dimensions/area only), and fillet RADIUS or chamfer DX DY. Strict counts, finite values, unique option clauses and mutual exclusion; reject unsupported/misplaced/surplus tokens. P2 resolves relative to P1. Numeric calls use their explicit/default settings, not hidden toolbar state.",
+    "Each success creates one entity in one History transaction on writable current layer. Failure preserves document, IDs, selection and redo. Properties edits, transforms/reflections, native save/reopen, DXF, SVG/PDF, bounds, snaps and selection consume the ordinary resulting polyline. A fillet-only four-arc circle remains a polyline, not silently a native circle.",
+    "Independent gates cover four quadrants, rotated/opposite relative points, length/width area solves, unequal chamfer axis mapping, quarter-arc signs/tangency/area, seam compaction and exact equality, zero and one-zero treatments, neighboring overfit/underfit, extreme aspect/scale/translation, impossible area, invalid arguments and draft/history ownership. Include native reopen, subsequent edit/transform and independently parsed DXF and scaled SVG/PDF controls.",
+    "Freeze source before combined tests, browser build and macOS package; independent Chrome/Firefox actual-pointer and command controls, packaged real-filesystem IPC (dialog may be stubbed), final source/acceptance/package hashes and historical fixture checks. Coordinate expensive checks and preserve disk reserve. Shared Linux VM stays untouched; unavailable platform gates remain explicitly unverified."
+  ],
+  "deferred": [
+    "Polyline width",
+    "Z elevation and extrusion thickness",
+    "3D/UCS placement",
+    "Persistent rectangle constraints or associativity",
+    "Exact AutoCAD unequal-chamfer mapping and interaction parity"
+  ],
+  "reference": {
+    "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-188B2DDA-6CD8-4D37-BF26-E6CF27C34C75.htm",
+    "reviewedAt": "2026-11-29T01:50:25.838372+00:00",
+    "observed": "Closed polyline; diagonal points, dimensions, area and rotation; area includes corner effects. Unequal chamfer axis mapping and equality behavior are application policies, not inferred runtime parity."
+  },
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

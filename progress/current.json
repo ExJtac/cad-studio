@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T01:44:29.361185+00:00",
+  "updatedAt": "2026-11-29T01:50:25.838372+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M32 verified; next drafting feature contract under review",
+  "currentMilestone": "M33 rectangle construction implementation",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -218,8 +218,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Review next drawing construction feature contract",
-    "Continue feature and component inventory"
+    "Implement and independently verify M33 rectangle construction",
+    "Continue versioned feature and component inventory"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -228,8 +228,43 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "374cf56",
+  "lastCheckpoint": "4f6f934",
   "activeSlice": {
+    "id": "M33",
+    "sourceStatus": "approved_for_implementation",
+    "scope": [
+      "Planar rectangle construction by corners, dimensions or enclosed area, with rotation and sharp, filleted or chamfered corners including exact meeting setbacks."
+    ],
+    "contract": [
+      "Create ordinary closed native-v16 polylines from opposite theoretical corners, positive length and width, or positive enclosed area and one positive known side. Preserve original rectangle P1 P2 behavior and all historical fixtures/generators; no new persisted rectangle identity or schema.",
+      "One rectangleConstruction owner resolves a local orthogonal frame, side lengths, quadrant, corner treatment, final vertices and validation. Preview, command and commit consume that same result. Existing v1 migration rectangleShape remains compatible; avoid changing legacy fixture meaning.",
+      "Rotation is finite degrees counterclockwise about the first theoretical corner. Local X follows that heading and local Y its left normal. Opposite-corner construction projects the second point through the actual basis norm squared; both signed local extents must be nonzero. Dimension/area modes have positive side sizes and explicit independent X/Y signs. Numeric default is ++; pointer placement uses the cursor quadrant in the rotated frame, with axis ambiguity reported rather than an arbitrary sign.",
+      "Chamfer distances are local-X and local-Y setbacks, independent of traversal direction or quadrant. This is declared CAD Studio policy; the primary reference does not establish unequal-distance mapping. Fillet uses one radius. Sharp, fillet and chamfer modes are mutually exclusive. Sizes must be finite and nonnegative. Fillet zero is sharp; if either chamfer setback is zero the outline is the sharp rectangle, without redundant collinear vertices or a spurious fit restriction on the unused other setback.",
+      "For positive chamfer setbacks require 2*dX <= length and 2*dY <= width; fillet requires 2*r <= both dimensions. Exact equality is supported: capsule, four-quarter-arc circle, six-vertex chamfer and diamond outcomes retain valid ordinary polylines. Only analytically zero generated straight spans may be compacted, including the closing seam, preserving the following segment bulge. Never use an epsilon to merge distinct vertices or silently overlap corners. Validate positivity/fit using original binary64 facts with stable or exact predicates where cancellation matters.",
+      "Construct all four corners atomically. Do not reuse the generic all-corner editing API partial-skip behavior or change its retained-edge contract merely to assemble a rectangle. Reuse existing angle, analytic, polyline and corner facts where applicable; a bounded rectangle-specific local outline is preferable to duplicating a general corner solver.",
+      "Area means actual enclosed area after corner treatment: sharp L*W, chamfer L*W-2*dX*dY, fillet L*W-(4-pi)*r*r. Solve the missing side stably without needless intermediate overflow/underflow. Reject infeasible area/side/corner combinations with useful recovery. Validate actual stored polyline signed area from localized geometry and curved-segment contribution, and actual dimensions/setbacks/arc radii; area agreement alone cannot hide distorted corners.",
+      "Fidelity checks use relevant local feature dimensions, setback/radius and requested area, not absolute world coordinates or only the largest side. Preserve representable translated/small/large controls and refuse lost geometry explicitly. Exact geometric degeneracy is distinct from a valid shape that binary64/native consumers cannot represent. Validate through existing native polyline admission and consumers; keep one owner for geometry facts.",
+      "Expose Rectangle controls for Corners, Dimensions and Area (known Length or Width), rotation, corner type, radius or X/Y setbacks. First actual click anchors the theoretical corner. Corners mode second click supplies opposite corner; dimensions/area second click supplies placement quadrant. Show meaningful shared geometry preview and first-corner feedback. Invalid input or second click retains useful draft for retry; Escape, mode change, Open, effective external edits and global Undo/Redo clear it; failed/no-op unrelated edits preserve it. No stale draft revival.",
+      "Numeric grammar: rectangle P1 P2 remains valid; rectangle dimensions P1 LENGTH WIDTH and rectangle area P1 AREA length|width KNOWN add modes. Optional explicit clauses rotation DEGREES, quadrant ++|+-|-+|-- (dimensions/area only), and fillet RADIUS or chamfer DX DY. Strict counts, finite values, unique option clauses and mutual exclusion; reject unsupported/misplaced/surplus tokens. P2 resolves relative to P1. Numeric calls use their explicit/default settings, not hidden toolbar state.",
+      "Each success creates one entity in one History transaction on writable current layer. Failure preserves document, IDs, selection and redo. Properties edits, transforms/reflections, native save/reopen, DXF, SVG/PDF, bounds, snaps and selection consume the ordinary resulting polyline. A fillet-only four-arc circle remains a polyline, not silently a native circle.",
+      "Independent gates cover four quadrants, rotated/opposite relative points, length/width area solves, unequal chamfer axis mapping, quarter-arc signs/tangency/area, seam compaction and exact equality, zero and one-zero treatments, neighboring overfit/underfit, extreme aspect/scale/translation, impossible area, invalid arguments and draft/history ownership. Include native reopen, subsequent edit/transform and independently parsed DXF and scaled SVG/PDF controls.",
+      "Freeze source before combined tests, browser build and macOS package; independent Chrome/Firefox actual-pointer and command controls, packaged real-filesystem IPC (dialog may be stubbed), final source/acceptance/package hashes and historical fixture checks. Coordinate expensive checks and preserve disk reserve. Shared Linux VM stays untouched; unavailable platform gates remain explicitly unverified."
+    ],
+    "deferred": [
+      "Polyline width",
+      "Z elevation and extrusion thickness",
+      "3D/UCS placement",
+      "Persistent rectangle constraints or associativity",
+      "Exact AutoCAD unequal-chamfer mapping and interaction parity"
+    ],
+    "pendingReview": [
+      "Implementation and independent gates",
+      "Linux/WebKit and Linux package unavailable"
+    ],
+    "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
+    "plan": "progress/m33-plan.json"
+  },
+  "previousSlice": {
     "id": "M32",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -262,39 +297,6 @@
     ],
     "environment": "Host/browser/macOS; shared Linux VM untouched; preserve disk reserve.",
     "plan": "progress/m32-plan.json"
-  },
-  "previousSlice": {
-    "id": "M31",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Tangent-tangent-radius circles from standalone lines and circles, with explicit nearest-contact selection including supported continuous families."
-    ],
-    "contract": [
-      "Support a free native circle tangent to two standalone visible LINE or CIRCLE entities, with finite positive prescribed radius. Sources remain unchanged. Locked source layers are readable; destination layer must be writable. Reuse nativev16 and preserve historical fixtures/generators.",
-      "LINE means its infinite supporting line, explicitly described in prompts/help; original finite stroke is selected in the UI. CIRCLE means full circumference. ARC/polyline/block/ellipse/spline operands are reported unsupported, not approximated or silently replaced.",
-      "Enumerate signed line-offset and circle sum/difference-radius center loci with branch-owned internal/external tangency metadata. True zero locus yielding identical result/source circle is not isolated tangency. Distinguish exact absent solutions, repeated roots, coincident supports and precision uncertainty. Canonical source ordering must retain correspondence to original picks.",
-      "Choose the valid candidate minimizing the sum of squared model-space distances from its two tangent contacts to their corresponding original picks. This aggregation and tie policy are declared CAD Studio behavior; the primary CIRCLE reference establishes nearest tangent points but not exact aggregation/ties. Indistinguishable distinct winners report ambiguity and retain picks; never depend on enumeration order.",
-      "Distinct parallel lines at exact separation2R admit continuous centers. Minimize the same contact-distance objective analytically: longitudinal coordinate is mean of projected picks; normal coordinate is midway between supports. Other distinct parallel spacings admit no solution. Reversed endpoint direction and source order must not change selected geometry.",
-      "Distinct concentric circles may have a common nonzero center locus. For each eligible signed contact branch, contacts are O+s_i*S_i*u. Minimize the same objective using direction of sum(s_i*S_i*(pick_i\u2212O)); an exact zero vector leaves a true tie. Evaluate eligible branches consistently. Coincident geometric sources/duplicate operands can explicitly refuse as redundant constraints.",
-      "Use original exact dyadic inputs for topology/degeneracy predicates and stable local arithmetic for construction. Do not store rounded synthetic locus geometry and then treat it as exact input. Validate realized center/radius/contact geometry against original source supports at requested-radius/contact local scale, not absolute world coordinates or a huge source radius. Refuse unrepresentable geometry with actionable precision recovery.",
-      "An unresolved or unrepresentable branch must not silently disappear and let a different branch win. Fail explicitly unless a sound comparison proves it cannot affect candidate choice. Deduplicate true repeated candidates without merging distinct nearby solutions by broad epsilon.",
-      "One shared producer supplies preview and commit and returns circle plus named contacts/selection facts. Reuse circleFromRadius, shared History and current source-picking ownership. UI exposes Circle TTR, two actual source clicks, radius input and meaningful source/contact preview; typing a radius and committing follows existing interaction conventions.",
-      "Expose numeric circle ttr ID1 PICK1 ID2 PICK2 R syntax with strict argument counts/types. Picks express preferred tangent locations and may be off support. Relative second pick resolves from first pick. UI actual hits and typed IDs resolve the same supported sources, with visible/nonexistent/unsupported failures explicit.",
-      "Invalid second pick or radius retains useful earlier picks and does not mutate drawing/redo. Successful unrelated edit, globalUndo/Redo, Open and mode change clear staged operands; no stale draft revival. Escape cancels pending construction. Each accepted circle is one atomic History add with ordinary Properties/transforms/native/SVG/PDF/DXF consumers.",
-      "Verify perpendicular/oblique/reversed lines, parallel least-squares placement, line/circle single and double roots, circle/circle internal/external contacts, distinct concentric continua, source-order reversal, exact tied picks/retry, impossible radius, duplicate/unsupported sources, translation/scaling and precision refusals with working controls. Test actual mouse workflow, strict numeric/relative input, failure recovery and draft invalidation.",
-      "Freeze implementation before final combined tests/build/package and independent browser/macOS IPC/vector/exchange checks. Root independently reviews algebra and numerical controls, preserves18historical nativefixtures and hashes final source/acceptance/package. Shared LinuxVM remains untouched; unavailable platforms remain explicitly unverified."
-    ],
-    "deferred": [
-      "ARC,polyline,block,ellipse,spline and3D/UCS tangent operands",
-      "Three-object tangent circles",
-      "Associativity",
-      "ExactAutoCAD candidate eligibility/aggregation/tie runtime equivalence"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only; sharedLinuxVM untouched; coordinate resource windows and preserve disk reserve.",
-    "plan": "progress/m31-plan.json"
   },
   "pendingPlatformGates": [
     {

@@ -164,7 +164,7 @@
     },
     {
       "id": "draw.rectangle-options",
-      "milestone": "M2",
+      "milestone": "M33",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Create closed rectangular polylines using opposite corners, dimensions or area, with rotation, chamfer/fillet corners, width, elevation and thickness.",
@@ -180,7 +180,9 @@
         "area": "Requested enclosed area includes chamfer or fillet corner effects; it is not automatically the bounding-box area.",
         "output": "A closed rectangular polyline is produced. Width and3D elevation/thickness remain separate from planar corner geometry."
       },
-      "verificationScope": "Primary2027 command reviewed; extended construction modes unimplemented."
+      "verificationScope": "M33 planar construction contract approved; implementation and independent gates pending. Width, elevation and thickness remain unfinished.",
+      "implementationStatus": "approved_for_implementation",
+      "plan": "progress/m33-plan.json"
     },
     {
       "id": "draw.arc",
@@ -3346,5 +3348,5 @@
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
     }
   ],
-  "reviewedAt": "2026-11-29T01:44:29.361185+00:00"
+  "reviewedAt": "2026-11-29T01:50:25.838372+00:00"
 }
