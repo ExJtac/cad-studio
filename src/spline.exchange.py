@@ -32,6 +32,7 @@ doc = ezdxf.new('R2010')
 s = doc.modelspace().add_spline(); s.dxf.degree = 2; s.dxf.flags = 4
 s.control_points = [(1,0,0),(1,1,0),(0,1,0)]; s.knots = [0,0,0,1,1,1]
 s.weights = [1,math.sqrt(.5),1]; s.fit_points = [(1,0,0),(.7,.7,0),(0,1,0)]
+doc.modelspace().add_line((0,0),(2,0))
 doc.saveas(out / 'm49-independent.dxf')
 doc = ezdxf.new('R2010'); doc.modelspace().add_spline(fit_points=[(0,0,0),(1,1,0),(2,0,0),(3,1,0)])
 doc.saveas(out / 'm49-fit-only.dxf')

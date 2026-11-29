@@ -66,7 +66,8 @@ test('insert transform refuses silently distorted large-coordinate line/circle a
  }
 });
 test('unsupported imported block definition omits every dependent insert; nonuniform insert is reported',()=>{
- const r=readDxf(readFileSync('acceptance/fixtures/ezdxf-block-spline.dxf','utf8'));
+ const source=readFileSync('acceptance/fixtures/ezdxf-block-spline.dxf','utf8');const supported=readDxf(source);assert.ok(supported.document.blocks.find(b=>b.name==='Bad')?.entities.some(e=>e.kind==='spline'));assert.equal(supported.document.entities.filter(e=>e.kind==='insert').length,3);
+ const r=readDxf(source.replace(/(\r?\n)SPLINE(\r?\n)/,'$1HELIX$2'));
  assert.ok(r.document.blocks.some(b=>b.name==='Good'));assert.ok(!r.document.blocks.some(b=>b.name==='Bad'));assert.ok(r.document.blocks.some(b=>b.name==='Nested'));
  const inserts=r.document.entities.filter(e=>e.kind==='insert');assert.equal(inserts.length,2);assert.ok(r.document.entities.some(e=>e.kind==='line'));
  const warning=r.warnings.join(' ');assert.match(warning,/Bad/i);assert.match(warning,/unsupported|skip|omit/i);assert.match(warning,/non.uniform|scale/i);

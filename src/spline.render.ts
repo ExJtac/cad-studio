@@ -1,0 +1,10 @@
+import {writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {History,bounds} from './cad.ts';
+import {createControlSpline} from './spline.ts';
+import {plotPdf,plotSvg} from './plot.ts';
+const dir=resolve(process.env.CAD_OUTPUT_DIR ?? '');if(!process.env.CAD_OUTPUT_DIR || dir===process.cwd() || dir.startsWith(process.cwd()+'/'))throw new Error('External CAD_OUTPUT_DIR required');
+const p=(x:number,y:number)=>({x,y});const h=new History();const shape=createControlSpline([p(50,0),p(50,50),p(0,50)],2,{weights:[1,Math.SQRT1_2,1]});h.execute({type:'add',entity:{...shape,id:'quarter',layerId:'0'}});
+const b=bounds(h.document.entities)!;const sample=(x:number,y:number)=>p((x-b.minX+10)*10,(b.maxY-y+10)*10);
+writeFileSync(join(dir,'m49-quarter.svg'),plotSvg(h.document,1));writeFileSync(join(dir,'m49-quarter.pdf'),await plotPdf(h.document,1));writeFileSync(join(dir,'m49-quarter-samples.json'),JSON.stringify({on:sample(50*Math.SQRT1_2,50*Math.SQRT1_2),outside:sample(30,30)}));
+const translated=new History();const tx=1e16;const translatedShape=createControlSpline([p(tx+50,0),p(tx+50,50),p(tx,50)],2,{weights:[1,Math.SQRT1_2,1]});translated.execute({type:'add',entity:{...translatedShape,id:'translated',layerId:'0'}});writeFileSync(join(dir,'m49-quarter-translated.svg'),plotSvg(translated.document,1));

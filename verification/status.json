@@ -1767,5 +1767,34 @@
       "Linux, Windows and current WebKit M48.",
       "Full proprietary runtime equivalence, native OS picker and production readiness."
     ]
+  },
+  "m49": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "source and native migration",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m49-combined-splines-final.log",
+        "details": "622 combined tests passed; subsequent independent spline acceptance and exchange targeted run 13/13. Genuine v17 fixture and 19 historical native fixtures retained."
+      },
+      {
+        "area": "browser and package",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m49-chrome-final.log",
+        "details": "Chrome and Firefox actual CV/Fit authoring and Properties; macOS native v18 packaged IPC save/reopen with OS save dialog stubbed. ASAR f42deaf67f1e1d58d49feb863177677d7f0afc314fdbd036396d30c93377611c, 402 asset parity."
+      },
+      {
+        "area": "DXF and physical geometry",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m49-ezdxf-final.log",
+        "details": "Independent ezdxf rational and repeated knots, weighted periodic position and first/second derivatives. Radius-50 SVG 64-chord maximum sagitta 0.0041883 mm, identical translated path; PDF and SVG ink/void raster checks."
+      }
+    ],
+    "verificationNotes": [
+      "Fit-only DXF construction is explicitly reported and does not claim authored parameterization.",
+      "External evidence is retained until coordinator records digests and cleans task-owned workspace.",
+      "M39 correct-hit to Window-selection and M46 one-sided Trim smoke observations remain unresolved."
+    ],
+    "unverified": [
+      "DWG SPLINE import, Linux, Windows and current WebKit.",
+      "Complete proprietary runtime equivalence, native OS picker and production readiness."
+    ]
   }
 }

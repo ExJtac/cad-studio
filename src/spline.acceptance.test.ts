@@ -54,3 +54,16 @@ test('crossing selection keeps component precision independent under X translati
   assert.deepEqual(selectInRegion(h.document,p(base+4,.7),p(base+6,.8),'crossing'),['s']);
  }
 });
+
+test('rational spline transforms, nested projection, snapping and window selection preserve geometry',async()=>{
+ const {History,snapCandidates}=await import('./cad.ts');const {selectInRegion}=await import('./selection.ts');const {projectedEntities}=await import('./blocks.ts');
+ const shape=createControlSpline([p(1,0),p(1,1),p(0,1)],2,{weights:[1,Math.SQRT1_2,1]});const h=new History();h.execute({type:'add',entity:{...shape,id:'s',layerId:'0'}});const original=h.document;
+ const snaps=snapCandidates(h.document.entities[0] as never);assert.equal(snaps.filter(s=>s.mode==='endpoint').length,2);const mid=snaps.find(s=>s.mode==='midpoint')!;assert.ok(Math.abs(mid.point.x-Math.SQRT1_2)<1e-14);assert.ok(Math.abs(mid.point.y-Math.SQRT1_2)<1e-14);
+ assert.deepEqual(selectInRegion(h.document,p(-.1,-.1),p(1.1,1.1),'window'),['s']);assert.deepEqual(selectInRegion(h.document,p(0,0),p(.5,.5),'window'),[]);
+ h.execute({type:'rotate',ids:['s'],base:p(0,0),angle:90});h.execute({type:'scale',ids:['s'],base:p(0,0),factor:2});h.execute({type:'mirror',copies:[{id:'s',newId:'m'}],axisStart:p(0,-1),axisEnd:p(0,1)});
+ const m=h.document.entities.find(e=>e.id==='m');assert.ok(m?.kind==='spline');assert.deepEqual(m.weights,shape.weights);assert.deepEqual(m.knots,shape.knots);const point=splinePoint(m,.5);assert.ok(Math.abs(point.x-Math.SQRT2)<1e-12&&Math.abs(point.y-Math.SQRT2)<1e-12);
+ h.undo();h.undo();h.undo();assert.deepEqual(h.document,original);
+ h.execute({type:'define-block',blockId:'inner',name:'Inner',basePoint:p(0,0),sourceIds:['s']});h.execute({type:'add',entity:{kind:'insert',id:'inner-ref',blockId:'inner',position:p(1,0),rotation:0,scale:1,handedness:1,layerId:'0'}});
+ h.execute({type:'define-block',blockId:'outer',name:'Outer',basePoint:p(0,0),sourceIds:['inner-ref']});h.execute({type:'add',entity:{kind:'insert',id:'outer-ref',blockId:'outer',position:p(10,20),rotation:90,scale:2,handedness:1,layerId:'0'}});
+ const leaf=projectedEntities(h.document).find(g=>g.owner.id==='outer-ref')!.members[0].entity;assert.equal(leaf.kind,'spline');if(leaf.kind!=='spline')throw Error('expected spline');assert.deepEqual(leaf.weights,shape.weights);assert.deepEqual(leaf.knots,shape.knots);const q=splinePoint(leaf,.5);assert.ok(Math.abs(q.x-(10-Math.SQRT2))<1e-12&&Math.abs(q.y-(22+Math.SQRT2))<1e-12);
+});

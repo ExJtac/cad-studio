@@ -31,3 +31,12 @@ test('exports weighted compact periodic frames as expanded DXF',()=>{
  ] as const){const shape=createControlSpline(points,3,{form:'periodic',knots,weights:[1,2,1,.5]});h.execute({type:'add',entity:{...shape,id,layerId:'0'}});}
  writeFileSync(join(dir,'m49-periodic.dxf'),writeDxf(h.document).source);
 });
+test('planar normal signs preserve WCS controls; tilted normal is reported alongside valid sibling',()=>{
+ const source=readFileSync(join(dir,'m49-independent.dxf'),'utf8');
+ for(const z of [1,-1]){const raw=source.replace(/(\r?\n)AcDbSpline(\r?\n)/,(_,a,b)=>`${a}AcDbSpline${b}210${b}0${b}220${b}0${b}230${b}${z}${b}`);const r=readDxf(raw);const s=r.document.entities.find(e=>e.kind==='spline');assert.ok(s);assert.deepEqual(s.controlPoints,[p(1,0),p(1,1),p(0,1)]);assert.equal(s.exchange?.normalZ,z);}
+ const tilted=source.replace(/(\r?\n)AcDbSpline(\r?\n)/,(_,a,b)=>`${a}AcDbSpline${b}210${b}1${b}220${b}0${b}230${b}0${b}`);const omitted=readDxf(tilted);assert.deepEqual(omitted.document.entities.map(e=>e.kind),['line']);assert.ok(omitted.warnings.some(w=>/normal/i.test(w)));
+});
+test('unrepresentable periodic extension reports omission and retains exchangeable sibling',()=>{
+ const h=new History();const points=[p(0,0),p(3,0),p(1,2)];const extreme=createControlSpline(points,2,{form:'periodic',knots:[-1e308,-1,1,1e308]});const valid=createControlSpline(points,2,{form:'periodic'});
+ h.execute({type:'add-many',entities:[{...extreme,id:'extreme',layerId:'0'},{...valid,id:'valid',layerId:'0'}]});const out=writeDxf(h.document);assert.ok(out.warnings.some(w=>/extension knots/i.test(w)));assert.equal(h.document.entities.length,2);const round=readDxf(out.source);assert.equal(round.document.entities.length,1);assert.equal(round.document.entities[0].kind,'spline');
+});
