@@ -3145,6 +3145,390 @@
     "unverified": [
       "Linux, Windows and current WebKit.",
       "Full proprietary runtime equivalence, native OS picker and production readiness."
+    ],
+    "independentNumerics": {
+      "cases": 23,
+      "passed": {
+        "cases": 23,
+        "intervals": 71,
+        "coordinates": 2414,
+        "derivatives": 2244,
+        "conicSupport": 646,
+        "noOps": 1,
+        "ellipseSources": 4,
+        "precisionRefusals": 1
+      },
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/join.ts": "a8c66d4d0a304e506f2d74e8ea9738b8b10e8f22f2e7fe67889802ce950ac3f1",
+        "src/join-spline.ts": "c0786787586ab872e36b8aeb591c1abe04ca9afd58192ca1c60b7ed63a852af4",
+        "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+        "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+        "src/ellipse.ts": "22a24570367f5c95c36bd8b81249aaa5ae9ee309d3eee5f33a27c74208e0d012",
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/angles.ts": "5642a74ba9c69d9fcd4cfea101b66d43b032d40610f78db03641c917261198e1",
+        "src/cad.ts": "a75e15702718abc8fcafca8ea95fe2b18ef469948742e2ea3172c8b83fdf0907"
+      },
+      "failures": []
+    },
+    "regressionNumerics": {
+      "join-width-bounded": {
+        "method": "Independent authored-chain oracle for width-preserving Join.\n\nExpected outgoing channels, traversal and dormant losses come from physical\nchains constructed in Python, not the implementation's graph. Independent line\nand circle witnesses check actual ink after Join. Output is JSON on stdout;\nset CAD_NODE to the pinned Node executable.\n",
+        "passed": {
+          "chains": 3,
+          "outgoingChannels": 18,
+          "dormantReports": 6,
+          "inside": 18,
+          "outside": 18,
+          "joinedInk": 18,
+          "witnessBounds": 18,
+          "nativeHistory": 3
+        },
+        "failed": 0,
+        "failures": [],
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/join.ts": "a8c66d4d0a304e506f2d74e8ea9738b8b10e8f22f2e7fe67889802ce950ac3f1",
+          "src/cad.ts": "a75e15702718abc8fcafca8ea95fe2b18ef469948742e2ea3172c8b83fdf0907",
+          "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+          "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+          "src/polyline-width-curve.ts": "02cac9415b0e323245d74c2c325ceaa3203fe466372d8cb4d3a5c07c9b383487",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+          "src/geometry.ts": "045672df850b68bcba7af87c10a48e33ed4e41ecf5311ee86ce86940f77d7343",
+          "src/selection.ts": "fb775b09d767f1516b20db22c635f170029738a56ffce88eb7262a7cd1c82d60"
+        }
+      },
+      "spline": {
+        "method": "Independent Decimal Cox basis checks for native rational spline geometry.\n\nThe producer uses a homogeneous de Boor recurrence. This verifier instead sums\nindependently constructed Cox basis functions over the original binary64 knots,\nweights and control coordinates. It is bounded evidence, not full CAD parity.\n",
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "failures": [],
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+          "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        }
+      },
+      "spline-edit": {
+        "method": "Independent Decimal locus/jet checks for exact native NURBS edits.\n\nBoth the original and returned control definitions are evaluated by the Cox\nbasis oracle, independently of the application's evaluator and edit algorithm.\nCAD_NUMERIC_OPERATIONS may select a subset while implementation is in progress.\n",
+        "cases": 193,
+        "selectedOperations": [
+          "elevate",
+          "insert-knot",
+          "purge-fit",
+          "reverse"
+        ],
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "independentlyEstablishedPrecisionBoundaries": 2,
+        "failures": [],
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        }
+      },
+      "spline-fit": {
+        "cases": 63,
+        "passed": {
+          "curves": 63,
+          "polynomialCoordinates": 4806,
+          "reverseCoordinates": 11196,
+          "openCoordinates": 3636,
+          "toleranceSites": 45,
+          "reducedCurves": 5,
+          "seamConstraints": 16
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+          "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "failures": []
+      },
+      "spline-form": {
+        "cases": 94,
+        "passed": {
+          "operations": 94,
+          "noOps": 29,
+          "pointCoordinates": 5316,
+          "derivativeCoordinates": 10632,
+          "periodicSeams": 9
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+          "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "failures": []
+      },
+      "spline-break": {
+        "cases": 34,
+        "passed": {
+          "cases": 34,
+          "projectionCoordinates": 90,
+          "sliceCoordinates": 2512,
+          "sliceDerivatives": 5024,
+          "stationaryRoots": 74,
+          "ambiguities": 2,
+          "precisionRefusals": 3
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+          "src/break.ts": "0f8a46f81d66d89122afb3cd9912788fa41fd9c329c0bea702285cd68c33da1e",
+          "src/cad.ts": "a75e15702718abc8fcafca8ea95fe2b18ef469948742e2ea3172c8b83fdf0907",
+          "src/bernstein.ts": "e2a40f8ead4214be614ac117fb68426542949971584f8cb29595edd265ee5d57",
+          "src/spline-projection.ts": "b561b32097f472bc93b411128bf11904a418e1231581a16fc1840e9d59a7de9f"
+        },
+        "failures": []
+      },
+      "polyline-conversion": {
+        "cases": 51,
+        "passed": {
+          "curves": 47,
+          "precisionRefusals": 2,
+          "isolatedPointRefusals": 2,
+          "intervals": 530,
+          "arcSegments": 143,
+          "lineSegments": 379,
+          "vertexIntervals": 2,
+          "geometricProbes": 4716
+        },
+        "precision99Line": {
+          "segments": 16384,
+          "effectiveTolerance": 3.1325832577560637e-09,
+          "analyticErrorBound": 1.2783177405707363e-09
+        },
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/polyline-conversion.ts": "5b832414f9754fb63616cfa92b7b5e287235e59525c02d652426183dc64d53be",
+          "src/spline.ts": "47a8cf81e823580ee84e697d1ff3ad78d916b005003a07bd6ce9915a371b70a8",
+          "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a"
+        },
+        "failures": []
+      }
+    },
+    "combinedTests": {
+      "passed": 721,
+      "failed": 0,
+      "skipped": 0
+    },
+    "independentAcceptanceTests": 12,
+    "package": {
+      "byteIdentical": 401,
+      "renderer": 397,
+      "sources": 4,
+      "sanitizedManifestMatches": true,
+      "asarBytes": 68775147,
+      "asarSha256": "125402cfacab107386ba14491e06dfa89464b43adca26f157eb3bfc91c56541c"
+    },
+    "fixtureBaseline": "a783d9cd841cce54733a2985401a8c184365e511",
+    "fixtureDigests": {
+      "acceptance/fixtures/ezdxf-arc.dxf": "f3771e7f65e8f56fb4757d78779179dcd6361eda7231a8899ef37ed15b02d249",
+      "acceptance/fixtures/ezdxf-block-spline.dxf": "14f718d442ce4987aac5f3e9098afdbfebee3ad6956c7a679e140a1d1ac13ce4",
+      "acceptance/fixtures/ezdxf-block-unsupported.dxf": "5ce0e87697ea17044d6453f31ae5e1b2abae55c6680f8b452010a4e17997feaa",
+      "acceptance/fixtures/ezdxf-block.dxf": "2c0ae149b6a9811d2823d829da3e23b79f3fe5baaebcd7b63b736e65b9b0c75d",
+      "acceptance/fixtures/ezdxf-bulge.dxf": "68bbdd5efc1797121b43641df0074e5eb252f0faeb0a826611ccc5d5f3eedd18",
+      "acceptance/fixtures/ezdxf-ellipse-block.dxf": "41655f8d45d7e52ebc3804c1cc9544a6c576289ff07b1eecd6d1fe3cd419ef02",
+      "acceptance/fixtures/ezdxf-ellipse.dxf": "c0f168fc2688e74ec065bd32fab5fc5eeeda770d0816b78ca436aab3ad5929b0",
+      "acceptance/fixtures/ezdxf-mirror-parity.dxf": "13bb0eff701a2a509f2dabc251a2b0a1a9f12744af124e98e0e2af8adc8597b3",
+      "acceptance/fixtures/ezdxf-nested-forward.dxf": "074b70e38e3f9d0f429b7bf87279d42991cbb70c14bc57dff2e3a372368bb6d1",
+      "acceptance/fixtures/ezdxf-nested-inclined.dxf": "1db72a9c39204e0dc7fe756ee655295d8e01e49bb9019d5d40d09d417de720fa",
+      "acceptance/fixtures/ezdxf-nested-unsupported.dxf": "cc505b75fa17702a432bb845afa86054b6f72a0e6ea7a722da0067ef35875a8d",
+      "acceptance/fixtures/ezdxf-text.dxf": "4007afc24b01346f34f860ab7659e2ba7acbeb056c95e80bb5da9a906c58235b",
+      "acceptance/fixtures/known-geometry.dxf": "c7debbfd38a6bccb4a209ed5c3bb009efc00b5a5ed633497b00842e82cc55648",
+      "acceptance/fixtures/known-geometry.expected.json": "3197356bb5b1ba68682e38b9d8d0d19c4bf07d7156f7f5002ca90c4875ca56d3",
+      "acceptance/fixtures/m1-v1.cadstudio": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1",
+      "acceptance/fixtures/m10-produced-v4.cadstudio": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3",
+      "acceptance/fixtures/m10-rounded-v4.cadstudio": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08",
+      "acceptance/fixtures/m16-produced-v4.cadstudio": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a",
+      "acceptance/fixtures/m17-produced-v5.cadstudio": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835",
+      "acceptance/fixtures/m18-produced-v6.cadstudio": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2",
+      "acceptance/fixtures/m19-produced-v7.cadstudio": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df",
+      "acceptance/fixtures/m2-v2.cadstudio": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93",
+      "acceptance/fixtures/m20-produced-v8.cadstudio": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e",
+      "acceptance/fixtures/m21b-produced-v9.cadstudio": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb",
+      "acceptance/fixtures/m22-produced-v10.cadstudio": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755",
+      "acceptance/fixtures/m23-produced-v11.cadstudio": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9",
+      "acceptance/fixtures/m24-produced-v12.cadstudio": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3",
+      "acceptance/fixtures/m25-produced-v13.cadstudio": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734",
+      "acceptance/fixtures/m26-produced-v14.cadstudio": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314",
+      "acceptance/fixtures/m27-produced-v15.cadstudio": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f",
+      "acceptance/fixtures/m28-produced-v16.cadstudio": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd",
+      "acceptance/fixtures/m41-produced-v17.cadstudio": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2",
+      "acceptance/fixtures/m51-produced-v18.cadstudio": "fbc8c604b726a29fc3c02141ad5669046f1bcba2dbb9f7a1849d02ea18a586a6",
+      "acceptance/fixtures/m7-v3.cadstudio": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
+    },
+    "nativeFixtureCount": 20,
+    "trackedFixtureCount": 34,
+    "evidenceDigests": [
+      {
+        "name": "m55-acceptance.log",
+        "bytes": 2783,
+        "sha256": "1c2fc63b050949ab584490b597fcde451b305a7206e433795c0a4f550d6ce8a6"
+      },
+      {
+        "name": "m55-build-candidate.log",
+        "bytes": 1979,
+        "sha256": "f2298b8d2671395e6eaf9e1603c7abb14609655345e068f2cd79e24ca4cc4ef4"
+      },
+      {
+        "name": "m55-build-runtime.log",
+        "bytes": 1961,
+        "sha256": "6dd2e3c72d62d9d9daccb2fced22fa236f9d7f18f34f82442d640daa4725b94d"
+      },
+      {
+        "name": "m55-bulge-review.log",
+        "bytes": 1246,
+        "sha256": "880b41db2421313512a0c09355987c64a30f01a2bc730e77e1355cf8a8e5f125"
+      },
+      {
+        "name": "m55-chrome-final.log",
+        "bytes": 98,
+        "sha256": "6da646ee44670e9ac93876910248486030e809373ecb6be1efe6e331755bbc2b"
+      },
+      {
+        "name": "m55-combined.log",
+        "bytes": 163257,
+        "sha256": "1203cee1f0eb444b878dea2def2a63966aa3af79082ee755d9ab3ab4b0f4e598"
+      },
+      {
+        "name": "m55-exchange.log",
+        "bytes": 2765,
+        "sha256": "fc639b72c6ac29659b0689027d059441f31005970e1e81e61f67992b35393d1a"
+      },
+      {
+        "name": "m55-ezdxf.log",
+        "bytes": 130,
+        "sha256": "7d29ce5a48fee51ba8532663d0397ddb1ae3017cc8873465f238183583675850"
+      },
+      {
+        "name": "m55-firefox-final.log",
+        "bytes": 98,
+        "sha256": "6da646ee44670e9ac93876910248486030e809373ecb6be1efe6e331755bbc2b"
+      },
+      {
+        "name": "m55-ipc.log",
+        "bytes": 117,
+        "sha256": "41c8d88bd06c2be6ff1c200feca8a31d7bc0dca8c76a9a51365f2f5fbc618b94"
+      },
+      {
+        "name": "m55-numeric-conic.log",
+        "bytes": 1003,
+        "sha256": "9ab9fc59d4327c03b4a449a62ac0b5a71c221f0d091d92db0c542a2aafa2e7ed"
+      },
+      {
+        "name": "m55-numeric-expanded.log",
+        "bytes": 975,
+        "sha256": "53de3e6233e99f562c84c135f5f6177de1e92f71d6b3b95c077807e2dcd45167"
+      },
+      {
+        "name": "m55-numeric-initial.log",
+        "bytes": 586,
+        "sha256": "6360960fca37c7096bece096eb469b9c87bb3fb15e2cc8b71becdfed73bb378b"
+      },
+      {
+        "name": "m55-package-parity.log",
+        "bytes": 182,
+        "sha256": "f50586792b9a79db1c2657fbf18626edd77771a3e4a974dc41ac895a876f0b53"
+      },
+      {
+        "name": "m55-package-smoke.log",
+        "bytes": 231,
+        "sha256": "d0b925ee5cd32cfe5e5becce35dbfdde8c209253fe8882a17502929a8c41f074"
+      },
+      {
+        "name": "m55-package.log",
+        "bytes": 188,
+        "sha256": "97e4fbbcdbd0760b7e3a3b2a904d9148abe540508ad3d4a7a59b81ef41bdcb2f"
+      },
+      {
+        "name": "m55-pdf.log",
+        "bytes": 48,
+        "sha256": "9bac1bdb66de4effd7fc1e57e9fc77f4b143f14068fdd128b8aa241be91fd794"
+      },
+      {
+        "name": "m55-regression-join-width-bounded.log",
+        "bytes": 1375,
+        "sha256": "cca77f2f03c0b7ffa7d327f60301fe6603d59e812a09bda8837db103830ae8f6"
+      },
+      {
+        "name": "m55-regression-join-width.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "m55-regression-polyline-conversion.log",
+        "bytes": 828,
+        "sha256": "3bec839ba987add989e6dd6521d2bab407b602a0a81d569a3ad313fce11dd390"
+      },
+      {
+        "name": "m55-regression-spline-break.log",
+        "bytes": 743,
+        "sha256": "92711d081d2d6146cfc3113f32b5ee4daf3c684dfbb7355c7abfce1fff731bd0"
+      },
+      {
+        "name": "m55-regression-spline-edit.log",
+        "bytes": 1076,
+        "sha256": "24d0b017242ad79556f97f528fdf983e0db018676bbbe4e4784decf48c288e18"
+      },
+      {
+        "name": "m55-regression-spline-fit.log",
+        "bytes": 660,
+        "sha256": "d016362b4f285b39603f26e6bd0a4b6ff52bed6279b07c75d2c4b0612e0c7b30"
+      },
+      {
+        "name": "m55-regression-spline-form.log",
+        "bytes": 504,
+        "sha256": "a43967eeb923ab0d1626559008e46584270bc26801c44ea7e54849341ef0defb"
+      },
+      {
+        "name": "m55-regression-spline.log",
+        "bytes": 840,
+        "sha256": "a0b0e92e6da2cedb3c4289c527a21525c5c1e5d19b7f6bc2546e47c9bd270ca9"
+      },
+      {
+        "name": "m55-svg.log",
+        "bytes": 65,
+        "sha256": "88702d4858bfb4a83422add346ad3a088b5edbefb95f72f58d1feaedaed49dc7"
+      },
+      {
+        "name": "m55-translated-conic-review.log",
+        "bytes": 2119,
+        "sha256": "da6a892f95616ae604353eda4d19486837110f23b7e4cbd80f0ad175812ad1d1"
+      },
+      {
+        "name": "m55-width-exchange-seed.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "temporaryEvidenceStatus": "External task-owned artifacts retained pending public-main verification and cleanup.",
+    "evidenceInterpretation": [
+      "Final numeric-conic log matches production fingerprints after all edits. Earlier numeric-initial fingerprint omitted the converter and is not final evidence.",
+      "Translated analytic ellipse probe originals failed existing native validation, so they do not establish a Join regression. Valid translated bulges provide the admitted/refused controls instead.",
+      "Initial bulge-review run treated the demonstrated conversion precision refusal as unexpected; final independent verifier explicitly checks that refusal with three admitted translation controls.",
+      "Full288 Join-width rerun hit60second coordinator bound with no reported geometry failure; bounded three-case subset and combined legacy tests passed. No performance claim or exhaustive rerun pass.",
+      "Firefox initial perimeter harness hit missed after pixel rounding; interior pick plus selected-state assertion passed. Historical selection observations remain unresolved."
     ]
   }
 }

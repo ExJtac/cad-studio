@@ -3793,8 +3793,8 @@
       "id": "edit.join-splines",
       "milestone": "M55",
       "status": "partial",
-      "verification": "acceptance_in_progress",
-      "implementationStatus": "implementation_in_progress",
+      "verification": "bounded_named_platform_subcases_tested",
+      "implementationStatus": "bounded_slice_verified",
       "requirement": "Join contiguous native splines and linear/conic open paths to one rational spline, preserving complete input geometry, direction, source correspondence and explicit C0 joins; report representation/metadata loss.",
       "referenceCommands": [
         {
@@ -3803,18 +3803,27 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "src/spline-join.numeric.py",
+        "src/spline-join.acceptance.test.ts",
+        "src/spline-join.browser.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "verification/status.json#m55"
+      ],
       "limitations": [
         "Planar native subset; exact proprietary runtime equivalence unverified."
       ],
-      "reviewedAt": "2026-11-29T09:51:14.085833+00:00"
+      "reviewedAt": "2026-11-29T10:07:21.890547+00:00",
+      "remainingScope": "3D/helix and proprietary runtime equivalence, current Linux/Windows/WebKit/native Safari and full original CAD scope remain unverified or unfinished.",
+      "implementedScope": "Contiguous open native splines, lines, circular/elliptical arcs and bulged/straight polylines join through shared endpoint graph as common-degree rational spline through25. Source direction/identity/layer, multiple groups, reversed members, full original interval correspondence, closed C0 cycles, unequal weights and tiny-knot per-span recovery retained. Stored endpoint gaps remain gaps. Checked conic conversion reports active width centerline conversion, authored/imported fit and tolerance loss, conflicting normals and dormant channels.23 independent cases plus721 combined, Chrome/Firefox, original DXF/physical output and macOS native19 IPC passed. Declared finite-precision conic conversion can refuse without mutation."
     },
     {
       "id": "edit.join-elliptical-arcs",
       "milestone": "M55",
       "status": "partial",
-      "verification": "acceptance_in_progress",
-      "implementationStatus": "implementation_in_progress",
+      "verification": "bounded_named_platform_subcases_tested",
+      "implementationStatus": "bounded_slice_verified",
       "requirement": "Join same-support elliptical arcs using source-anchored CCW coverage with gaps and explicit Close; distinguish source-less mixed spline output and equivalent axis representations.",
       "referenceCommands": [
         {
@@ -3823,12 +3832,21 @@
           "lookupStatus": "behavior_reviewed"
         }
       ],
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "src/spline-join.numeric.py",
+        "src/spline-join.acceptance.test.ts",
+        "src/spline-join.browser.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "verification/status.json#m55"
+      ],
       "limitations": [
         "Planar native subset; exact proprietary runtime equivalence unverified."
       ],
-      "reviewedAt": "2026-11-29T09:51:14.085833+00:00"
+      "reviewedAt": "2026-11-29T10:07:21.890547+00:00",
+      "remainingScope": "3D/helix and proprietary runtime equivalence, current Linux/Windows/WebKit/native Safari and full original CAD scope remain unverified or unfinished.",
+      "implementedScope": "Explicit open elliptical source extends same-support arcs counterclockwise from source start across gaps, including antipodal axes and ratio1 rotated circular axes. Full ellipse requires explicit Close. Source-less disconnected ellipse groups stay separate; connected groups output native spline. Source/Undo/native19/DXF and browser/macOS workflows passed."
     }
   ],
-  "reviewedAt": "2026-11-29T09:51:14.085833+00:00"
+  "reviewedAt": "2026-11-29T10:07:21.890547+00:00"
 }

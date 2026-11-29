@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:05:01.140069+00:00",
+  "updatedAt": "2026-11-29T10:08:01.310755+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -255,7 +255,9 @@
     "M53 691 combined source/exchange tests, Chrome/Firefox, independent DXF and nonblank identical SVG/PDF controls, actual native19 macOS IPC and401 package file parity passed;20 historical fixtures unchanged.",
     "M54 native rational spline Break preserves exact retained intervals and wrapped closed complements; global nearest stationary-root/endpoint proof, sided identity and affine domain recovery remain explicit.",
     "M54 fixed repeated-root isolation and aliased/unfaithful native cut positions;34 independent Fraction/Sturm and Decimal cases include2 ambiguity and3 demonstrated precision refusals. Prior evaluator32/edit193/fit63/form94/conversion51+precision99 and297 width-Break controls pass.",
-    "M54 final707 combined tests, Chrome/Firefox, independent DXF/physical gap, macOS native19 IPC and401 package parity pass;20 historical fixtures unchanged."
+    "M54 final707 combined tests, Chrome/Firefox, independent DXF/physical gap, macOS native19 IPC and401 package parity pass;20 historical fixtures unchanged.",
+    "M55 native mixed spline Join preserves source intervals, rational conics, direction and metadata-loss reports; elliptical source gap extension/Close and equivalent axes implemented.",
+    "M55 independent23 cases plus721 combined tests, final Chrome/Firefox, original DXF/physical outputs and macOS native19 IPC passed;401 package files match and34 tracked fixtures including20 native remain unchanged."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -293,8 +295,8 @@
     "M50 control and M51 fit editing are bounded-verified on Chrome/Firefox/macOS arm64. Raw control Open/Close, polyline conversion, spline edge operations,3D, DWG SPLINE and remaining platforms/runtime parity stay open. Unrepresentable edits refuse atomically; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Complete M55 mixed spline and elliptical-arc Join with independent source geometry and public workflows.",
-    "Continue remaining spline/ellipse edge operations and full CAD inventory."
+    "Continue remaining spline/ellipse edge operations using reviewed reference contracts and independent geometry evidence.",
+    "Continue full CAD inventory and resolve platform/gesture gaps without claiming full parity."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -306,7 +308,7 @@
   "lastCheckpoint": "defa4f8999c150c512f75ab9f6f4c433a4e157bc",
   "activeSlice": {
     "milestone": "M55",
-    "status": "final_verification_in_progress",
+    "status": "verified_pending_public_main",
     "nativeVersionTarget": 19,
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
@@ -364,6 +366,22 @@
       "Mixed-graph computed conic contacts no longer swallow a real cardinal endpoint gap; exact contact and 2^-50 gap have paired independent controls.",
       "Conic conversion verifies corresponding positive rational poles over the entire parameter interval, both tangent-arm components, original midpoint and signed sagitta. Valid translated bulges at 0/1e6/1e12 admit; 1e16 refuses atomically when this declared quadratic representation cannot retain its tangent pole.",
       "Affine native knot remapping checks every original span; collapsed tiny intervals recover through exact per-span extraction with explicit correspondence."
+    ],
+    "verification": {
+      "record": "verification/status.json#m55",
+      "combinedTests": 721,
+      "independentAcceptanceTests": 12,
+      "nativeVersion": 19,
+      "nativeFixtures": 20,
+      "allTrackedFixtures": 34,
+      "packageSha256": "125402cfacab107386ba14491e06dfa89464b43adca26f157eb3bfc91c56541c",
+      "evidenceDigestCount": 28
+    },
+    "remainingLimitations": [
+      "Finite-precision conic representation can refuse atomically; three translated working controls and one demonstrated tangent-pole refusal recorded.",
+      "Full288-chain legacy width numeric rerun did not complete within60second bound; three bounded cases and combined regressions passed.",
+      "Current Linux/Windows/WebKit/native Safari, real OS picker and exact proprietary runtime equivalence remain unverified.",
+      "Historical M39/M46/M51 gesture observations, remaining spline/ellipse edge operations, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
     ]
   },
   "previousSlice": {

@@ -5575,14 +5575,15 @@
     {
       "id": "spline.mixed-join-source-correspondence",
       "feature": "edit.join-splines",
-      "status": "final_verification_in_progress",
+      "status": "bounded_acceptance_passed",
       "basis": "Independent Decimal Cox evaluation on original native domains, analytic circle/ellipse geometry and exact Fraction bulge controls.",
       "checks": [
         "Source spline and source-less mixed chains preserve all ordered source intervals with explicit affine or rational-angle parameter maps, including reversal, degree25, tiny knots and cycles.",
         "Actual stored endpoint gaps remain gaps; computed conic endpoint reconciliation is bounded by native arithmetic. Same-contact and real2^-50 gap controls differ.",
         "Positive rational conic poles, tangent arms, midpoint and sagitta are checked before mutation; translated controls establish the declared quadratic representation precision boundary.",
         "Public History preserves source identity/layer, Undo/Redo, no-op metadata and independent ambiguous groups; active widths and fit/tolerance/normal conflicts are reported.",
-        "Elliptical source Join follows source-anchored CCW gap extension, antipodal/circular-equivalent frames and explicit Close; source-less ellipse groups require contact."
+        "Elliptical source Join follows source-anchored CCW gap extension, antipodal/circular-equivalent frames and explicit Close; source-less ellipse groups require contact.",
+        "Final721 combined tests, Chrome/Firefox actual selections, native19 macOS IPC, independent DXF and physical SVG/PDF passed; unverified platforms and historical gesture observations remain explicit."
       ],
       "evidence": [
         "src/spline-join.numeric.py",
