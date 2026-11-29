@@ -299,8 +299,8 @@
       "implementationStatus": "bounded_slice_verified",
       "plannedScope": "Native rational degree/knots/weights/control data, Fit/CV authoring, three fit parameterizations, tangents/tolerance, open/closed/periodic semantics, Properties, transforms/blocks/selection, native18 and planarDXF/sharedvectoroutput.",
       "implementedScope": "Native18 planar rational NURBS degree1\u201325, original knots and positive weights; CV authoring degree1\u201310 and cubic Fit with chord/centripetal/uniform, tangent directions, meaningful tolerance and periodic closure. Pointer/numeric creation, Properties, atomic history, transforms/nested blocks, snapping/selection, planar DXF and shared SVG/PDF output verified on Chrome, Firefox and macOS arm64.",
-      "remainingScope": "Spline edge operations, raw control-only Open/Close, DWG SPLINE mapping,3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified. M50 control, M51 fit editing and M52 polyline conversion verified separately.",
-      "reviewedAt": "2026-11-29T07:45:15.904767+00:00"
+      "remainingScope": "Spline edge operations, DWG SPLINE mapping,3D splines, other platforms and exact AutoCAD runtime equivalence remain unimplemented or unverified. M50 control, M51 fit editing and M52 polyline conversion verified separately. M53 raw control-form editing is verified separately.",
+      "reviewedAt": "2026-11-29T09:23:41.527056+00:00"
     },
     {
       "id": "draw.construction",
@@ -3704,12 +3704,12 @@
         "src/spline-fit-edit.browser.mjs"
       ],
       "implementationStatus": "bounded_slice_verified",
-      "reviewedAt": "2026-11-29T08:47:54.273274+00:00",
+      "reviewedAt": "2026-11-29T09:23:41.527056+00:00",
       "limitations": [
         "Public reference reviewed; no reference-runtime equivalence test."
       ],
       "implementedScope": "M51 dedicated fit Add/Delete/Move, parameterization/tolerance and endpoint/default/seam constraints, actual kink permission via segmented cubic fitting, exact retained-domain Open through degree25 and closed/periodic fitting, explicit shape-changing control-to-cubic-fit conversion. Native19 owns actual parameter sites and preserves legacy absence on read. Properties and Edit share metadata-loss reporting.656 combined,63 independent polynomial cases, Chrome/Firefox, DXF/physical outputs and macOS native19 IPC passed.",
-      "remainingScope": "Raw control-only Open/Close and joined spline continuity/edge operations,3D/kernel and exact proprietary runtime equivalence remain outside this verified fit-data slice. M51 earlier Firefox source selection miss unclassified; final instrumented run passes. M52 polyline conversion verified separately.",
+      "remainingScope": "joined spline continuity/edge operations,3D/kernel and exact proprietary runtime equivalence remain outside this verified fit-data slice. M51 earlier Firefox source selection miss unclassified; final instrumented run passes. M52 polyline conversion verified separately. M53 raw control-form editing is verified separately.",
       "plannedScope": "Dedicated site Add/Delete/Move, fit settings and endpoint/seam tangents, kink markers with segmented solves, exact retained-curve Open and periodic/nonperiodic Close, explicit control-to-fit conversion and native19 parameter provenance."
     },
     {
@@ -3734,20 +3734,20 @@
         "src/spline.measure.py"
       ],
       "implementationStatus": "bounded_slice_verified",
-      "reviewedAt": "2026-11-29T08:20:39.303715+00:00",
+      "reviewedAt": "2026-11-29T09:23:41.527056+00:00",
       "limitations": [
         "Public reference reviewed; no reference-runtime equivalence test."
       ],
       "implementedScope": "M50 CV Add/Delete/Move/Weight with deterministic local knot defaults and advanced overrides; exact refinement and degree elevation through25; rational open/closed/periodic and unclamped data; reverse and fit purge. Public pointer/numeric workflow, atomic History, imported metadata, native/DXF and output verified on Chrome/Firefox/macOS arm64.641 combined tests include10 independent control-editing cases; separate Decimal750193-case gate comprises187 admitted edits and6 demonstrated precision refusals.",
-      "remainingScope": "This is the stated bounded control-editing group. M51 fit editing and M52 polyline conversion are verified separately; raw control-only Open/Close, spline edge operations,3D and unverified platforms/runtime equivalence remain outstanding.",
+      "remainingScope": "This is the stated bounded control-editing group. M51 fit editing and M52 polyline conversion are verified separately; spline edge operations,3D and unverified platforms/runtime equivalence remain outstanding. M53 raw control-form editing is verified separately.",
       "plannedScope": "CV add/delete/move/weight with useful default local knot policy; exact knot insertion and shape-preserving degree elevation through25; reverse and fit-data purge; pointer/numeric workflows, periodic and unclamped coverage with independent oracles."
     },
     {
       "id": "edit.spline-control-form",
       "milestone": "M53",
-      "status": "partial",
-      "verification": "acceptance_in_progress",
-      "implementationStatus": "implementation_in_progress",
+      "status": "verified",
+      "verification": "bounded_named_platform_requirement_tested",
+      "implementationStatus": "bounded_slice_verified",
       "requirement": "Open raw-control splines, rebuild periodic closure and clamp nonperiodic closure with explicit shape and provenance contracts, without implicit fit conversion.",
       "referenceCommands": [
         {
@@ -3757,12 +3757,23 @@
         }
       ],
       "plannedScope": "Exact retained-prefix Open with explicit cut; current-CV periodic rebuild preserving weights/nonuniform interior knots; exact whole-domain nonperiodic clamp; public History/numeric/Properties workflows.",
-      "acceptanceEvidence": [],
+      "acceptanceEvidence": [
+        "verification/status.json#m53",
+        "src/spline-form.numeric.py",
+        "src/spline-form.acceptance.test.ts",
+        "src/spline-form.browser.mjs",
+        "src/spline-form.measure.mjs",
+        "src/spline.exchange.py",
+        "src/spline.measure.py",
+        "acceptance/m39-desktop.mjs"
+      ],
       "limitations": [
         "Default raw opening and periodic knot policies are declared CAD Studio behavior; proprietary runtime equivalence unverified."
       ],
-      "reviewedAt": "2026-11-29T09:18:04.295217+00:00"
+      "reviewedAt": "2026-11-29T09:23:41.527056+00:00",
+      "implementedScope": "M53 raw-control Open with default/explicit original-domain cut, shape-changing periodic Close preserving all CV/weight/interior-knot facts, and exact whole-domain nonperiodic clamping through degree25. Shared pointer preview, numeric and Properties form-only paths preserve History and metadata semantics.691 source/exchange tests,94 independent Fraction/Decimal form cases, Chrome/Firefox, independent DXF/physical SVG/PDF and macOS native19 IPC passed.",
+      "remainingScope": "Exact shape-preserving closed-to-periodic reexpression is distinct from implemented rebuilding; proprietary runtime equivalence and unverified platforms remain outside this bounded requirement."
     }
   ],
-  "reviewedAt": "2026-11-29T08:32:53.156601+00:00"
+  "reviewedAt": "2026-11-29T09:23:41.527056+00:00"
 }

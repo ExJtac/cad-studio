@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T09:22:48.145285+00:00",
+  "reviewedAt": "2026-11-29T09:23:41.527056+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -5536,7 +5536,7 @@
     {
       "id": "spline.raw-control-form-contract",
       "feature": "edit.spline-control-form",
-      "status": "final_package_verification",
+      "status": "bounded_acceptance_passed",
       "basis": "Independent Fraction knot construction and Decimal400 Cox locus/sided derivative oracle; declared Open cut and shape-changing Close policies distinct from full-curve exact clamping.",
       "checks": [
         "Open preserves original-domain prefix and degree; default final positive span or single-span Greville cut; explicit interior cut; no implicit fit conversion.",
