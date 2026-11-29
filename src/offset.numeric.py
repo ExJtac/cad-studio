@@ -160,6 +160,20 @@ def generate():
             {'kind': 'miter', 'mayRefusePrecision': epsilon <= 1e-8})
 
 
+def generate_through():
+    # Points come from independent Decimal offsets, never production output.
+    # Both an interior point and an endpoint must lie on the finite result.
+    for sample, target in list(zip(SAMPLES, TARGETS, strict=True)):
+        if target['kind'] not in ('parallel-line', 'parallel-arc'):
+            continue
+        a, b = target['points'][0], target['points'][-1]
+        middle = target['points'][1] if target['kind'] == 'parallel-arc' else ((a[0]+b[0])/2, (a[1]+b[1])/2)
+        for name, witness in [('middle', middle), ('endpoint', a)]:
+            request = {**sample, 'id': f"through_{name}_{sample['id']}", 'through': point(*witness)}
+            SAMPLES.append(request)
+            TARGETS.append(target)
+
+
 def hashes():
     paths = ['src/cad.ts', 'src/analytic.ts', 'src/polyline.ts', 'src/polyline-width.ts',
              'src/polyline-intersections.ts', 'src/path-slice.ts']
@@ -177,7 +191,8 @@ console.log(JSON.stringify(samples.map(s=>{
   h.execute({type:'add-many',entities:[s.shape]});inputAccepted=true;
   h.execute({type:'rename',name:'Redo witness'});const lastAssignedRevision=h.revision;h.undo();snapshot=h.document;revision=h.revision;
   const source=serializeDocument(snapshot);
-  const result=h.offsetEntity('source',s.distance,s.side,()=>`offset${++allocated}`,s.gapMode);
+  const allocate=()=>`offset${++allocated}`;
+  const result=s.through ? h.offsetEntityRequest('source',{kind:'through',point:s.through},allocate,{gapMode:s.gapMode}) : h.offsetEntity('source',s.distance,s.side,allocate,s.gapMode);
   const output=h.document.entities.filter(e=>result.outputIds.includes(e.id));
   const serialized=serializeDocument(h.document),sameSource=JSON.stringify(h.document.entities.find(e=>e.id==='source'))===JSON.stringify(snapshot.entities[0]);
   const native=JSON.stringify(parseDocument(serialized))===JSON.stringify(h.document);
@@ -304,6 +319,21 @@ def verify(sample, target, actual):
     for actual_point, expected_point in zip(points, target['points'], strict=True):
         for got, expected in zip(actual_point, expected_point, strict=True):
             near(float(got), expected, sample['distance'], 'coordinate')
+    if 'through' in sample:
+        q = dec(sample['through'])
+        a, b = dec(vertices[0]['point']), dec(vertices[1]['point'])
+        tolerance = D(sample['distance'])*D('2e-8') + max(D(math.ulp(float(q[0]))), D(math.ulp(float(q[1]))))*2
+        if target['kind'] == 'parallel-line':
+            dx, dy = b[0]-a[0], b[1]-a[1]
+            t = ((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy)
+            t = min(D(1), max(D(0), t))
+            miss = length(q[0]-a[0]-t*dx, q[1]-a[1]-t*dy)
+        else:
+            cx, cy, radius = circle(vertices[0]['point'], vertices[1]['point'], vertices[0]['bulge'])
+            miss = abs(length(q[0]-cx, q[1]-cy)-radius)
+            # Existing independent endpoints/midpoint and signed bulge checks
+            # establish the intended finite arc, not only its support circle.
+        assert miss <= tolerance, ('Through point missed output locus', str(miss), str(tolerance))
     if target['kind'].startswith('parallel-'):
         for v, original in zip(vertices, sample['shape']['vertices'], strict=True):
             assert v.get('width') == original.get('width'), ('whole source width', v, original)
@@ -313,6 +343,7 @@ def verify(sample, target, actual):
 with localcontext() as ctx:
     ctx.prec = 180
     generate()
+    generate_through()
     before = hashes()
     result = subprocess.run([os.environ.get('CAD_NODE', 'node'), '--experimental-strip-types', '--input-type=module', '--eval', JS],
                             cwd=ROOT, input=json.dumps(SAMPLES), text=True, capture_output=True, check=True)
@@ -322,7 +353,7 @@ with localcontext() as ctx:
         try:
             assert actual['id'] == sample['id']
             verify(sample, target, actual)
-            category = 'precisionRefusals' if 'error' in actual else target['kind']
+            category = 'precisionRefusals' if 'error' in actual else ('through-' if 'through' in sample else '')+target['kind']
             counts[category] = counts.get(category, 0)+1
         except Exception as error:
             failures.append({'id': sample['id'], 'error': repr(error)})

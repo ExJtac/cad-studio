@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:00:14.122173+00:00",
+  "updatedAt": "2026-11-29T07:03:18.023808+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -307,7 +307,44 @@
       "Other original full CAD inventory",
       "Unverified Linux/Windows/current WebKit and native Safari",
       "M39 and M46 generic desktop gesture observations"
-    ]
+    ],
+    "inProgressEvidence": {
+      "rootNumeric": {
+        "source": "src/offset.numeric.py",
+        "cases": 384,
+        "passed": {
+          "parallel-line": 24,
+          "parallel-arc": 72,
+          "corner": 36,
+          "square": 10,
+          "neck": 36,
+          "convex": 6,
+          "miter": 4,
+          "precisionRefusals": 4,
+          "through-parallel-line": 48,
+          "through-parallel-arc": 144
+        },
+        "failed": 0,
+        "sourceStable": true,
+        "sourceFiles": {
+          "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+          "src/cad.ts": "eeefa611f90eb905619bc8f33f232cb3b5fe947fe5ef4d667a70d1a031901154",
+          "src/offset-edges.ts": "49be2bf19bc839f48c7689d1c76e05a9e339abaf134ce4e2376ad6ad74ca3d65",
+          "src/offset-topology.ts": "5153bf4a0da0ca2430533a248ec9f69a8e3f25aacf998b98302364792da106dc",
+          "src/offset.ts": "443ad0cfd9e8a580a3f8154702f75fad52fbbaae671d01c28bb30bafbddfafa4",
+          "src/path-slice.ts": "eed216916155dd8ab44ac873c0087d2bcde3acbdc321b62e74a543f98e010da4",
+          "src/polyline-intersections.ts": "c9a6877f28677bb5e75ca1619a8ced5f1b70e87a3c705f11d4147e521cb7c792",
+          "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+          "src/polyline.ts": "990f0812c9b7c4bed0a2bcde7893cb629e689a95251e866be10e2c8b0e549236"
+        },
+        "evidence": {
+          "name": "m48-through-initial.log",
+          "sha256": "409dd5e1f38820b6d143f46eb1caff3f5de48e2197cac50e3b8ff1c75430f3b8"
+        },
+        "scope": "Intermediate core candidate: prior192 Offset cases plus48 independent Through line and144 signed/shallow/major arc interior/endpoint cases, source/width/dormant/native/atomic Undo/Redo and original-space output incidence. UI/session and final production/package verification remain pending."
+      },
+      "independentAcceptance": "Terra reports25/25 initial controls including finite arc spans, endpoint/beyond-end, successful erase/current layer, split duplicate IDs, empty and history; final held-source verification pending."
+    }
   },
   "previousSlice": {
     "milestone": "M47",
