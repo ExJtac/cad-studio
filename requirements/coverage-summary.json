@@ -5,7 +5,7 @@
   "fullParityClaim": false,
   "countsAreDistinctProductFeatures": false,
   "records": 5044,
-  "recordsLinkedToBoundedRequirements": 169,
+  "recordsLinkedToBoundedRequirements": 170,
   "byKind": {
     "command-topic": 2357,
     "supplemental-reference": 704,
@@ -73,7 +73,7 @@
       "sha256": "a2f61c55ccd97c20ef41e526770f7fb1608f5c76ad12bd693c3ebd664688fd9e"
     }
   ],
-  "inventorySha256": "d2059e7246d92c6ecda7097125690da5488ed08a70f743942940255a42bbea44",
+  "inventorySha256": "311552feeb77d228fdf1bceb0d3d02d3f9b170035d61af3e7e1539bdd66bb72e",
   "limitations": [
     "Entries overlap across topics, platforms and toolsets",
     "Requirements may cover only part of a command",

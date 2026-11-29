@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T00:17:53.941554+00:00",
+  "updatedAt": "2026-11-29T00:20:40.123428+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -26,7 +26,7 @@
     ],
     "externalPublication": false
   },
-  "currentMilestone": "M27 verified; M28 jogged-radius contract preparation",
+  "currentMilestone": "M28 implementation: jogged-radius dimensions",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -209,8 +209,8 @@
     "Radial dimensions now preserve circle, ARC and curved-polyline source snapshots independently. Associativity, full DIMSTYLE/fit/overrides and dimension exchange remain unfinished; M23 Linux/WebKit unverified."
   ],
   "next": [
-    "Finalize M28 jogged-radius geometry and interaction contracts",
-    "Implement and independently verify the next dimension workflow",
+    "Review M28 source and jog-path ownership",
+    "Independently verify radius, path topology, input workflows and outputs",
     "Continue broader CAD feature inventory"
   ],
   "resumeInstructions": [
@@ -220,8 +220,44 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "c5b329a",
+  "lastCheckpoint": "cb4b0a2",
   "activeSlice": {
+    "id": "M28",
+    "sourceStatus": "implementation_in_progress",
+    "scope": [
+      "Independent circle, ARC and curved-polyline jogged-radius annotations",
+      "Native v16, source/override/placement/jog inputs, shared true path geometry and vector output"
+    ],
+    "contract": [
+      "Persist source RadialSource, overrideCenter O, placement P, jogPick J, jogAngle, jogSide, extension settings, cap height and font. Source center C and radius R alone determine measurement; override center never replaces C.",
+      "u is the true source radial direction from C to P; true rim T=C+R*u. Orient U along the longitudinal direction from O toward T; N=left(U), L=dot(T-O,U), d=dot(T-O,N). Refuse singular or unrepresentable configurations with specific recovery.",
+      "Project only the jog pick normal component: M=O+dot(J-O,U)*U+(d/2)*N. Retain raw O/P/J in native source and expose the derived midpoint. This is declared CAD Studio geometry, not verified AutoCAD pick equivalence.",
+      "For separated tracks, halfRun=abs(d)*cot(angle)/2 and knees A=M-halfRun*U-d/2*N, B=M+halfRun*U+d/2*N. Use exact cot=0 at90degrees. Require ordered longitudinal stations within the displayed span and representable terminal arrow room.",
+      "For exactly collinear tracks, use a symmetric six-vertex return around M. With positive depth h bounded by cap height and available room, e=h*cot(angle), local detour vertices are(-2e-h,0),(-e-h,h),(-e,h),(e,-h),(e+h,-h),(2e+h,0). Multiply normal coordinates by stored jogSide. Preserve the central transverse midpoint and no retracing at90degrees.",
+      "Adopt jogAngle5..90degrees and default45 as the bounded application policy, supported by the2023 primary DIMJOGANG reference. Current2027 direct variable page was unavailable; do not claim independent current-version range verification.",
+      "Keep the final radial support connected through the true rim, label station and arrow base. For distinct parallel tracks, an upstream final-track branch may be needed. For collinear tracks, account for both existing longitudinal legs and extend only outer tails; never draw a straight bypass through the jog or double-stroke the first leg for an inside label.",
+      "Arrow tip is the true rim. Its base is on the label side of the source radius, with an exact rim tie directed toward the final leg. Reuse existing source-span arc continuation/gap rules, and ignore hidden arc-gap fields for circles.",
+      "Shared typed path and any separate continuation branch supply actual rendering, bounds, snaps, selection, SVG and PDF. Do not flatten a fake chord or label a dimension-support branch as a source extension.",
+      "Shape label ink once and use shared projected glyph bounds for support/jog clearance, including arrow and actual arc continuation where relevant. Preserve the longitudinal placement anchor with an explicit outside fallback or actionable local recovery. Full DIMFIT remains deferred.",
+      "GUI sequence is source, override center, placement, jog pick. Numeric form: dimjogged SOURCE_ID O P J HEIGHT [SEGMENT] [angle DEG]. Polyline segments are1based; relative O/P anchor to true C and relative J anchors to O in both command and Coordinates flows.",
+      "Properties expose raw source and display inputs, angle/side/extension, true center/rim and projected midpoint. Source snapshots remain independent of later edits/deletes. Successful unrelated edits, mode changes and Open invalidate drafts; failed later inputs retain usable prior picks.",
+      "Similarities preserve source radius up to scale and physical jog shape. Flip jogSide on reflection for the collinear case; noncollinear normal sign derives from d. Verify nested projection and one-level Explode without flattening authoritative source facts.",
+      "Strict native v16, preserve all genuine v1-v15 fixtures and structured DWG report. Dimension exchange remains explicitly unsupported."
+    ],
+    "deferred": [
+      "Full DIMSTYLE/DIMFIT, text overrides and annotative scaling",
+      "Associativity and dimension DWG/DXF exchange",
+      "Exact AutoCAD projection, fitting and collinear fallback behavior"
+    ],
+    "pendingReview": [
+      "True-source versus display ownership and projected midpoint geometry",
+      "Ordinary collinear inside labels without straight bypass; theta90 and past-rim override",
+      "Shared path/label/arc-continuation precision and clearance",
+      "Independent native/history/browser/SVG/PDF and fresh macOS package gates"
+    ],
+    "environment": "Host/browser/macOS only. Leave shared Linux VM untouched; preserve free-space floor and coordinate expensive package/browser work."
+  },
+  "previousSlice": {
     "id": "M27",
     "sourceStatus": "verified_browser_macos_linux_pending",
     "scope": [
@@ -251,39 +287,6 @@
       "Linux/WebKit and Linux package unavailable"
     ],
     "environment": "Host/browser/macOS only. SharedLinuxVM remains untouched. Preserve1GiBfree floor and sequentialpackage/browser resource windows."
-  },
-  "previousSlice": {
-    "id": "M26",
-    "sourceStatus": "verified_browser_macos_linux_pending",
-    "scope": [
-      "Independent datum-frame X/Y ordinate dimensions with signed local source coordinates and absolute labels",
-      "Native v14, actual pointer/numeric/Properties, shared leader geometry, similarities/nested blocks and vector outputs"
-    ],
-    "contract": [
-      "Native ordinate source stores datum origin/rotation/handedness, authoritative localFeature/localLeader, resolved axis x/y, textHeight and fontId. No redundant persisted world placement, global active-UCS dependency or association IDs.",
-      "Datum X direction derives from rotation; Y is handedness times left(X). Preserve signed local source coordinates separately from displayed absolute measurement. Zero coordinate is valid. Derived world feature/leader points come from one owner.",
-      "Auto resolves once: absolute feature-to-leader local deltaY greater than deltaX selects X; otherwise Y including ties. Placement edits retain stored axis until explicit Auto reselection.",
-      "Numeric form dimordinate auto|x|y ORIGIN ROTATION FEATURE LEADER HEIGHT. Points are world coordinates; relative feature anchors to datum origin, relative leader to feature. GUI picks datum origin, X direction, feature and leader; Coordinates follows same anchors.",
-      "In source-local leader coordinates u is measured axis and v perpendicular. du=leader.u-feature.u and dv=leader.v-feature.v. If du=0 and dv!=0, emit a straight leader.",
-      "Otherwise for dv!=0 choose s=sign(dv) and reach=min(textHeight,abs(dv)/3). Emit feature, feature+s*reach*vAxis, leader-s*reach*vAxis, leader. For dv=0 and du!=0 choose s=+1 in stored datum and reach=min(textHeight,abs(du)/2), with the same three-segment route.",
-      "Reject coincident feature/leader and unrepresentable nonzero path with actionable recovery. Explicit-axis zero perpendicular displacement remains supported, including the documented API example feature(5,5),leader(10,5),Xdatum.",
-      "No arrowheads. Text uses readable perpendicular-axis orientation and lies beyond leader endpoint in final approach direction by half actual shaped advance plus0.35*textHeight. This jog/label policy is explicitly CAD Studio behavior, not full AutoCAD style equivalence.",
-      "One authoritative typed leader path supplies rendering, geometry, selection, snaps, SVG and PDF. Remove obsolete single-line assumptions instead of flattening a fake chord into existing variants.",
-      "Rotation/reflection transform the datum frame including handedness; uniform scale scales authoritative local coordinates and textHeight directly. Preserve exact local zero and sign without zeroing cancellation residuals from recomputed world geometry. Zero measurements require explicit validation rather than ratio/NaN comparisons.",
-      "Properties edit explicitly labeled datum-local feature/leader coordinates, datum/frame, resolved axis and text height; expose signed local coordinate and absolute measurement. Datum changes preserve local source meaning. Atomic invalid edits and revision-owned drafts persist through native reopen.",
-      "Preserve genuine v1-v13 fixture inputs and structured DWG report. New variants strictly require v14; dimension exchange remains explicitly unsupported. Keep raw local facts distinct from any justified layout classification.",
-      "World pointer/CLI coordinates inverse-project once at the owning boundary with exact dyadic arithmetic and forward reconstruction/local-vector fidelity checks. Reject unresolved geometry instead of silently erasing small authored signed components. Reuse compensated affine projection for derived world geometry."
-    ],
-    "deferred": [
-      "Global UCS manager and3Dframes",
-      "Exact AutoCAD jog/fit and DIMSTYLE behavior",
-      "Associativity and formatted text overrides",
-      "Dimension DWG/DXF exchange"
-    ],
-    "pendingReview": [
-      "Linux/WebKit and Linux package unavailable"
-    ],
-    "environment": "Host/browser/macOS only; shared Linux VM remains untouched. Sequential packaging after disk reserve check."
   },
   "pendingPlatformGates": [
     {

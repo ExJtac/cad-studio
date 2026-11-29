@@ -3161,7 +3161,7 @@
     },
     {
       "id": "annotation.jogged-radius",
-      "milestone": "future-annotation",
+      "milestone": "M28",
       "status": "planned",
       "verification": "not_verified",
       "requirement": "Foreshortened radius dimensions with independent true center, displayed center override and jog location.",
@@ -3170,12 +3170,47 @@
           "name": "DIMJOGGED",
           "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-3FC7CFBD-DAAC-48E0-8C4E-1DC795A34D12.htm",
           "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "AcDbRadialDimensionLarge Methods",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/OARX-RefGuide/files/OARX-RefGuide-__MEMBERTYPE_Methods_AcDbRadialDimensionLarge.html",
+          "lookupStatus": "primary_reference_read",
+          "referenceVersion": "2027"
+        },
+        {
+          "name": "DIMJOGANG",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-9C23D722-0792-4585-A40A-B8E3A191999A.htm",
+          "lookupStatus": "indexed_current_page_unavailable"
+        },
+        {
+          "name": "DIMJOGANG2023",
+          "url": "https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-Core/files/GUID-9C23D722-0792-4585-A40A-B8E3A191999A.htm",
+          "lookupStatus": "primary_reference_read",
+          "referenceVersion": "2023"
+        },
+        {
+          "name": "DIMJOGANG historical help",
+          "url": "https://help.autodesk.com/view/ACD/2027/ENU/?caas=caas%2Fdocumentation%2FACD%2F2014%2FENU%2Ffiles%2FGUID-9C23D722-0792-4585-A40A-B8E3A191999A-htm.html",
+          "lookupStatus": "primary_reference_read",
+          "contentDate": "2013-04-10 legacy content surfaced in2027 help"
         }
       ],
       "acceptanceEvidence": [],
       "plannedScope": "Circle, ARC and curved polyline sources retain true radius measurement. A display-center override moves the line origin without changing measured radius. Dimension placement chooses line direction/text position; off-span placement can add arc extension. A picked jog midpoint and style-controlled transverse angle define the break.",
       "unresolvedSemantics": "Full jog shape/angle defaults, center override projection and fit behavior require geometry and runtime validation.",
-      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified."
+      "verificationScope": "Public2027 command documentation reviewed; implementation and reference-runtime equivalence remain unverified.",
+      "implementationStatus": "independent_jogged_radius_slice_in_progress",
+      "reviewedSubcases": {
+        "sourceAuthority": "Current2027 API separates true center/chord point from override center and jog point/angle. Display inputs cannot redefine measured radius.",
+        "jogAngle": "2023 DIMJOGANG documents default45 and range5..90; historical help agrees on range. Adopted as application policy with current direct-page verification unavailable.",
+        "visualLayout": "Official2027 command illustration shows parallel longitudinal legs joined by one transverse bridge. Exact projection and collinear behavior remain unresolved."
+      },
+      "referenceImage": {
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/images/GUID-2B8B2F29-6725-4BE0-AF72-9588A9280249.gif",
+        "reviewer": "programmer",
+        "status": "visually_reviewed"
+      },
+      "proposedFirstSlice": "Independent circle/ARC/polyline source snapshots, explicit override/placement/jog inputs, projected midtrack bridge or declared collinear return, shared path/label geometry and native v16."
     },
     {
       "id": "annotation.baseline",
@@ -3226,5 +3261,5 @@
       "inheritanceContract": "DIMCONTINUEMODE default1 inherits both style and layer from the source dimension;0 uses current style and layer. Keep these choices independent from geometric source anchors."
     }
   ],
-  "reviewedAt": "2026-11-29T00:17:53.941554+00:00"
+  "reviewedAt": "2026-11-29T00:20:40.123428+00:00"
 }
