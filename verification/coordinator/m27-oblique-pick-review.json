@@ -1,0 +1,520 @@
+{
+  "passed": 578,
+  "failed": 34,
+  "sourceRefusals": [
+    {
+      "bulge": -0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 20,
+        "y": 0
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    },
+    {
+      "bulge": -0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    },
+    {
+      "bulge": 0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 20,
+        "y": 0
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    },
+    {
+      "bulge": 0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    }
+  ],
+  "failures": [
+    {
+      "bulge": -10,
+      "offset": 1000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.25,
+      "point": {
+        "x": 999932.2304228883,
+        "y": -999999.4845397982
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.1,
+      "point": {
+        "x": 999978.3770111491,
+        "y": -1000000.0081849304
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.25,
+      "point": {
+        "x": 999954.7541759977,
+        "y": -999978.6460727601
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000020.0783675349,
+        "y": -999943.4715080861
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.9,
+      "point": {
+        "x": 1000024.9093959607,
+        "y": -999974.9522854165
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -10,
+      "offset": 1000000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.1,
+      "point": {
+        "x": 999999978.3770111,
+        "y": -1000000000.008185
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -2,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.25,
+      "point": {
+        "x": 999994.6512195929,
+        "y": -999991.9045084971
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.01,
+      "point": {
+        "x": 999999999.4466065,
+        "y": -999999999.9877443
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000000002.236068,
+        "y": -999999975.2016261
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.9,
+      "point": {
+        "x": 1000000009.342523,
+        "y": -999999979.195347
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.99,
+      "point": {
+        "x": 1000000011.8332843,
+        "y": -999999983.4721739
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -0.5,
+      "offset": 1000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.1,
+      "point": {
+        "x": 999999.5603874723,
+        "y": -999997.7272082799
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -0.5,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000008.8454915029,
+        "y": -999992.1512195929
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -0.5,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.9,
+      "point": {
+        "x": 1000011.3892194224,
+        "y": -999992.4290757657
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -0.5,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.25,
+      "point": {
+        "x": 999999999.7016261,
+        "y": -999999994.263932
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -0.01,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.01,
+      "point": {
+        "x": 1000000.1285972281,
+        "y": -999999.9274351373
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": -0.01,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.99,
+      "point": {
+        "x": 1000012.8686308605,
+        "y": -999993.0674170277
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 0.01,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.01,
+      "point": {
+        "x": 1000000.1313691395,
+        "y": -999999.9325829723
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 0.01,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.99,
+      "point": {
+        "x": 1000012.8714027719,
+        "y": -999993.0725648627
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 0.5,
+      "offset": 1000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.9,
+      "point": {
+        "x": 1000012.4396125277,
+        "y": -999986.2727917201
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 0.5,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.1,
+      "point": {
+        "x": 1000001.6107805776,
+        "y": -1000000.5709242343
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 0.5,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.25,
+      "point": {
+        "x": 1000004.1545084971,
+        "y": -1000000.8487804071
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 0.5,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000000012.2983739,
+        "y": -999999989.736068
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 2,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000018.3487804071,
+        "y": -1000001.0954915029
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.01,
+      "point": {
+        "x": 1000000000.1667157,
+        "y": -1000000000.5278261
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.1,
+      "point": {
+        "x": 1000000002.657477,
+        "y": -1000000004.804653
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.25,
+      "point": {
+        "x": 1000000009.763932,
+        "y": -1000000008.7983739
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 2,
+      "offset": 1000000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.99,
+      "point": {
+        "x": 1000000012.5533935,
+        "y": -999999984.0122557
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 10,
+      "offset": 1000000,
+      "delta": {
+        "x": 12,
+        "y": 16
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000079.7695771117,
+        "y": -999984.5154602018
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.1,
+      "point": {
+        "x": 999988.0906040393,
+        "y": -1000018.0477145835
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.25,
+      "point": {
+        "x": 999992.9216324651,
+        "y": -1000049.5284919139
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.75,
+      "point": {
+        "x": 1000058.2458240023,
+        "y": -1000014.3539272399
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 10,
+      "offset": 1000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.9,
+      "point": {
+        "x": 1000034.6229888509,
+        "y": -999992.9918150696
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    },
+    {
+      "bulge": 10,
+      "offset": 1000000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "t": 0.9,
+      "point": {
+        "x": 1000000034.6229889,
+        "y": -999999992.991815
+      },
+      "error": "Error: Enter a point on the chosen source arc, or click its visible stroke."
+    }
+  ]
+}

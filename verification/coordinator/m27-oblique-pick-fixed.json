@@ -1,0 +1,44 @@
+{
+  "passed": 612,
+  "offSourceRefused": 612,
+  "failed": 0,
+  "sourceRefusals": [
+    {
+      "bulge": -0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 20,
+        "y": 0
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    },
+    {
+      "bulge": -0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    },
+    {
+      "bulge": 0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 20,
+        "y": 0
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    },
+    {
+      "bulge": 0.01,
+      "offset": 1000000000,
+      "delta": {
+        "x": 13,
+        "y": 7
+      },
+      "error": "Error: The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge."
+    }
+  ],
+  "failures": []
+}

@@ -1,11 +1,112 @@
 {
   "schemaVersion": 1,
   "milestone": "M27",
-  "updatedAt": "2026-11-29T00:01:23.363716+00:00",
+  "updatedAt": "2026-11-29T00:07:59.271697+00:00",
   "status": "implementation_and_review_in_progress",
   "baselineCheckpoint": "c5b329a",
   "contractCommit": "9527bf9",
-  "findings": [],
+  "findings": [
+    {
+      "id": "typed-partial-source-roundtrip",
+      "status": "fixed_targeted_controls_passed",
+      "rootCause": "Typed on-source admission used only local relative projection uncertainty. Inverse projection then forward curve evaluation could move a valid world point one representable coordinate step.",
+      "reproduction": {
+        "source": {
+          "start": [
+            1000000.0,
+            -1000000.0
+          ],
+          "end": [
+            1000012.0,
+            -999984.0
+          ],
+          "bulge": -10
+        },
+        "station": 0.25,
+        "actualSourcePoint": [
+          999932.2304228883,
+          -999999.4845397982
+        ],
+        "result": "Valid full arc-length source admitted, but typed partial point refused."
+      },
+      "before": {
+        "passed": 578,
+        "falseRefusals": 34,
+        "sourceConstructionRefusals": 4,
+        "record": "verification/coordinator/m27-oblique-pick-review.json"
+      },
+      "fix": "On-source admission compares each coordinate using its own binary64 lattice step plus existing local arithmetic uncertainty. Nearest-edge and ambiguity competition retain separate contracts.",
+      "after": {
+        "acceptedSourcePoints": 612,
+        "genuineRadialOffsetsRefused": 612,
+        "failed": 0,
+        "sourceConstructionRefusals": 4,
+        "record": "verification/coordinator/m27-oblique-pick-fixed.json"
+      }
+    },
+    {
+      "id": "selected-source-chord-fidelity",
+      "status": "fixed_independent_targeted_controls_passed",
+      "rootCause": "Distinct source stations alone did not prove faithful source geometry; translated tiny spans retained correct scalar length but distorted extension origins.",
+      "reproduction": {
+        "center": [
+          1000000000.0,
+          1000000000.0
+        ],
+        "radius": 10,
+        "startDegrees": 0,
+        "sweepDegrees": 90,
+        "span": [
+          0.25,
+          0.2500001
+        ],
+        "displayRadius": 1000000000.0,
+        "textHeight": 100,
+        "measurement": 1.57079632684e-06,
+        "oldSourceChord": 1.54972076416e-06
+      },
+      "fix": "Use shared arc chord fidelity checks for full selected span and both halves. Preserve authoritative traversal and separately sized display arc.",
+      "evidence": [
+        "verification/m27-partial-precision-initial.log",
+        "verification/m27-source-fixes.log"
+      ],
+      "workingControl": "Same source/span at origin remains representable and succeeds."
+    },
+    {
+      "id": "semantic-witness-indexing",
+      "status": "source_refactor_reviewed",
+      "rootCause": "Semantic source snap anchors were unpacked by precision-witness array indices.",
+      "fix": "arcLengthFrame owns named sourceNodes and geometric witnesses separately; layout consumes sourceNodes directly."
+    },
+    {
+      "id": "readable-label-arc-collision",
+      "status": "fix_in_progress",
+      "rootCause": "Readable tangent orientation can reverse180degrees while baseline offset still uses fixed outward0.35capheight; actual glyph ink then lies across the dimension arc. Fixed inward offsets can also collide.",
+      "reproduction": {
+        "center": [
+          0,
+          0
+        ],
+        "sourceRadius": 10,
+        "startDegrees": 180,
+        "sweepDegrees": 90,
+        "displayPlacement": [
+          -20,
+          -20
+        ],
+        "textHeight": 2,
+        "symbol": "above"
+      },
+      "beforeVisual": "verification/coordinator/m27-label-southwest.png",
+      "beforePdf": "verification/coordinator/m27-label-southwest.pdf",
+      "independentEvidence": "verification/m27-label-overlap-initial.log",
+      "observedPixels": {
+        "southwestArcLengthAboveOutside": 62,
+        "southwestAngular": 18
+      },
+      "requiredFix": "Shared placement must use actual oriented ink extent including arc cap and keep own arc clear. A consistent outside-of-displayarc default is approved; retain chosen displayradius and document this declared policy. No blanket inner-fit refusal."
+    }
+  ],
   "validationSoFar": {
     "sourcePolylineProjection": {
       "passed": 144,
@@ -15,6 +116,7 @@
     }
   },
   "pending": [
+    "Fix and independently verify label/arc clearance acrossquadrants, symbols, source/display radius relations andangularsibling",
     "Review shared arc layout and source parameter ownership",
     "Validate source-length arithmetic and full/partial physicalspan throughsimilarities",
     "Validate technicalarc cap ink/bounds/cost andsymbolplacements",
