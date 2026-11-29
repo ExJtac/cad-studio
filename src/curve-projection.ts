@@ -3,7 +3,7 @@ import { angleComponents, normalizeAngle } from "./angles.ts";
 import type { CurvedDimensionSource } from "./radial-source.ts";
 import type { Point } from "./cad.ts";
 import { arcPointAt, samePoint, type Arc } from "./geometry.ts";
-import { polylineArcFromBulge, polylineArcPoint, type CurvedPolylineSegment, type PolylineSegment } from "./polyline.ts";
+import { polylineArcFromBulge, polylineArcPoint, polylineArcProjectParameter, type PolylineSegment } from "./polyline.ts";
 
 export type ProjectableEdge = PolylineSegment | Readonly<{ kind: "round"; arc: Arc }>;
 export type EdgeParameter = number | ExactFraction;
@@ -50,16 +50,6 @@ function roundParameter(arc: Arc, pick: Point): number {
   return normalizeAngle(turn)/arc.sweepAngle;
 }
 
-function bulgedParameter(edge: CurvedPolylineSegment, pick: Point): number {
-  const {axis} = edge.chord;
-  const arm = difference(pick,edge.midpoint);
-  const scale = Math.max(Math.abs(arm.x),Math.abs(arm.y),edge.arc.radius);
-  const local = {x:arm.x/scale,y:arm.y/scale};
-  const normal = {x:-axis.y,y:axis.x};
-  const turn = Math.atan2(dot(local,axis),edge.arc.radius/scale-Math.sign(edge.bulge)*dot(local,normal));
-  return 0.5+turn/(4*Math.atan(Math.abs(edge.bulge)));
-}
-
 export function projectFiniteEdge(edge: Exclude<ProjectableEdge, LineEdge>, pick: Point): readonly EdgeProjection<number>[];
 export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly EdgeProjection[];
 export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly EdgeProjection[] {
@@ -82,10 +72,11 @@ export function projectFiniteEdge(edge: ProjectableEdge, pick: Point): readonly 
   else if (edge.kind === "line") {
     const { parameter, point } = lineProjection(edge,pick);
     add(parameter,point);
-  } else if (samePoint(pick,edge.arc.center)) add(0.5,pointAtEdge(edge,0.5),true);
-  else {
-    const parameter = edge.kind === "round" ? roundParameter(edge.arc,pick) : bulgedParameter(edge,pick);
-    if (parameter >= 0 && parameter <= 1) add(parameter,pointAtEdge(edge,parameter));
+  } else {
+    const parameter = edge.kind === "round" ? (samePoint(pick,edge.arc.center) ? undefined : roundParameter(edge.arc,pick))
+      : polylineArcProjectParameter(edge,pick);
+    if (parameter === undefined) add(0.5,pointAtEdge(edge,0.5),true);
+    else if (parameter >= 0 && parameter <= 1) add(parameter,pointAtEdge(edge,parameter));
     else { add(0,start); add(1,end); }
   }
   return values;

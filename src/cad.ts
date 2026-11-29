@@ -12,7 +12,7 @@ import { angleComponents, normalizeAngle } from "./angles.ts";
 import { CAD_TEXT_FONT, layoutText, type TextStyle } from "./typography.ts";
 import { dimensionLayout, type AngularSource, type DimensionStyle } from "./dimensions.ts";
 import { extendGeometry, trimGeometry, type ExtendEndpoint } from "./edge-edits.ts";
-import { offsetGeometry } from "./offset.ts";
+import { offsetGeometry, type OffsetGapMode } from "./offset.ts";
 import { cornerGeometry, type CornerOperation, type CornerPick } from "./line-corner.ts";
 import { polylineCornerGeometry, type PolylineCornerSelection } from "./polyline-corner.ts";
 import type { Handedness } from "./orientation.ts";
@@ -74,7 +74,7 @@ export type CadCommand =
   | { type: "redefine-block"; blockId: string; basePoint: Point; sourceIds: readonly string[] }
   | { type: "trim"; targetId: string; boundaryIds: readonly string[]; pick: Point; splitId?: string }
   | { type: "extend"; targetId: string; boundaryIds: readonly string[]; endpoint: ExtendEndpoint }
-  | { type: "offset"; targetId: string; newId: string; distance: number; side: Point }
+  | { type: "offset"; targetId: string; newIds: readonly string[]; distance: number; side: Point; gapMode?: OffsetGapMode }
   | ({ type: "fillet"; radius: number } & CornerCommandFacts)
   | ({ type: "chamfer"; firstDistance: number; secondDistance: number } & CornerCommandFacts)
   | { type: "put-layer"; layer: Layer }
@@ -572,12 +572,8 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       return { ...document, entities };
     }
     case "offset": {
-      const target = editableEntities(new Set([command.targetId])).get(command.targetId)!;
-      if (target.kind === "insert") throw new Error("Explode the block instance before Offset.");
-      if (target.kind === "ellipse") throw new Error("Offset is not available for ellipses. Use an ellipse with the required axis lengths.");
-      const shape = offsetGeometry(target, command.distance, command.side);
-      const copy = { ...shape, id: command.newId, layerId: target.layerId };
-      return { ...document, entities: document.entities.flatMap(item => item === target ? [target, copy] : [item]) };
+      const { source, shapes } = planOffset(document, command.targetId, command.distance, command.side, command.gapMode);
+      return applyOffsetResult(document, source, shapes, command.newIds);
     }
     case "trim":
     case "extend": {
@@ -692,6 +688,22 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
   }
 }
 
+function planOffset(document: CadDocument, targetId: string, distance: number, side: Point, gapMode: OffsetGapMode = 0) {
+  const source = document.entities.find(entity => entity.id === targetId);
+  if (!source) throw new Error(`Entity "${targetId}" does not exist.`);
+  requireEditableLayer(document, source.layerId);
+  if (source.kind === "insert") throw new Error("Explode the block instance before Offset.");
+  if (source.kind === "ellipse") throw new Error("Offset is not available for ellipses. Use an ellipse with the required axis lengths.");
+  return { source, shapes: offsetGeometry(source, distance, side, gapMode) };
+}
+
+function applyOffsetResult(document: CadDocument, source: Entity, shapes: readonly Shape[], ids: readonly string[]): CadDocument {
+  if (shapes.length !== ids.length) throw new Error("Provide one new entity ID for each Offset result.");
+  if (!shapes.length) return document;
+  const copies = shapes.map((shape, index): Entity => ({ ...shape, id: ids[index], layerId: source.layerId }));
+  return { ...document, entities: document.entities.flatMap(entity => entity === source ? [source, ...copies] : [entity]) };
+}
+
 type Revision = Readonly<{ document: CadDocument; id: number }>;
 
 export class History {
@@ -727,6 +739,16 @@ export class History {
     this.#changeSerial++;
     this.#future = [];
     return true;
+  }
+
+  offsetEntity(targetId: string, distance: number, side: Point, createId: () => string, gapMode: OffsetGapMode = 0) {
+    const start = this.#current;
+    const { source, shapes } = planOffset(start.document, targetId, distance, side, gapMode);
+    const outputIds = shapes.map(() => createId());
+    if (start !== this.#current) throw new Error("The drawing changed while preparing the offset.");
+    const next = applyOffsetResult(start.document, source, shapes, outputIds);
+    const changed = next === start.document ? false : this.#commit(validateDocument(next));
+    return { changed, outputIds };
   }
 
   breakEntity(id: string, first: Point, second: Point | undefined, createId: () => string) {

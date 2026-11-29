@@ -92,13 +92,15 @@ test("DXF vertices carry per-start signed bulges, including a dormant terminal v
   assert.throws(() => readDxf(source.replace("42\n2\n10", "42\n2\n42\n0\n10")), /duplicate vertex group/);
 });
 
-test("Trim respects the finite curved boundary, and Offset preserves dormant facts but refuses active curves", () => {
+test("Trim respects the finite curved boundary, and Offset preserves active and dormant bulges", () => {
   const boundary = shape(1);
   const target = { kind: "line", start: p(5, -10), end: p(5, 10) } as const;
   assert.deepEqual(trimGeometry(target, [boundary], p(5, -8)), [{ kind: "line", start: p(5, -5), end: p(5, 10) }]);
   assert.throws(() => trimGeometry({ ...target, start: p(5, 1) }, [boundary], p(5, 8)), /do not cut/);
-  assert.throws(() => offsetGeometry(boundary, 2, p(5, -4)), /requires straight polyline/);
-  const shifted = offsetGeometry(shape(0, 5), 2, p(5, 4));
+  const [offset] = offsetGeometry(boundary, 2, p(5, -4));
+  assert.equal(offset.kind, "polyline");
+  assert.deepEqual(offset.vertices, [{ point: p(2, 0), bulge: 1 }, { point: p(8, 0), bulge: 0 }]);
+  const [shifted] = offsetGeometry(shape(0, 5), 2, p(5, 4));
   assert.equal(shifted.kind, "polyline");
   assert.deepEqual(shifted.kind === "polyline" && shifted.vertices, [{ point: p(0, 2), bulge: 0 }, { point: p(10, 2), bulge: 5 }]);
 });

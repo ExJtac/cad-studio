@@ -1,4 +1,4 @@
-import { alongAxis, checkRadialExtent, coordinateStep, dot, exactDelta, finite, GeometryDomainError, lattice, lineFrame, midpoint, type LineFrame } from "./analytic.ts";
+import { alongAxis, checkRadialExtent, coordinateStep, dot, exactDelta, finite, GeometryDomainError, lattice, lineFrame, midpoint, roundLatticeRatio, type LineFrame } from "./analytic.ts";
 import { angleComponents, cardinalAngles, normalizeAngle } from "./angles.ts";
 import type { Point } from "./cad.ts";
 import type { PolylineWidth } from "./polyline-width.ts";
@@ -16,6 +16,26 @@ export type PolylineSegment = Readonly<{ kind: "line"; start: Point; end: Point 
 const cachedSegments = new WeakMap<Polyline, readonly PolylineSegment[]>();
 const chordPrecision = Math.sqrt(Number.EPSILON);
 const differenceMagnitude = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const unit = lattice(1);
+type ChordLattice = Readonly<{ direction: ReturnType<typeof exactDelta>; sum: ReturnType<typeof exactDelta>; bulge: bigint }>;
+const localFrames = new WeakMap<CurvedPolylineSegment, ChordLattice>();
+
+function chordLattice(start: Point, end: Point, bulge: number): ChordLattice {
+  return {
+    direction: exactDelta(end, start),
+    sum: { x: lattice(start.x) + lattice(end.x), y: lattice(start.y) + lattice(end.y) },
+    bulge: lattice(bulge),
+  };
+}
+
+function chordPoint(frame: ChordLattice, along: bigint, normal: bigint, denominator: bigint): Point {
+  const { direction, sum } = frame;
+  return {
+    x: roundLatticeRatio(sum.x * denominator + 2n * (direction.x * along - direction.y * normal), 2n * denominator),
+    y: roundLatticeRatio(sum.y * denominator + 2n * (direction.y * along + direction.x * normal), 2n * denominator),
+  };
+}
 
 export function straightPolyline(points: readonly Point[], closed: boolean): Polyline {
   return { kind: "polyline", vertices: points.map(point => ({ point, bulge: 0 })), closed };
@@ -36,16 +56,19 @@ export function polylineArcFromBulge(start: Point, end: Point, bulge: number): C
   const normal = { x: -axis.y, y: axis.x };
   const center = alongAxis(middle, normal, finite(quarter / bulge - quarter * bulge));
   const sagitta = finite(-bulge * (length / 2));
-  const apex = alongAxis(middle, normal, sagitta);
-  const achieved = dot({ x: apex.x - middle.x, y: apex.y - middle.y }, normal);
-  if (radius <= 0 || sagitta === 0 || !Number.isFinite(achieved) || Math.abs((achieved - sagitta) / sagitta) > chordPrecision) {
+  if (radius <= 0 || sagitta === 0) {
     throw new GeometryDomainError("The polyline bulge curvature cannot be represented at these coordinates. Move it nearer the origin or use a representable bulge.");
   }
+  const local = chordLattice(start, end, bulge);
+  // The chord and bulge own the sagitta. The snap is a rounded projection
+  // and may have less precision at a translated position.
+  const apex = chordPoint(local, 0n, -local.bulge, 2n * unit);
 
   const first = bulge > 0 ? start : end;
   const startAngle = normalizeAngle(Math.atan2(first.y - center.y, first.x - center.x) * 180 / Math.PI);
   const arc = Object.freeze({ kind: "arc" as const, center: Object.freeze(center), radius, startAngle, sweepAngle });
   const segment = Object.freeze({ kind: "arc" as const, start, end, bulge, arc, chord: Object.freeze(chord), midpoint: Object.freeze(apex) });
+  localFrames.set(segment, local);
   // Numeric range is determined by the actual chord-relative extrema, not unused supporting-circle points.
   polylineArcQuadrants(segment);
   return segment;
@@ -101,11 +124,35 @@ export function polylineArcPoint(segment: CurvedPolylineSegment, parameter: numb
   if (parameter === 0) return segment.start;
   if (parameter === 1) return segment.end;
   if (parameter === 0.5) return segment.midpoint;
-  const { axis } = segment.chord;
+  const frame = localFrames.get(segment) ?? chordLattice(segment.start, segment.end, segment.bulge);
   const turn = (2 * parameter - 1) * (2 * Math.atan(Math.abs(segment.bulge)));
-  const along = segment.arc.radius * Math.sin(turn);
-  const normal = Math.sign(segment.bulge) * segment.arc.radius * (2 * Math.sin(turn / 2) ** 2);
-  return alongAxis(alongAxis(segment.midpoint, axis, along), { x: -axis.y, y: axis.x }, normal);
+  const sign = frame.bulge < 0n ? -1n : 1n;
+  const magnitude = sign * frame.bulge;
+  const radius = unit * unit + magnitude * magnitude;
+  const sine = lattice(Math.sin(turn));
+  const halfSine = lattice(Math.sin(turn / 2));
+  // Work relative to the exact chord midpoint. The normal changes by
+  // 2R sin²(turn/2), so shallow curvature does not subtract near-equals.
+  const along = radius * sine * unit;
+  const normal = sign * (2n * radius * halfSine * halfSine - 2n * magnitude * magnitude * unit * unit);
+  return chordPoint(frame, along, normal, 4n * unit ** 3n * magnitude);
+}
+
+/** Inverse source-relative direction for the existing finite projection owner. */
+export function polylineArcProjectParameter(segment: CurvedPolylineSegment, pick: Point): number | undefined {
+  const { direction, sum, bulge } = localFrames.get(segment) ?? chordLattice(segment.start, segment.end, segment.bulge);
+  const sign = bulge < 0n ? -1n : 1n;
+  const arm = { x: 2n * lattice(pick.x) - sum.x, y: 2n * lattice(pick.y) - sum.y };
+  const chordSquared = direction.x ** 2n + direction.y ** 2n;
+  const scale = 2n * unit * sign * bulge;
+  const along = (direction.x * arm.x + direction.y * arm.y) * scale;
+  const radial = chordSquared * (unit * unit - bulge * bulge)
+    - sign * (direction.x * arm.y - direction.y * arm.x) * scale;
+  const absolute = (value: bigint) => value < 0n ? -value : value;
+  const magnitude = absolute(along) > absolute(radial) ? absolute(along) : absolute(radial);
+  if (magnitude === 0n) return;
+  const turn = Math.atan2(roundLatticeRatio(along * unit, magnitude), roundLatticeRatio(radial * unit, magnitude));
+  return 0.5 + turn / (4 * Math.atan(Math.abs(segment.bulge)));
 }
 
 export function polylineArcQuadrants(segment: CurvedPolylineSegment): readonly { point: Point; parameter: number }[] {
@@ -132,20 +179,32 @@ export function canonicalPolylineArc(segment: CurvedPolylineSegment): ArcGeometr
   }
 }
 
+export function standaloneArcMidpointError(segment: CurvedPolylineSegment, arc: ArcGeometry): number {
+  const middleDirection = angleComponents(arc.startAngle + arc.sweepAngle / 2);
+  const local = localFrames.get(segment) ?? chordLattice(segment.start, segment.end, segment.bulge);
+  const radius = lattice(arc.radius);
+  const localMiddleError = (axis: keyof Point, perpendicular: bigint) => roundLatticeRatio(
+    (2n * lattice(arc.center[axis]) - local.sum[axis]) * unit +
+      2n * radius * lattice(middleDirection[axis]) + perpendicular * local.bulge,
+    2n * unit,
+  );
+  return Math.hypot(localMiddleError("x", -local.direction.y), localMiddleError("y", local.direction.x));
+}
+
 function toCanonicalArc(segment: CurvedPolylineSegment): ArcGeometry {
-  const { arc, chord, bulge, midpoint } = segment;
+  const { arc, chord, bulge } = segment;
   const [first, last] = bulge > 0 ? [segment.start, segment.end] : [segment.end, segment.start];
   checkRadialExtent(arc.center, arc.radius);
   const endAngle = normalizeAngle(arc.startAngle + arc.sweepAngle);
   const derivedFirst = alongAxis(arc.center, angleComponents(arc.startAngle), arc.radius);
   const derivedLast = alongAxis(arc.center, angleComponents(endAngle), arc.radius);
-  const derivedMiddle = alongAxis(arc.center, angleComponents(arc.startAngle + arc.sweepAngle / 2), arc.radius);
+  const middleError = standaloneArcMidpointError(segment, arc);
   const sagitta = Math.abs(bulge) * (chord.length / 2);
   const tolerance = chord.length * chordPrecision;
   if (arc.startAngle === endAngle || differenceMagnitude(derivedFirst, derivedLast) === 0 ||
       differenceMagnitude(first, derivedFirst) > tolerance ||
       differenceMagnitude(last, derivedLast) > tolerance ||
-      differenceMagnitude(midpoint, derivedMiddle) > sagitta * chordPrecision) {
+      middleError > sagitta * chordPrecision) {
     throw new GeometryDomainError("The standalone arc cannot preserve the polyline arc endpoints and curvature at these coordinates.");
   }
   return arc;

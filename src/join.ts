@@ -1,8 +1,8 @@
 import type { PolylineWidth } from "./polyline-width.ts";
 import { lattice, orientation, roundoff } from "./analytic.ts";
 import type { Entity, Point, Shape } from "./cad.ts";
-import { arcEndAngle, arcEndpoints, arcPointAt, samePoint, type Arc } from "./geometry.ts";
-import { polylineSegments, type Polyline, type PolylineVertex } from "./polyline.ts";
+import { arcEndAngle, arcEndpoints, samePoint, type Arc } from "./geometry.ts";
+import { polylineSegments, standaloneArcMidpointError, type Polyline, type PolylineVertex } from "./polyline.ts";
 
 type Line = Extract<Shape, { kind: "line" }>;
 type OpenComponent = Entity & (Line | Arc | Polyline);
@@ -233,10 +233,9 @@ function arcVertex(arc: Arc & { id: string }, start: Point, end: Point, reversed
   const vertex = { point: start, bulge };
   const [segment] = polylineSegments({ kind: "polyline", vertices: [vertex, { point: end, bulge: 0 }], closed: false });
   if (segment.kind !== "arc") throw new Error(`Join cannot retain the curvature of arc "${arc.id}".`);
-  const middle = arcPointAt(arc, 0.5);
   const sagitta = Math.abs(bulge) * (segment.chord.length / 2);
   const centerShift = Math.hypot(segment.arc.center.x - arc.center.x, segment.arc.center.y - arc.center.y);
-  const midpointShift = Math.hypot(segment.midpoint.x - middle.x, segment.midpoint.y - middle.y);
+  const midpointShift = standaloneArcMidpointError(segment, arc);
   if (Math.abs(segment.arc.radius / arc.radius - 1) > curvePrecision ||
       centerShift > arc.radius * curvePrecision || midpointShift > sagitta * curvePrecision) {
     throw new Error(`Join cannot retain the radius and curvature of arc "${arc.id}" at these coordinates. Keep the arc separate or try moving it nearer the origin.`);

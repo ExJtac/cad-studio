@@ -164,16 +164,33 @@ function lineCut(target: PolylineSegment, parameter: EdgeParameter, point: Point
   return { parameter, point };
 }
 
-function lineLineCuts(target: Line, boundary: Line, span: TargetSpan): Cut[] {
+function lineLineSupport(target: Line, boundary: Line) {
   const line = lineSupport(target);
   const other = exactDelta(boundary.end, boundary.start);
-  const arm = exactDelta(boundary.start, target.start);
+  const displacement = exactDelta(boundary.start, target.start);
   let denominator = cross(line.direction, other);
   if (denominator === 0n) {
-    if (cross(line.direction, arm) !== 0n) return [];
-    denominator = dot(line.direction, line.direction);
-    const first = dot(line.direction, arm);
-    const last = first + dot(line.direction, other);
+    return { kind: "parallel" as const, coincident: cross(line.direction, displacement) === 0n };
+  }
+  let first = cross(displacement, other);
+  let second = cross(displacement, line.direction);
+  if (denominator < 0n) { denominator = -denominator; first = -first; second = -second; }
+  return {
+    kind: "point" as const,
+    first: { numerator: first, denominator },
+    second: { numerator: second, denominator },
+    point: linePoint(line, first, denominator),
+  };
+}
+
+function lineLineCuts(target: Line, boundary: Line, span: TargetSpan): Cut[] {
+  const support = lineLineSupport(target, boundary);
+  if (support.kind === "parallel") {
+    if (!support.coincident) return [];
+    const along = exactDelta(target.end, target.start);
+    const denominator = dot(along, along);
+    const first = dot(along, exactDelta(boundary.start, target.start));
+    const last = dot(along, exactDelta(boundary.end, target.start));
     const low = first < last ? first : last;
     const high = first > last ? first : last;
     if (span !== "trim") {
@@ -186,12 +203,10 @@ function lineLineCuts(target: Line, boundary: Line, span: TargetSpan): Cut[] {
     if (start === end) return [start === 0n ? { parameter: 0, point: target.start } : { parameter: 1, point: target.end }];
     return [];
   }
-  let first = cross(arm, other);
-  let second = cross(arm, line.direction);
-  if (denominator < 0n) { denominator = -denominator; first = -first; second = -second; }
-  if (second < 0n || second > denominator) return [];
-  const parameter = first === 0n ? 0 : first === denominator ? 1 : { numerator: first, denominator };
-  return lineContains(parameter, span) ? [lineCut(target, parameter, rounded(linePoint(line, first, denominator)))] : [];
+  if (!lineContains(support.second, "trim") || !lineContains(support.first, span)) return [];
+  const { numerator, denominator } = support.first;
+  const parameter = numerator === 0n ? 0 : numerator === denominator ? 1 : support.first;
+  return [lineCut(target, parameter, rounded(support.point))];
 }
 
 function relativeRay(point: ExactPoint, circle: CircleSupport): Vector {
@@ -398,3 +413,134 @@ export function segmentCuts(target: PolylineSegment, boundary: ProjectableEdge, 
   });
 }
 
+
+/** Signed radial side of the original bulge circle, before binary64 center rounding. */
+export function bulgedCircleSide(edge: Bulged, point: Point): -1 | 0 | 1 {
+  const support = circleSupport(edge);
+  const delta = relativeRay(exactPoint(point), support);
+  const squared = dot(delta, delta);
+  return squared < support.squaredRadius ? -1 : squared > support.squaredRadius ? 1 : 0;
+}
+
+export function bulgedOffsetCollapses(edge: Bulged, signedDistance: number): boolean {
+  if (Math.sign(edge.bulge) !== Math.sign(signedDistance)) return false;
+  const support = circleSupport(edge);
+  const distance = lattice(Math.abs(signedDistance)) * support.denominator;
+  return support.squaredRadius <= distance * distance;
+}
+
+type ContactSpan = TargetSpan | "line-all";
+export type ContactStation = Readonly<{
+  parameter: EdgeParameter;
+  lower?: EdgeParameter;
+  upper?: EdgeParameter;
+  angle?: AngularOrder;
+}>;
+type SegmentContact = Readonly<{ point: Point; first: ContactStation; second: ContactStation; tangent: boolean }>;
+type ContactCandidate = RootHit & Readonly<{ tangent: boolean }>;
+
+function supports(first: PolylineSegment, second: ProjectableEdge): readonly ContactCandidate[] | "coincident" {
+  if (first.kind === "line" && second.kind === "line") {
+    const result = lineLineSupport(first, second);
+    if (result.kind === "parallel") return result.coincident ? "coincident" : [];
+    return [{ point: result.point, lower: result.point, upper: result.point, tangent: false }];
+  }
+  if (first.kind === "line" || second.kind === "line") {
+    const [linear, curved] = first.kind === "line" ? [first, second as Curved] : [second as Line, first];
+    const line = lineSupport(linear);
+    const roots = circleRoots(line, circleSupport(curved));
+    return roots.map(root => ({ ...rootHit(line, root), tangent: roots.length === 1 }));
+  }
+  const a = circleSupport(first);
+  const b = circleSupport(second);
+  const axis = radicalAxis(a, b);
+  if (axis === null) return "coincident";
+  if (!axis) return [];
+  const roots = circleRoots(axis, a);
+  return roots.map(root => ({ ...rootHit(axis, root), tangent: roots.length === 1 }));
+}
+
+function contactParameter(edge: PolylineSegment, hit: ExactPoint, span: ContactSpan): EdgeParameter | undefined {
+  if (edge.kind === "line") {
+    const direction = exactDelta(edge.end, edge.start);
+    const arm = subtract(hit.numerator, multiply(exact(edge.start), hit.denominator));
+    const numerator = dot(direction, arm);
+    const denominator = dot(direction, direction) * hit.denominator;
+    const parameter = numerator === 0n ? 0 : numerator === denominator ? 1 : { numerator, denominator };
+    const endpointTouch = (span === "start" && parameter === 0) || (span === "end" && parameter === 1);
+    return span === "line-all" || endpointTouch || lineContains(parameter, span) ? parameter : undefined;
+  }
+  const circle = circleSupport(edge);
+  if (span === "line-all") throw new Error("An unbounded straight support is required.");
+  if (span === "trim") return curvedParameter(edge, circle, hit);
+  if (!outsideBulgedSpan(edge, circle, hit)) {
+    if (span === "start" && atVertex(hit, edge.start)) return 0;
+    if (span === "end" && atVertex(hit, edge.end)) return 1;
+    return;
+  }
+  const { radial, first, last, sign } = bulgedRays(edge, circle, hit);
+  const advance = rayAngle(orientedRay(span === "start" ? first : last, radial, span === "start" ? -sign : sign));
+  const increment = lattice(advance);
+  const sweep = lattice(4 * Math.atan(Math.abs(edge.bulge)));
+  if (increment === 0n) throw new Error(precision);
+  return { numerator: span === "start" ? -increment : sweep + increment, denominator: sweep };
+}
+
+function contactStation(edge: PolylineSegment, hit: RootHit, span: ContactSpan): ContactStation {
+  const parameter = contactParameter(edge, hit.point, span)!;
+  if (edge.kind === "line") {
+    const first = contactParameter(edge, hit.lower, span)!;
+    const last = contactParameter(edge, hit.upper, span)!;
+    return compareParameters(first, last) <= 0 ? { parameter, lower: first, upper: last }
+      : { parameter, lower: last, upper: first };
+  }
+  const circle = circleSupport(edge);
+  const ray = (point: ExactPoint) => {
+    const { radial, first, last, sign } = bulgedRays(edge, circle, point);
+    return orientedRay(span === "end" ? last : first, radial, span === "start" ? -sign : sign);
+  };
+  const a = ray(hit.lower);
+  const b = ray(hit.upper);
+  const [lower, upper] = compareRays(a, b) <= 0 ? [a, b] : [b, a];
+  return { parameter, angle: { ray: ray(hit.point), lower, upper } };
+}
+
+export function compareContactStations(a: ContactStation, b: ContactStation): number {
+  return a.angle && b.angle ? compareRays(a.angle.ray, b.angle.ray) : compareParameters(a.parameter, b.parameter);
+}
+
+export function checkContactOrder(a: ContactStation, b: ContactStation): void {
+  if (a.angle && b.angle) {
+    if (compareRays(a.angle.upper, b.angle.lower) > 0) throw new Error(precision);
+  } else if (compareParameters(a.upper ?? a.parameter, b.lower ?? b.parameter) > 0) throw new Error(precision);
+}
+
+/** Exact support contacts retain both source stations and their ordering enclosures. */
+export function segmentContacts(first: PolylineSegment, second: PolylineSegment, firstSpan: ContactSpan, secondSpan: ContactSpan):
+  Readonly<{ kind: "coincident" }> | Readonly<{ kind: "points"; contacts: readonly SegmentContact[] }> {
+  const candidates = supports(first, second);
+  if (candidates === "coincident") return { kind: "coincident" };
+  const contacts = candidates.flatMap(hit => {
+    if (!enclosedAdmission(hit, point => contactParameter(first, point, firstSpan) !== undefined &&
+        contactParameter(second, point, secondSpan) !== undefined)) return [];
+    return [{
+      point: roundedHit(hit), first: contactStation(first, hit, firstSpan),
+      second: contactStation(second, hit, secondSpan), tangent: hit.tangent,
+    }];
+  });
+  return { kind: "points", contacts };
+}
+
+export function segmentDistanceCircleContacts(target: PolylineSegment, center: Point, radius: number):
+  readonly Readonly<{ point: Point; station: ContactStation }>[] {
+  const candidates = supports(target, { kind: "round", arc: { kind: "arc", center, radius, startAngle: 0, sweepAngle: 360 } });
+  if (candidates === "coincident") return [];
+  return candidates.flatMap(hit => enclosedAdmission(hit, point => contactParameter(target, point, "trim") !== undefined)
+    ? [{ point: roundedHit(hit), station: contactStation(target, hit, "trim") }] : []);
+}
+
+export function coincidentContactStation(edge: PolylineSegment, point: Point): ContactStation | undefined {
+  const exactHit = exactPoint(point);
+  const hit = {point:exactHit, lower:exactHit, upper:exactHit};
+  return contactParameter(edge, exactHit, "trim") === undefined ? undefined : contactStation(edge, hit, "trim");
+}

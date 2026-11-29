@@ -1,3 +1,4 @@
+import type { OffsetGapMode } from "./offset.ts";
 import { arcLengthParameterAtPick, pickProjectedSegment } from "./curve-projection.ts";
 import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyle, type RadialSource } from "./radial-source.ts";
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
@@ -123,6 +124,7 @@ const dimensionArcExtension = html<HTMLInputElement>("dimension-arc-extension");
 const dimensionArcGap = html<HTMLInputElement>("dimension-arc-gap");
 const dimensionHeight = html<HTMLInputElement>("dimension-text-height");
 const offsetDistance = html<HTMLInputElement>("offset-distance");
+const offsetGap = html<HTMLSelectElement>("offset-gap");
 const ellipseStart = html<HTMLInputElement>("ellipse-start");
 const ellipseEnd = html<HTMLInputElement>("ellipse-end");
 const blockDefinitions = html<HTMLSelectElement>("block-definition");
@@ -2118,9 +2120,16 @@ function editEdgeFromPointer(operation: "trim" | "extend", event: PointerEvent, 
   }
 }
 
-function offsetTarget(targetId: string, distance: number, side: Point) {
-  execute(() => ({ type: "offset", targetId, newId: id("entity"), distance, side }));
-  message("Offset created.");
+function offsetGapMode(value: string): OffsetGapMode {
+  if (value === "0" || value === "1" || value === "2") return Number(value) as OffsetGapMode;
+  throw new Error("Choose Offset gap 0 (sharp), 1 (fillet), or 2 (chamfer).");
+}
+
+function offsetTarget(targetId: string, distance: number, side: Point, gapMode: OffsetGapMode) {
+  const result = reserveDocumentIds(() => history.offsetEntity(targetId, distance, side, () => id("entity"), gapMode));
+  if (result.changed) render();
+  const count = result.outputIds.length;
+  message(count === 1 ? "Offset created." : count > 1 ? `Offset created ${count} contours.` : "The offset leaves no contours. The source is unchanged.");
 }
 
 function applyCorner(operation: CornerOperation, first: CornerOperand, second: CornerOperand, trim: boolean) {
@@ -2827,8 +2836,10 @@ function command(source: string) {
     return;
   }
   if (keyword === "offset" && tokens.length) {
-    if (tokens.length !== 3 || tokens[1].quoted || tokens[2].quoted) throw new Error("Use offset targetId distance P.");
-    offsetTarget(tokens[0].value, scalar(tokens[1].value), resolvePoint(tokens[2].value));
+    if ((tokens.length !== 3 && tokens.length !== 4) || tokens.slice(1).some(token => token.quoted)) {
+      throw new Error("Use offset targetId distance P [0|1|2].");
+    }
+    offsetTarget(tokens[0].value, scalar(tokens[1].value), resolvePoint(tokens[2].value), offsetGapMode(tokens[3]?.value ?? "0"));
     return;
   }
   if (isEdgeTool(keyword) && tokens.length) {
@@ -3206,7 +3217,7 @@ canvas.addEventListener("pointerdown", event => {
   if (tool === "offset") {
     run(() => {
       if (selected.size !== 1) throw new Error("Select one entity to offset.");
-      offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position);
+      offsetTarget([...selected][0], scalar(offsetDistance.value.trim()), position, offsetGapMode(offsetGap.value));
     });
     return;
   }
