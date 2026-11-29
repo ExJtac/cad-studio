@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T05:02:35.529413+00:00",
+  "updatedAt": "2026-11-29T05:04:01.842686+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M41 straight polyline widths and taper",
+  "currentMilestone": "M42 curved polyline widths and taper",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -269,55 +269,39 @@
     "Keep active work and tests isolated from REA",
     "Do not mark the long-term goal complete from an alpha checkpoint"
   ],
-  "lastCheckpoint": "9ab1cb42d2b7f5e7164ddb23956819855b63bcdd",
+  "lastCheckpoint": "48c4071",
   "activeSlice": {
-    "milestone": "M41",
-    "status": "targeted_verification_passed",
+    "milestone": "M42",
+    "status": "approved_for_implementation",
     "nativeVersionTarget": 17,
-    "scope": "Finite nonnegative straight-segment start/end widths, model-space filled strips and declared bevel joins, draft and Properties authoring, native migration, DXF exchange and coherent downstream behavior.",
+    "scope": "Constant and varying widths on authored bulge arcs, including center-crossing and major-arc union topology, with shared analytic geometry and bounded output approximation.",
     "references": [
       {
         "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-11883C70-6435-4F80-8FB4-F6E933B8FD94.htm",
-        "reviewedAt": "2026-11-29T04:35:12.487466+00:00",
-        "facts": "Width and halfwidth refer to segment geometry around its centerline. Starting width defaults ending width; ending width supplies subsequent uniform width. Documentation describes typical bevels and exceptions, not a complete algorithm."
-      },
-      {
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm",
-        "reviewedAt": "2026-11-29T04:35:12.487466+00:00",
-        "facts": "LWPOLYLINE group43 constant width; groups40/41 per-vertex starting/ending widths. Defaults zero. Documentation mutually qualifies constant versus variable fields; conflicting simultaneous nonzero values require explicit handling."
+        "reviewedAt": "2026-11-29T05:04:01.842686+00:00",
+        "facts": "Width and halfwidth are common line/arc options; public reference describes exceptions to typical joins. It does not specify a complete numeric rail/join algorithm."
       }
     ],
     "contract": [
-      "Use current one checkout on feat/polyline-width. Source implementation Sol6.2; independent acceptance Terra6.1. No new milestone plan/report/list/hold files. Update existing current/status/feature/behavior records. New source has a feature home; put new tests beside code. All generated fixtures/logs/builds/plots/profiles go in one newly created external temp home and are cleaned at checkpoint. Preserve existing files and18 historical fixtures; no new dependencies without concrete need.",
-      "Native v17 adds one clear optional authored start/end full-width pair to outgoing polyline vertex facts, with omitted pair meaning zero. Widths finite and nonnegative. Normalize at the owning boundary; no competing entity-level constant-width state. Preserve dormant final open-vertex values when imported or edited. Active nonzero widths are supported only on straight segments; active curved-width combinations refuse explicitly. Old versions reject new fields and migrate with zero widths, preserving points/bulges/IDs/layers/blocks. Existing genuine v16 fixture suffices as predecessor; do not synthesize a replacement historical fixture.",
-      "Keep precise centerline segments for snaps, continuation and applicable geometric references. Add one width-ink owner producing finite model-space filled polygons for straight segments (trapezoid, triangle for zero-to-positive taper) and joins. Segment endpoints are centers of flat butt caps; half-width offsets follow the exact original direction. Preserve achievable width/components at translated and extreme scales, with actionable precision refusal and nearby working controls. Reuse existing exact/finite geometry helpers; no screen-space width or separate renderer geometry.",
-      "Declare a bounded CAD Studio join policy: bevel the outside wedge between incident offset endpoints using the common centerline vertex; no miter spike or implicit width smoothing. Collinear width changes retain their authored end caps. Closed seam uses the same owner. Overlapping strip/join polygons render as their filled union; a closed path does not fill its center. Exact reversal uses the union of finite butt-capped strips with no extrapolated join. This policy is not claimed as complete AutoCAD acute-angle/linetype/arc equivalence. If a case cannot be represented faithfully, refuse at model admission rather than dropping width.",
-      "shapeOutline emits existing filled path primitives from that owner plus zero-width centerline primitives where appropriate. Bounds/Fit, actual SVG pointer hit targets, Window/Crossing selection, selected styling, SVG and PDF must use the same visible ink. A crossing box wholly inside a strip selects even without crossing centerline or boundary; a box inside an empty closed interior does not. Window includes all ink. Snaps and continuation remain explicitly centerline-based. Verify multi-primitive hit IDs/cloning and filled styling, including nested blocks.",
-      "Expose full Start width and End width fields for new polyline segments, default zero, and width/halfwidth W0 W1 clauses in mixed numeric syntax. Halfwidth converts to full width with finite checks. Settings apply to next segment; after successful append, its ending width becomes both subsequent defaults. Preview/commit share parsed parameters and geometry. Failed/invalid append preserves previous valid vertices, pending picks, width state, IDs and History. Local segment Undo restores width inputs that authored the removed segment; finish remains one transaction. Straight closure uses the currently selected pair for the closing edge; zero-width curved modes remain usable, but nonzero curved width gives actionable refusal without losing the draft. Follow existing owner patterns instead of hidden parallel parameter state.",
-      "Properties must expose stored width pairs in a clear per-vertex representation alongside existing point/bulge editing; preserve dormant values and reject malformed/negative/nonfinite fields atomically. Zero-width existing drafts/commands/properties remain compatible. New/open/tool changes and effective History edits retain existing draft invalidation rules.",
-      "Move/Copy/Rotate/Mirror preserve width lengths; uniform scale and block insertion/expansion scale widths and validate resulting ink. Reversing traversal swaps each segment start/end widths while preserving the same ink. Block create/redefine and native roundtrip preserve values. Width-sensitive edits must either preserve correct geometry or explicitly refuse before any mutation: audit Break/Trim/Extend/Offset/Fillet/Chamfer/Join/Explode and all reconstruction paths. For this slice, atomic unsupported-width refusal is acceptable where geometry reconstruction would lose width; document limitations. Existing zero-width behavior must remain available. Do not count plain centerline output as lossless explode or exchange.",
-      "DXF reads constant43 or variable40/41 widths into the same owner, honoring vertex association, zero/missing defaults and dormant final open values. Do not silently choose between simultaneous nonzero constant and variable definitions: report ambiguous unsupported content consistently. Export supported widths with per-vertex40/41 only, preserving authored pairs and proper closure; zero-width output remains compatible. Curved-width/unrepresentable entities and dependent blocks must be counted and reported using existing omission ownership. Audit DWG mapping so no new width acceptance accidentally flattens it; retained unsupported DWG coverage is explicit.",
-      "Independent coverage must include constant strip, 0-to-positive and positive-to0 taper, width steps, oblique/reversed/scaled/reflected/transformed strips, L/acute/reflex/closed/reversal joins and self-overlap, empty closed interior, dormant open widths and active closing widths. Check actual ink/picking/bounds and physical SVG/PDF at multiple scales. Example (0,0) to(10,0), widths2 to6, gives y extents\u00b11 and\u00b13 with midpoint\u00b12. Exercise invalid draft retry, default carry and Undo, one Finish transaction, Properties, locked layers and native save/reopen.",
-      "Verify independently authored ezdxf constant and variable files, exact exported width pairs and counted unsupported cases; genuine v1-v16 fixtures migrate without changes. Complete appropriate source tests/typecheck/build, Chrome/Firefox pointer/numeric workflows, external macOS package parity/smoke/real IPC, independent DXF and physical SVG/PDF. Coordinate expensive gates. Preserve M39 smoke diagnostics and investigate recurrence instead of hiding it. Linux remains a separate blocked platform gate; no mutation of shared VM."
-    ],
-    "deferred": [
-      "Curved segment widths and arc taper",
-      "Miter/round/custom join styles and complete AutoCAD join exceptions",
-      "PLINEGEN/linetypes/FILLMODE",
-      "Width-preserving complex edge editing where explicitly refused",
-      "Full UCS/3D/proprietary runtime equivalence"
+      "Use one current checkout/branch; Sol6.2 owns implementation, Terra6.1 independent tests, coordinator reviews mathematical/source evidence. No new per-task plan/report/hold files. New source/tests beside feature owner; generated outputs under one external cad-studio-work temporary home. Push latest meaningful WIP to public GitHub. Preserve Bidlark privacy and all pre-existing files.",
+      "Keep native v17 authored outgoing start/end full widths and bulge centerline, not sampled persisted geometry. Preserve dormant terminal values. Capture already-created genuine M41 v17 fixture in existing migration coverage and preserve all19 fixture bytes. Broaden admitted curved width semantics without inventing alternate entity-level state.",
+      "Extend the single width owner to analytic straight/polygon and circular-normal-sweep patches. Constant width rails are circular; linearly varying halfwidth along arclength produces spiral rails. Retain evaluator/source facts independently of rendered approximation. Label linear taper and join policy as declared CAD Studio semantics where public reference does not prove exact runtime equivalence.",
+      "Use source-relative bulge geometry and exact original endpoint/tangent facts. Do not require a rounded canonical center when existing chord-relative curves are representable. Combine original base and local displacement before rounding; validate precision and component correspondence under translation, shallow/major arcs, scale and reflection. Refuse genuine unrepresentability with actionable recovery and paired valid controls; do not turn a shortcoming of new implementation into an arbitrary support limit.",
+      "Handle zero-to-positive taper, both sweep signs, semicircle and major arcs, h=R and h crossing R. Split signed radial intervals into consistently oriented positive-radius patches, including opposite-angle contribution when halfwidth exceeds radius. Preserve swept union without winding cancellation or invented holes. Cover self-overlap and mixed straight/arc junctions; do not silently defer the center-crossing case.",
+      "Shared ink supplies analytic extrema and region-selection membership/intersections; reuse existing verified monotone curve/rectangle and winding owners rather than deriving model selection from render tessellation. Fit/Window/Crossing and visible pointer hits must agree within stated output approximation error; centerline snaps/continuation remain explicit and unchanged.",
+      "Compose flat endpoint caps and declared finite joins using actual endpoint tangents/widths, not tessellated directions. One consistently wound compound fill across strips, curves and bevels must retain the M41 seam fix. Keep unsupported exact AutoCAD nontangent/acute/linetype exceptions visible in scope notes, not falsely claimed.",
+      "Approximate only vector display/SVG/PDF boundaries through shared adaptive cubic intervals with a justified model/output error bound. Reuse current path serialization and curve libraries where they remove duplicate logic. Bound planned work and allocation using existing resource policy, including block repeated expansion. No fixed coarse segment count, silent truncation or new arbitrary rejection threshold.",
+      "All current pointer/numeric polyline arc modes, width/halfwidth carry/Undo/close/Properties and native/DXF flows admit supported curved widths coherently. Remove obsolete straight-only refusals at the owning boundary and update tests to positive controls plus real invalid cases. Preserve atomic draft/document/History behavior and explicitly unsupported complex reconstruction operations.",
+      "Independent tests: known R5 quarter width2->4 endpoint radial intervals4..6 and3..7, midpoint3.5..6.5 and area7.5pi; signed/reversed/major curves, equal/greater halfwidth than radius, center-crossing taper, mixed joints, hole/overlap, scale/reflection, shallow/translated precision working/refusal controls. Oracles must not call production width geometry. Test actual public History/admission/bounds/selection and renderer behavior, not only helper output.",
+      "Verify independent ezdxf curved widths and exported pairs/bulges, native migration, final source/typecheck/build, Chrome/Firefox pointer/numeric/recovery, physical SVG/PDF at multiple scales including seam/overlap and fresh macOS package parity/smoke/real IPC. Use raw external logs and retain source/log/package digests in existing status/current records. Linux shared VM remains untouched and its unverified gate explicit. No full AutoCAD readiness claim from incremental evidence."
     ],
     "implementationOwner": "gpt-6.2-sol /root/programmer",
     "verificationOwner": "gpt-6.1-terra /root/tester",
-    "reviewProgress": {
-      "initialNumericEvidence": "Final compound geometry replay passed 300 strips,2174 cap-component checks,1208 bounds,600 inside/outside selections and4 precision controls.",
-      "sourceTest": "src/polyline-width.numeric.py",
-      "consumerReview": "Shared width geometry now supplies polygons and offset witnesses for rendering, bounds and transformed-block/reflection correspondence. Existing filled-path winding reused for Crossing selection. DWG still counts unsupported nonzero widths.",
-      "resourceReview": "Compound width contours use existing vector-command cost weights; additional zero-width primitive/hit-target pairs retain existing leaf allowances. Limit unchanged; conservative planning proxy, not measured width heap.",
-      "exchangeScope": "Local unsupported/unrepresentable width entities and dependent definitions are counted omissions. Unrepresentable world-space INSERT placement keeps existing atomic import rejection, with a valid-placement control.",
-      "inventory": "Expanded154 to161 capability groups;173 of5044 indexed topics now link to bounded requirements. Added explicit vertex editing, fuzz joins, arc/spline fitting, reversal policies and spline editing gaps; full discovery remains unproven.",
-      "publicationCheckpoint": "M41 final: 530 combined tests passed without skips; expanded Chrome/Firefox, macOS package/parity/smoke and real IPC, independent DXF and physical SVG/PDF passed. Linux/Windows/current WebKit remain unverified."
-    }
+    "remainingOutsideSlice": [
+      "Width-preserving general Trim/Break/Offset/Fillet/Join reconstruction",
+      "Complete proprietary join/linetype exceptions and reference-runtime equivalence",
+      "Full 3D/UCS and broader original AutoCAD parity"
+    ]
   },
   "previousSlice": {
     "milestone": "M41",
@@ -428,7 +412,7 @@
         "sha256": "abdd4472673a8f0c3728d77c04da5edd42f4eaa4dc4d705fed04e5ee53450e5f"
       }
     ],
-    "temporaryEvidencePolicy": "External M41 outputs pending cleanup after recorded checkpoint; digests identify inspected bytes, not permanent downloadable artifacts. Pre-policy repository files preserved.",
+    "temporaryEvidencePolicy": "Task-created external M41 output home removed after inspection and checkpoint. Digests identify inspected bytes, not retained artifacts. Repository artifacts predating policy preserved.",
     "package": {
       "platform": "darwin-arm64",
       "electron": "45.5.0",
@@ -558,7 +542,8 @@
       "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2",
       "sourceCommit": "49f13b6738bd5e71b1d8a357d7be5b6c6b73412c",
       "verified": "Genuine History/serializer output with taper, dormant bulge/width and transformed block; independent parse/roundtrip passed. Add to explicit migration registry in M42."
-    }
+    },
+    "commit": "48c4071"
   },
   "pendingPlatformGates": [
     {
@@ -670,7 +655,7 @@
   "fileDiscipline": {
     "policy": "James global rules 2026-11-28",
     "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
-    "branch": "feat/polyline-width",
+    "branch": "feat/curved-polyline-width",
     "remote": "https://github.com/ExJtac/cad-studio",
     "visibility": "public",
     "newPerTaskReports": false,
@@ -682,6 +667,6 @@
       "verification/m40-radius-angle-samples.json"
     ],
     "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands.",
-    "lastTemporaryCleanup": "Removed only task-created external cad-studio-work folder after M40 evidence recorded; pre-policy repo artifacts preserved."
+    "lastTemporaryCleanup": "Removed only task-created external M41 cad-studio-work folder after checkpoint48c4071; existing repository artifacts preserved."
   }
 }

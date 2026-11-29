@@ -1522,6 +1522,7 @@
       "path": "acceptance/fixtures/m41-produced-v17.cadstudio",
       "sha256": "b23cd0773063ed42dd3a9717204abd8741c0882b33853d0865eddad2bfaf76c2",
       "provenance": "Real History and serializeDocument output, source revision 49f13b6; src/cad.ts sha256 af7052add2a1f5bf4c11dffbe0aa1309c9852f2cd15b25e7b151bfe3c3daedab; src/polyline-width.ts sha256 d2646f6ee30121a8ee297210125994035af53b0a1e8abdc18f9a2ff21030f93e. Inline producer adds a tapered open polyline with dormant terminal bulge/width, defines a block from it and inserts a rotated, scaled instance. Reopened and asserted through current parser."
-    }
+    },
+    "temporaryEvidence": "External M41 task output cleaned after checkpoint48c4071. Inspected log/source/package digests retained in progress/current.json and Git history; source verifiers retained for reproduction."
   }
 }
