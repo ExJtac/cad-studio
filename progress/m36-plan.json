@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M36",
+  "status": "approved_for_implementation",
+  "approvedAt": "2026-11-29T02:48:34.110153+00:00",
+  "scope": "Session-owned authored endpoint and tangent continuation for LINE and ARC, with shared exact tangent vector geometry.",
+  "nativeVersion": 16,
+  "contract": [
+    "Keep native v16 and all18 historical fixtures unchanged. Implement session-only authored-path continuation with one authority owner, separate from document geometry, pending drafts, relative-point input and LASTPOINT. Never infer authority from last array entity, imported/copied geometry, selection or canonical ARC order.",
+    "After successful explicit LINE, open POLYLINE or ARC drawing, capture the admitted immutable entity reference and authored traversal. All ARC modes including legacy numeric CCW must retain named construction/traversal facts through the commit boundary. Latest batched LINE segment and an actually appended Close segment establish source. Noneligible newly authored shapes and closed polylines clear prior authority; do not infer a closed seam. Failure/no-op does not replace authority. Ordinary edits/copy/offset/explode do not establish a new authored source.",
+    "Authority uses actual stored terminal geometry. LINE ends at stored end and its exact dyadic direction. Open POLYLINE ends at last vertex, tangent from its last active segment; ignore dormant last-vertex bulge. Support signed bulge tangent in the core from chord-relative represented bulge facts without canonical ARC conversion. Public polyline authoring currently creates straight segments; do not claim authored curved-polyline UI until implemented separately.",
+    "ARC terminal endpoint is native parameter1 for authored CCW and parameter0 for authored CW. Derive actual terminal tangent from native angle basis with traversal sign. Distinguish ideal authored logicalEnd from actual realized endpoint. Reuse one endpoint tangent construction owner accepting exact directed vectors; heading-based M35 maps into it. Do not reconstruct directions via atan2 then degree trigonometry or normalize tiny line components away.",
+    "Current source remains across view/selection/tool changes, draft Escape/cancellation, Save/export and unrelated effective edits while the exact admitted entity reference remains present on a visible layer. Clear permanently on source replacement/edit/delete or hiding, effective global/local Undo/Redo, New and successful Open/import. No revision ABA restoration. A locked source is readable; destination layer must be writable. Failed Open, edits or no-ops preserve authority.",
+    "A continuation draft is separate and pins monotonic History.changeSerial. Any effective document change invalidates its pending stage even when the source authority itself remains valid. Failed/no-op changes preserve draft and source. Capture source and stage transitions at the actual commit owner before rendering; do not let post-commit rendering determine reservation ownership or continuation success.",
+    "Public strict commands: arc continue [E] and line continue [E|LENGTH]. No argument starts the interactive continuation stage. Arc E resolves relative to actual terminal point and creates one tangent arc. Line from ARC requires finite positive length along its directed terminal tangent. Line from LINE or open POLYLINE accepts ordinary endpoint coordinates, including relative coordinates. Numeric explicit forms ignore toolbar settings; reject surplus arguments and wrong scalar/point forms atomically with useful recovery.",
+    "Expose Continue latest in Line/Arc tools and Enter at the first point prompt. Arc continuation accepts one endpoint by pointer or coordinate; Line continuation from an arc presents tangent length and a directed guide, from line/polyline enters ordinary connected line drawing. Empty Enter while a line is already in progress retains existing Finish behavior. Keyboard input/form handlers must avoid duplicate dispatch or native button submit. Preview and commit share exact construction and actual attachment facts. Tangent-line length is numeric-only in this slice; pointer clicks give a length-entry instruction and do not derive Euclidean or projected distance.",
+    "Tangent line length must preserve actual endpoint displacement, requested length and direction within local representability. Detect zero/collapsed/overflow or unacceptable realization and refuse atomically; do not silently flatten a meaningful transverse displacement. Arc collinear mathematical absence is distinct from native precision loss. Reuse existing M35 native endpoint/chord/sagitta/tangent validation. Failed construction or locked destination preserves IDs, document, selection, redo and useful draft.",
+    "Independent controls: line(0,0)\u2192(10,0) then arc to(15,+/-5), correct opposite CW/CCW branches; CW arc terminal then tangent length4 to(15,-9); same geometric ARC with opposite logical traversal attaches at opposite endpoint; center-ray nominal endpoint versus actual radius endpoint; strict relative E and batch last-segment/Close. Core signed-bulge +/-1 and noncardinal terminal tangents, dormant final bulge, reverse vertex order, closed rejection; transformations and tiny directed line components with working precision controls.",
+    "Independently verify source/draft lifecycle: failed/no-op/successful unrelated rename; source edit/delete/hide then undo without resurrection; source locked read versus locked destination refusal/unlock retry; New/Open/reopen clears session; cancelled import preserves. Numeric commands, actual pointer/Enter/button flows, explicit clockwise chains, ordinary native save/reopen, DXF/SVG/PDF physical tangent locus and macOS IPC. Label curved-polyline core-only coverage and mocked OS picker.",
+    "Run full source regressions and meaningful root endpoint-arc siblings after extracting shared tangent construction. Coordinate final source freeze, build, package parity, Chrome/Firefox, actual macOS filesystem IPC and output gates. Independently verify source/package hashes and18 fixtures. Keep disk reserve and shared unavailable Linux VM untouched; Linux/WebKit/Windows/other architectures remain unverified."
+  ],
+  "deferred": [
+    "Closed-polyline seam continuation",
+    "Public curved-polyline authoring",
+    "LASTPOINT system-variable/UCS semantics",
+    "Automatic continuation from imported/copied geometry",
+    "Exact proprietary runtime prompt/lifecycle parity",
+    "3D/UCS and associative constraints"
+  ],
+  "references": [
+    {
+      "name": "ARC",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+      "observed": "Enter at the first point prompt continues a tangent arc from the last drawn line, arc or polyline."
+    },
+    {
+      "name": "LINE",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+      "observed": "Enter starts from the most recently created line, polyline or arc endpoint. A preceding arc constrains the next line to its tangent."
+    },
+    {
+      "name": "To Work With Arcs",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0B1DFB99-1508-4210-8C8A-333E94DF1E4A.htm",
+      "observed": "The tangent line workflow enters a length after first-prompt Enter; tangent arc continuation asks for its second endpoint."
+    },
+    {
+      "name": "LASTPOINT",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4EE5F6EA-B8D1-4DD0-8D5D-B7FA2AD3A3D0.htm",
+      "observed": "The last specified point is expressed in current-space UCS coordinates and is not saved. It is a distinct concept from the authored curve endpoint/tangent."
+    }
+  ],
+  "implementationOwner": "gpt-6.2-sol /root/programmer",
+  "verificationOwner": "gpt-6.1-terra /root/tester"
+}

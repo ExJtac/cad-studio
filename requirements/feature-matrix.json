@@ -3367,7 +3367,31 @@
       "proposedFirstSlice": "Independent fixed-axis linear annotations from aligned/linear base, explicit source endpoint, repeated pointer/Coordinates, source/current supported text/layer inheritance and guarded command-local Undo. Angular/ordinate and fullstyles remain deferred.",
       "implementedScope": "Repeated independent fixed-axis linear rows from aligned/linear source, explicit First/Second extension, actual same-line continuation or signed baseline spacing, source/current supported cap-height and layer inheritance, guarded command-local Undo and revision invalidation. Nativev16 unchanged.",
       "remainingScope": "Angular/ordinate chaining, full named styles/overrides, associativity, automatic last-dimension selection and dimension exchange unfinished."
+    },
+    {
+      "id": "draw.path-continuation",
+      "milestone": "M36",
+      "status": "planned",
+      "verification": "not_verified",
+      "requirement": "Continue a tangent arc from the latest authored open path; continue a line from its endpoint or tangent to an authored arc using a length. Keep session authority distinct from canonical geometry.",
+      "referenceCommands": [
+        {
+          "name": "ARC",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+          "lookupStatus": "primary_reference_read"
+        },
+        {
+          "name": "LINE",
+          "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+          "lookupStatus": "primary_reference_read"
+        }
+      ],
+      "plan": "progress/m36-plan.json",
+      "limitations": [
+        "Closed paths and implicit imported/copied sources excluded by explicit policy.",
+        "Curved-polyline terminal geometry core coverage does not establish public curved-polyline authoring."
+      ]
     }
   ],
-  "reviewedAt": "2026-11-29T02:42:31.145743+00:00"
+  "reviewedAt": "2026-11-29T02:48:34.110153+00:00"
 }

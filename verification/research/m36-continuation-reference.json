@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M36",
+  "reviewedAt": "2026-11-29T02:48:34.110153+00:00",
+  "sources": [
+    {
+      "name": "ARC",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-30ECFD30-A1D6-4D60-9DD1-B487603F6772.htm",
+      "observed": "Enter at the first point prompt continues a tangent arc from the last drawn line, arc or polyline."
+    },
+    {
+      "name": "LINE",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-E8C1190C-A26C-484C-ADDD-DDF81666F69F.htm",
+      "observed": "Enter starts from the most recently created line, polyline or arc endpoint. A preceding arc constrains the next line to its tangent."
+    },
+    {
+      "name": "To Work With Arcs",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-0B1DFB99-1508-4210-8C8A-333E94DF1E4A.htm",
+      "observed": "The tangent line workflow enters a length after first-prompt Enter; tangent arc continuation asks for its second endpoint."
+    },
+    {
+      "name": "LASTPOINT",
+      "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-4EE5F6EA-B8D1-4DD0-8D5D-B7FA2AD3A3D0.htm",
+      "observed": "The last specified point is expressed in current-space UCS coordinates and is not saved. It is a distinct concept from the authored curve endpoint/tangent."
+    }
+  ],
+  "inferencesAndPolicies": [
+    "Reference prose does not establish exact closed-polyline, source mutation, Undo/Redo or imported-object continuation behavior. CAD Studio policies below are explicit product choices, not observed AutoCAD runtime compatibility.",
+    "No proprietary runtime was exercised. Session-only authored-path continuation is separate from LASTPOINT and imported native ARC endpoint order."
+  ]
+}
