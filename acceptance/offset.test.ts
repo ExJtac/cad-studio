@@ -61,3 +61,50 @@ test('result-set ID validation rejects wrong count and existing IDs without losi
  }
  const result=h.offsetEntity('source',2,p(5,3),()=> 'new');assert.equal(result.changed,true);assert.deepEqual(result.outputIds,['new']);assert.equal(h.document.entities[0].id,'source');assert.equal(h.document.entities[1].layerId,'0');h.undo();assert.deepEqual(h.document,before);
 });
+
+test('raw offset retains shallow signed bulge and major curvature with explicit collapse',async()=>{
+ const {polylineSegments}=await import('../src/polyline.ts');const {rawOffsetEdges}=await import('../src/offset-edges.ts');
+ const edge=(bulge:number)=>polylineSegments({kind:'polyline',closed:false,vertices:[{point:p(0,0),bulge},{point:p(10,0),bulge:0}]});
+ for(const sign of [1,-1]){
+  const shallow=rawOffsetEdges(edge(sign*1e-9),2)[0]?.displaced;assert.equal(shallow?.kind,'arc');if(shallow?.kind!=='arc')throw new Error('expected arc');assert.equal(shallow.bulge,sign*1e-9);assert.ok(Math.abs(shallow.midpoint.y-(2-sign*5e-9))<1e-12);
+  const major=rawOffsetEdges(edge(sign*2),2*sign)[0]?.displaced;assert.equal(major?.kind,'arc');if(major?.kind!=='arc')throw new Error('expected arc');assert.ok(Math.abs(major.arc.radius-4.25)<1e-10);assert.equal(major.bulge,sign*2);
+  assert.equal(rawOffsetEdges(edge(sign*2),7*sign)[0],undefined);
+ }
+});
+
+test('support contacts distinguish tangent, two near roots, true miss and coincident lines',async()=>{
+ const {polylineSegments}=await import('../src/polyline.ts');const {segmentContacts}=await import('../src/polyline-intersections.ts');
+ const arc=polylineSegments({kind:'polyline',closed:false,vertices:[{point:p(-1,0),bulge:1},{point:p(1,0),bulge:0}]})[0];
+ const horizontal=(y:number)=>({kind:'line' as const,start:p(-2,y),end:p(2,y)});
+ const tangent=segmentContacts(horizontal(-1),arc,'trim','trim');assert.equal(tangent.kind,'points');if(tangent.kind==='points'){assert.equal(tangent.contacts.length,1);assert.deepEqual(tangent.contacts[0].point,p(0,-1));}
+ const inside=segmentContacts(horizontal(-.999999999999999),arc,'trim','trim');assert.equal(inside.kind,'points');if(inside.kind==='points'){assert.equal(inside.contacts.length,2);const xs=inside.contacts.map(c=>c.point.x).sort((a,b)=>a-b);assert.ok(Math.abs(xs[0]+4.4703483581542956e-8)<1e-20);assert.ok(Math.abs(xs[1]-4.4703483581542956e-8)<1e-20);}
+ const miss=segmentContacts(horizontal(-1.000000000000001),arc,'trim','trim');assert.equal(miss.kind,'points');if(miss.kind==='points')assert.equal(miss.contacts.length,0);
+ assert.deepEqual(segmentContacts(horizontal(0),{kind:'line',start:p(5,0),end:p(10,0)},'line-all','line-all'),{kind:'coincident'});
+});
+
+test('shallow chord-local offsets retain bulge through translated native roundtrip',async()=>{
+ const {polylineSegments}=await import('../src/polyline.ts');const {rawOffsetEdges}=await import('../src/offset-edges.ts');
+ for(const origin of [0,1e6])for(const distance of [2,5]){
+  const source={kind:'polyline' as const,closed:false,vertices:[{point:p(origin,origin),bulge:1e-9},{point:p(origin+10,origin),bulge:0}]};
+  const displaced=rawOffsetEdges(polylineSegments(source),distance)[0]?.displaced;assert.equal(displaced?.kind,'arc');if(displaced?.kind!=='arc')throw new Error('expected arc');
+  assert.equal(displaced.bulge,1e-9);assert.ok(Math.abs(displaced.midpoint.y-(origin+distance-5e-9))<2e-10);
+  const h=new History();h.execute({type:'add',entity:{id:'result',layerId:'0',kind:'polyline',closed:false,vertices:[{point:displaced.start,bulge:displaced.bulge},{point:displaced.end,bulge:0}]}});
+  assert.deepEqual(parseDocument(serializeDocument(h.document)),h.document);
+ }
+ const unrepresentable={kind:'polyline' as const,closed:false,vertices:[{point:p(1e16,1e16),bulge:1e-9},{point:p(1e16+10,1e16),bulge:0}]};
+ assert.throws(()=>rawOffsetEdges(polylineSegments(unrepresentable),5),/precision|represent|nearer/i);
+});
+
+test('raw offset gap modes retain distinct analytic sharp, fillet and chamfer corners',async()=>{
+ const {polylineSegments}=await import('../src/polyline.ts');const {rawOffsetRuns}=await import('../src/offset-edges.ts');
+ for(const reverse of [false,true]){
+  const points=reverse?[p(10,10),p(10,0),p(0,0)]:[p(0,0),p(10,0),p(10,10)];const source={kind:'polyline' as const,closed:false,vertices:points.map(point=>({point,bulge:0}))};
+  const signed=reverse?2:-2,edges=polylineSegments(source);
+  const sharp=rawOffsetRuns(edges,false,signed,0);assert.equal(sharp.length,1);assert.equal(sharp[0].parts.length,2);nearPoint(sharp[0].parts[0].end,p(12,-2));
+  const fillet=rawOffsetRuns(edges,false,signed,1);assert.equal(fillet.length,1);const round=fillet[0].parts.find(part=>part.provenance.kind==='gap');assert.ok(round);assert.ok(Math.abs(Math.abs(round.bulge)-(Math.SQRT2-1))<1e-12);
+  for(const v of [round.start,round.end])assert.ok(Math.abs(Math.hypot(v.x-10,v.y)-2)<1e-12);
+  const chamfer=rawOffsetRuns(edges,false,signed,2);assert.equal(chamfer.length,1);const gap=chamfer[0].parts.find(part=>part.provenance.kind==='gap');assert.ok(gap);assert.equal(gap.bulge,0);
+  for(const v of [gap.start,gap.end])assert.ok(Math.abs(((v.x-10)-v.y)/Math.SQRT2-2)<1e-12);
+ }
+});
+function nearPoint(actual:{x:number;y:number},expected:{x:number;y:number}){assert.ok(Math.hypot(actual.x-expected.x,actual.y-expected.y)<1e-10,`${JSON.stringify(actual)} != ${JSON.stringify(expected)}`);}
