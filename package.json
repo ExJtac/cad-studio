@@ -13,7 +13,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts acceptance/polyline-radius-angle.pending.ts",
     "desktop": "electron .",
     "build:desktop": "npm run build && electron-packager . 'CAD Studio' --out=release --overwrite --ignore='^/(src|tests|requirements|progress|acceptance|verification|release|scripts|public|index.html|tsconfig.json|vite.config.mjs)(/|$)'"
   },

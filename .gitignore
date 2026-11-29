@@ -7,3 +7,9 @@ __pycache__/
 
 public/dwg-decoder/
 /.dwg-stage-*/
+
+# Pre-policy generated M40 output retained locally; never source.
+/verification/coordinator/m40-radius-angle-controls-initial.json
+/verification/coordinator/m40-radius-angle-incidence-initial.json
+/verification/coordinator/m40-radius-angle-oracles.json
+/verification/m40-radius-angle-samples.json

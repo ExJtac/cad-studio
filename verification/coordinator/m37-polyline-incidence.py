@@ -4,13 +4,17 @@ directed tangent agreement, and included-angle realization without canonical ARC
 """
 from decimal import Decimal,localcontext
 from pathlib import Path
+import os
+output=Path(os.environ["CAD_VERIFICATION_OUTPUT_DIR"]).resolve()
+if not Path(os.environ["CAD_VERIFICATION_OUTPUT_DIR"]).is_absolute() or output.is_relative_to(Path.cwd()):
+ raise ValueError("CAD_VERIFICATION_OUTPUT_DIR must name an existing temporary directory outside the checkout")
 import hashlib,json,math,runpy,sys
 helpers=runpy.run_path('verification/coordinator/m37-polyline-oracles.py');atan=helpers['atan'];trig=helpers['trig'];PI=helpers['PI']
 D=Decimal.from_float
 point=lambda p:(D(p['x']),D(p['y']))
 sub=lambda a,b:(a[0]-b[0],a[1]-b[1])
 def norm(v):return (v[0]*v[0]+v[1]*v[1]).sqrt()
-suffix=sys.argv[1] if len(sys.argv)>1 else 'initial';prefix=sys.argv[2] if len(sys.argv)>2 else 'm37-polyline';p=Path(f'verification/coordinator/{prefix}-actuals-{suffix}.log');samples=json.loads(p.read_text())
+suffix=sys.argv[1] if len(sys.argv)>1 else 'initial';prefix=sys.argv[2] if len(sys.argv)>2 else 'm37-polyline';p=(output / f'{prefix}-actuals-{suffix}.log');samples=json.loads(p.read_text())
 counts={'nativeConsumerPoints':0,'throughIncidence':0,'throughBranch':0,'directedTangents':0,'includedAngles':0};maximum={k:Decimal(0) for k in counts};failures=[]
 def check(kind,error):
  maximum[kind]=max(maximum[kind],error);assert error<Decimal(2)**-24,(kind,str(error));counts[kind]+=1
@@ -35,4 +39,4 @@ with localcontext() as ctx:
     angle=D(definition['angle']);check('includedAngles',abs(theta*180/PI-angle)/min(abs(angle),360-abs(angle)))
   except Exception as error:failures.append({'id':sample['id'],'error':str(error)})
 report={'schemaVersion':1,'method':__doc__,'passed':counts,'failed':len(failures),'failures':failures,'maxNormalizedErrors':{k:str(v) for k,v in maximum.items()},'input':str(p),'inputSha256':hashlib.sha256(p.read_bytes()).hexdigest()}
-Path(f'verification/coordinator/{prefix}-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({**report,'failures':failures[:20]},indent=2));sys.exit(bool(failures))
+(output / f'{prefix}-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({**report,'failures':failures[:20]},indent=2));sys.exit(bool(failures))

@@ -16,7 +16,8 @@ export type DraftSegment =
   | { kind: "radius"; radius: number; clockwise?: boolean; end: Point }
   | { kind: "center"; center: Point; endDirection: Point; clockwise?: boolean }
   | { kind: "center-angle"; center: Point; angle: number }
-  | { kind: "center-chord"; center: Point; chord: number; clockwise?: boolean };
+  | { kind: "center-chord"; center: Point; chord: number; clockwise?: boolean }
+  | { kind: "radius-angle"; radius: number; angle: number; directionPoint: Point };
 export type PolylinePendingPick = Readonly<{ kind: "through" | "direction" | "center"; point: Point }>;
 export type PolylineClosure = "open" | "straight" | "tangent";
 
@@ -80,14 +81,15 @@ export function polylineArcThroughPoints(start: Point, through: Point, end: Poin
   return arc;
 }
 
-function includedAngleBulge(angle: number) {
+function includedAngleBulge(angle: number, requireBranch = false) {
   if (!Number.isFinite(angle) || angle === 0 || Math.abs(angle) >= 360) {
     throw new GeometryDomainError("Enter a nonzero included angle strictly between −360° and 360°.");
   }
   const quarter = angleComponents(angle / 4);
   const bulge = quarter.y / quarter.x;
   const realized = Math.atan(bulge) * (720 / Math.PI);
-  if (!bulge || Math.abs(realized - angle) > Math.min(Math.abs(angle), 360 - Math.abs(angle)) * Math.sqrt(Number.EPSILON)) {
+  if (!bulge || (requireBranch && Math.sign(Math.abs(angle) - 180) !== Math.sign(Math.abs(bulge) - 1)) ||
+      Math.abs(realized - angle) > Math.min(Math.abs(angle), 360 - Math.abs(angle)) * Math.sqrt(Number.EPSILON)) {
     throw new GeometryDomainError(precision);
   }
   return bulge;
@@ -167,7 +169,7 @@ function centerRadius(start: Point, center: Point): ExactVector {
 // The complete coordinate is rounded only after the signed displacement has
 // been combined with the world base. Certify the rounding error against the
 // resulting chord, since a radius-based budget can hide a shallow endpoint.
-function centeredEndpoint(start: Point, axes: Readonly<{ x: Bounds; y: Bounds }>, denominator: bigint): Point {
+function realizeArcEndpoint(start: Point, axes: Readonly<{ x: Bounds; y: Bounds }>, denominator: bigint): Point {
   const coordinate = ([lower, upper]: Bounds) => {
     const a = roundLatticeRatio(lower, denominator);
     const b = roundLatticeRatio(upper, denominator);
@@ -187,6 +189,17 @@ function centeredEndpoint(start: Point, axes: Readonly<{ x: Bounds; y: Bounds }>
     throw new GeometryDomainError(precision);
   }
   return end;
+}
+
+function projectArcEndpoint(
+  start: Point, base: Point, direction: ExactVector, factorNumeratorSquared: bigint, factorDenominatorSquared: bigint,
+): Point {
+  const axisBounds = (axis: keyof Point): Bounds => {
+    const [lo, hi] = encloseLatticeLength(direction[axis] ** 2n * factorNumeratorSquared, factorDenominatorSquared, sublattice);
+    const origin = lattice(base[axis]) * sublattice;
+    return direction[axis] < 0n ? [origin - hi, origin - lo] : [origin + lo, origin + hi];
+  };
+  return realizeArcEndpoint(start, { x: axisBounds("x"), y: axisBounds("y") }, sublattice);
 }
 
 function verifyCenteredArc(start: Point, end: Point, center: Point, radiusSquared: bigint, bulge: number) {
@@ -237,18 +250,13 @@ export function polylineArcByCenterRay(start: Point, center: Point, endDirection
   if (raySquared === 0n) throw new GeometryDomainError("Choose an end direction point distinct from the center.");
   const radiusSquared = dot(radial, radial);
   const bulge = rayBulge(radial, ray, clockwise);
-  const axisBounds = (axis: keyof Point): Bounds => {
-    const [lo, hi] = encloseLatticeLength(radiusSquared * ray[axis] ** 2n, raySquared, sublattice);
-    const base = lattice(center[axis]) * sublattice;
-    return ray[axis] < 0n ? [base - hi, base - lo] : [base + lo, base + hi];
-  };
-  const end = centeredEndpoint(start, { x: axisBounds("x"), y: axisBounds("y") }, sublattice);
+  const end = projectArcEndpoint(start, center, ray, radiusSquared, raySquared);
   return verifyCenteredArc(start, end, center, radiusSquared, bulge);
 }
 
 export function polylineArcByCenterAngle(start: Point, center: Point, angle: number) {
   const radial = centerRadius(start, center);
-  const bulge = includedAngleBulge(angle);
+  const bulge = includedAngleBulge(angle, true);
   const reduced = Math.abs(angle) > 180 ? angle - Math.sign(angle) * 360 : angle;
   const components = angleComponents(reduced);
   const sin = lattice(components.y);
@@ -259,13 +267,12 @@ export function polylineArcByCenterAngle(start: Point, center: Point, angle: num
   const denominator = shallow ? unit * (unit + cos) : unit;
   const sine = shallow ? sin * (unit + cos) : sin;
   const cosMinusOne = shallow ? -sin * sin : cos - unit;
-  if (Math.sign(Math.abs(angle) - 180) !== Math.sign(Math.abs(bulge) - 1)) throw new GeometryDomainError(precision);
   const normal = perp(radial);
   const axisBounds = (axis: keyof Point): Bounds => {
     const value = lattice(start[axis]) * denominator + radial[axis] * cosMinusOne + normal[axis] * sine;
     return [value, value];
   };
-  const end = centeredEndpoint(start, { x: axisBounds("x"), y: axisBounds("y") }, denominator);
+  const end = realizeArcEndpoint(start, { x: axisBounds("x"), y: axisBounds("y") }, denominator);
   return verifyCenteredArc(start, end, center, dot(radial, radial), bulge);
 }
 
@@ -288,11 +295,41 @@ export function polylineArcByCenterChord(start: Point, center: Point, chord: num
     const sine = sineSign * normal[axis] * length;
     return ordered(base + lo * sine, base + hi * sine);
   };
-  const end = centeredEndpoint(start, { x: axisBounds("x"), y: axisBounds("y") }, denominator);
+  const end = realizeArcEndpoint(start, { x: axisBounds("x"), y: axisBounds("y") }, denominator);
   const actual = exactDelta(end, start);
   if (!preservesLength(dot(actual, actual), chordSquared)) throw new GeometryDomainError(precision);
   const bulge = Number(clockwiseSign) * radiusBulge(chordSquared, radiusSquared, radicand, major);
   return verifyCenteredArc(start, end, center, radiusSquared, bulge);
+}
+
+export function polylineArcByRadiusAngle(start: Point, radius: number, angle: number, directionPoint: Point) {
+  if (!Number.isFinite(radius) || radius <= 0) throw new GeometryDomainError("Enter a finite positive radius for Radius/Angle Arc.");
+  const bulge = includedAngleBulge(angle, true);
+  const direction = exactDelta(authoredPoint(directionPoint), authoredPoint(start));
+  const directionSquared = dot(direction, direction);
+  if (directionSquared === 0n) throw new GeometryDomainError("Choose a chord direction point distinct from the arc start.");
+
+  const radiusUnits = lattice(radius);
+  const minor = Math.min(Math.abs(angle), 360 - Math.abs(angle));
+  const chordNumerator = 2n * radiusUnits * lattice(angleComponents(minor / 2).y);
+  const componentDenominatorSquared = directionSquared * unit * unit;
+  const end = projectArcEndpoint(start, start, direction, chordNumerator ** 2n, componentDenominatorSquared);
+  const actual = exactDelta(end, start);
+  for (const axis of ["x", "y"] as const) {
+    // An orthogonal component cannot hide the loss of a real component
+    // of the authored chord direction at a translated endpoint.
+    if (direction[axis] * actual[axis] < 0n ||
+        !preservesLength(actual[axis] ** 2n * componentDenominatorSquared, (direction[axis] * chordNumerator) ** 2n)) {
+      throw new GeometryDomainError(precision);
+    }
+  }
+  const chordSquared = dot(actual, actual);
+  if (dot(direction, actual) <= 0n || cross(direction, actual) ** 2n * accuracy ** 2n > directionSquared * chordSquared) {
+    throw new GeometryDomainError(precision);
+  }
+  const arc = polylineArcFromBulge(start, end, bulge);
+  requireArcRadius(arc, chordSquared, radiusUnits ** 2n);
+  return arc;
 }
 
 function authoredPoint(point: Point): Point {
@@ -344,6 +381,7 @@ export class PolylineDraft {
     if (input.kind === "center") return polylineArcByCenterRay(start, input.center, input.endDirection, input.clockwise);
     if (input.kind === "center-angle") return polylineArcByCenterAngle(start, input.center, input.angle);
     if (input.kind === "center-chord") return polylineArcByCenterChord(start, input.center, input.chord, input.clockwise);
+    if (input.kind === "radius-angle") return polylineArcByRadiusAngle(start, input.radius, input.angle, input.directionPoint);
     const end = authoredPoint(input.end);
     if (input.kind === "tangent") return polylineArcByTangent(start, end, polylineSegmentTangent(this.#terminalEdge(), 1));
     if (input.kind === "3p") return polylineArcThroughPoints(start, input.through, end);

@@ -425,7 +425,8 @@ function setTool(next: Tool, announce = true) {
   tool = next;
   resetDraft();
   canvas.dataset.tool = tool;
-  continueLatest.hidden = tool !== "line" && tool !== "arc";
+  continueLatest.hidden = tool !== "line" && tool !== "arc" && tool !== "polyline";
+  continueLatest.textContent = tool === "polyline" ? "Use latest endpoint" : "Continue latest";
   coordinateForm.hidden = tool === "select" || tool === "pan" || isEdgeTool(tool) || isCornerTool(tool) || isBreakTool(tool) || tool === "offset" || tool === "join";
   html("corner-settings").hidden = !isCornerTool(tool);
   html("fillet-settings").hidden = tool !== "fillet";
@@ -721,14 +722,12 @@ function renderPreview() {
     const input = coordinateInput.value.trim();
     const length = polylineMode.value === "line" && path.hasSegment && document.activeElement === coordinateInput &&
       input && !isPointToken(input) ? previewPolylineNumber(input) : undefined;
-    const parameterField = polylineParameterField();
-    const parameter = parameterField ? previewPolylineNumber(parameterField.value.trim()) : undefined;
     const pendingKind = polylinePendingKind();
     let candidate: DraftSegment | undefined;
     if (length !== undefined) candidate = { kind: "length", length };
-    else if (cursor && (!parameterField || parameter !== undefined) &&
-      (!pendingKind || path.pendingPick?.kind === pendingKind)) {
-      candidate = polylineSegmentAtPick(cursor, path, parameter);
+    else if (cursor && (!pendingKind || path.pendingPick?.kind === pendingKind)) {
+      const parameters = previewPolylineParameters();
+      if (parameters) candidate = polylineSegmentAtPick(cursor, path, parameters);
     }
     if (candidate) {
       try { draft = path.preview(candidate); }
@@ -1325,7 +1324,7 @@ function createLines(vertices: readonly Point[], closed: boolean) {
 
 function polylineInstructions() {
   const path = polylineDraft?.path;
-  if (!path) return "Polyline · Specify first vertex.";
+  if (!path) return "Polyline · Specify the first vertex or use the latest endpoint.";
   const pendingKind = polylinePendingKind();
   if (pendingKind === "center") return path.pendingPick?.kind === "center"
     ? "Polyline · Specify the end direction. The endpoint is projected onto this ray." : "Polyline · Specify the arc center.";
@@ -1337,6 +1336,7 @@ function polylineInstructions() {
   if (polylineMode.value === "radius") return "Polyline · Enter a signed radius and specify the arc endpoint.";
   if (polylineMode.value === "center-angle") return "Polyline · Enter a signed included angle, then pick the center to add the arc.";
   if (polylineMode.value === "center-chord") return "Polyline · Enter a signed chord length, then pick the center to add the arc.";
+  if (polylineMode.value === "radius-angle") return "Polyline · Enter a positive radius and signed angle, then pick the chord direction to add the arc.";
   return path.hasSegment ? "Polyline · Specify an endpoint or enter a positive tangent length."
     : "Polyline · Specify the line endpoint.";
 }
@@ -1352,20 +1352,41 @@ function polylinePendingKind(): PolylinePendingPick["kind"] | undefined {
   if (polylineMode.value === "center") return "center";
 }
 
-function polylineParameterField() {
-  if (polylineMode.value === "angle" || polylineMode.value === "center-angle") return polylineAngle;
-  if (polylineMode.value === "radius") return polylineRadius;
-  if (polylineMode.value === "center-chord") return polylineChord;
+const polylineFields = { angle: polylineAngle, radius: polylineRadius, chord: polylineChord };
+type PolylineField = keyof typeof polylineFields;
+type PolylineParameters = Partial<Record<PolylineField, number>>;
+
+function activePolylineFields(): readonly PolylineField[] {
+  switch (polylineMode.value) {
+    case "angle":
+    case "center-angle": return ["angle"];
+    case "radius": return ["radius"];
+    case "center-chord": return ["chord"];
+    case "radius-angle": return ["radius", "angle"];
+    default: return [];
+  }
 }
 
-function polylineSegmentAtPick(point: Point, path: PolylineDraft, parameter?: number): DraftSegment {
+function previewPolylineParameters(): PolylineParameters | undefined {
+  const parameters: PolylineParameters = {};
+  for (const field of activePolylineFields()) {
+    const value = previewPolylineNumber(polylineFields[field].value.trim());
+    if (value === undefined) return;
+    parameters[field] = value;
+  }
+  return parameters;
+}
+
+function polylineSegmentAtPick(point: Point, path: PolylineDraft, parameters?: PolylineParameters): DraftSegment {
   const clockwise = polylineClockwise.checked;
+  const read = (field: PolylineField) => parameters?.[field] ?? scalar(polylineFields[field].value.trim());
   switch (polylineMode.value) {
     case "tangent": return { kind: "tangent", end: point };
-    case "angle": return { kind: "angle", end: point, angle: parameter ?? scalar(polylineAngle.value.trim()) };
-    case "radius": return { kind: "radius", end: point, radius: parameter ?? scalar(polylineRadius.value.trim()), clockwise };
-    case "center-angle": return { kind: "center-angle", center: point, angle: parameter ?? scalar(polylineAngle.value.trim()) };
-    case "center-chord": return { kind: "center-chord", center: point, chord: parameter ?? scalar(polylineChord.value.trim()), clockwise };
+    case "angle": return { kind: "angle", end: point, angle: read("angle") };
+    case "radius": return { kind: "radius", end: point, radius: read("radius"), clockwise };
+    case "center-angle": return { kind: "center-angle", center: point, angle: read("angle") };
+    case "center-chord": return { kind: "center-chord", center: point, chord: read("chord"), clockwise };
+    case "radius-angle": return { kind: "radius-angle", radius: read("radius"), angle: read("angle"), directionPoint: point };
     case "center":
       if (path.pendingPick?.kind === "center") return { kind: "center", center: path.pendingPick.point, endDirection: point, clockwise };
       throw new GeometryDomainError("Specify the arc center first.");
@@ -1397,7 +1418,8 @@ function undoPolylineSegment() {
 function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
   const usage = `Use ${mixedPolylineSyntax}.`;
   if (!args[0]) throw new Error(usage);
-  const path = new PolylineDraft(resolvePoint(args[0], reference));
+  const start = args[0].toLowerCase() === "continue" ? latestContinuationFrame().point : resolvePoint(args[0], reference);
+  const path = new PolylineDraft(start);
   let index = 1;
   const take = () => {
     const value = args[index++];
@@ -1433,6 +1455,10 @@ function mixedPolylineFromCommand(args: readonly string[], reference?: Point) {
         const radius = scalar(take());
         const clockwise = takeOrientation();
         path.append({ kind: "radius", radius, clockwise, end: resolvePoint(take(), anchor) });
+      } else if (mode === "radius-angle") {
+        const radius = scalar(take());
+        const angle = scalar(take());
+        path.append({ kind: "radius-angle", radius, angle, directionPoint: resolvePoint(take(), anchor) });
       } else if (mode === "center" || mode === "center-angle" || mode === "center-chord") {
         const center = resolvePoint(take(), anchor);
         if (mode === "center") {
@@ -2421,6 +2447,13 @@ function beginContinuation(next: ContinuationTool) {
   message(instructions());
 }
 
+function beginPolylineAtLatest() {
+  if (polylineDraft) throw new Error("Finish or cancel the active polyline before reusing the latest endpoint.");
+  const { point } = latestContinuationFrame();
+  if (tool !== "polyline") setTool("polyline", false);
+  pointInput(point);
+}
+
 function finishStagedTangentLine(source: string, draft: ContinuationDraft) {
   if (!source || isPointToken(source)) throw new Error(continuationInstructions(draft));
   const line = tangentLineFromVector(draft.frame.point, draft.frame.tangent, scalar(source));
@@ -2473,6 +2506,7 @@ function coordinate(source: string) {
   if (tool === "polyline") {
     const path = polylineDraft?.path;
     if (source === "u" || source === "undo") undoPolylineSegment();
+    else if (!source && !path) beginPolylineAtLatest();
     else if (source === "finish" || !source) finishPolyline("open");
     else if (source === "close" || source === "close-arc") finishPolyline(source === "close" ? "straight" : "tangent");
     else if (polylineMode.value === "line" && path && !isPointToken(source)) {
@@ -2816,6 +2850,11 @@ function command(source: string) {
     continueFromCommand(keyword, args.slice(1));
     return;
   }
+  if (keyword === "polyline" && args[0]?.toLowerCase() === "continue") {
+    if (args.length !== 1) throw new Error("Use polyline continue to start, or polyline mixed continue followed by segments.");
+    beginPolylineAtLatest();
+    return;
+  }
   if (keyword === "polyline" && args[0]?.toLowerCase() === "mixed") {
     appendShape(mixedPolylineFromCommand(args.slice(1), reference));
   } else if ((keyword === "line" || keyword === "polyline") && args.length >= 2) {
@@ -2972,7 +3011,8 @@ html("dimension-series-finish").addEventListener("click",finishDimensionSeries);
 
 continueLatest.addEventListener("click", () => {
   const active = tool;
-  if (active === "line" || active === "arc") run(() => beginContinuation(active));
+  if (active === "polyline") run(beginPolylineAtLatest);
+  else if (active === "line" || active === "arc") run(() => beginContinuation(active));
 });
 coordinateInput.addEventListener("input", () => {
   if (polylineDraft || (continuationDraft?.tool === "line" && continuationDraft.frame.kind === "arc")) renderPreview();
@@ -2981,8 +3021,11 @@ coordinateInput.addEventListener("input", () => {
 polylineMode.addEventListener("change", () => {
   polylineDraft?.path.clearIncomplete();
   coordinateInput.value = "";
-  const parameterField = polylineParameterField();
-  for (const field of [polylineAngle, polylineRadius, polylineChord]) field.parentElement!.hidden = field !== parameterField;
+  const activeFields = activePolylineFields().map(field => polylineFields[field]);
+  for (const field of Object.values(polylineFields)) field.parentElement!.hidden = !activeFields.includes(field);
+  const radiusWithAngle = polylineMode.value === "radius-angle";
+  html("polyline-radius-label").textContent = radiusWithAngle ? "Positive arc radius" : "Signed arc radius";
+  polylineRadius.title = radiusWithAngle ? "Positive radius in drawing units" : "Positive for minor, negative for major";
   polylineClockwise.parentElement!.hidden = !["radius", "center", "center-chord"].includes(polylineMode.value);
   updateCoordinatePlaceholder();
   renderPreview();
@@ -3623,9 +3666,9 @@ window.addEventListener("keydown", event => {
       const active = tool;
       run(() => beginContinuation(active));
     } else if (tool === "line") finishLine(false);
-  } else if (key === "enter" && tool === "polyline" && polylineDraft && !(event.target instanceof HTMLButtonElement)) {
+  } else if (key === "enter" && tool === "polyline" && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
-    run(() => finishPolyline("open"));
+    run(() => coordinate(""));
   } else if (key === "enter" && seriesMode() && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     finishDimensionSeries();

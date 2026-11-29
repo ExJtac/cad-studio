@@ -11,7 +11,7 @@ This is a new, independent open source CAD project. CAD Studio is a provisional 
 
 ## Development rules
 
-- Work only in this repository and its clearly named temporary artifacts. Do not modify REA or unrelated projects.
+- Work in one CAD Studio checkout and one active branch. Do not create parallel worktrees or project copies. Do not modify REA or unrelated projects.
 - Prefer explicit document semantics, stable entity identities, finite coordinates, transactional commands, and a single authoritative undo/redo owner.
 - Do not derive CAD geometry from pixels. Viewport and rendered tessellations are projections of precise model coordinates.
 - Parse and validate imported files before changing the active document. Failed import and failed commands must preserve prior document state.
@@ -21,7 +21,10 @@ This is a new, independent open source CAD project. CAD Studio is a provisional 
 - Reuse suitable open source dependencies with pinned versions and recorded licenses; do not download proprietary CAD components as a shortcut.
 - Keep tests behavior-focused: geometry facts, document persistence, history, invalid inputs, user workflows, and output scale.
 - Save raw test logs before summaries. Use /Users/jamesai/.local/bin/rtk for routine command summaries; preserve exact evidence unfiltered.
-- Keep coherent checkpoints and machine-readable progress records so work can resume after a usage limit. Never claim work continued while the runtime was stopped.
+- Keep important source in Git and back it up to the approved private GitHub repository. Use existing progress and documentation records or the conversation. Do not create reports, plans, lists or audits for individual tasks.
+- Put new logs, builds, screenshots and generated test output under one named temporary folder outside the checkout. Do not create those files in the repository, on the Desktop, at the home directory root or elsewhere outside that folder.
+- Preserve pre-existing files, folders and backups. Deletion or renaming requires James's explicit approval for each item.
+- Never claim work continued while the runtime was stopped.
 - Routine reversible decisions do not require user questions. Do not publish, purchase, or modify external accounts without authorization.
 
 ## Initial milestone

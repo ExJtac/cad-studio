@@ -10,16 +10,26 @@ const app = await electron.launch({
 try {
   const page = await app.firstWindow();
   page.setDefaultTimeout(8000);
-  await page.locator('#file-input').setInputFiles(resolve('verification/m30-browser-seed.cadstudio'));
+  const seed = {format:'cad-studio',version:16,mirrorText:false,name:'Untitled drawing',units:'mm',activeLayerId:'0',layers:[{id:'0',name:'0',color:'#b5d9e8',visible:true,locked:false}],blocks:[],entities:[{id:'reference',layerId:'0',kind:'line',start:{x:0,y:0},end:{x:10,y:0}}]};
+  await page.locator('#file-input').setInputFiles({name:'seed.cadstudio',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seed))});
   await page.getByTestId('entity-reference').waitFor({ state: 'attached' });
   const command = async value => {
     await page.locator('#command-input').fill(value);
     await page.locator('#command-input').press('Enter');
   };
-  await command('polyline mixed 10,0 arc center @-10,0 ccw @0,5');
-  await command('arc continue @5,5');
-  await command('polyline mixed 30,0 arc center-chord @-10,0 -14.142135623730951 cw');
-  const target = resolve('verification/m39-desktop-save.cadstudio');
+  const m40 = process.env.CAD_M40 === '1';
+  if (m40) {
+    await command('line 0,0 10,0');
+    await command('polyline mixed continue arc radius-angle 10 90 @1,0 line @1,0');
+    await command('polyline mixed continue arc radius-angle 10 -270 @1,0');
+  } else {
+    await command('polyline mixed 10,0 arc center @-10,0 ccw @0,5');
+    await command('arc continue @5,5');
+    await command('polyline mixed 30,0 arc center-chord @-10,0 -14.142135623730951 cw');
+  }
+  if (m40 && !process.env.CAD_SAVE_PATH) throw new Error('Set CAD_SAVE_PATH to an external native save path.');
+  const target = resolve(process.env.CAD_SAVE_PATH || 'verification/m39-desktop-save.cadstudio');
+  if (m40 && (target === process.cwd() || target.startsWith(process.cwd() + '/'))) throw new Error('CAD_SAVE_PATH must be outside the checkout.');
   await app.evaluate(({ dialog }, target) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: target });
   }, target);
@@ -30,7 +40,12 @@ try {
   const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,2);
   assert.ok(!poly[0].closed && Math.abs(poly[0].vertices[0].bulge-(Math.SQRT2-1))<1e-10);
   assert.ok(!poly[1].closed && Math.abs(poly[1].vertices[0].bulge+(1+Math.SQRT2))<1e-10);
-  const arc=saved.entities.find(entity=>entity.kind==='arc');assert.ok(Math.abs(arc.center.x)<1e-10 && Math.abs(arc.center.y-15)<1e-10);
+  if (m40) {
+    assert.deepEqual(poly[0].vertices[0].point, {x:10,y:0});
+    assert.deepEqual(poly[1].vertices[0].point, poly[0].vertices.at(-1).point);
+  } else {
+    const arc=saved.entities.find(entity=>entity.kind==='arc');assert.ok(Math.abs(arc.center.x)<1e-10 && Math.abs(arc.center.y-15)<1e-10);
+  }
   await page.locator('#new-native').click();
   await page.locator('#file-input').setInputFiles(target);
   await page.getByTestId('entity-reference').waitFor({ state: 'attached' });
@@ -39,7 +54,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   assert.deepEqual(JSON.parse(await readFile(target, 'utf8')), saved);
-  console.log('PASS packaged centered ray/chord polylines and session reset, v16 IPC save/reopen (OS save dialog stubbed)');
+  console.log(`PASS packaged ${m40 ? 'radius-angle endpoint reuse' : 'centered ray/chord polylines'} and session reset, v16 IPC save/reopen (OS save dialog stubbed)`);
 } finally {
   await app.close();
 }

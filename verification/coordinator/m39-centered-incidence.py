@@ -4,13 +4,17 @@ included-angle/chord constraints and finite consumer positions.
 from decimal import Decimal,localcontext
 from fractions import Fraction as F
 from pathlib import Path
+import os
+output=Path(os.environ["CAD_VERIFICATION_OUTPUT_DIR"]).resolve()
+if not Path(os.environ["CAD_VERIFICATION_OUTPUT_DIR"]).is_absolute() or output.is_relative_to(Path.cwd()):
+ raise ValueError("CAD_VERIFICATION_OUTPUT_DIR must name an existing temporary directory outside the checkout")
 import hashlib,json,runpy,sys
 h=runpy.run_path('verification/coordinator/m37-polyline-oracles.py');atan,trig,PI,df=[h[k] for k in ['atan','trig','PI','df']]
 D=Decimal.from_float
 point=lambda p:(D(p['x']),D(p['y']))
 sub=lambda a,b:(a[0]-b[0],a[1]-b[1])
 def norm(v):return (v[0]*v[0]+v[1]*v[1]).sqrt()
-suffix=sys.argv[1] if len(sys.argv)>1 else 'initial';path=Path(f'verification/coordinator/m39-centered-actuals-{suffix}.log');samples=json.loads(path.read_text())
+suffix=sys.argv[1] if len(sys.argv)>1 else 'initial';path=(output / f'm39-centered-actuals-{suffix}.log');samples=json.loads(path.read_text())
 counts={k:0 for k in ['nativeCenters','nativeRadii','nativeConsumerPoints','initialTangents','endpointRays','includedAngles','chordLengths','chordBranches']};maximum={k:Decimal(0) for k in counts};failures=[]
 def check(kind,error):
  maximum[kind]=max(maximum[kind],error);assert error<Decimal(2)**-24,(kind,str(error));counts[kind]+=1
@@ -42,4 +46,4 @@ with localcontext() as ctx:
     assert (b<0)==definition['clockwise'];counts['chordBranches']+=1
   except Exception as error:failures.append({'id':sample['id'],'error':str(error)})
 report={'schemaVersion':1,'method':__doc__,'passed':counts,'failed':len(failures),'failures':failures,'maxNormalizedErrors':{k:str(v) for k,v in maximum.items()},'input':str(path),'inputSha256':hashlib.sha256(path.read_bytes()).hexdigest()}
-Path(f'verification/coordinator/m39-centered-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({**report,'failures':failures[:25]},indent=2));sys.exit(bool(failures))
+(output / f'm39-centered-incidence-{suffix}.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({**report,'failures':failures[:25]},indent=2));sys.exit(bool(failures))

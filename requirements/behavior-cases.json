@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "referenceRelease": "2027",
-  "reviewedAt": "2026-11-29T04:10:36.703819+00:00",
+  "reviewedAt": "2026-11-29T04:29:51.572494+00:00",
   "scope": "Explicit subcases reviewed from official command documentation; broader command coverage stays partial.",
   "cases": [
     {
@@ -4536,6 +4536,90 @@
         "progress/m39-review.json",
         "acceptance/polyline-centered.test.ts",
         "acceptance/polyline-centered-browser.mjs"
+      ]
+    },
+    {
+      "id": "polyline-radius-angle.radius-angle",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m40-polyline-reference.json",
+      "inputs": {
+        "radius": 10,
+        "angles": [
+          90,
+          -90,
+          270,
+          -270
+        ],
+        "direction": "point on positive chord ray, not endpoint"
+      },
+      "oracle": "Positive radius and signed angle determine forward chord length and native bulge. Original start preserved; subsequent relative inputs use derived endpoint. Native radius, direction and branch verified independently.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m40",
+        "acceptance/polyline-radius-angle.pending.ts",
+        "acceptance/polyline-radius-angle-browser.pending.mjs",
+        "verification/coordinator/m40-radius-angle-controls.mjs"
+      ]
+    },
+    {
+      "id": "polyline-radius-angle.component-fidelity",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m40-polyline-reference.json",
+      "inputs": {
+        "controls": [
+          "2R overflow with finite chord",
+          "direction normalization underflow",
+          "translated component loss",
+          "adjacent semicircle branches"
+        ]
+      },
+      "oracle": "Finite native geometry remains available when canonical ARC refuses; retain representable local components and refuse unrepresentable translated components with origin controls.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m40",
+        "acceptance/polyline-radius-angle.pending.ts",
+        "acceptance/polyline-radius-angle-browser.pending.mjs",
+        "verification/coordinator/m40-radius-angle-controls.mjs"
+      ]
+    },
+    {
+      "id": "polyline-radius-angle.endpoint-reuse",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m40-polyline-reference.json",
+      "inputs": {
+        "sources": [
+          "authored line",
+          "CW/CCW ARC",
+          "open straight/curved polyline"
+        ]
+      },
+      "oracle": "Button, first-prompt Enter and polyline continue read the existing session terminal point. No implicit tangent, no History or ID allocation before Finish, no imported/closed/hidden source inference; locked visible source readable.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m40",
+        "acceptance/polyline-radius-angle.pending.ts",
+        "acceptance/polyline-radius-angle-browser.pending.mjs",
+        "verification/coordinator/m40-radius-angle-controls.mjs"
+      ]
+    },
+    {
+      "id": "polyline-radius-angle.shared-owners",
+      "feature": "draw.polyline-construction",
+      "reference": "verification/research/m40-polyline-reference.json",
+      "inputs": {
+        "siblings": [
+          "M37",
+          "M38",
+          "M39"
+        ]
+      },
+      "oracle": "Projection, radius and angle helpers retain sibling branches, source facts and consumer geometry under exact and Decimal controls.",
+      "status": "bounded_acceptance_passed",
+      "evidence": [
+        "verification/status.json#m40",
+        "acceptance/polyline-radius-angle.pending.ts",
+        "acceptance/polyline-radius-angle-browser.pending.mjs",
+        "verification/coordinator/m40-radius-angle-controls.mjs"
       ]
     }
   ]

@@ -2314,12 +2314,16 @@
         "progress/m39-checkpoint.json",
         "progress/m39-review.json",
         "acceptance/polyline-centered.test.ts",
-        "acceptance/polyline-centered-browser.mjs"
+        "acceptance/polyline-centered-browser.mjs",
+        "verification/status.json#m40",
+        "acceptance/polyline-radius-angle.pending.ts",
+        "acceptance/polyline-radius-angle-browser.pending.mjs",
+        "verification/coordinator/m40-radius-angle-controls.mjs",
+        "progress/current.json"
       ],
-      "plan": "progress/m39-plan.json",
-      "implementationStatus": "bounded_mixed_centered_authoring_verified",
-      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius and center/ray/angle/chord mixed drafts, inherited tangent length, segment Undo and straight/tangent closure; pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Radius-angle/chord-direction nested mode, widths, PLINEGEN and first-prompt session reuse remain unfinished.",
-      "nextPlan": "progress/m40-plan.json"
+      "plan": "progress/m40-plan.json",
+      "implementationStatus": "bounded_mixed_radius_angle_and_endpoint_reuse_verified",
+      "implementedScope": "Public line/tangent/three-point/signed-angle/direction-point/signed-radius, center/ray/angle/chord and positive-radius/signed-angle/chord-direction mixed drafts, inherited tangent length, segment Undo and straight/tangent closure. First-prompt authored endpoint reuse shares the session owner, without implicit tangent. Pointer/numeric/coordinate workflows create one native-v16 entity and transaction. Widths, PLINEGEN and complete LASTPOINT/UCS/runtime equivalence remain unfinished."
     },
     {
       "id": "draw.polyline-widths",
@@ -3445,5 +3449,5 @@
       "nextPlan": "progress/m40-plan.json"
     }
   ],
-  "reviewedAt": "2026-11-29T04:13:56.655215+00:00"
+  "reviewedAt": "2026-11-29T04:29:51.572494+00:00"
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T04:13:56.655215+00:00",
+  "updatedAt": "2026-11-29T04:29:51.572494+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -24,7 +24,8 @@
       "desktop",
       "browser"
     ],
-    "externalPublication": false
+    "externalPublication": false,
+    "privateGithubBackup": "https://github.com/ExJtac/cad-studio"
   },
   "currentMilestone": "M40 radius/angle polyline arcs and authored endpoint reuse",
   "completed": [
@@ -214,7 +215,11 @@
     "M39 public centered polyline ray/angle/chord arcs with original source start preserved, projected/rotated endpoint and actual native center/radius/branch proofs",
     "M39 507 combined tests (113 producer and394 independent), Chrome/Firefox including pending-center New/Open, fresh macOS package IPC and independent DXF/SVG/PDF passed",
     "M39 coordinator1008 constructions/5040 consumer points/9424 Decimal checks/60 precision controls; M38 sibling624/4080/59 andM37 sibling1088/7200/33 passed",
-    "M39 desktop smoke now waits for rendered measured viewport, verifies actual ARC hit and retains bounded failure traces;6 exact final smoke runs passed, separate earlier correctly-hit selection observation remains unclassified"
+    "M39 desktop smoke now waits for rendered measured viewport, verifies actual ARC hit and retains bounded failure traces;6 exact final smoke runs passed, separate earlier correctly-hit selection observation remains unclassified",
+    "M40 public positive-radius/signed-angle/chord-direction mixed arcs and first-prompt authored endpoint reuse share existing geometry and session owners; native v16 and all 18 historical fixtures preserved",
+    "M40 512 combined tests (115 producer +397 independent), Chrome/Firefox pointer and lifecycle workflows, external macOS package smoke/IPC and independent DXF/SVG/PDF passed",
+    "M40 root 864 constructions/4320 consumer points/8640 Decimal checks/43 precision controls passed; M39 sibling1008/9424/60, M38 sibling624/4080/59 and M37 sibling1088/7200/33 passed",
+    "Private ExJtac/cad-studio GitHub backup created and baseline main/feature branch pushed; one existing checkout retained"
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -226,7 +231,7 @@
     "Linux test uses Debian12 arm64 container/Xvfb and test-only --no-sandbox; physical desktop/OSsandbox/other architectures unverified",
     "Trim/Extend currently rejects unresolved near-parallel and overlapping boundary cases; polyline targets and broader modes pending",
     "Offset Through/chained/erase/current-layer options, curved polyline targets and multi-contour topology pending; miter-only straight polyline offsets",
-    "Mixed polyline tangent/three-point/angle/direction/radius and center/ray/angle/chord authoring is public; radius-angle/chord-direction nested mode, first-prompt endpoint reuse, width/taper and PLINEGEN remain unfinished.",
+    "Mixed polyline construction and bounded authored endpoint reuse are public. Width/taper, PLINEGEN and complete LASTPOINT/UCS/runtime parity remain unfinished.",
     "Some drawable shallow curves refuse Trim/Extend boundary conversion when its canonical circle representation is insufficient",
     "Fillet/Chamfer support nonparallel line pairs and eligible straight polyline corners and existing rounded Fillet spans; general curves, parallel-line fillets and angle-method chamfers pending",
     "Polyline Trim conflict handling is a declared symmetric CAD Studio policy; exact AutoCAD priority is not runtime-verified",
@@ -249,8 +254,8 @@
     "M39 generic desktop smoke had one distinct correctly-hit ARC\u2192Window0 observation with intermediate movement unrecorded. Cause remains unclassified; it did not recur in6 exact final instrumented runs. Confirmed separate pre-viewport initialization race was repaired in the verifier, without app gesture suppression."
   ],
   "next": [
-    "Implement and independently verify M40 radius-angle/chord-direction arc and first-prompt authored endpoint reuse",
-    "Continue feature inventory and bounded releases; full parity remains unproven"
+    "Commit and push verified M40 changes on current feature branch",
+    "Research and scope polyline width/taper with native schema and downstream consumer coverage in existing records; continue incremental releases"
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -262,9 +267,255 @@
   "lastCheckpoint": "8053ccf",
   "activeSlice": {
     "milestone": "M40",
-    "status": "implementation_and_verification",
-    "plan": "progress/m40-plan.json",
-    "nativeVersion": 16
+    "status": "verified_browser_macos_linux_pending_commit",
+    "nativeVersion": 16,
+    "combinedTests": 512,
+    "producerTests": 115,
+    "independentTests": 397,
+    "rootControls": {
+      "constructions": 864,
+      "consumerPoints": 4320,
+      "decimalChecks": 8640,
+      "precisionControls": 43,
+      "siblingM39": [
+        1008,
+        9424,
+        60
+      ],
+      "siblingM38": [
+        624,
+        4080,
+        59
+      ],
+      "siblingM37": [
+        1088,
+        7200,
+        33
+      ]
+    },
+    "review": "Shared projection combines signed displacement and original base before rounding; native encoded radius, component fidelity and signed branch checked. Endpoint reuse reads existing session owner and keeps no extra LASTPOINT state. No production finding in final review. Independent PDF visual review confirmed quarter-circle with empty chord. Final acceptance review removed an untracked seed dependency and strengthened refusal/locked-source assertions; exact Chrome/Firefox and packaged IPC reruns passed.",
+    "knownObservation": "M39 correct-hit-to-Window selection remains unresolved; no recurrence in ordinary M40 smoke.",
+    "initialVerifierCorrection": "Extreme-radius canonical conversion correctly refused numeric range; coordinator assertion expected precision wording, corrected without product changes.",
+    "inspectedTemporaryEvidence": [
+      {
+        "name": "m40-typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "m40-build.log",
+        "sha256": "706ce72c7f42774116f32820afa4ad23daf2e7c3fc31fd79f4a47dfa07c7d61f"
+      },
+      {
+        "name": "m40-combined.log",
+        "sha256": "9e702d553cdcfddd385af28e8fdcd2edef458c2e293baa5b3e569d7f03be6953"
+      },
+      {
+        "name": "m40-smoke.log",
+        "sha256": "e632bf94ddee03cb5b63e01a4009521fce6a68a6b60b20aceb0652a9082cb5e7"
+      },
+      {
+        "name": "m40-chrome-full-fixed.log",
+        "sha256": "085ffa46289dff63feb96ab8f139c73d4e2166c6ef97504df3a971f1b6de9e18"
+      },
+      {
+        "name": "m40-firefox-full.log",
+        "sha256": "7fcbce942197dbf82cf70f6a9ba0ffb74b5c5c1358cd750272e2d56ff9ccc3c4"
+      },
+      {
+        "name": "m40-desktop.log",
+        "sha256": "87970c96512bba9e934a9771c727424ea142aceea1d52d649dea56d215251b28"
+      },
+      {
+        "name": "m40-ezdxf.log",
+        "sha256": "5e253a66636e08405e72c569394f8b3c376978c64bc222fe306be7a728b55b56"
+      },
+      {
+        "name": "m40-svg.log",
+        "sha256": "31e027bf10c0ea7e0e12b53ff74bf5e925fbf981914d067fa2f006203307e2b4"
+      },
+      {
+        "name": "m40-pdf.log",
+        "sha256": "cd5e6fc801a21a19989941b356f9281a7966e1d4580b515992508f3454dd8320"
+      },
+      {
+        "name": "m40-root-controls.log",
+        "sha256": "ef63be5b526246cae07f32ef986139b2ecc43a89e02ed5e3eb64d8055111bd59"
+      },
+      {
+        "name": "m40-root-controls-corrected.log",
+        "sha256": "486e7293b078411fccc865496517879d5427bc1665b4cb38e801dd409532c9fb"
+      },
+      {
+        "name": "m40-root-sibling-controls.log",
+        "sha256": "c5c78e56e9a9713b7db8c3b8a7e8563ce70dda8709a4c83b372fd0c3cecc727b"
+      },
+      {
+        "name": "m40-root-sibling-precision.log",
+        "sha256": "9b099557875a7b2e88194ba45459925ff48de25709ea7441273a3ded49a9d6f8"
+      },
+      {
+        "name": "m40-root-m37-controls.log",
+        "sha256": "f0485cd66402c8bc767a1de4db063888ce5de9e50b592a7b8f4244051f601b30"
+      },
+      {
+        "name": "m40-root-m37-precision.log",
+        "sha256": "4a9df612983911f93f2077cb731fd6400256558262da9765e1bae4b723366ae2"
+      },
+      {
+        "name": "m40-root-m37-incidence.log",
+        "sha256": "a8624eb4928710e03782839d5d25fe8ec9fead400b579284c0aa64a788bbb3df"
+      },
+      {
+        "name": "m40-root-m38-controls.log",
+        "sha256": "8258397dd56db3663f5e980143a6c601610c5309e9881f4fc838b6f03ea6b804"
+      },
+      {
+        "name": "m40-root-m38-precision.log",
+        "sha256": "1d063c1d04d7a6c0467382860882dd64f3d3b428ed0a203257643cab23fc2e25"
+      },
+      {
+        "name": "m40-root-m38-incidence.log",
+        "sha256": "c0d0d4be156db6bc784ee8b81d8b5e51050bf5ff550ac89b9b1c3ffb93636b18"
+      },
+      {
+        "name": "m40-package-final.log",
+        "sha256": "49e118b3ddb924cf2f3b2d7cd20f2a6a31bf5dc4e592cda3062f2a564f7b66e5"
+      },
+      {
+        "name": "m40-package-parity-final.log",
+        "sha256": "8141858128c72ee551f07e64c2b1b76f763e6b284e9c2f28d51a23d65db882ac"
+      },
+      {
+        "name": "m40-chrome-self-contained.log",
+        "sha256": "085ffa46289dff63feb96ab8f139c73d4e2166c6ef97504df3a971f1b6de9e18"
+      },
+      {
+        "name": "m40-firefox-self-contained.log",
+        "sha256": "7fcbce942197dbf82cf70f6a9ba0ffb74b5c5c1358cd750272e2d56ff9ccc3c4"
+      },
+      {
+        "name": "m40-desktop-self-contained.log",
+        "sha256": "87970c96512bba9e934a9771c727424ea142aceea1d52d649dea56d215251b28"
+      }
+    ],
+    "temporaryEvidencePolicy": "Raw evidence inspected before summary; external temporary outputs will be cleaned after checkpoint. Digests identify inspected bytes, not durable downloadable artifacts.",
+    "package": {
+      "platform": "darwin-arm64",
+      "electron": "45.5.0",
+      "testedAsarSha256": "c68f4edf0ac70bae81fbf94dac59013b7479a12739e21abebb49df0d19d81689",
+      "finalAsarSha256": "96ffa1dec4763b4d6f1b05621320c1c0a707d7e286c202d71fe556524294e76f",
+      "parity": "402 source/runtime and decoder assets matched; executable and2692 archived files unchanged from tested package. Only README.md and AGENTS.md differed in final repack.",
+      "macos": "14.2 arm64",
+      "osSaveDialog": "stubbed"
+    },
+    "sourceFiles": [
+      {
+        "path": "src/app.ts",
+        "sha256": "c6abb5121b5a1a784c0c4e84c124c1f7f089af642c37a8ff1d9a8c2393c532b3"
+      },
+      {
+        "path": "src/polyline-draft.ts",
+        "sha256": "05a5c8b805b6b75c31e0bb5634c8a7c87fb3f4ca266fb90e8458b175af262dd7"
+      },
+      {
+        "path": "src/command-input.ts",
+        "sha256": "23b2be3cc8b8be4dc84e08e06e3fe54f1d0a6a8d34581eaa69e6326f431cd952"
+      },
+      {
+        "path": "index.html",
+        "sha256": "37262a0b576c3ede85a73fd58c7804dd64f3d2e1f7bc90005f01cbe87cd4f346"
+      },
+      {
+        "path": "package.json",
+        "sha256": "dc3d3fdbc0f0340399a94367f37c3c7bfda86f5aa81010fd87374d0a2d6a313e"
+      },
+      {
+        "path": "acceptance/polyline-radius-angle.pending.ts",
+        "sha256": "70e8dd8073f8bd3dc7060fac04c883569834f57670d76f71dabc0c51c91c0d74"
+      },
+      {
+        "path": "acceptance/polyline-radius-angle-browser.pending.mjs",
+        "sha256": "89a61ae44dad9abb2bb4be4eee6ae4b07af07203170656573d45a0669f06e967"
+      },
+      {
+        "path": "acceptance/m39-desktop.mjs",
+        "sha256": "51ee73fb1ee8cd83aa9d57599987421419f6f199bc7fe8c15ee1ed7913caf37a"
+      }
+    ],
+    "historicalFixtures": [
+      {
+        "path": "acceptance/fixtures/m1-v1.cadstudio",
+        "sha256": "f15c170bca6c5bd3e33504c0eb018f9354438fbf064887c082c15bef007b03d1"
+      },
+      {
+        "path": "acceptance/fixtures/m10-produced-v4.cadstudio",
+        "sha256": "f0cb4c6a864a1f3e228eb0b6ce6c74b58bda21cc387253f9e81aa2350c907df3"
+      },
+      {
+        "path": "acceptance/fixtures/m10-rounded-v4.cadstudio",
+        "sha256": "0e10df30644dc2482118d269efc988b94972a80aa93f801ea9670b0a6d690d08"
+      },
+      {
+        "path": "acceptance/fixtures/m16-produced-v4.cadstudio",
+        "sha256": "950e4880b997466613a07c1ba58acdbb081fa411268caaa18f0199d06b94dd6a"
+      },
+      {
+        "path": "acceptance/fixtures/m17-produced-v5.cadstudio",
+        "sha256": "1de70d125c8f8115a544b75d50cea31e7ce98862cf8658dc5fa8fbf7f12a3835"
+      },
+      {
+        "path": "acceptance/fixtures/m18-produced-v6.cadstudio",
+        "sha256": "a6cbe3a28d61a482f0f7c57e5d9e3539875d5c081605ab0ef2430a66405d33e2"
+      },
+      {
+        "path": "acceptance/fixtures/m19-produced-v7.cadstudio",
+        "sha256": "29df49f08d8d11e115d493315c2c0255406f15d3a2d57d9e37fc83e7be9b90df"
+      },
+      {
+        "path": "acceptance/fixtures/m2-v2.cadstudio",
+        "sha256": "c8352bad4f34b10f34d7e0206004df84353ed561a71449b4129912334656af93"
+      },
+      {
+        "path": "acceptance/fixtures/m20-produced-v8.cadstudio",
+        "sha256": "3f4fec608167d3b57e930df63d29f1dbcb22f7db8410c0c15bb404c229ed332e"
+      },
+      {
+        "path": "acceptance/fixtures/m21b-produced-v9.cadstudio",
+        "sha256": "eebed3fafd61ec00f4af4b3a7285a9d2e20c7ef4ad213aa44e6b757a4a5ae4eb"
+      },
+      {
+        "path": "acceptance/fixtures/m22-produced-v10.cadstudio",
+        "sha256": "16568d32be195e4c6aa046c489f6f01e5cf25537f7754196b93f2f9ac0b89755"
+      },
+      {
+        "path": "acceptance/fixtures/m23-produced-v11.cadstudio",
+        "sha256": "bf075e8720412ae0688378ce18b9217f225d910455c20955e2acb8fdf7bc8ba9"
+      },
+      {
+        "path": "acceptance/fixtures/m24-produced-v12.cadstudio",
+        "sha256": "f6d892f81216502536a65062bf104c092395a34562a98af14c810431236d64f3"
+      },
+      {
+        "path": "acceptance/fixtures/m25-produced-v13.cadstudio",
+        "sha256": "3f59fced1d9edd25ee2e4b59a2f95a3e0fc3700e546896db498fcee0bdbc0734"
+      },
+      {
+        "path": "acceptance/fixtures/m26-produced-v14.cadstudio",
+        "sha256": "cc9ca10748e90e3a6f610b7432225421911096b261168a2aac4a957bff5ba314"
+      },
+      {
+        "path": "acceptance/fixtures/m27-produced-v15.cadstudio",
+        "sha256": "4da1173aea09caf2e655d76a3b640a3cf3f7562ca1d953c41c262f77f31ca34f"
+      },
+      {
+        "path": "acceptance/fixtures/m28-produced-v16.cadstudio",
+        "sha256": "18240b46e095371001f1a971903120ab40ab8e9b8e2669d6106b439c7872bcfd"
+      },
+      {
+        "path": "acceptance/fixtures/m7-v3.cadstudio",
+        "sha256": "a918725813c353660c0893f7a1026a70d9f1bd8427751a94a99f388049866ed5"
+      }
+    ]
   },
   "previousSlice": {
     "milestone": "M39",
@@ -370,6 +621,27 @@
       "milestone": "M39",
       "scope": "Linux/WebKit and Linux package centered polyline authoring",
       "record": "progress/m39-checkpoint.json"
+    },
+    {
+      "milestone": "M40",
+      "scope": "Linux/WebKit and Linux package radius-angle/endpoint reuse",
+      "record": "verification/status.json#m40"
     }
-  ]
+  ],
+  "fileDiscipline": {
+    "policy": "James global rules 2026-11-28",
+    "checkout": "/Users/jamesai/Desktop/GPT Project/cad-studio",
+    "branch": "feat/polyline-radius-angle",
+    "remote": "https://github.com/ExJtac/cad-studio",
+    "visibility": "private",
+    "newPerTaskReports": false,
+    "temporaryOutputHome": "external system temporary directory cad-studio-work",
+    "retainedPrePolicyGeneratedFiles": [
+      "verification/coordinator/m40-radius-angle-controls-initial.json",
+      "verification/coordinator/m40-radius-angle-incidence-initial.json",
+      "verification/coordinator/m40-radius-angle-oracles.json",
+      "verification/m40-radius-angle-samples.json"
+    ],
+    "retentionReason": "Generated before new rule; excluded from commit and preserved because deleting existing files requires James per-item approval. Historical ignored logs/build outputs likewise preserved. New outputs go outside checkout. Existing .pending source filenames retained and explicitly included in test commands."
+  }
 }

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {resolve,relative,isAbsolute,join} from 'node:path';
+const output=process.env.CAD_VERIFICATION_OUTPUT_DIR;
+if(!output || !isAbsolute(output) || !relative(process.cwd(),resolve(output)).startsWith('..')) throw new Error('Set CAD_VERIFICATION_OUTPUT_DIR to an existing temporary directory outside the checkout.');
 import {polylineArcByDirection,polylineArcByRadius} from '../../src/polyline-draft.ts';
 import {polylineArcPoint,canonicalPolylineArc} from '../../src/polyline.ts';
 const prefix=process.argv.find(value=>value.startsWith('--report-prefix='))?.slice('--report-prefix='.length)??'m38-polyline';
@@ -61,4 +64,4 @@ run('invalid-finite-boundary',()=>{
 });
 const stable=JSON.stringify(before)===JSON.stringify(hashes());assert.ok(stable);
 const report={method:'Adjacent binary64 exact-diameter classification with rounded-hypot counterexamples; original endpoints and strict native branches; shallow direct bulges with lost-sagitta refusal and finite boundary controls.',passed:checks.filter(x=>x.passed).length,failed:checks.filter(x=>!x.passed).length,checks,sourceStable:stable,sourceFiles:before};
-writeFileSync(`verification/coordinator/${prefix}-precision.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,failures:checks.filter(x=>!x.passed),sourceStable:stable},null,2));process.exitCode=report.failed?1:0;
+writeFileSync(join(output,`${prefix}-precision.json`),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,failures:checks.filter(x=>!x.passed),sourceStable:stable},null,2));process.exitCode=report.failed?1:0;

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {resolve,relative,isAbsolute,join} from 'node:path';
+const output=process.env.CAD_VERIFICATION_OUTPUT_DIR;
+if(!output || !isAbsolute(output) || !relative(process.cwd(),resolve(output)).startsWith('..')) throw new Error('Set CAD_VERIFICATION_OUTPUT_DIR to an existing temporary directory outside the checkout.');
 import {polylineArcByCenterRay as byRay,polylineArcByCenterAngle as byAngle,polylineArcByCenterChord as byChord} from '../../src/polyline-draft.ts';
 import {polylineArcPoint,canonicalPolylineArc} from '../../src/polyline.ts';
 const paths=['src/curve-projection.ts','src/polyline-draft.ts','src/polyline.ts','src/path-continuation.ts','src/analytic.ts','src/angles.ts'];
@@ -60,4 +63,4 @@ run('invalid-source-boundaries',()=>{
 });
 const stable=JSON.stringify(before)===JSON.stringify(hashes());assert.ok(stable);
 const report={method:'Original centered constraints survive cancellation and special-angle identities; exact source-radius diameter classification, signed branches and paired lost-span refusals.',passed:checks.filter(x=>x.passed).length,failed:checks.filter(x=>!x.passed).length,checks,sourceStable:stable,sourceFiles:before};
-writeFileSync('verification/coordinator/m39-centered-precision.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,failures:checks.filter(x=>!x.passed),sourceStable:stable},null,2));process.exitCode=report.failed?1:0;
+writeFileSync(join(output,'m39-centered-precision.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,failures:checks.filter(x=>!x.passed),sourceStable:stable},null,2));process.exitCode=report.failed?1:0;

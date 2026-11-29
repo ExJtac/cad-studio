@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "milestone": "M40",
-  "status": "approved_for_implementation",
+  "status": "bounded_scope_verified",
   "approvedAt": "2026-11-29T04:13:56.655215+00:00",
   "scope": "Radius/angle/chord-direction polyline arcs and bounded first-prompt reuse of an authored path endpoint.",
   "nativeVersion": 16,
@@ -25,5 +25,6 @@
   ],
   "reference": "verification/research/m40-polyline-reference.json",
   "implementationOwner": "gpt-6.2-sol /root/programmer",
-  "verificationOwner": "gpt-6.1-terra /root/tester"
+  "verificationOwner": "gpt-6.1-terra /root/tester",
+  "verificationRecord": "verification/status.json#m40"
 }

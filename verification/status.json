@@ -1452,5 +1452,36 @@
       "Polyline width, UCS and AutoCAD prompt/runtime equivalence remain deferred or unverified",
       "Native OS picker, Windows/other architectures and production readiness"
     ]
+  },
+  "m40": {
+    "status": "targeted-verification-passed",
+    "passed": [
+      {
+        "area": "radius-angle geometry and History",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/",
+        "details": "512 combined tests (115 producer and 397 independent), including explicit pending acceptance source: signed minor/major and near-full angle, actual native radius/forward chord, translated and small controls, invalid draft retention, and History/native."
+      },
+      {
+        "area": "browser and packaged macOS",
+        "evidence": "m40-chrome-self-contained.log; m40-firefox-self-contained.log; m40-desktop-self-contained.log (inspected external temporary evidence; SHA256 retained in progress/current.json)",
+        "details": "Actual pointer preview and signed numeric/toolbar construction; LINE, CW/CCW ARC and open curved polyline endpoint reuse, first-prompt Enter/button, no implicit tangent, active-draft protection, invalid retry, hidden/closed/imported refusal, locked source and destination. External packaged Mac v16 actual IPC save/reopen and session reset; OS save dialog stubbed."
+      },
+      {
+        "area": "DXF and physical output",
+        "evidence": "/private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m40-ezdxf.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m40-svg.log, /private/var/folders/yv/9j92jl6x43x626t4dphqcxmm0000gp/T/cad-studio-work/logs/m40-pdf.log",
+        "details": "Independent ezdxf verifies signed bulges and radii; SVG and Poppler PDF 254 dpi show intended arc locus and empty chord."
+      }
+    ],
+    "verificationNotes": [
+      "A pointer calibration run measured before viewport layout settled; final harness waits two animation frames before deriving screen transform.",
+      "M39 separate correct-hit to Window-selection trace remains unresolved; no M40 product fix is claimed.",
+      "Final browser and packaged IPC fixtures are constructed in memory; no untracked seed dependency. Refusal tests assert unchanged entity count and no draft; locked-source read checks exact reused endpoint.",
+      "Raw external evidence is temporary and scheduled for cleanup after checkpoint. Summary and input/log/package digests remain in progress/current.json."
+    ],
+    "unverified": [
+      "Linux M40 package and WebKit remain unverified; prior shared VM I/O failure is unresolved.",
+      "Polyline width, UCS and complete AutoCAD prompt/runtime equivalence remain deferred or unverified.",
+      "Native OS picker, Windows/other architectures and production readiness."
+    ]
   }
 }

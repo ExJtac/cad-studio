@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {resolve,relative,isAbsolute,join} from 'node:path';
+const output=process.env.CAD_VERIFICATION_OUTPUT_DIR;
+if(!output || !isAbsolute(output) || !relative(process.cwd(),resolve(output)).startsWith('..')) throw new Error('Set CAD_VERIFICATION_OUTPUT_DIR to an existing temporary directory outside the checkout.');
 import {polylineArcByTangent,polylineArcThroughPoints,polylineArcByAngle} from '../../src/polyline-draft.ts';
 import {polylineArcPoint} from '../../src/polyline.ts';
 const suffix=process.argv.includes('--final')?'final':'initial';
@@ -22,6 +25,6 @@ for(const sample of corpus.cases){try{
  actuals.push({id:sample.id,input,expected,actual,consumerPoints:points});counts.constructions++;counts[input.kind]++;
 }catch(error){failures.push({id:sample.id,error:String(error)});}}
 const after=hashes(),stable=JSON.stringify(before)===JSON.stringify(after);if(!stable)failures.push({id:'source-stability',error:'source changed during control'});
-writeFileSync(`verification/coordinator/${prefix}-actuals-${suffix}.log`,JSON.stringify(actuals));
+writeFileSync(join(output,`${prefix}-actuals-${suffix}.log`),JSON.stringify(actuals));
 const report={schemaVersion:1,method:'Independent Fraction/Decimal120 bulge and directed branch expectations, exact preserved authored endpoints, and actual chord-relative consumer samples.',passed:counts,failed:failures.length,failures,sourceStable:stable,sourceFiles:before,sourceFilesAfter:after};
-writeFileSync(`verification/coordinator/${prefix}-controls-${suffix}.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,sourceFiles:undefined,sourceFilesAfter:undefined,failures:failures.slice(0,25)},null,2));process.exitCode=failures.length?1:0;
+writeFileSync(join(output,`${prefix}-controls-${suffix}.json`),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,sourceFiles:undefined,sourceFilesAfter:undefined,failures:failures.slice(0,25)},null,2));process.exitCode=failures.length?1:0;

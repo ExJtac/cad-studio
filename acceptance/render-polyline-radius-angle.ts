@@ -1,0 +1,18 @@
+import {writeFileSync} from 'node:fs';
+import {resolve, join} from 'node:path';
+const output = process.env.CAD_OUTPUT_DIR;
+if (!output) throw new Error('Set CAD_OUTPUT_DIR to an existing external output directory.');
+const outputDir = resolve(output);
+if (outputDir === process.cwd() || outputDir.startsWith(process.cwd() + '/')) throw new Error('CAD_OUTPUT_DIR must be outside the checkout.');
+import {History,bounds} from '../src/cad.ts';
+import {PolylineDraft} from '../src/polyline-draft.ts';
+import {writeDxf} from '../src/dxf.ts';
+import {plotPdf,plotSvg} from '../src/plot.ts';
+const p=(x:number,y:number)=>({x,y});
+const d=new PolylineDraft(p(10,0));d.append({kind:'radius-angle',radius:10,angle:90,directionPoint:p(0,10)});
+const h=new History();h.execute({type:'add',entity:{...d.finish('open'),id:'ray',layerId:'0'}});
+const box=bounds(h.document.entities)!,pixel=(x:number,y:number)=>p((x-box.minX+10)*10,(box.maxY-y+10)*10);
+writeFileSync(join(outputDir, 'm40-radius-angle.svg'),plotSvg(h.document,1));writeFileSync(join(outputDir, 'm40-radius-angle.pdf'),await plotPdf(h.document,1));
+writeFileSync(join(outputDir, 'm40-radius-angle-samples.json'),JSON.stringify({first:pixel(10,0),middle:pixel(5*Math.SQRT2,5*Math.SQRT2),last:pixel(0,10),fakeChord:pixel(5,5)}));
+const major=new PolylineDraft(p(30,0));major.append({kind:'radius-angle',radius:10,angle:-270,directionPoint:p(20,10)});h.execute({type:'add',entity:{...major.finish('open'),id:'major',layerId:'0'}});
+writeFileSync(join(outputDir, 'm40-radius-angle.dxf'),writeDxf(h.document).source);
