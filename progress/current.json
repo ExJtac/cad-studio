@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T11:28:37.506521+00:00",
+  "updatedAt": "2026-11-29T11:33:19.912228+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M58 native spline Trim/Extend and finite boundaries",
+  "currentMilestone": "M59 native spline pair intersections",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -303,7 +303,8 @@
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified."
   ],
   "next": [
-    "Implement spline/spline finite pair intersections and remaining full CAD inventory; M58 published and external task output removed."
+    "Complete M59 finite spline-pair contacts and editing with independent paired-root evidence.",
+    "Continue remaining full CAD inventory."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -314,6 +315,40 @@
   ],
   "lastCheckpoint": "e271a6c2c06cbe33675ab626dc7bac05246e3ea8",
   "activeSlice": {
+    "milestone": "M59",
+    "status": "implementation_in_progress",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Native rational spline Trim against finite spline boundaries and tangent Extend against finite spline boundaries, including mixed cutters and original paired parameter evidence.",
+    "references": [
+      {
+        "name": "TRIM2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm"
+      },
+      {
+        "name": "About Trimming and Extending Objects2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm"
+      }
+    ],
+    "referenceLimit": "Selected finite planar native rational paths only; Quick/Fence/Crossing/extrapolation and3D modes remain separate. Algebraic certification and ambiguity policies are explicit CAD Studio behavior, not proprietary runtime equivalence.",
+    "contract": [
+      "Use original exact positive homogeneous native span pairs. Find all isolated real finite contacts, including multiple/tangent roots, endpoints and repeated knots. An elimination root, overlapping interval hull or sampled/Newton convergence alone never proves an intersection.",
+      "Retain both original span/parameter/side witnesses through finite admission, target order, same/distinct/unknown identity and selected native realization. Reject extraneous complex or out-of-domain fibers, denominator and leading-degree exceptional cases; reducible quotient algebra cannot assume field invertibility.",
+      "A zero eliminant is not itself positive finite overlap. Separate common support from actual shared finite locus, disjoint domains, isolated endpoint/interior touch, constant spans and residual isolated branches. Overlap refuses explicitly; unresolved pairing/capacity remains explicit and atomic.",
+      "Equivalent reversed, scaled-weight, degree-elevated and subdivided rational sources preserve geometric contact facts. Multiple boundary stations at one target station coalesce only after proof; real distinct target stations remain distinct. Mixed spline and current primitive/conic cutters use the same exact target owner.",
+      "Reuse M58 nearest source projection, component topology, original-domain slicing and straight-tangent extension. Extend ray finds the nearest true forward finite spline contact, preserving the complete original curve and explicit source/output mapping; no polynomial continuation.",
+      "Native degree through25 remains the representation contract; actual coefficient/work/resource budgets are explicit and do not silently reduce degree, omit roots or claim completion after partial coverage. Measure representative completed cases for concrete performance concerns.",
+      "Shared History/UI locks/identity/metadata/Undo/retry, native19 and34 immutable fixtures including20 native remain. Independent exact Cox/SymPy algebra and manufactured analytic controls, final browsers, DXF/physical outputs, macOS IPC and combined/build/package gates required."
+    ],
+    "remainingOutsideSlice": [
+      "Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view modes",
+      "Spline/ellipse Offset and Fillet, spline-fit polyline editing semantics",
+      "DWG/3D/kernel/toolsets and full original feature inventory",
+      "Unverified platforms, real OS picker, historical gesture observations and exact proprietary runtime equivalence"
+    ]
+  },
+  "previousSlice": {
     "milestone": "M58",
     "status": "verified_published",
     "nativeVersionTarget": 19,
@@ -563,245 +598,6 @@
     },
     "publicCheckpoint": "e271a6c2c06cbe33675ab626dc7bac05246e3ea8",
     "temporaryEvidenceStatus": "Removed only task-created M58 external workspace after public main publication, validating52 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved."
-  },
-  "previousSlice": {
-    "milestone": "M57",
-    "status": "verified_published",
-    "nativeVersionTarget": 19,
-    "implementationOwner": "gpt-6.2-sol /root/programmer",
-    "verificationOwner": "gpt-6.1-terra /root/tester",
-    "scope": "Analytic ellipse Trim/Extend and full/partial ellipses as finite cutting boundaries for existing planar line/arc/circle/polyline targets.",
-    "references": [
-      {
-        "name": "TRIM2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm"
-      },
-      {
-        "name": "EXTEND2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm"
-      },
-      {
-        "name": "About Trimming and Extending Objects2027",
-        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm"
-      }
-    ],
-    "referenceLimit": "Planar Standard-style selected finite boundaries only. Full Quick/Fence/Crossing,3D/UCS/view projection and extrapolated boundary modes remain distinct future requirements. No proprietary runtime equivalence claim.",
-    "contract": [
-      "Full/partial ellipse targets accept finite LINE,ARC,CIRCLE,POLYLINE and ELLIPSE boundaries; existing primitive/polyline targets accept full/partial elliptical boundaries. Native spline edge operations remain explicitly unsupported in this slice.",
-      "Original exact major-axis/ratio ellipse quarter charts substituted into exact implicit line/circle/bulge/ellipse supports find all degree2/4 contacts, including tangencies and multiple intersections. Never tessellate or canonicalize shallow bulges as a geometry substitute. Preserve witnesses through finite admission on both carriers.",
-      "Separate same-support identity from finite-domain overlap. Positive shared span refuses, disjoint supports/domains yield no isolated cuts, touching endpoint contacts stay explicit. Repeated/shared contacts require equality proof before deduplication; unresolved contact membership/order or native aliases refuse atomically.",
-      "Trim projects the pick globally to the original finite target and removes its containing interval between ordered distinct contacts. Open targets preserve prefix/suffix, closed targets require two distinct cuts and retain the complementary traversal. Pick on a cut refuses; no silent gap bridging.",
-      "Extend chooses a source endpoint and the nearest true forward finite-boundary contact on the original support, preserving existing geometry and refusing full/closed targets or unrepresentable full-turn output. Distant unrepresentable excluded contacts cannot replace or preempt a proven nearer valid contact.",
-      "Ellipse slicing has one producing owner shared with Break. Preserve center,majorAxis,ratio,source parameter correspondence and endpoint fidelity. Ellipse boundary adapters retain original line/curve contact order for existing width/taper owners; active widths remain centered with square ends and extrapolated taper/zero clamp per existing contract.",
-      "Reuse shared numeric/pointer target/boundary selection, preview/retry/cancel and History serial semantics, identities/layers/Undo. No parallel app implementation. Native19 and34 tracked fixtures including20 native remain unchanged.",
-      "Independent original-space intersection/locus/width oracle, finite/tangent/miss/overlap controls, final Chrome/Firefox, macOS IPC, DXF/physical outputs, full combined/build/package gates required."
-    ],
-    "remainingOutsideSlice": [
-      "Native spline Trim/Extend/Offset/Fillet and ellipse Offset/Fillet",
-      "Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view projection modes",
-      "DWG/3D/kernel/toolsets and remaining full inventory",
-      "Unverified platforms/OS picker and historical M39/M46/M51 gesture observations",
-      "Exact proprietary runtime equivalence"
-    ],
-    "producerCommit": "d125949926fc69348abdf5f0a4d45174cf854d3a",
-    "independentNumerics": {
-      "cases": 64,
-      "passed": {
-        "cases": 64,
-        "retainedIntervals": 54,
-        "coordinates": 1306,
-        "widths": 16,
-        "refusals": 18
-      },
-      "sourceStable": true,
-      "sourceFiles": {
-        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
-        "src/bernstein.ts": "95919da0c08d19c502d6eb773211d6be23b87ebf8b541d203c82e43aaffd4003",
-        "src/cad.ts": "aa59836ab18a93cd950820c7ba1f22f922a5bf1f25664eb035a8b446afa8efc4",
-        "src/curve-projection.ts": "3f67cf8a0658c6196d4208ef7b0027db22c1b8aa487b6affdd17b37e0dcbcacc",
-        "src/dwg-reader.ts": "8a1066e7d8c1ac764c8e23095cc61024b2a3e2e60ed9a34bcc0c2e3a075bfa9f",
-        "src/dxf.ts": "1dd62cb17d4f846f9596f5e32d0addfb4fdaefcab0b1b2a104ec911e7e2b089e",
-        "src/edge-edits.ts": "2dc00352622095bbc77078732aa0084a9727433a4469891811487de10d947ce4",
-        "src/ellipse-chart.ts": "5454c6b0a3139850163b06d69f1424765a1f3a346dba06ee54b575e0bb99a7df",
-        "src/ellipse-contacts.ts": "a2140f7922f8199f62077358e12cef0af5addaa0491879ab0fd57a512de275fc",
-        "src/ellipse-edge-edits.ts": "1507b3e4c2a37a89487751e403d306d14c61c2724717f8c6c4a5a5eb5f519962",
-        "src/ellipse-projection.ts": "2136a715c8322dfa2249bb8481a8f0cf986f75da0e60827f420430b450114922",
-        "src/ellipse-slice.ts": "579173b0a5a1412626cfd48da0e023da179ce772cff9b0f914bfc343a79a98f7",
-        "src/ellipse.ts": "c337b6c56a89fb3c49ca21e0c15abc837032948a480104e678c84b5cf2ca2542",
-        "src/fixed-trig.ts": "07746feccb52a5f7f0705a9a12acd7125a02948f1910d9a53a8a05c1e4caaf29",
-        "src/geometry.ts": "045672df850b68bcba7af87c10a48e33ed4e41ecf5311ee86ce86940f77d7343",
-        "src/path-slice.ts": "eed216916155dd8ab44ac873c0087d2bcde3acbdc321b62e74a543f98e010da4",
-        "src/polyline-extend.ts": "0f9760f8ac7b0bd49869b5068d0f19189d34d15c19dc43a2f61081850435fc03",
-        "src/polyline-intersections.ts": "2f768f8295b1fb615da0fca6b64b84f1e2dd35912de20342523a0b0962657978",
-        "src/polyline-trim.ts": "b6eadca2c31c4ce10dee6b1c21629d1a88c718ea76db501e532031c14befc10d",
-        "src/polyline-width-curve.ts": "02cac9415b0e323245d74c2c325ceaa3203fe466372d8cb4d3a5c07c9b383487",
-        "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
-        "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
-        "src/transform.ts": "97bede75f1ed022386ebe15b3c50a06dd411e82adfef9bde72a387a47d673d6e"
-      },
-      "failures": [],
-      "verifier": "src/ellipse-edge.numeric.py"
-    },
-    "reviewFixes": [
-      "Normalize wrapped native ellipse phases in their exact source lattice before rounding; share owner with Mirror, DXF/DWG import and output.",
-      "Carry original root contact witnesses through native slice realization; certify actual endpoints rather than an intermediate rounded endpoint. Preserve demonstrated large-scale angle aliases and translated cancellation refusals.",
-      "Use original target rational parameters for line contacts and original rational bulge charts for all curved-target cutters; preserve distinct stations, taper and duplicate-contact identity.",
-      "Separate same-support identity from finite domain overlap; exact common-frame cyclic phases distinguish noncardinal touch from positive overlap.",
-      "Reject proved out-of-target contacts before finite cutter proof; certify algebraic finite circular degree endpoints with exact common-root identity and distinguish nearby real gaps.",
-      "Order and deduplicate exact source contact witnesses before selecting retained Trim neighbors or nearest Extend endpoint; realize only selected cuts. Paired controls distinguish unused distant aliases from a genuinely unrepresentable selected endpoint."
-    ],
-    "regressionNumerics": {
-      "spline-fit": {
-        "cases": 63,
-        "passed": {
-          "curves": 63,
-          "polynomialCoordinates": 4806,
-          "reverseCoordinates": 11196,
-          "openCoordinates": 3636,
-          "toleranceSites": 45,
-          "reducedCurves": 5,
-          "seamConstraints": 16
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "spline-break": {
-        "cases": 34,
-        "passed": {
-          "cases": 34,
-          "projectionCoordinates": 90,
-          "sliceCoordinates": 2512,
-          "sliceDerivatives": 5024,
-          "stationaryRoots": 74,
-          "ambiguities": 2,
-          "precisionRefusals": 3
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "polyline-trim": {
-        "passed": {
-          "lines": 168,
-          "arcs": 130,
-          "fragments": 402,
-          "widthValues": 804,
-          "inkSelections": 180,
-          "nativeHistory": 298,
-          "precisionRefusals": 2
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "spline-form": {
-        "cases": 94,
-        "passed": {
-          "operations": 94,
-          "noOps": 29,
-          "pointCoordinates": 5316,
-          "derivativeCoordinates": 10632,
-          "periodicSeams": 9
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "spline-edit": {
-        "cases": 193,
-        "passed": {
-          "edits": 187,
-          "coordinates": 14584,
-          "derivativeCoordinates": 29168,
-          "doubleReversals": 39,
-          "precisionRefusals": 6
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "polyline-conversion": {
-        "cases": 51,
-        "passed": {
-          "curves": 47,
-          "precisionRefusals": 2,
-          "isolatedPointRefusals": 2,
-          "intervals": 530,
-          "arcSegments": 143,
-          "lineSegments": 379,
-          "vertexIntervals": 2,
-          "geometricProbes": 4716
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "ellipse-break": {
-        "cases": 40,
-        "passed": {
-          "cases": 40,
-          "projectionCoordinates": 110,
-          "sliceCoordinates": 1224,
-          "sliceJets": 2448,
-          "stationaryRoots": 278,
-          "ambiguities": 6,
-          "precisionRefusals": 2,
-          "closedRefusals": 2,
-          "noOps": 3
-        },
-        "trigEnclosures": 42,
-        "sourceStable": true,
-        "failures": []
-      },
-      "spline-join": {
-        "cases": 23,
-        "passed": {
-          "cases": 23,
-          "intervals": 71,
-          "coordinates": 2414,
-          "derivatives": 2244,
-          "conicSupport": 646,
-          "noOps": 1,
-          "ellipseSources": 4,
-          "precisionRefusals": 1
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "spline": {
-        "cases": 32,
-        "passed": {
-          "curves": 32,
-          "coordinates": 562,
-          "derivativeCoordinates": 1124,
-          "sidedKnotCoordinates": 24,
-          "periodicSeams": 6
-        },
-        "sourceStable": true,
-        "failures": []
-      },
-      "polyline-extend": {
-        "passed": {
-          "lines": 158,
-          "arcs": 74,
-          "widthValues": 464,
-          "clamps": 83,
-          "extendedInk": 208,
-          "nativeHistory": 232,
-          "precisionRefusals": 2
-        },
-        "sourceStable": true,
-        "failures": []
-      }
-    },
-    "verification": {
-      "record": "verification/status.json#m57",
-      "combinedTests": 740,
-      "independentAcceptanceTests": 9,
-      "independentGeometryCases": 64,
-      "nativeVersion": 19,
-      "nativeFixtures": 20,
-      "allTrackedFixtures": 34,
-      "packageSha256": "83a748c0ee9181a157a46e7e91f5c45e9cdd987293ea00ec44a388bb0ffafafb",
-      "evidenceDigestCount": 59
-    },
-    "publicCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
-    "temporaryEvidenceStatus": "Removed only task-created M57 external workspace after public main publication, validating59 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved."
   },
   "pendingPlatformGates": [
     {
@@ -2645,5 +2441,244 @@
       "Ellipse/spline remaining Trim/Extend/Offset/Fillet, DWG/3D/kernel/toolsets and full original inventory remain unfinished."
     ],
     "publicCheckpoint": "b374ac2c620f22fd22c823da70a625889324d26c"
+  },
+  "archivedSliceM57": {
+    "milestone": "M57",
+    "status": "verified_published",
+    "nativeVersionTarget": 19,
+    "implementationOwner": "gpt-6.2-sol /root/programmer",
+    "verificationOwner": "gpt-6.1-terra /root/tester",
+    "scope": "Analytic ellipse Trim/Extend and full/partial ellipses as finite cutting boundaries for existing planar line/arc/circle/polyline targets.",
+    "references": [
+      {
+        "name": "TRIM2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-B1A185EF-07C6-4C53-A76F-05ADE11F5C32.htm"
+      },
+      {
+        "name": "EXTEND2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-89DD7B0F-F4F1-410D-9A3A-5847CA5F8744.htm"
+      },
+      {
+        "name": "About Trimming and Extending Objects2027",
+        "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-Core/files/GUID-725D3A7A-5E52-47F0-BA7A-7D15F9EF6D7F.htm"
+      }
+    ],
+    "referenceLimit": "Planar Standard-style selected finite boundaries only. Full Quick/Fence/Crossing,3D/UCS/view projection and extrapolated boundary modes remain distinct future requirements. No proprietary runtime equivalence claim.",
+    "contract": [
+      "Full/partial ellipse targets accept finite LINE,ARC,CIRCLE,POLYLINE and ELLIPSE boundaries; existing primitive/polyline targets accept full/partial elliptical boundaries. Native spline edge operations remain explicitly unsupported in this slice.",
+      "Original exact major-axis/ratio ellipse quarter charts substituted into exact implicit line/circle/bulge/ellipse supports find all degree2/4 contacts, including tangencies and multiple intersections. Never tessellate or canonicalize shallow bulges as a geometry substitute. Preserve witnesses through finite admission on both carriers.",
+      "Separate same-support identity from finite-domain overlap. Positive shared span refuses, disjoint supports/domains yield no isolated cuts, touching endpoint contacts stay explicit. Repeated/shared contacts require equality proof before deduplication; unresolved contact membership/order or native aliases refuse atomically.",
+      "Trim projects the pick globally to the original finite target and removes its containing interval between ordered distinct contacts. Open targets preserve prefix/suffix, closed targets require two distinct cuts and retain the complementary traversal. Pick on a cut refuses; no silent gap bridging.",
+      "Extend chooses a source endpoint and the nearest true forward finite-boundary contact on the original support, preserving existing geometry and refusing full/closed targets or unrepresentable full-turn output. Distant unrepresentable excluded contacts cannot replace or preempt a proven nearer valid contact.",
+      "Ellipse slicing has one producing owner shared with Break. Preserve center,majorAxis,ratio,source parameter correspondence and endpoint fidelity. Ellipse boundary adapters retain original line/curve contact order for existing width/taper owners; active widths remain centered with square ends and extrapolated taper/zero clamp per existing contract.",
+      "Reuse shared numeric/pointer target/boundary selection, preview/retry/cancel and History serial semantics, identities/layers/Undo. No parallel app implementation. Native19 and34 tracked fixtures including20 native remain unchanged.",
+      "Independent original-space intersection/locus/width oracle, finite/tangent/miss/overlap controls, final Chrome/Firefox, macOS IPC, DXF/physical outputs, full combined/build/package gates required."
+    ],
+    "remainingOutsideSlice": [
+      "Native spline Trim/Extend/Offset/Fillet and ellipse Offset/Fillet",
+      "Quick/Fence/Crossing/extrapolated boundaries and3D/UCS/view projection modes",
+      "DWG/3D/kernel/toolsets and remaining full inventory",
+      "Unverified platforms/OS picker and historical M39/M46/M51 gesture observations",
+      "Exact proprietary runtime equivalence"
+    ],
+    "producerCommit": "d125949926fc69348abdf5f0a4d45174cf854d3a",
+    "independentNumerics": {
+      "cases": 64,
+      "passed": {
+        "cases": 64,
+        "retainedIntervals": 54,
+        "coordinates": 1306,
+        "widths": 16,
+        "refusals": 18
+      },
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/analytic.ts": "0e75cc0178adddd858e28a03d35634008481ff55b9139b2e8c7bfd09df33bd2a",
+        "src/bernstein.ts": "95919da0c08d19c502d6eb773211d6be23b87ebf8b541d203c82e43aaffd4003",
+        "src/cad.ts": "aa59836ab18a93cd950820c7ba1f22f922a5bf1f25664eb035a8b446afa8efc4",
+        "src/curve-projection.ts": "3f67cf8a0658c6196d4208ef7b0027db22c1b8aa487b6affdd17b37e0dcbcacc",
+        "src/dwg-reader.ts": "8a1066e7d8c1ac764c8e23095cc61024b2a3e2e60ed9a34bcc0c2e3a075bfa9f",
+        "src/dxf.ts": "1dd62cb17d4f846f9596f5e32d0addfb4fdaefcab0b1b2a104ec911e7e2b089e",
+        "src/edge-edits.ts": "2dc00352622095bbc77078732aa0084a9727433a4469891811487de10d947ce4",
+        "src/ellipse-chart.ts": "5454c6b0a3139850163b06d69f1424765a1f3a346dba06ee54b575e0bb99a7df",
+        "src/ellipse-contacts.ts": "a2140f7922f8199f62077358e12cef0af5addaa0491879ab0fd57a512de275fc",
+        "src/ellipse-edge-edits.ts": "1507b3e4c2a37a89487751e403d306d14c61c2724717f8c6c4a5a5eb5f519962",
+        "src/ellipse-projection.ts": "2136a715c8322dfa2249bb8481a8f0cf986f75da0e60827f420430b450114922",
+        "src/ellipse-slice.ts": "579173b0a5a1412626cfd48da0e023da179ce772cff9b0f914bfc343a79a98f7",
+        "src/ellipse.ts": "c337b6c56a89fb3c49ca21e0c15abc837032948a480104e678c84b5cf2ca2542",
+        "src/fixed-trig.ts": "07746feccb52a5f7f0705a9a12acd7125a02948f1910d9a53a8a05c1e4caaf29",
+        "src/geometry.ts": "045672df850b68bcba7af87c10a48e33ed4e41ecf5311ee86ce86940f77d7343",
+        "src/path-slice.ts": "eed216916155dd8ab44ac873c0087d2bcde3acbdc321b62e74a543f98e010da4",
+        "src/polyline-extend.ts": "0f9760f8ac7b0bd49869b5068d0f19189d34d15c19dc43a2f61081850435fc03",
+        "src/polyline-intersections.ts": "2f768f8295b1fb615da0fca6b64b84f1e2dd35912de20342523a0b0962657978",
+        "src/polyline-trim.ts": "b6eadca2c31c4ce10dee6b1c21629d1a88c718ea76db501e532031c14befc10d",
+        "src/polyline-width-curve.ts": "02cac9415b0e323245d74c2c325ceaa3203fe466372d8cb4d3a5c07c9b383487",
+        "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+        "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+        "src/transform.ts": "97bede75f1ed022386ebe15b3c50a06dd411e82adfef9bde72a387a47d673d6e"
+      },
+      "failures": [],
+      "verifier": "src/ellipse-edge.numeric.py"
+    },
+    "reviewFixes": [
+      "Normalize wrapped native ellipse phases in their exact source lattice before rounding; share owner with Mirror, DXF/DWG import and output.",
+      "Carry original root contact witnesses through native slice realization; certify actual endpoints rather than an intermediate rounded endpoint. Preserve demonstrated large-scale angle aliases and translated cancellation refusals.",
+      "Use original target rational parameters for line contacts and original rational bulge charts for all curved-target cutters; preserve distinct stations, taper and duplicate-contact identity.",
+      "Separate same-support identity from finite domain overlap; exact common-frame cyclic phases distinguish noncardinal touch from positive overlap.",
+      "Reject proved out-of-target contacts before finite cutter proof; certify algebraic finite circular degree endpoints with exact common-root identity and distinguish nearby real gaps.",
+      "Order and deduplicate exact source contact witnesses before selecting retained Trim neighbors or nearest Extend endpoint; realize only selected cuts. Paired controls distinguish unused distant aliases from a genuinely unrepresentable selected endpoint."
+    ],
+    "regressionNumerics": {
+      "spline-fit": {
+        "cases": 63,
+        "passed": {
+          "curves": 63,
+          "polynomialCoordinates": 4806,
+          "reverseCoordinates": 11196,
+          "openCoordinates": 3636,
+          "toleranceSites": 45,
+          "reducedCurves": 5,
+          "seamConstraints": 16
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-break": {
+        "cases": 34,
+        "passed": {
+          "cases": 34,
+          "projectionCoordinates": 90,
+          "sliceCoordinates": 2512,
+          "sliceDerivatives": 5024,
+          "stationaryRoots": 74,
+          "ambiguities": 2,
+          "precisionRefusals": 3
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-trim": {
+        "passed": {
+          "lines": 168,
+          "arcs": 130,
+          "fragments": 402,
+          "widthValues": 804,
+          "inkSelections": 180,
+          "nativeHistory": 298,
+          "precisionRefusals": 2
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-form": {
+        "cases": 94,
+        "passed": {
+          "operations": 94,
+          "noOps": 29,
+          "pointCoordinates": 5316,
+          "derivativeCoordinates": 10632,
+          "periodicSeams": 9
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-edit": {
+        "cases": 193,
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-conversion": {
+        "cases": 51,
+        "passed": {
+          "curves": 47,
+          "precisionRefusals": 2,
+          "isolatedPointRefusals": 2,
+          "intervals": 530,
+          "arcSegments": 143,
+          "lineSegments": 379,
+          "vertexIntervals": 2,
+          "geometricProbes": 4716
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "ellipse-break": {
+        "cases": 40,
+        "passed": {
+          "cases": 40,
+          "projectionCoordinates": 110,
+          "sliceCoordinates": 1224,
+          "sliceJets": 2448,
+          "stationaryRoots": 278,
+          "ambiguities": 6,
+          "precisionRefusals": 2,
+          "closedRefusals": 2,
+          "noOps": 3
+        },
+        "trigEnclosures": 42,
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-join": {
+        "cases": 23,
+        "passed": {
+          "cases": 23,
+          "intervals": 71,
+          "coordinates": 2414,
+          "derivatives": 2244,
+          "conicSupport": 646,
+          "noOps": 1,
+          "ellipseSources": 4,
+          "precisionRefusals": 1
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline": {
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-extend": {
+        "passed": {
+          "lines": 158,
+          "arcs": 74,
+          "widthValues": 464,
+          "clamps": 83,
+          "extendedInk": 208,
+          "nativeHistory": 232,
+          "precisionRefusals": 2
+        },
+        "sourceStable": true,
+        "failures": []
+      }
+    },
+    "verification": {
+      "record": "verification/status.json#m57",
+      "combinedTests": 740,
+      "independentAcceptanceTests": 9,
+      "independentGeometryCases": 64,
+      "nativeVersion": 19,
+      "nativeFixtures": 20,
+      "allTrackedFixtures": 34,
+      "packageSha256": "83a748c0ee9181a157a46e7e91f5c45e9cdd987293ea00ec44a388bb0ffafafb",
+      "evidenceDigestCount": 59
+    },
+    "publicCheckpoint": "e5ff6135138de9f52b2523e73c75d8274d587813",
+    "temporaryEvidenceStatus": "Removed only task-created M57 external workspace after public main publication, validating59 evidence digests and exact ASAR. All owned runtimes ended.34 tracked fixtures including20 native and reproducible verifiers retained; pre-existing checkout outputs preserved."
   }
 }

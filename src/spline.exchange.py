@@ -153,6 +153,18 @@ if '--check' in sys.argv:
         for f in [.5,.625,.75,.875,1]:
             q=point(extended,f);assert abs(q.y-1)<1e-8
         print('PASS rational Trim intervals and straight tangent Extend via ezdxf')
+    if '--m59' in sys.argv:
+        original, first, last, extended = list(ezdxf.readfile(out / 'm59-pair.dxf').modelspace())
+        def point(e, f):
+            curve=e.construction_tool(); knots=list(curve.knots()); degree=e.dxf.degree
+            return curve.point(knots[degree]+f*(knots[-degree-1]-knots[degree]))
+        for entity in [first,last]:
+            for f in [0,.25,.5,.75,1]:
+                q=point(entity,f);assert abs(q.x*q.x+q.y*q.y-1)<1e-8
+        for f in [0,.1,.25,.4,.5]:
+            assert (point(original,2*f)-point(extended,f)).magnitude<1e-8
+        for f in [.5,.625,.75,.875,1]: assert abs(point(extended,f).y-1)<1e-8
+        print('PASS spline-pair Trim and tangent Extend original-space via ezdxf')
     print('PASS ezdxf rational, repeated knots and weighted periodic C2 seam')
     sys.exit()
 doc = ezdxf.new('R2010')

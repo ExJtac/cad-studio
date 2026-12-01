@@ -57,9 +57,9 @@ def contacts(source,boundaries,finite=True):
     return unique
 
 
-def trim_intervals(source,boundaries,pick):
+def trim_intervals(source,boundaries,pick,cuts=None):
     original=definition(source);start,end=domain(original);period=end-start
-    cuts=[u for u,_ in contacts(source,boundaries) if start<u<end]
+    cuts=[u for u in ([u for u,_ in contacts(source,boundaries)] if cuts is None else cuts) if start<u<end]
     picked=None
     # At a clamped Bezier endpoint, strict coordinate separation of every
     # other positive-weight control proves zero distance uniquely. Avoid an

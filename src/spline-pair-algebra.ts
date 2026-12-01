@@ -331,7 +331,7 @@ function variations(signs: readonly number[]): number {
 
 export type PairedFiber = Readonly<{
   target: ConicContactCell;
-  boundary: readonly (readonly [Fraction, Fraction])[];
+  boundary: readonly Readonly<{ kind: "root" | "constant"; bounds: readonly [Fraction, Fraction] }>[];
 }>;
 
 /** Return every finite real root of the specialized original equations. */
@@ -345,7 +345,7 @@ export function pairFiber(
   while (b.length) [a, b] = [b, field.remainder(a, b)];
   const zero = { n: 0n, d: 1n };
   const one = { n: 1n, d: 1n };
-  if (!a.length) return { target: field.cell, boundary: [[zero, one]] };
+  if (!a.length) return { target: field.cell, boundary: [{ kind: "constant", bounds: [zero, one] }] };
   if (a.length === 1) return { target: field.cell, boundary: [] };
   const sequence = [a];
   let current = field.reduce(fiberDerivative(a));
@@ -378,7 +378,7 @@ export function pairFiber(
   };
   visit(zero, one, 0, count(zero, one));
   if (field.sign(fiberValue(a, one, budget)) === 0) roots.push([one, one]);
-  return { target: field.cell, boundary: roots };
+  return { target: field.cell, boundary: roots.map(bounds => ({ kind: "root", bounds })) };
 }
 
 export function algebraicPatchEquation(power: IntegerPolynomial): readonly bigint[] {

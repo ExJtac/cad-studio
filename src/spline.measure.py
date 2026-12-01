@@ -3,8 +3,8 @@ import json,math,os,re,sys
 from pathlib import Path
 p=Path(os.environ['CAD_OUTPUT_DIR']).resolve()
 if p==Path.cwd() or Path.cwd() in p.parents: raise ValueError('External output directory required')
-if '--m54' in sys.argv or '--m55' in sys.argv or '--m56' in sys.argv or '--m57' in sys.argv or '--m58-trim' in sys.argv or '--m58-extend' in sys.argv:
-    name='m58-spline-trim' if '--m58-trim' in sys.argv else 'm58-spline-extend' if '--m58-extend' in sys.argv else 'm57-ellipse-trim' if '--m57' in sys.argv else 'm56-ellipse-break' if '--m56' in sys.argv else 'm55-join' if '--m55' in sys.argv else 'm54-break'
+if '--m54' in sys.argv or '--m55' in sys.argv or '--m56' in sys.argv or '--m57' in sys.argv or '--m58-trim' in sys.argv or '--m58-extend' in sys.argv or '--m59-trim' in sys.argv or '--m59-extend' in sys.argv:
+    name='m59-pair-trim' if '--m59-trim' in sys.argv else 'm59-pair-extend' if '--m59-extend' in sys.argv else 'm58-spline-trim' if '--m58-trim' in sys.argv else 'm58-spline-extend' if '--m58-extend' in sys.argv else 'm57-ellipse-trim' if '--m57' in sys.argv else 'm56-ellipse-break' if '--m56' in sys.argv else 'm55-join' if '--m55' in sys.argv else 'm54-break'
     head,pixels=(p/(name+'.pgm')).read_bytes().split(b'\n255\n',1);width,height=map(int,head.split()[-2:]);samples=json.loads((p/(name+'-samples.json')).read_text())
     def sample(q):
         x,y=round(q['x']),round(q['y']);return min(pixels[(y+j)*width+x+i] for j in range(-2,3) for i in range(-2,3))

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T08:05:22.873387+00:00",
+  "reviewedAt": "2026-11-29T11:40:11.151789+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -980,6 +980,19 @@
           "sha256": "326a1756531203072571dc619eafa811474bfadc9d3629959a2c65029722683f"
         }
       ]
+    },
+    {
+      "component": "SymPy with mpmath",
+      "purpose": "Independent exact symbolic finite spline-pair verifier; not an application runtime dependency",
+      "candidateVersion": "SymPy1.14.0; mpmath1.3.0",
+      "source": "https://github.com/sympy/sympy/releases/tag/1.14.0",
+      "documentedLicense": "BSD-3-Clause (installed distributions retain full bundled license notices)",
+      "integrationStatus": "selected_development_verifier",
+      "observed": "Pinned acceptance requirements; installed only in task temporary oracle environment. Exact resultant, rational/algebraic-field polynomial gcd and finite real root counts cross-check original Cox span equations; Decimal locus probes remain independent of producer geometry.",
+      "licenseSHA256": {
+        "sympy": "07a5e9819f727b4986ad2829c7a29a6320d42575f720eb24d71b7fef573a0286",
+        "mpmath": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7"
+      }
     }
   ]
 }

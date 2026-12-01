@@ -94,3 +94,9 @@ test('spline Trim and tangent Extend export original-space rational intervals',(
  h.execute({type:'trim',targetId:'trim',boundaryIds:['a','b'],pick:p(Math.SQRT1_2,Math.SQRT1_2),splitId:'piece'});h.execute({type:'extend',targetId:'extend',boundaryIds:['c'],endpoint:'end'});h.execute({type:'delete',ids:['a','b','c']});
  writeFileSync(join(dir,'m58-trim-extend.dxf'),writeDxf(h.document).source);
 });
+test('spline pair Trim and Extend export original-space rational intervals',()=>{
+ const shape=createControlSpline([p(1,0),p(1,1),p(0,1)],2,{weights:[1,Math.SQRT1_2,1]});const segment=(a:{x:number;y:number},b:{x:number;y:number})=>createControlSpline([a,b],1);
+ const h=new History();h.execute({type:'add-many',entities:[{...shape,id:'original',layerId:'0'},{...shape,id:'trim',layerId:'0'},{...shape,id:'extend',layerId:'0'},{...segment(p(.5,0),p(.5,2)),id:'a',layerId:'0'},{...segment(p(Math.sqrt(3)/2,0),p(Math.sqrt(3)/2,2)),id:'b',layerId:'0'},{...segment(p(-1,0),p(-1,2)),id:'c',layerId:'0'}]});
+ h.execute({type:'trim',targetId:'trim',boundaryIds:['a','b'],pick:p(Math.SQRT1_2,Math.SQRT1_2),splitId:'piece'});h.execute({type:'extend',targetId:'extend',boundaryIds:['c'],endpoint:'end'});h.execute({type:'delete',ids:['a','b','c']});
+ writeFileSync(join(dir,'m59-pair.dxf'),writeDxf(h.document).source);
+});

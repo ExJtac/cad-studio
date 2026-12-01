@@ -10,17 +10,19 @@ export type SplineContact = {
   span: SplineSpan;
   cell: ConicContactCell;
   side: "left" | "right" | "interior";
-  paired?: readonly Readonly<{ boundary: Spline; span: SplineSpan; bounds: readonly [Fraction, Fraction] }>[];
+  paired?: readonly Readonly<{ boundary: Spline; span: SplineSpan; kind: "root" | "constant"; bounds: readonly [Fraction, Fraction] }>[];
 };
 
 export function splineSupportContacts<T>(
   spline: Spline, support: EllipseContactSupport,
   consume: (contact: SplineContact) => T | null | undefined,
   coincident: (span: SplineSpan, patch: ConicContactCell["patch"]) => readonly T[],
+  includeSpan = (_span: SplineSpan) => true,
 ): readonly T[] {
   const result: T[] = [];
   const budget = { remaining: 8192 };
   for (const span of splineSpans(spline)) {
+    if (!includeSpan(span)) continue;
     const patch = exactSplineBezierPatch(spline, span);
     const equation = contactPolynomial(support, patch);
     const contacts = patchSupportContacts(patch, equation, (cell, start, end) =>

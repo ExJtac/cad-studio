@@ -126,16 +126,20 @@ function pairedSpanContacts(target: BezierSpan, boundary: BezierSpan, owner: Spl
     if (!fiber.boundary.length) continue;
     if (targetConstant) throw new GeometryDomainError(constant);
     result.push({ span: target.span, cell: fiber.target, side: event.side,
-      paired: fiber.boundary.map(bounds => ({ boundary: owner, span: boundary.span, bounds })) });
+      paired: fiber.boundary.map(witness => ({ boundary: owner, span: boundary.span, ...witness })) });
   }
   return result;
 }
 
-export function splinePairContacts(target: Spline, boundary: Spline, budget = new SplinePairBudget()): readonly SplineContact[] {
-  const spans = (spline: Spline): readonly BezierSpan[] =>
-    splineSpans(spline).map(span => ({ span, patch: exactSplineBezierPatch(spline, span) }));
-  const a = spans(target);
-  const b = spans(boundary);
+export function splinePairContacts(
+  target: Spline, boundary: Spline, budget = new SplinePairBudget(), targetSpan = (_span: SplineSpan) => true,
+): readonly SplineContact[] {
+  const patchFor = (spline: Spline, span: SplineSpan): BezierSpan => {
+    budget.charge((spline.degree + 1) ** 2);
+    return { span, patch: exactSplineBezierPatch(spline, span) };
+  };
+  const a = splineSpans(target).filter(targetSpan).map(span => patchFor(target, span));
+  const b = splineSpans(boundary).map(span => patchFor(boundary, span));
   const result: SplineContact[] = [];
   for (const first of a) for (const second of b) {
     budget.charge(1);
