@@ -5058,5 +5058,531 @@
       "scope": "Concrete polynomial bottleneck only; not a general application performance claim."
     },
     "publicCheckpoint": "e271a6c2c06cbe33675ab626dc7bac05246e3ea8"
+  },
+  "m59": {
+    "scope": "Finite native spline/spline Trim and straight-tangent Extend against spline boundaries with paired parameter witnesses.",
+    "sourceCheckpoint": "568543223bcc4f42ff94af365628f5e32a215d82",
+    "status": "verified",
+    "validation": {
+      "browsers": "Chrome and Firefox: pointer spline-pair Trim and spline-target Extend, native save and Undo.",
+      "exchange": "16 exchange tests and independent ezdxf original-space retained and tangent samples.",
+      "physicalOutput": "SVG and 254 dpi PDF bounded retained ink and void samples for Trim and Extend.",
+      "macOS": "Packaged arm64 native19 IPC Trim and Extend, Undo/Redo, save and reopen; OS save dialog stubbed.",
+      "combinedTests": 757,
+      "defaultTests": 318,
+      "independentAcceptanceTests": 8,
+      "typecheck": "passed",
+      "browserBuild": "Vite production build passed with chunk-size advisory",
+      "producerBatchSeconds": 0.355
+    },
+    "limitations": [
+      "Linux, Windows, current WebKit, real native save dialog and complete proprietary runtime parity remain unverified.",
+      "Earlier M39/M46 intermittent observations and initial M51 Firefox selection miss remain unresolved.",
+      "Physical output controls sample bounded ink and void locations; they are not whole-curve error proofs."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m59-tester/chrome.log",
+        "bytes": 108,
+        "sha256": "89768bf437eef70dd07343596a965ede0d763cb88510e618bb2297a13b2be148"
+      },
+      {
+        "name": "m59-tester/firefox.log",
+        "bytes": 108,
+        "sha256": "89768bf437eef70dd07343596a965ede0d763cb88510e618bb2297a13b2be148"
+      },
+      {
+        "name": "m59-tester/exchange-test.log",
+        "bytes": 3564,
+        "sha256": "3231c365fab10a919aa9e89747bf705d4c8c6a0b81c2f79add861629bcbd9fa7"
+      },
+      {
+        "name": "m59-tester/exchange-check.log",
+        "bytes": 132,
+        "sha256": "5beccd01351abe34735dc315cf9d77beb5302ba987c2f6a14228667c5220286b"
+      },
+      {
+        "name": "m59-tester/pdf-trim.log",
+        "bytes": 53,
+        "sha256": "1c50f359178885fefa5ccb85932c19cdb9a6245a9e8c48e1a91c9982f81b2e43"
+      },
+      {
+        "name": "m59-tester/pdf-extend.log",
+        "bytes": 55,
+        "sha256": "f40273034c88e085c20290c8d95f66ad484652af3855f31160dcd3b9a561ba32"
+      },
+      {
+        "name": "m59-tester/svg-trim.log",
+        "bytes": 70,
+        "sha256": "4214f198ab67e54e571d55cfad1b4555c52fe18968b8d52e1138a2357f70d01e"
+      },
+      {
+        "name": "m59-tester/svg-extend.log",
+        "bytes": 72,
+        "sha256": "2f27c0bfc225e3ab6e58348694a922aa01127da3461a39fc4c35e62587dfeba0"
+      },
+      {
+        "name": "m59-tester/desktop.log",
+        "bytes": 109,
+        "sha256": "6967b75a700019f8d4f73dabfead75ff0e2bfd421aed9407bcd02e6d2b6889b8"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/break-width.json",
+        "bytes": 1564,
+        "sha256": "9537a757cb63400b63fa64637acaa1eba20c12db5c47201250563e79a46a005e"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/ellipse-break.json",
+        "bytes": 989,
+        "sha256": "6931b9d09f437aa87c033281f43944c914258e2874fee1cce123a03d8f447a22"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/ellipse-edge.json",
+        "bytes": 2392,
+        "sha256": "4c6c1030881c7a3b6efa511c39730e38c3be081779a1055bd543e8211422be69"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/join-width.json",
+        "bytes": 1391,
+        "sha256": "60f0e35a933d4221e6c3052e4ead5ff9b8153636fa4ac8668360269c2fc2f2dd"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/offset.json",
+        "bytes": 1610,
+        "sha256": "c9e61e51a462d9be2b078f22807015c209538b2d428ffe3f84b866b5554bd3df"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/oracle.json",
+        "bytes": 2894,
+        "sha256": "d8877082d43a1cccc5b879ac8139801438750aad68edc43b91947ae67c9459a1"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/polyline-conversion.json",
+        "bytes": 828,
+        "sha256": "ebfb6a168c2781406ffc8cb80f254a596664c4b82cd16deaa8ec7d3e6dc4c1d8"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/polyline-extend.json",
+        "bytes": 1631,
+        "sha256": "3367b655d66ab0d8aec4cb8894cc306962fd86fd2b6e10417a41db7d527f2dbd"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/polyline-trim.json",
+        "bytes": 1718,
+        "sha256": "a8772b67a97abefa883aec9fc1f0a7e706deeee0b75ded3c7dd6a06c0be89a3a"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/polyline-width-curve.json",
+        "bytes": 2572,
+        "sha256": "15ede739db686dc588766406f848b836bf0a072203a07da9b7439be63c57f498"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/polyline-width.json",
+        "bytes": 1345,
+        "sha256": "b883e293634a08fa123fed2c4343a57309c8970c7d16aa4bebb03fc15b63c52a"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/polyline.json",
+        "bytes": 1201,
+        "sha256": "e93acbf59099b8152206c1da859e25422d21967afbe09962b7c1145eefc57b46"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline-break.json",
+        "bytes": 743,
+        "sha256": "45a19f93565a2878c8c4ee8c10487fcb68acd26e46cd954ef8de8dfd9c0c488e"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline-edge.json",
+        "bytes": 3141,
+        "sha256": "dc6faf90c0bd8703c07b1ff96fc95bc3e1f3546275a99975f7a2f16642dc0b6a"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline-edit.json",
+        "bytes": 1076,
+        "sha256": "99300bbabd5a42eb82aa960922fafdc3a92a0c9b719e8a69326527589f57e8e0"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline-fit.json",
+        "bytes": 660,
+        "sha256": "c0439d0dacdcc1f8af23803a73c84da5eb1b176fb0ea87372cac42f8620e95fc"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline-form.json",
+        "bytes": 504,
+        "sha256": "0124f3c6bf02b47f8c942db433f18196aa402d097ef639e7176bca2fd4a97814"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline-join.json",
+        "bytes": 1003,
+        "sha256": "a1f765348cb62084c3696ac640bb2317b0d810e9d158d3beff41b72a4e9d558c"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/spline.json",
+        "bytes": 840,
+        "sha256": "28f8308e5decf8d8c21a9ec32efee81bf7ed3029cb28e48fdc11889d25f98ed2"
+      },
+      {
+        "name": "m59-coordinator.rgFcOX/oracle.stderr",
+        "bytes": 1151,
+        "sha256": "29b70f04c01f4b5ef938f9d076b9b0a4574b63ae02af703d5f32e022fe6e4c56"
+      },
+      {
+        "name": "m59-programmer.kvbFWy/combined-final.log",
+        "bytes": 170898,
+        "sha256": "b83b69fdeef4c08863e3078256e2a37216b9949b293b88857595d27fd3befba3"
+      },
+      {
+        "name": "m59-programmer.kvbFWy/types.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "m59-programmer.kvbFWy/vite.log",
+        "bytes": 2148,
+        "sha256": "6da125ebe3e8fab7ca1cd4440d11229993852e3876b3ef4004cb866e09562366"
+      },
+      {
+        "name": "m59-programmer.kvbFWy/packager-final.log",
+        "bytes": 198,
+        "sha256": "2c47dea3abc8bb4993b2b61177ad332d15dea178c4c6b77c73a57e19857c059c"
+      },
+      {
+        "name": "m59-programmer.kvbFWy/package-parity.json",
+        "bytes": 786,
+        "sha256": "2a79ab041b9e23436598b32b914d08c24caac658a4f2a15482a3cd3c5a7b7dba"
+      }
+    ],
+    "temporaryEvidenceStatus": "Durable digests cover final external runs and the packaged application. Verifiers and inputs are tracked.",
+    "independentNumerics": {
+      "cases": 33,
+      "passed": {
+        "cases": 33,
+        "coordinates": 726,
+        "derivatives": 1248,
+        "intervals": 24,
+        "extensions": 3,
+        "refusals": 11
+      },
+      "symbolic": {
+        "finitePairs": 30,
+        "rejectedProjectedRoots": 10,
+        "commonFactorCells": 10
+      },
+      "sympyVersion": "1.14.0",
+      "sourceStable": true,
+      "sourceFiles": {
+        "src/bernstein.ts": "185d6e4fcdbda0ea239ec6d85bf007b267a68174786152bf1310470f3ac0fd2d",
+        "src/ellipse-chart.ts": "5454c6b0a3139850163b06d69f1424765a1f3a346dba06ee54b575e0bb99a7df",
+        "src/ellipse-contacts.ts": "463193fa2fa45c22e09b49a8ca2079e6eb17758ed358a4c4baaed7abd5f07f74",
+        "src/ellipse-edge-edits.ts": "9f5d9ca8f672c6c6739a4f55e2d8f11a5b4f8ab1a1c164a7f707651f629572bc",
+        "src/ellipse-projection.ts": "2136a715c8322dfa2249bb8481a8f0cf986f75da0e60827f420430b450114922",
+        "src/ellipse-slice.ts": "579173b0a5a1412626cfd48da0e023da179ce772cff9b0f914bfc343a79a98f7",
+        "src/ellipse.ts": "c337b6c56a89fb3c49ca21e0c15abc837032948a480104e678c84b5cf2ca2542",
+        "src/polyline-conversion.ts": "814252b97130c5dbd2da3677e92c788594cde1128ed6133b99991321c392a1e3",
+        "src/polyline-corner.ts": "7a4bcb224f3f75f231b67d546859802c0662a86d45b106a0d529a5f227279de5",
+        "src/polyline-draft.ts": "a6f7f53232e9c1daba76e02d0511713ff29b1d6b3b231e764d045fcbe64d6823",
+        "src/polyline-extend.ts": "f8ad2f3d06334b746f2791a465bb33e45cb977fffac30b1e788360eeeffd8f6e",
+        "src/polyline-intersections.ts": "ed43857bfc7ed338a8a02f2aedaa0152cc6c54ba549b194be84a27aacd95079e",
+        "src/polyline-trim.ts": "82b5ff2f0728ef98c551bab9c0a0ec86653c816cee287b9e28aca783d5c1f2d2",
+        "src/polyline-width-curve.ts": "02cac9415b0e323245d74c2c325ceaa3203fe466372d8cb4d3a5c07c9b383487",
+        "src/polyline-width.ts": "d3a480bd8df9ce1d9cbae72e690e22b7df863bd21f5662c9dbe7d2a1f43145a5",
+        "src/polyline.ts": "405ca52911d9db19b8cef66d73a7c6c17194c0af53b2ec47c86b4e82b9bb8e3f",
+        "src/spline-contacts.ts": "fbda6c750bcffb5e9634758a18466ec34f73d8d4c0b46a28016eecc4d39ecfe5",
+        "src/spline-edge-edits.ts": "f438cb1b1934bffafbd57ef5c03643fa3a858e9a03610e96364b976a21dd5306",
+        "src/spline-edit.ts": "5b8ea4458fcce57a742e06452b0cc74cf84ddc999dad157b43b5c08ccff8437d",
+        "src/spline-fit.ts": "5a6fa31cda5513cb231580c12816d204f7caf7e01fff55be9cb1a7c68f2eb6d2",
+        "src/spline-input.ts": "a973b2a9d12d63e2dcde1ba3689da10861dc03ffa302bee11cc4f6a52b1f0e88",
+        "src/spline-pair-algebra.ts": "66247d4a9f827ad5c1631bae11f58c661968db79af2d0ca437ec265ae48ac559",
+        "src/spline-pair-contacts.ts": "3644131aed4c35d4a08baf86ec1d751f5ed7300d926dfa887b9abe7511404c57",
+        "src/spline-projection.ts": "1f410a0a8c1131c31d4861f076557f63c56505dde8ed1d656ea409dbac3fd3bb",
+        "src/spline-slice.ts": "42fecfc1ccba030419d9cc633ae35b8b8fa554dcb46f7734e943b519a0a349aa",
+        "src/spline.ts": "7a7c254cd1765ecef87cd88ee532ef05bad678e9c8991f50ccff909073ca8e44"
+      },
+      "failures": [],
+      "verifier": "src/spline-pair.numeric.py"
+    },
+    "regressionNumerics": {
+      "break-width": {
+        "passed": {
+          "lines": 169,
+          "arcs": 128,
+          "widthValues": 1180,
+          "projectionCoordinates": 338,
+          "precisionRefusals": 2,
+          "retainedInkSelections": 256,
+          "nativeHistory": 295,
+          "endpointNoops": 2
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "ellipse-break": {
+        "cases": 40,
+        "passed": {
+          "cases": 40,
+          "projectionCoordinates": 110,
+          "sliceCoordinates": 1224,
+          "sliceJets": 2448,
+          "stationaryRoots": 278,
+          "ambiguities": 6,
+          "precisionRefusals": 2,
+          "closedRefusals": 2,
+          "noOps": 3
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "ellipse-edge": {
+        "cases": 64,
+        "passed": {
+          "cases": 64,
+          "retainedIntervals": 54,
+          "coordinates": 1306,
+          "widths": 16,
+          "refusals": 18
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "join-width": {
+        "passed": {
+          "chains": 288,
+          "outgoingChannels": 1728,
+          "dormantReports": 576,
+          "inside": 1728,
+          "outside": 1728,
+          "joinedInk": 1728,
+          "witnessBounds": 1728,
+          "nativeHistory": 288
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "offset": {
+        "cases": 456,
+        "passed": {
+          "parallel-line": 24,
+          "parallel-arc": 72,
+          "corner": 36,
+          "square": 10,
+          "neck": 36,
+          "convex": 6,
+          "miter": 4,
+          "precisionRefusals": 4,
+          "through-parallel-line": 48,
+          "through-parallel-arc": 144,
+          "through-corner": 72
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "polyline-conversion": {
+        "cases": 51,
+        "passed": {
+          "curves": 47,
+          "precisionRefusals": 2,
+          "isolatedPointRefusals": 2,
+          "intervals": 530,
+          "arcSegments": 143,
+          "lineSegments": 379,
+          "vertexIntervals": 2,
+          "geometricProbes": 4716
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "polyline-extend": {
+        "passed": {
+          "lines": 158,
+          "arcs": 74,
+          "widthValues": 464,
+          "clamps": 83,
+          "extendedInk": 208,
+          "nativeHistory": 232,
+          "precisionRefusals": 2
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "polyline-trim": {
+        "passed": {
+          "lines": 168,
+          "arcs": 130,
+          "fragments": 402,
+          "widthValues": 804,
+          "inkSelections": 180,
+          "nativeHistory": 298,
+          "precisionRefusals": 2
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "polyline-width-curve": {
+        "passed": {
+          "curves": 218,
+          "bounds": 872,
+          "railComponents": 4352,
+          "inside": 218,
+          "outside": 218,
+          "hole": 130,
+          "window": 218,
+          "precisionRefusals": 1
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "polyline-width": {
+        "passed": {
+          "regularStrips": 300,
+          "capComponents": 2174,
+          "bounds": 1208,
+          "insideSelections": 300,
+          "outsideSelections": 300,
+          "precision": 4
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "polyline": {
+        "cases": 120,
+        "passed": {
+          "curves": 120,
+          "pointCoordinates": 1200,
+          "inverseProjections": 360,
+          "native": 120,
+          "bounds": 480
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "spline-break": {
+        "cases": 34,
+        "passed": {
+          "cases": 34,
+          "projectionCoordinates": 90,
+          "sliceCoordinates": 2512,
+          "sliceDerivatives": 5024,
+          "stationaryRoots": 74,
+          "ambiguities": 2,
+          "precisionRefusals": 3
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-edge": {
+        "cases": 71,
+        "passed": {
+          "cases": 71,
+          "coordinates": 2052,
+          "derivatives": 2704,
+          "intervals": 73,
+          "extensions": 10,
+          "refusals": 13,
+          "widths": 16
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-edit": {
+        "cases": 193,
+        "passed": {
+          "edits": 187,
+          "coordinates": 14584,
+          "derivativeCoordinates": 29168,
+          "doubleReversals": 39,
+          "precisionRefusals": 6
+        },
+        "failures": [],
+        "sourceStable": true
+      },
+      "spline-fit": {
+        "cases": 63,
+        "passed": {
+          "curves": 63,
+          "polynomialCoordinates": 4806,
+          "reverseCoordinates": 11196,
+          "openCoordinates": 3636,
+          "toleranceSites": 45,
+          "reducedCurves": 5,
+          "seamConstraints": 16
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-form": {
+        "cases": 94,
+        "passed": {
+          "operations": 94,
+          "noOps": 29,
+          "pointCoordinates": 5316,
+          "derivativeCoordinates": 10632,
+          "periodicSeams": 9
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline-join": {
+        "cases": 23,
+        "passed": {
+          "cases": 23,
+          "intervals": 71,
+          "coordinates": 2414,
+          "derivatives": 2244,
+          "conicSupport": 646,
+          "noOps": 1,
+          "ellipseSources": 4,
+          "precisionRefusals": 1
+        },
+        "sourceStable": true,
+        "failures": []
+      },
+      "spline": {
+        "cases": 32,
+        "passed": {
+          "curves": 32,
+          "coordinates": 562,
+          "derivativeCoordinates": 1124,
+          "sidedKnotCoordinates": 24,
+          "periodicSeams": 6
+        },
+        "failures": [],
+        "sourceStable": true
+      }
+    },
+    "package": {
+      "source": "568543223bcc4f42ff94af365628f5e32a215d82",
+      "byteIdenticalFiles": 402,
+      "renderer": 397,
+      "desktop": 2,
+      "topLevelDocuments": [
+        "README.md",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "additionalTrackedMetadata": [
+        ".gitignore",
+        ".nvmrc",
+        "AGENTS.md"
+      ],
+      "sanitizedManifestMatches": true,
+      "topLevel": [
+        ".gitignore",
+        ".nvmrc",
+        "AGENTS.md",
+        "LICENSE",
+        "README.md",
+        "THIRD_PARTY_NOTICES.md",
+        "desktop",
+        "dist",
+        "node_modules",
+        "package.json"
+      ],
+      "npmInstallLockEntriesMatchTrackedRegistryLock": 86,
+      "asarBytes": 68829508,
+      "asarSha256": "24b024a071958f35bcc7128e6f509b0de59f6b07e790bd13706c0cb42d3dee62",
+      "rendererSha256": "7eac3d237c592d7c5232c2922fff6b2c00128ec33cdb089e1eebe321e6862181"
+    },
+    "fixtureBaseline": "ef80edb63259b36e7203cd5454ad5626ea543daa",
+    "fixtureDigestReference": "verification/status.json#m58.fixtureDigests"
   }
 }
