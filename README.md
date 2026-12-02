@@ -247,6 +247,20 @@ Run `npm test` for the self-contained producer and focused source acceptance tes
 
 [Independent acceptance instructions](acceptance/README.md) describe browser, packaged desktop, external DXF and physical plotting checks. [Verification status](verification/status.json) separates passed cases from unverified behavior. File chooser dialogs are simulated in automated workflows; desktop IPC and filesystem writes are real.
 
+### Try the 3D revolve prototype
+
+From the checkout, stage the pinned Open CASCADE WebAssembly build in a fresh temporary directory. This developer tool uses a rectangular profile in millimetres and revolves it around the Z axis.
+
+```sh
+mkdir -p "${TMPDIR:-/tmp}/cad-studio-work"
+revolve_dir=$(mktemp -d "${TMPDIR:-/tmp}/cad-studio-work/revolve.XXXXXX")
+node src/kernel-proof/stage.mjs "$revolve_dir"
+```
+
+On macOS with the project's development dependencies installed, launch the prototype window with `node_modules/.bin/electron "$revolve_dir/app"`. For the browser version, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory "$revolve_dir/app/web"` and open [the local prototype](http://127.0.0.1:8000).
+
+Click **Revolve** with an inner radius of 5 mm, outer radius of 10 mm, height of 20 mm and sweep of 360°. The bushing has one solid, four faces and a volume of about 4,712.389 mm³. Change the sweep to 180° to get six faces and half the volume. The form reports measurements and point-in-solid results. Drawing selection, 3D viewing and native solid persistence are planned separately.
+
 ### DWG build inputs
 
 The production build checks the decoder, runtime notices and corresponding-source assets. From an absolute scratch path accessible to Docker, first run `DWG_BINDING_PATCH=1 sh verification/research/libredwg-rebuild.sh /absolute/new/scratch`. The recipe pins the Linux arm64 image, source, SDK and other inputs. Obtain the exact wrapper tarball from `verification/research/libredwg-runtime.json`, then run `node scripts/stage-dwg.mjs /absolute/new/scratch /absolute/pinned-wrapper.tgz`. The staged browser assets are generated locally in `public/dwg-decoder/`.
@@ -255,6 +269,6 @@ The production build checks the decoder, runtime notices and corresponding-sourc
 
 [Feature requirements](requirements/feature-matrix.json), [behavior cases](requirements/behavior-cases.json) and [progress](progress/current.json) record the implementation backlog and tested checkpoints. The reference baseline is public [AutoCAD 2027 documentation](https://help.autodesk.com/view/ACD/2027/ENU/), supplemented by platform, toolset and developer references. Indexed topics are discovery evidence, not distinct feature counts or compatibility claims.
 
-The development sequence is usable 2D drafting, annotations and editing, dependable file/plot workflows, richer automation and platforms, then exact 3D and specialist workflows. A proven open source geometry kernel is planned for 3D; no kernel is integrated yet. Each slice needs independent numeric, persistence and user-workflow evidence before its bounded requirements are marked verified.
+The development sequence is usable 2D drafting, annotations and editing, dependable file/plot workflows, richer automation and platforms, then exact 3D and specialist workflows. The standalone revolve prototype exercises an open source solid-modeling kernel. Drawing-level 3D commands are planned. Each slice needs independent numeric, persistence and user-workflow evidence before its bounded requirements are marked verified.
 
 Licensed under [GPL-3.0-or-later](LICENSE). Dependency licenses are listed in [third-party notices](THIRD_PARTY_NOTICES.md) and included in built distributions. This independent project is not affiliated with Autodesk.

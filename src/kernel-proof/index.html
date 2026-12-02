@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'">
+  <title>CAD Studio revolve prototype</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <h1>Revolve a bushing</h1>
+    <p>A closed rectangular profile sweeps counterclockwise from +X around the Z axis.</p>
+    <form>
+      <label>Inner radius (mm) <input name="innerRadius" type="number" step="any" value="5" required></label>
+      <label>Outer radius (mm) <input name="outerRadius" type="number" step="any" value="10" required></label>
+      <label>Height (mm) <input name="height" type="number" step="any" value="20" required></label>
+      <label>Sweep (degrees) <input name="angleDegrees" type="number" step="any" value="360" required></label>
+      <button type="submit">Revolve</button>
+    </form>
+    <p id="status" role="status"></p>
+    <dl id="measurements" hidden></dl>
+  </main>
+  <script type="module" src="./demo.mjs"></script>
+</body>
+</html>

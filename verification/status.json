@@ -5584,5 +5584,132 @@
     },
     "fixtureBaseline": "ef80edb63259b36e7203cd5454ad5626ea543daa",
     "fixtureDigestReference": "verification/status.json#m58.fixtureDigests"
+  },
+  "m60": {
+    "scope": "Isolated OCCT WASM worker bushing revolve proof, separate from the CAD Studio drawing application.",
+    "status": "verified_development_prototype",
+    "validation": {
+      "platforms": "Chrome, Firefox and packaged macOS arm64 Electron on final staged prototype; canonical input and displayed result exercised.",
+      "geometry": "Six full, half and quarter sweep cases with analytic volume, surface area and centroid, solid validity and face count, bore/wall/outside point classification.",
+      "recovery": "Eight malformed or invalid input cases rejected; same worker successfully retries. Tracked shape count is zero after successful requests.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519",
+      "regression": "318 default tests passed. Type checking and the production Vite build passed.",
+      "lifecycle": "A macOS Electron development launch rejected pending work on close. A fresh worker served two concurrent requests with the correct half and full volumes and zero tracked shapes after each.",
+      "staging": "Checkout output, an occupied external directory and a corrupt kernel archive were rejected."
+    },
+    "limitations": [
+      "Separate prototype only: no integration with the CAD Studio document or drawing UI, 3D editing, visualization, persistence, or general-purpose revolve established.",
+      "Linux, Windows and WebKit unverified. Shape count reports tracked kernel handles, not a proof of all memory or runtime resource leaks."
+    ],
+    "evidenceInterpretation": [
+      "The first staged build failed canonical profile face construction in all three environments; programmer corrected it before the final staged checks.",
+      "An initial final-stage form check used an outdated units label; the test was corrected to the actual mm\u00b3 label before all three reruns passed."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m60-revolve.IBm6X8/tester/chrome-rerun.log",
+        "bytes": 774,
+        "sha256": "8c5ff9ee0c36025f3c9d1fc488eef8a4dcbec26e2936d1bc343e152d14d789f8"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/tester/firefox-rerun.log",
+        "bytes": 774,
+        "sha256": "8c5ff9ee0c36025f3c9d1fc488eef8a4dcbec26e2936d1bc343e152d14d789f8"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/tester/desktop-rerun.log",
+        "bytes": 774,
+        "sha256": "8c5ff9ee0c36025f3c9d1fc488eef8a4dcbec26e2936d1bc343e152d14d789f8"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/coordinator/baseline.log",
+        "bytes": 73987,
+        "sha256": "9885d4147f35c48986df230ae68aacae01c0e68a3e191eab832808b2cc31f8f0"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/coordinator/build.log",
+        "bytes": 2157,
+        "sha256": "4f44c6d9324dd98227d4f106675338da7d7d9faab043ed266a858b1bd8fa2b1a"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/coordinator/desktop-lifecycle.log",
+        "bytes": 86,
+        "sha256": "d9917e2826b7e117b50aad94deec596915f22cf32f6800134c5641a695ff0f1d"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/coordinator/types.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/coordinator/range-probe.json",
+        "bytes": 6867,
+        "sha256": "c89cbdd6362e562a6f445e3a7dfae5a20aa0ab69a9272372c28409caa55f642e"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/coordinator/stage-controls.json",
+        "bytes": 255,
+        "sha256": "c01c798c6136bf11d398d1ebfe8b75769ae20e8004b35c67352c0175def897c6"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/programmer/npm-test.log",
+        "bytes": 73816,
+        "sha256": "3ef3c24a7bc741ce78291dbf4e783feea2c3b1496e523c815654612eff85e949"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/programmer/core-fixed.log",
+        "bytes": 1603,
+        "sha256": "1a273f0f78973bfe8584d79cb58eed512b718b54f97d886988bf0e21fe8d8f9d"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/programmer/final-stage.log",
+        "bytes": 661,
+        "sha256": "62d5375e8805b252d0d7022bbe261aaac421d0c3c4055b7e2a54ecae1684b975"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/programmer/parity.json",
+        "bytes": 398,
+        "sha256": "b304c96063950854656d1a876ceb9c51200aa49d12f7cbf67899513d22dbf195"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/programmer/typecheck.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "m60-revolve.IBm6X8/programmer/production-build.log",
+        "bytes": 2141,
+        "sha256": "3dc087a0cce1c2049d407374b859fc076ca72776c2ffff0dff6bf4aabf586782"
+      }
+    ],
+    "temporaryEvidenceStatus": "Final source, package and raw evidence digests checked before cleanup.",
+    "package": {
+      "packagedWebFilesByteIdentical": 15,
+      "desktopAdapterByteIdentical": true,
+      "packageByteCount": 21704579,
+      "asarSha256": "e18e9856f9c963a03e48e6f5f5f985241333a6ee4037da2076db1ab46f3526d0",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519",
+      "jsSha256": "bee2d10b00b461bc4e8c693b68bdaaabfdc7f6c10efd08d4c47715732da45160",
+      "prodArtifactPathsChecked": 413
+    },
+    "limitsProbe": {
+      "source": "Node using the same pinned WASM and production proof operation",
+      "cases": 30,
+      "inputs": "Six sweep angles from 0.0001 to 360 degrees on five profiles, including very thin walls and large radii.",
+      "maxObservedRelativeVolumeError": 9.851e-06,
+      "worstCase": "Inner radius 900000 mm, wall approximately 0.00001 mm, height 1 mm, sweep 271 degrees. Extreme scale ratios reduce measurement precision.",
+      "retainedShapeHandles": 0
+    },
+    "proofSourceSha256": {
+      "acceptance/revolve-kernel.mjs": "5932ffccc001cc4af228a9a2ec548e946bfa429d40c7021258809d2e22db70b7",
+      "src/kernel-proof/client.mjs": "32cb5a27f5edd9e0af51980c5e4e645593c2df9b9ef71afdf33dd48ac1104d63",
+      "src/kernel-proof/demo.mjs": "1aa3ec0579fa9bfd411aed5166a6caa837139a28a3d244c59cf9f0051f0a734a",
+      "src/kernel-proof/desktop.cjs": "2315a3720fbeebe5d01afac5560d184bd1a8dfec518e4c6ada8a330bf51eaec0",
+      "src/kernel-proof/index.html": "f5bc01b380285a07e8a9e5b0fe25a4407673a99d9268f62d92a7a4e2e0c7ed9f",
+      "src/kernel-proof/revolve.mjs": "534aaf99bd9bd52a6d0d728c0f71ca61bc425277b077a04003fb0bc34f4d17c6",
+      "src/kernel-proof/stage.mjs": "f1bb9fcd683f75bc56539e539940b818716a19b172b6ca7036d59081283947c7",
+      "src/kernel-proof/style.css": "fed6d540416f422b48845d30dc06e09312dfecb772f9bffa571b8692be25058f",
+      "src/kernel-proof/worker.mjs": "1445a86eac9e5819c17e13b64445c759558c245fc9abbaf092cccf8f1dd6f10b"
+    }
   }
 }

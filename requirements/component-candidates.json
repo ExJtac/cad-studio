@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-29T11:40:11.151789+00:00",
+  "reviewedAt": "2026-12-02T19:49:27.460134+00:00",
   "status": "mixed_research_and_integrated_components",
   "candidates": [
     {
@@ -330,7 +330,7 @@
       },
       "documentedLicense": "Wrapper/build tooling MIT OR Apache-2.0; compiled kernel LGPL-2.1 with upstream OCCT exception requiring exact distribution review",
       "artifactLicenseObservation": "Inspected npm artifact includes README license summary but no full license texts; exact upstream texts downloaded and hashed for future complete distribution notices.",
-      "integrationStatus": "isolated_node_and_browser_worker_probes_passed_not_integrated",
+      "integrationStatus": "verified_standalone_revolve_prototype",
       "probe": {
         "environment": "macOS arm64, Node22.22.2; extracted integrity-verified artifact under /tmp/cad-studio-occt-wasm-5.18.6; no application dependency change",
         "runner": "verification/research/probe-occt-wasm.mjs",
@@ -411,6 +411,18 @@
       "tangentConstructionEvaluation": {
         "record": "verification/research/occt-wasm-tangent-api.json",
         "status": "required_binding_absent_in_evaluated_artifact"
+      },
+      "revolveSourceReview": {
+        "registryProvenance": "https://registry.npmjs.org/-/npm/v1/attestations/occt-wasm@5.18.6",
+        "observation": "Registry publish and SLSA payload subjects match the pinned SHA-512. The SLSA payload names the recorded source commit and .github/workflows/release.yml. This inspection did not authenticate signatures or reproduce the binary.",
+        "bindingSource": "https://github.com/andymai/occt-wasm/blob/b0897c0420c0786ffee89af2e94e4554ce87fef5/facade/generated/kernel.cpp",
+        "kernelCalls": [
+          "BRepPrimAPI_MakeRevol",
+          "BRepCheck_Analyzer",
+          "BRepClass3d_SolidClassifier"
+        ],
+        "selectionScope": "Two-platform development proof using the previously exercised artifact. Full application integration, native compilation, independent STEP and distribution work remain open.",
+        "verification": "verification/status.json#m60"
       }
     },
     {

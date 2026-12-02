@@ -1570,9 +1570,9 @@
     },
     {
       "id": "model.solids",
-      "milestone": "M4",
-      "status": "planned",
-      "verification": "not_verified",
+      "milestone": "M60",
+      "status": "partial",
+      "verification": "verified_development_prototype",
       "requirement": "Exact BRep primitive and swept solids through a proven kernel with validity checks.",
       "referenceCommands": [
         {
@@ -1611,7 +1611,14 @@
           "lookupStatus": "indexed"
         }
       ],
-      "acceptanceEvidence": []
+      "acceptanceEvidence": [
+        "src/kernel-proof/revolve.mjs",
+        "acceptance/revolve-kernel.mjs",
+        "verification/status.json#m60"
+      ],
+      "implementedScope": "An isolated development harness revolves a closed radial rectangular face with a chosen angle and measures the resulting BRep. Chrome, Firefox and macOS Electron pass analytic full and partial bushing tests.",
+      "remainingScope": "Drawing-integrated profile/axis selection, 3D viewport, solid persistence, editable feature history, independent STEP exchange and the wider primitive/sweep command set.",
+      "reviewedAt": "2026-12-02T19:54:20.813406+00:00"
     },
     {
       "id": "model.booleans",
@@ -3886,5 +3893,5 @@
       "implementedScope": "Explicit open elliptical source extends same-support arcs counterclockwise from source start across gaps, including antipodal axes and ratio1 rotated circular axes. Full ellipse requires explicit Close. Source-less disconnected ellipse groups stay separate; connected groups output native spline. Source/Undo/native19/DXF and browser/macOS workflows passed."
     }
   ],
-  "reviewedAt": "2026-12-02T19:41:25.419880+00:00"
+  "reviewedAt": "2026-12-02T19:54:20.813406+00:00"
 }
