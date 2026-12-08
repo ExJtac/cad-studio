@@ -6,7 +6,7 @@ function setup(){const h=new History(createDocument('Blocks','mm'));h.execute([{
  h.execute({type:'define-block',blockId:'valve',name:'Valve',basePoint:p(10,20),sourceIds:['line','circle'],instanceId:'one'});
  h.execute({type:'add',entity:{id:'two',layerId:'use',kind:'insert',handedness:1,blockId:'valve',position:p(100,200),rotation:90,scale:2}});return h;}
 test('v4 producer fixture migrates exactly to v5 with empty definitions',()=>{
- const source=JSON.parse(readFileSync('acceptance/fixtures/m16-produced-v4.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,19);assert.deepEqual(d.blocks,[]);assert.equal(d.units,source.units);assert.deepEqual(d.layers,source.layers);assert.deepEqual(d.entities,source.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e));
+ const source=JSON.parse(readFileSync('acceptance/fixtures/m16-produced-v4.cadstudio','utf8'));const d=parseDocument(JSON.stringify(source));assert.equal(d.version,20);assert.deepEqual(d.blocks,[]);assert.equal(d.units,source.units);assert.deepEqual(d.layers,source.layers);assert.deepEqual(d.entities,source.entities.map((e:any)=>e.kind==='text'||e.kind==='insert'?{...e,handedness:1}:e));
 });
 test('shared definition projects base-point transform and scoped layers; explode one preserves other instance',()=>{
  const h=setup();assert.equal(h.document.blocks.length,1);assert.equal(h.document.blocks[0].id,'valve');assert.equal(h.document.entities.filter(e=>e.kind==='insert').length,2);

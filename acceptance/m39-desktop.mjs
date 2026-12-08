@@ -145,7 +145,7 @@ try {
   await page.locator('#save-native').click();
   await page.getByText('Drawing saved.', { exact: true }).waitFor();
   const saved = JSON.parse(await readFile(target, 'utf8'));
-  const expectedVersionText = process.env.CAD_EXPECT_NATIVE_VERSION ?? '19';
+  const expectedVersionText = process.env.CAD_EXPECT_NATIVE_VERSION ?? '20';
   if (!/^[1-9]\d*$/.test(expectedVersionText) || !Number.isSafeInteger(Number(expectedVersionText))) throw new Error('CAD_EXPECT_NATIVE_VERSION must be a positive safe integer.');
   assert.equal(saved.version, Number(expectedVersionText));
   const poly=saved.entities.filter(entity=>entity.kind==='polyline');assert.equal(poly.length,(m49 || m50 || m51 || m53 || m54 || m55 || m56 || m57 || m58 || m59) ? 0 : (m41 || m42 || m44 || m46 || m48 || m52) ? 1 : 2);

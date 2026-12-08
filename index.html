@@ -41,6 +41,20 @@
       </div>
       <div class="empty" id="empty" hidden><b>Start a drawing</b><span>Choose a tool or enter a command below.</span><button id="sample">Open sample drawing</button></div>
     </div>
+    <aside id="model-view" data-testid="model-view" aria-labelledby="model-title" hidden>
+      <header><h2 id="model-title">3D view</h2><button type="button" id="model-close" data-testid="model-close" aria-label="Close 3D view">×</button></header>
+      <canvas id="model-canvas" data-testid="model-canvas" tabindex="0" aria-label="Shaded view of the stored solids. Arrow keys orbit, plus and minus zoom."></canvas>
+      <div id="model-controls" hidden>
+        <button type="button" data-view="iso" data-testid="model-view-iso">Isometric</button>
+        <button type="button" data-view="top" data-testid="model-view-top">Top</button>
+        <button type="button" data-view="front" data-testid="model-view-front">Front</button>
+        <button type="button" data-view="right" data-testid="model-view-right">Right</button>
+        <button type="button" data-view="fit" data-testid="model-view-fit">Fit</button>
+        <label for="model-edges"><input id="model-edges" data-testid="model-edges" type="checkbox" checked> Edges</label>
+      </div>
+      <p id="model-status" data-testid="model-status" role="status"></p>
+      <p class="drafting-note">Stored solids on visible layers, rebuilt by the kernel. Z is up and the drawing is the XY plane. The view is not saved and nothing can be picked or edited here.</p>
+    </aside>
     <div class="command-bar">
       <div class="command-status" id="status" role="status" aria-live="polite"></div>
       <form id="command-form" class="command-form">
@@ -62,6 +76,9 @@
       <form id="layer-form" hidden><label for="layer-name">Layer name</label><div><input id="layer-name" required autocomplete="off"><button type="submit">Add</button><button type="button" id="cancel-layer" aria-label="Cancel layer">×</button></div></form>
     </section>
     <section class="panel"><header><h2>Properties</h2><div><button id="explode" data-testid="explode" title="Explode selected polylines and block instances" disabled>Explode</button> <button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></div></header><div id="properties"></div></section>
+    <section class="panel" id="solids-panel"><header><h2>Solids</h2><button type="button" id="model-toggle" data-testid="model-toggle" aria-pressed="false" aria-controls="model-view" title="Show or hide the 3D view of all stored solids">3D view</button></header>
+      <div id="solids" data-testid="solids"></div>
+    </section>
     <section class="panel settings" id="blocks-panel"><header><h2>Blocks</h2></header>
       <div class="setting"><label for="block-definition">Definition</label><select id="block-definition" data-testid="block-definition"></select></div>
       <div class="setting"><label for="block-name">New name</label><input id="block-name" data-testid="block-name" autocomplete="off"></div>
@@ -94,6 +111,10 @@
       <div id="mirror-settings" hidden>
         <div class="setting"><label for="mirror-text">Reflect standalone text</label><input id="mirror-text" data-testid="mirror-text" type="checkbox"></div>
         <div class="setting"><label for="mirror-erase">Erase source</label><input id="mirror-erase" data-testid="mirror-erase" type="checkbox"></div>
+      </div>
+      <div id="revolve-settings" hidden>
+        <div class="setting"><label for="revolve-angle">Sweep angle (°)</label><input id="revolve-angle" data-testid="revolve-angle" value="360" inputmode="decimal"></div>
+        <p class="drafting-note">Opens a preview. Add to drawing stores the solid. Polyline width is ignored.</p>
       </div>
       <div id="break-settings" hidden>
         <div class="setting"><button id="break-first" data-testid="break-first" type="button" disabled>Use new first point</button></div>
@@ -316,6 +337,25 @@
       <button id="dwg-report-close" value="cancel">Close</button>
       <button id="dwg-import-confirm" data-testid="dwg-import-confirm" value="accept" hidden>Import drawing</button>
     </footer>
+  </form>
+</dialog>
+<dialog id="solid-dialog" data-testid="solid-dialog" aria-labelledby="solid-title">
+  <form method="dialog">
+    <header><h2 id="solid-title">Revolve preview</h2><button value="cancel" data-testid="solid-close" aria-label="Close solid preview">×</button></header>
+    <p id="solid-source" data-testid="solid-source"></p>
+    <p id="solid-status" data-testid="solid-status" role="status"></p>
+    <canvas id="solid-canvas" data-testid="solid-canvas" tabindex="0" aria-label="Shaded view of the revolved solid. Arrow keys orbit, plus and minus zoom."></canvas>
+    <div id="solid-controls" hidden>
+      <button type="button" data-view="iso" data-testid="solid-view-iso">Isometric</button>
+      <button type="button" data-view="top" data-testid="solid-view-top">Top</button>
+      <button type="button" data-view="front" data-testid="solid-view-front">Front</button>
+      <button type="button" data-view="right" data-testid="solid-view-right">Right</button>
+      <button type="button" data-view="fit" data-testid="solid-view-fit">Fit</button>
+      <label for="solid-edges"><input id="solid-edges" data-testid="solid-edges" type="checkbox" checked> Edges</label>
+    </div>
+    <dl id="solid-facts" data-testid="solid-facts"></dl>
+    <p id="solid-note" data-testid="solid-note"></p>
+    <footer><button type="button" id="solid-add" data-testid="solid-add" disabled>Add to drawing</button></footer>
   </form>
 </dialog>
 <dialog id="export-dialog">

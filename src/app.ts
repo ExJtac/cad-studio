@@ -10,6 +10,8 @@ import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyl
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
+import { createModelView } from "./model-view.ts";
+import { createRevolveDialog } from "./revolve-dialog.ts";
 import { GeometryDomainError, roundLatticeRatio } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
 import { arcConstruction, tangentArcFromVector, unitDirection, type ArcConstruction } from "./arc-construction.ts";
@@ -23,8 +25,8 @@ import { projectBreakPoint } from "./break.ts";
 import "./style.css";
 import { blockNameKey, projectedEntities, projectedSnapCandidates, visibleProjectedEntities } from "./blocks.ts";
 import {
-  History, bounds, createDocument, parseDocument, serializeDocument, validateDocument,
-  unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type Unit,
+  History, bounds, createDocument, parseDocument, serializeDocument, solidProfileOf, validateDocument,
+  unitMillimetres, visibleEntities, type CadCommand, type CadDocument, type Entity, type InsertShape, type Layer, type Point, type Shape, type SolidFeature, type Unit,
 } from "./cad.ts";
 import { arcFromAngles, arcPointAt, direction, rectangleShape, samePoint, shapeOutline, snapModeLabels, svgArcPath, svgCurvePath, svgEllipsePath, svgWidthInkPath, type OutlinePrimitive, type SnapCandidate, type SnapMode } from "./geometry.ts";
 import { dxfImportCoverage, readDxf, writeDxf } from "./dxf.ts";
@@ -50,6 +52,7 @@ const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<st
 };
 const canvas = document.querySelector<SVGSVGElement>("#drawing")!;
 const layerPanel = html("layers");
+const solidPanel = html("solids");
 const properties = html("properties");
 const commandInput = html<HTMLInputElement>("command-input");
 const coordinateInput = html<HTMLInputElement>("coordinate-input");
@@ -157,6 +160,9 @@ const blockRotation = html<HTMLInputElement>("block-rotation");
 const blockScale = html<HTMLInputElement>("block-scale");
 const mirrorText = html<HTMLInputElement>("mirror-text");
 const mirrorErase = html<HTMLInputElement>("mirror-erase");
+const revolveAngle = html<HTMLInputElement>("revolve-angle");
+const revolveDialog = createRevolveDialog();
+const modelView = createModelView();
 const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
 const cornerTrim = html<HTMLInputElement>("corner-trim");
@@ -194,6 +200,7 @@ const toolDefinitions = {
   offset: ["Offset", "F", "M4 16l10-10M9 20l10-10m-2-4h4v4"],
   fillet: ["Fillet", "G", "M5 19h5a9 9 0 0 0 9-9V5M4 19h1m14-15v1"],
   chamfer: ["Chamfer", "B", "M5 19h7l7-7V5"],
+  revolve: ["Revolve", "", "M12 2v20M12 6h6v12h-6M7 9c-4 2-4 5 0 7m0 0-3-.5m3 .5-1-3"],
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
@@ -297,8 +304,10 @@ let gridSpacing = 10;
 let nextId = 1;
 const toolButtons = new Map<Tool, HTMLButtonElement>();
 
-function id(kind: "entity" | "layer" | "block") {
-  const occupied = kind === "entity" ? history.document.entities : kind === "layer" ? history.document.layers : history.document.blocks;
+function id(kind: "entity" | "layer" | "block" | "solid") {
+  const { entities, layers, blocks, solids } = history.document;
+  // Entities and solids share one ID space so a command can name either without ambiguity.
+  const occupied: readonly { id: string }[] = kind === "layer" ? layers : kind === "block" ? blocks : [...entities, ...solids];
   let value: string;
   do { value = `${kind}-${nextId++}`; } while (occupied.some(item => item.id === value));
   return value;
@@ -388,6 +397,9 @@ function instructions() {
     copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
     mirror: !selected.size ? "Mirror · Select geometry first." : count
       ? "Mirror · Specify the second point of the axis." : "Mirror · Specify the first point of the axis.",
+    revolve: selected.size !== 1 ? "Revolve · Select one circle or closed polyline first." : count
+      ? "Revolve · Specify the second point of the axis."
+      : "Revolve · Specify the first point of the axis. The solid opens as a preview; Add to drawing stores it.",
     rotate: !selected.size ? "Rotate · Select geometry first." : count ? "Rotate · Enter degrees counterclockwise, or pick a direction from +X." : "Rotate · Specify base point.",
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove. Polyline cuts follow the centerline.` : "Trim · Select visible boundaries before choosing Trim.",
@@ -493,6 +505,7 @@ function setTool(next: Tool, announce = true) {
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
   html("mirror-settings").hidden = tool !== "mirror";
   if (tool === "mirror") mirrorErase.checked = false;
+  html("revolve-settings").hidden = tool !== "revolve";
   html("break-settings").hidden = tool !== "break";
   html("join-settings").hidden = tool !== "join";
   html("offset-settings").hidden = tool !== "offset";
@@ -753,7 +766,7 @@ function renderPreview() {
   let draft: Shape | undefined;
   if (first && cursor) {
     if (tool === "line") draft = { kind: "line", start: points.at(-1)!, end: cursor };
-    if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "mirror" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
+    if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "mirror" || tool === "revolve" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
     if (tool === "rectangle") {
       try { draft = rectangleAtPoint(first, cursor).polyline; }
       catch (error) {
@@ -1022,6 +1035,7 @@ function renderPreview() {
       if (tool === "arc") node.setAttribute("data-testid", draft.kind === "arc" ? "arc-preview" : "arc-guide");
       if (tool === "line" && continuationDraft?.frame.kind === "arc") node.setAttribute("data-testid", "continuation-line-preview");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
+      if (tool === "revolve") node.setAttribute("data-testid", "revolve-axis-preview");
       preview.append(node);
     }
   }
@@ -1262,11 +1276,14 @@ function render() {
   nameInput.value = current.name;
   unitsInput.value = current.units;
   html("footer-unit").textContent = current.units;
-  html("entity-count").textContent = `${current.entities.length} ${current.entities.length === 1 ? "entity" : "entities"}`;
+  html("entity-count").textContent = `${current.entities.length} ${current.entities.length === 1 ? "entity" : "entities"}` +
+    (current.solids.length ? ` · ${current.solids.length} ${current.solids.length === 1 ? "solid" : "solids"}` : "");
   html("dirty-indicator").classList.toggle("dirty", current !== savedDocument);
   html<HTMLButtonElement>("undo").disabled = !history.canUndo;
   html<HTMLButtonElement>("redo").disabled = !history.canRedo;
   renderLayers();
+  renderSolids();
+  modelView.sync(current);
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
   if (staleOffset) message("Offset finished because the drawing changed.");
@@ -2279,6 +2296,13 @@ function pointInput(position: Point) {
       return;
     }
     points = [position];
+  } else if (tool === "revolve") {
+    if (selected.size !== 1) throw new Error("Select one circle or closed polyline to revolve.");
+    if (first) {
+      revolveProfile(undefined, first, position, scalar(revolveAngle.value.trim()));
+      return;
+    }
+    points = [position];
   } else if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "scale") {
     if (!selected.size) throw new Error(`Select geometry to ${tool}.`);
     if (first) {
@@ -2422,6 +2446,81 @@ function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
   }
   if (changed) setTool("select", false);
   message(changed ? "Selection mirrored." : "The selected geometry is unchanged by this mirror axis.");
+}
+
+/**
+ * Open a solid preview. Opening it changes nothing; the dialog's Add to drawing stores the solid as
+ * one undoable change, with its own copy of the profile taken now.
+ */
+function revolveProfile(sourceId: string | undefined, axisStart: Point, axisEnd: Point, angleDegrees: number) {
+  if (sourceId === undefined && selected.size !== 1) throw new Error("Select one circle or closed polyline to revolve.");
+  const wanted = sourceId ?? [...selected][0];
+  const source = history.document.entities.find(entity => entity.id === wanted);
+  if (!source) throw new Error("Specify the ID of a circle or closed polyline in this drawing.");
+  if (source.kind !== "circle" && source.kind !== "polyline") throw new Error("Revolve needs a circle or a closed polyline as its profile.");
+  const profile = solidProfileOf(source);
+  revolveDialog.open({
+    sourceId: source.id, shape: profile, axisStart, axisEnd, angleDegrees, units: history.document.units,
+    add: () => {
+      const solidId = commitSolid(() => ({
+        kind: "revolve", id: id("solid"), layerId: history.document.activeLayerId, profile, axisStart, axisEnd, angleDegrees,
+      }));
+      message(`Solid ${solidId} added to the drawing. Undo removes it.`);
+      return solidId;
+    },
+  });
+  setTool("select", false);
+  message(`Revolve preview opened for ${source.id}. Choose Add to drawing to store the solid.`);
+}
+
+function commitSolid(create: () => SolidFeature): string {
+  let solid: SolidFeature | undefined;
+  execute(() => ({ type: "add-solid", solid: solid = create() }));
+  return solid!.id;
+}
+
+let renderedSolids: readonly SolidFeature[] | undefined;
+
+function renderSolids() {
+  const { solids } = history.document;
+  if (solids === renderedSolids) return;
+  renderedSolids = solids;
+  if (!solids.length) {
+    solidPanel.textContent = "No solids. Revolve a closed profile, then choose Add to drawing.";
+    return;
+  }
+  solidPanel.replaceChildren(...solids.map(solid => {
+    const row = document.createElement("div");
+    row.className = "solid-row";
+    row.dataset.testid = `solid-row-${solid.id}`;
+    const label = document.createElement("span");
+    label.textContent = `${solid.id} · revolve ${solid.angleDegrees}° · ${solid.profile.kind === "circle" ? "circle" : "polyline"}`;
+    const view = document.createElement("button");
+    view.type = "button";
+    view.textContent = "View";
+    view.dataset.testid = `solid-open-${solid.id}`;
+    view.title = `Rebuild and view solid ${solid.id}`;
+    view.addEventListener("click", () => run(() => revolveDialog.open({
+      sourceId: solid.id, shape: solid.profile, axisStart: solid.axisStart, axisEnd: solid.axisEnd,
+      angleDegrees: solid.angleDegrees, units: history.document.units, stored: true,
+    })));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.dataset.testid = `solid-delete-${solid.id}`;
+    remove.title = `Delete solid ${solid.id}`;
+    remove.addEventListener("click", () => run(() => {
+      if (execute({ type: "delete-solid", ids: [solid.id] })) message(`Solid ${solid.id} deleted. Undo restores it.`);
+    }));
+    row.append(label, view, remove);
+    return row;
+  }));
+}
+
+/** Stored solids have no 2D output yet; every 2D export says so rather than dropping them silently. */
+function omittedSolidsNote(drawing: CadDocument, target: string) {
+  const count = drawing.solids.length;
+  return count ? ` ${count} stored ${count === 1 ? "solid is" : "solids are"} not included in ${target} output. Native save keeps ${count === 1 ? "it" : "them"}.` : "";
 }
 
 function deleteSelection() {
@@ -3460,6 +3559,16 @@ function command(source: string) {
     mirrorSelection(first, second, mode === "erase");
     return;
   }
+  if (keyword === "revolve" && tokens.length) {
+    const usage = "Use revolve [ID] P1 P2 [DEGREES].";
+    if (tokens.some(token => token.quoted)) throw new Error(usage);
+    const values = tokens.map(token => token.value);
+    const sourceId = isPointToken(values[0]) ? undefined : values.shift();
+    if (values.length < 2 || values.length > 3) throw new Error(usage);
+    const [first, second] = resolvePoints(values.slice(0, 2));
+    revolveProfile(sourceId, first, second, values[2] === undefined ? 360 : scalar(values[2]));
+    return;
+  }
   if (isBreakTool(keyword) && tokens.length) {
     if (tokens.length !== (keyword === "break" ? 3 : 2) || tokens.slice(1).some(token => token.quoted)) {
       throw new Error("Use break targetId P1 P2 or breakatpoint targetId P.");
@@ -4395,7 +4504,7 @@ for (const format of ["dxf", "svg", "pdf"] as const) {
         const { plotSvg, plotPdf } = await import("./plot.ts");
         if (format === "svg") download(plotSvg(drawing, scale), "image/svg+xml", format);
         else download(new Uint8Array(await plotPdf(drawing, scale)).buffer, "application/pdf", format);
-        message(`${format.toUpperCase()} download started at 1:${scale}. Print at actual size.`);
+        message(`${format.toUpperCase()} download started at 1:${scale}. Print at actual size.${omittedSolidsNote(drawing, format.toUpperCase())}`);
       }
       exportDialog.close();
     } catch (error) {
@@ -4409,7 +4518,8 @@ for (const format of ["dxf", "svg", "pdf"] as const) {
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
-  if (exportDialog.open || textDialog.open) return;
+  // A modal dialog owns the keyboard: drawing shortcuts must not edit the drawing behind it.
+  if (exportDialog.open || textDialog.open || html<HTMLDialogElement>("solid-dialog").open) return;
   if (key === "escape") {
     setTool("select");
     return;

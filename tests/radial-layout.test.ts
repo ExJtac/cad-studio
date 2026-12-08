@@ -29,7 +29,8 @@ test("strict current-version primitive trust cannot admit v11 sources in version
   const native = validateDocument({...createDocument(),entities:[{
     ...radialDimensionFromSource("diameter",{kind:"circle",center:p(0,0),radius:10},p(13,0),1),id:"dimension",layerId:"0",
   }]});
-  assert.throws(() => validateDocument({...native,version:10}),/Unsupported field "source"/);
+  const { solids: _solids, ...beforeSolids } = native;
+  assert.throws(() => validateDocument({...beforeSolids,version:10}),/Unsupported field "source"/);
   const item = native.entities[0];
   assert.equal(item.kind,"dimension");
   const result = dimensionLayout(item);

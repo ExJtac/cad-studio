@@ -5711,5 +5711,215 @@
       "src/kernel-proof/style.css": "fed6d540416f422b48845d30dc06e09312dfecb772f9bffa571b8692be25058f",
       "src/kernel-proof/worker.mjs": "1445a86eac9e5819c17e13b64445c759558c245fc9abbaf092cccf8f1dd6f10b"
     }
+  },
+  "m61": {
+    "scope": "Revolve preview in the CAD Studio drawing application: profile and axis from the drawing, OCCT WASM worker, orbitable 3D view.",
+    "status": "programmer_checked_independent_verification_pending",
+    "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
+    "validation": {
+      "unit": "323 default tests passed, 0 failed. Five revolve tests cover: plan volume and area against closed-form bushing, quarter bushing, sphere and torus values; independence from profile direction, axis direction and drawing position; 16 rejected profile, axis and angle inputs with reasons; eight real-kernel solids (bushing, half bushing, cylinder with an edge on the axis, sphere, torus, cone with its apex on the axis, arc-ended slot at 270\u00b0 about an offset axis, torus section at 45\u00b0 about an oblique axis) with volume and area within 1e-9 relative of the plan, face counts, mesh index and edge-range consistency and zero tracked kernel shapes after each build; bushing centre of mass and bounds, and a profile 900000 units from the origin; and orbit camera math.",
+      "build": "Type checking and the production Vite build passed. The built kernel asset is byte-identical to the pinned package binary.",
+      "browser": "Chrome and Firefox on macOS against the production build, six sections each: typed bushing with volume 1500\u03c0 and area within 1e-9 relative, displayed facts and a shaded canvas; orbit, wheel zoom, Shift-pan, Top, Fit, arrow keys and edge toggle with the saved drawing byte-identical before and after; pointer workflow with axis preview at 180\u00b0; rejected axis, angle, ID, syntax and profile followed by a quarter torus; close during build then a successful rebuild; no page errors, console errors or failed responses.",
+      "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: full and quarter bushing volumes within 1e-9 relative, face counts, orbit redraw, no page or console errors.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519"
+    },
+    "limitations": [
+      "Not independently verified. The same person wrote the feature and its checks.",
+      "Preview only: no document storage, undo, save, export or STEP. No claim about general revolve coverage beyond circles and simple closed line/arc polylines on one side of the axis.",
+      "Shaded-view checks count non-background pixels and camera changes; they do not compare rendered geometry with a reference image.",
+      "Playwright WebKit fails to launch with SIGBUS on this host, as in earlier milestones. Linux, Windows and native Safari unverified.",
+      "The browser check ignores the browser's own request for /favicon.ico, which the application does not provide.",
+      "The packaged desktop build was written to a temporary directory for this check; the retained release/ directory was not rebuilt.",
+      "Tracked shape count reports kernel handles, not all memory. OCCT corresponding source is not bundled."
+    ],
+    "evidenceInterpretation": [
+      "Early browser runs failed on test faults (pan start position, zoom-induced pan, a frame-count race) that were corrected in the test, not the application.",
+      "The first desktop run passed its assertions and then failed on close because the unsaved-drawing prompt appeared; the check now undoes its one rectangle before closing."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m61/npm-test.log",
+        "bytes": 74925,
+        "sha256": "1d078d6dac9e8d3e141cd742c39b4378a1b28502bc8411d4eb6a3afc7dec27ee"
+      },
+      {
+        "name": "m61/build.log",
+        "bytes": 1735,
+        "sha256": "297343f262b03e52725d77023f02913e63b8aeb9df3966251dd7354312d13e69"
+      },
+      {
+        "name": "m61/browser-chromium.log",
+        "bytes": 478,
+        "sha256": "c6efb94af9ddd15e7a7bb24ca1b04e294da05d682bb8eaec0e7133434ae3370a"
+      },
+      {
+        "name": "m61/browser-firefox.log",
+        "bytes": 477,
+        "sha256": "9849e42ad961407911cc9b7774bc55b9670d010396417b8506dfe6b108bce54d"
+      },
+      {
+        "name": "m61/browser-webkit.log",
+        "bytes": 1474,
+        "sha256": "099c7860e078161a6796ba677765c25e96c51c7ecf93ec4da2b80631d68ac116"
+      },
+      {
+        "name": "m61/desktop-unpackaged.log",
+        "bytes": 106,
+        "sha256": "efb6a53b4641adc8df9855ef941a912c938b58b871de686a3d860019fde5ebb6"
+      },
+      {
+        "name": "m61/desktop-packaged.log",
+        "bytes": 104,
+        "sha256": "5d17353cdeabc2a2b9354f1a80e8a04b8905e40fb3567173fe9f8723a41ac453"
+      }
+    ],
+    "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
+  },
+  "m62": {
+    "scope": "Revolved solids stored in the CAD Studio document: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, native file version 20 with save and reopen, and omission notices in DXF, SVG and PDF output.",
+    "status": "programmer_checked_independent_verification_pending",
+    "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
+    "validation": {
+      "unit": "329 default tests, all passed, and 416 tests in acceptance/*.test.ts, all passed, after the tester-owned version assertions were updated from 19 to 20. Before that update npm test had three failures, in src/polyline-width.acceptance.test.ts (two) and src/spline-fit-edit.acceptance.test.ts (one). Six new tests in tests/solids.test.ts cover: add, undo, redo and delete of a solid as single history steps; the stored profile as an independent copy without width or identity that survives erasing its source entity; byte-stable save and reopen of three solids with only definition fields in the file; version 19 files opening with no solids, and version 19 files carrying a solid list refused; 13 malformed, unbuildable or inconsistent solid files refused; six refused commands, including a failing batch, that leave the document and undo depth unchanged; locked-layer add and delete refused; and DXF export warnings for one and two omitted solids.",
+      "build": "Type checking and the production Vite build passed. The built kernel asset SHA-256 is unchanged from the pinned value.",
+      "browser": "Chrome and Firefox on macOS against the production build, 12 sections each. The six new sections: Add to drawing stores exactly the definition, lists the solid and is one undo/redo step with byte-identical saves on either side; View rebuilds a stored quarter bushing to 375\u03c0 within 1e-9 relative, with keyboard shortcuts blocked behind the modal window and the saved drawing unchanged, and again after the source entity is erased; DXF, SVG and PDF exports each report two omitted solids; Delete and Undo; a saved drawing reopened in a fresh page rebuilds both solids to their analytic volumes, saves back byte-identical and gives a new solid an unused ID; an unbuildable solid file and a version 19 file with solids are refused with the open drawing byte-identical afterwards, and a version 19 file without solids opens. No page errors, console errors or failed responses.",
+      "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: the M61 checks plus add, list, view (375\u03c0 within 1e-9 relative), delete and three undo steps back to an empty drawing, with no page or console errors.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519"
+    },
+    "limitations": [
+      "Not independently verified. The same person wrote the feature and its checks.",
+      "The programmer changed tester-owned files: version assertions 19 to 20 in two src/*.acceptance.test.ts files and fifteen acceptance/*.test.ts files, the default expected version in acceptance/m39-desktop.mjs and acceptance/README.md, and two fixtures in acceptance/nested-block.test.ts and acceptance/nested-resource.test.ts that build a version 8 file from a current document and now drop the solids list. James approved the programmer updating the tester-owned files on 2026-12-08. The change is mechanical and is not independent verification. The browser and desktop scripts under acceptance/ were not run.",
+      "Opening a file validates each stored solid analytically. The kernel rebuilds a solid only when it is viewed, so a kernel failure for a stored solid would appear at view time, not at open.",
+      "Stored solids are revolved solids only. They are not drawn in the 2D view, cannot be selected, moved, copied or edited, and have no link to their source entity. Layer visibility does not hide a solid from the Solids panel.",
+      "DXF, SVG and PDF output omit solids and say so. There is no STEP export.",
+      "Desktop native save and reopen of a drawing with solids through the real file dialog and IPC was not exercised; the desktop check covers add, view, delete and undo. Browser save uses a simulated file handle.",
+      "Playwright WebKit was not run for this slice; it failed to launch on this host in M61. Linux, Windows and native Safari are unverified.",
+      "The packaged desktop build was written to a temporary directory for this check; the retained release/ directory was not rebuilt. OCCT corresponding source is not bundled."
+    ],
+    "evidenceInterpretation": [
+      "The first run of the new unit tests failed on test faults: an import of a constant the core does not export, and a fixture that put polyline width on the entity instead of on each vertex. Both were corrected in the test.",
+      "The first full run had five failures. Two programmer-owned tests built older-version fixtures by copying a current document and now strip the new solids field. The other three were the tester-owned version assertions.",
+      "After the version assertions were updated, the first run of acceptance/*.test.ts had five failures with 'Unsupported field \"solids\" in document': two fixtures copied a current document and relabelled it version 8. The fixtures now drop the solids list, which a version 8 file cannot carry; the parser was not changed."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m62b-npm-test.log",
+        "bytes": 76150,
+        "sha256": "b982034908635c23c0408f044f5cf97452e0b07a7399fb85dd02c225d9fdf406"
+      },
+      {
+        "name": "m62b-acceptance.log",
+        "bytes": 92845,
+        "sha256": "3432302c1559bcf274fc9a942f017b3244083c5e336574127695ca5e9aa4b696"
+      },
+      {
+        "name": "m62-unit.log",
+        "bytes": 78391,
+        "sha256": "d5dac8731f4493d50d1e3b727b120456d0299eabcd217606f41ca7295c120fc6"
+      },
+      {
+        "name": "m62-build.log",
+        "bytes": 1735,
+        "sha256": "af3e384aa38b9929e968d72ca4d3aa6954800a026f972dcd54f1c64a243d190f"
+      },
+      {
+        "name": "m62-browser-chromium.log",
+        "bytes": 974,
+        "sha256": "823bafcd2bbec42785d4937c2ae0a6338e90bb0104353b3e6699e8f43f1c4a4d"
+      },
+      {
+        "name": "m62-browser-firefox.log",
+        "bytes": 973,
+        "sha256": "6389295b1ef8a8928b1e3f29ae21b4ed6d7181de8d950f472c3547452c58a7cb"
+      },
+      {
+        "name": "m62-package.log",
+        "bytes": 167,
+        "sha256": "7b1de658d7cbd120940f4e971f1186a4e769bb12438944a3b85b1dad1fd74199"
+      },
+      {
+        "name": "m62-desktop-unpackaged.log",
+        "bytes": 149,
+        "sha256": "582a1b1a0dc722b1c2eddd0d37fdd7faf40cf59637f3d02a95941d0d705f59c6"
+      },
+      {
+        "name": "m62-desktop-packaged.log",
+        "bytes": 147,
+        "sha256": "6e5dd523cc6b3221aa9be072df19f09ba47aab29545c9e0472e78aed8d7b8e76"
+      }
+    ],
+    "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
+  },
+  "m63": {
+    "scope": "A docked 3D view of every stored solid on a visible layer: a pane beside the 2D drawing, opened from the Solids panel, that rebuilds the shown solids in the kernel and follows edits, undo, redo and opened files.",
+    "status": "programmer_checked_independent_verification_pending",
+    "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
+    "validation": {
+      "unit": "334 default tests, all passed, and 416 tests in acceptance/*.test.ts, all passed. Five new tests in tests/solid-scene.test.ts cover: a solid's cache key naming its definition and not its ID or layer; only solids on visible layers being shown, in document order, and returning after undo; merged solids keeping their drawing positions, triangles and edges; two solids far from the drawing origin keeping their separation after the scene is recentred; and an empty scene giving no geometry while a scene over the triangle limit is refused.",
+      "build": "Type checking and the production Vite build passed. The built kernel asset SHA-256 is unchanged from the pinned value. The build postdates every application source change in this slice.",
+      "browser": "Chrome and Firefox on macOS against the production build at 1280 by 860, 17 PASS lines each including the final no-errors line. The five new sections: the pane is closed until asked for, narrows the 2D drawing when opened and asks nothing of the kernel for an empty drawing; opening a two-solid file with the pane open rebuilds both solids without a View click to the sum of their analytic volumes (375\u03c0 plus 1500\u03c0\u00b2, within 1e-9 relative), draws them, and saves the drawing back byte-identical; delete, undo and redo change the shown set and the drawn triangle count with the build count staying at two, the orbit angles kept and zoom and pan reset; hiding the layer empties the pane with a notice while the drawing still counts two solids, and showing it restores them without a rebuild; a solid added from the Revolve preview joins the pane only after Add to drawing and leaves on Undo; closing the pane restores the 2D drawing width, and reopening rebuilds from the drawing with the saved file unchanged. No page errors, console errors or failed responses.",
+      "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: the M62 checks, then the pane opened on one stored quarter bushing shows it at 375\u03c0 within 1e-9 relative with triangles drawn and the solid window closed, empties when the add is undone, and closes. No page or console errors.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519"
+    },
+    "limitations": [
+      "Not independently verified. The same person wrote the feature and its checks.",
+      "The kernel rebuilds stored solids on open only while the 3D view is open. With the pane closed, opening a file still validates each solid analytically and does not run the kernel, as in M62. A kernel failure for a stored solid is reported in the pane and does not refuse the file.",
+      "The pane's failed-build message, its message for a browser without WebGL2, and the scene triangle limit in the running application were not exercised. The limit is covered by a unit test only.",
+      "The pane is a display. Solids are one colour; nothing can be picked, selected, measured or edited there; there is no link between a 2D selection and the 3D view, and no axes, grid or 2D geometry are drawn in it. Solids on hidden layers are left out.",
+      "The pane and its camera are not saved in the file or between sessions. Closing the pane stops its kernel worker and discards its built solids, so reopening rebuilds every shown solid.",
+      "The pane uses its own kernel worker, separate from the Revolve window's, so both can hold a loaded kernel at once. Memory use and rebuild time for many or large solids were not measured.",
+      "Displayed positions are recentred in double precision and then narrowed to single precision for drawing. This affects the picture only; stored definitions and kernel measurements are unchanged.",
+      "Layout was checked at one window size, 1280 by 860. Narrow windows were not checked.",
+      "The desktop check covers one stored solid with the pane opened after the add. Opening a saved file with the pane open was checked in the browser only, with a simulated file handle.",
+      "Playwright WebKit was not run for this slice; it failed to launch on this host in M61. Linux, Windows and native Safari are unverified.",
+      "The packaged desktop build was written to a temporary directory for this check; the retained release/ directory was not rebuilt. OCCT corresponding source is not bundled."
+    ],
+    "evidenceInterpretation": [
+      "The first two browser runs stopped before any check with syntax errors in the check script: two names in the new sections were already declared earlier in the file. The names were changed.",
+      "The third browser run failed one new assertion that read the drawn triangle count before the frame after a delete had been drawn. The canvas reports what its last frame drew, so the check now waits for that frame. Application source was not changed after the build."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m63-unit.log",
+        "bytes": 77152,
+        "sha256": "d110298cd44019851ab737b333c6fba6d5c8a0987219261e674ac2873792df10"
+      },
+      {
+        "name": "m63-acceptance.log",
+        "bytes": 92866,
+        "sha256": "4dffa7aaf908cc9835b55f751abba806b73e98c327a5982da187ebea3428d3b4"
+      },
+      {
+        "name": "m63-build.log",
+        "bytes": 1735,
+        "sha256": "6ce18e783a61f94e6c79bc487e264f2ef9b70bcd8bb3de330272318bfe877cba"
+      },
+      {
+        "name": "m63-browser-chromium.log",
+        "bytes": 1358,
+        "sha256": "9e6ae9f517f3c4760c5cb30b794ff101c3107afb005f71531f87c9fbb6eac9a1"
+      },
+      {
+        "name": "m63-browser-firefox.log",
+        "bytes": 1357,
+        "sha256": "826bc9e05e62295a2af392a7be61b232a8bc5cf1e36d47f8fa6b9a12fc00a1e9"
+      },
+      {
+        "name": "m63-package.log",
+        "bytes": 167,
+        "sha256": "d57d7976c2fe8bc52d5dfad07db07453e2cdfecc8d4c9e3a9a2607870ba6d068"
+      },
+      {
+        "name": "m63-desktop-unpackaged.log",
+        "bytes": 181,
+        "sha256": "400b205afceb1c57b6c59ffee1d42fdb2930d9a6232503157218f9e9d98dd1c0"
+      },
+      {
+        "name": "m63-desktop-packaged.log",
+        "bytes": 179,
+        "sha256": "cb6f21a54f7962c94de14f616cdee1822e249f26eb782bf3d977a9b5f9c2a290"
+      }
+    ],
+    "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
   }
 }

@@ -112,7 +112,7 @@ test('periodic seam tangent follows declared secant magnitude and keeps common C
 test('native v18 rejects v19 kink facts and malformed v19 sites atomically',()=>{
   const history=new History();history.execute({type:'add',entity:{...fit(),id:'s',layerId:'0'}});
   history.editSpline('s',{kind:'kink-fit',index:2});const source=JSON.parse(serializeDocument(history.document));
-  assert.equal(source.version,19);assert.throws(()=>parseDocument(JSON.stringify({...source,version:18})));
+  assert.equal(source.version,20);assert.throws(()=>parseDocument(JSON.stringify({...source,version:18})));
   const invalid=structuredClone(source);invalid.entities[0].fit.sites=[0,.9,.4,1];assert.throws(()=>parseDocument(JSON.stringify(invalid)));
   const {id:_id,layerId:_layerId,...geometry}=invalid.entities[0];
   const before=history.document,revision=history.revision;assert.throws(()=>history.execute({type:'edit-geometry',id:'s',geometry}));

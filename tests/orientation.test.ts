@@ -69,7 +69,7 @@ test("Nested reflected inserts preserve shared definitions and signed Explode pl
   assert.equal(child.handedness, 1);
   assert.equal(child.rotation, 270);
   assert.deepEqual(projectedEntities(history.document)[0].members.map(member => member.entity), [text, line]);
-  assert.equal(parseDocument(serializeDocument(history.document)).version, 19);
+  assert.equal(parseDocument(serializeDocument(history.document)).version, 20);
 });
 
 test("Reflected block dimensions regenerate readable labels and survive direct Explode", () => {

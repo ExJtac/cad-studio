@@ -23,6 +23,7 @@ import type { Handedness } from "./orientation.ts";
 import { reflectionFrame } from "./reflection.ts";
 import { normalizePolylineWidth, polylineWidthInk, requireWidthlessPolyline } from "./polyline-width.ts";
 import { canonicalPolylineArc, CanonicalPolylineArcError, polylineSegments, straightPolyline, type Polyline, type PolylineVertex } from "./polyline.ts";
+import { planRevolve } from "./revolve.ts";
 
 export type Point = Readonly<{ x: number; y: number }>;
 export const unitMillimetres = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 } as const;
@@ -43,9 +44,22 @@ export type InsertShape = Readonly<{ kind: "insert"; blockId: string; position: 
 export type BlockInstance = InsertShape & EntityIdentity;
 export type Entity = PrimitiveEntity | BlockInstance;
 export type BlockDefinition = Readonly<{ id: string; name: string; basePoint: Point; entities: readonly Entity[] }>;
-const currentDocumentVersion = 19;
+/** The closed planar outline a solid was swept from, copied out of the drawing when the solid was made. */
+export type SolidProfile =
+  | Readonly<{ kind: "circle"; center: Point; radius: number }>
+  | Readonly<{ kind: "polyline"; closed: true; vertices: readonly Readonly<{ point: Point; bulge: number }>[] }>;
+/**
+ * A stored solid. The document keeps the definition, not the boundary representation: the solid
+ * kernel rebuilds the shape from it, and volume, area and mesh are derived and never saved. The
+ * profile is the solid's own copy, so later edits to the drawing entity do not change the solid.
+ */
+export type SolidFeature = Readonly<{
+  kind: "revolve"; id: string; layerId: string;
+  profile: SolidProfile; axisStart: Point; axisEnd: Point; angleDegrees: number;
+}>;
+const currentDocumentVersion = 20;
 
-type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | typeof currentDocumentVersion;
+type DocumentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | typeof currentDocumentVersion;
 export type CadDocument = Readonly<{
   format: "cad-studio";
   version: typeof currentDocumentVersion;
@@ -57,6 +71,7 @@ export type CadDocument = Readonly<{
   layers: readonly Layer[];
   blocks: readonly BlockDefinition[];
   entities: readonly Entity[];
+  solids: readonly SolidFeature[];
 }>;
 
 type CornerCommandFacts = Readonly<{
@@ -69,6 +84,8 @@ export type CadCommand =
   | { type: "add"; entity: Entity }
   | { type: "add-many"; entities: readonly Entity[] }
   | { type: "delete"; ids: readonly string[] }
+  | { type: "add-solid"; solid: SolidFeature }
+  | { type: "delete-solid"; ids: readonly string[] }
   | { type: "move"; ids: readonly string[]; delta: Point }
   | { type: "copy"; copies: readonly { id: string; newId: string }[]; delta: Point }
   | { type: "mirror"; copies: readonly { id: string; newId?: string }[]; axisStart: Point; axisEnd: Point; erase?: boolean }
@@ -93,7 +110,7 @@ export function createDocument(name = "Untitled drawing", units: Unit = "mm"): C
   return validateDocument({
     format: "cad-studio", version: currentDocumentVersion, mirrorText: false, name, units, activeLayerId: "0",
     layers: [{ id: "0", name: "0", color: "#b5d9e8", visible: true, locked: false }],
-    blocks: [], entities: [],
+    blocks: [], entities: [], solids: [],
   });
 }
 
@@ -485,12 +502,62 @@ function blockDefinition(value: unknown, layerIds: ReadonlySet<string>, version:
     basePoint: point(data.basePoint), entities: Object.freeze(entities) });
 }
 
+const trustedSolids = new WeakSet<object>();
+
+function parseSolidProfile(value: unknown): SolidProfile {
+  const data = record(value, "solid profile");
+  if (data.kind === "circle") {
+    fields(data, ["kind", "center", "radius"], "solid profile");
+    return Object.freeze({ kind: "circle", ...radialGeometry(data) });
+  }
+  if (data.kind !== "polyline") throw new Error("A solid profile must be a circle or a closed polyline.");
+  fields(data, ["kind", "vertices", "closed"], "solid profile");
+  if (data.closed !== true) throw new Error("A solid profile polyline must be closed.");
+  if (!Array.isArray(data.vertices)) throw new Error("Invalid solid profile vertex list.");
+  const vertices = data.vertices.map(item => {
+    const vertex = record(item, "solid profile vertex");
+    fields(vertex, ["point", "bulge"], "solid profile vertex");
+    return Object.freeze({ point: point(vertex.point), bulge: number(vertex.bulge, "solid profile bulge") });
+  });
+  return Object.freeze({ kind: "polyline", closed: true, vertices: Object.freeze(vertices) });
+}
+
+/** The profile a solid stores for a drawing shape: geometry only, without identity, layer or width. */
+export function solidProfileOf(shape: Shape): SolidProfile {
+  if (shape.kind === "circle") return parseSolidProfile({ kind: "circle", center: shape.center, radius: shape.radius });
+  if (shape.kind !== "polyline") throw new Error("A solid profile must be a circle or a closed polyline.");
+  return parseSolidProfile({
+    kind: "polyline", closed: shape.closed,
+    vertices: shape.vertices.map(({ point, bulge }) => ({ point, bulge })),
+  });
+}
+
+function solidFeature(value: unknown): SolidFeature {
+  if (value !== null && typeof value === "object" && trustedSolids.has(value)) return value as SolidFeature;
+  const data = record(value, "solid");
+  if (data.kind !== "revolve") throw new Error("Unsupported solid kind. This version stores revolved solids only.");
+  fields(data, ["kind", "id", "layerId", "profile", "axisStart", "axisEnd", "angleDegrees"], "solid");
+  const solid: SolidFeature = Object.freeze({
+    kind: "revolve", id: nonempty(data.id, "solid ID"), layerId: nonempty(data.layerId, "solid layer ID"),
+    profile: parseSolidProfile(data.profile), axisStart: point(data.axisStart), axisEnd: point(data.axisEnd),
+    angleDegrees: number(data.angleDegrees, "solid sweep angle"),
+  });
+  // A stored solid must still be a sweep the kernel is allowed to build.
+  try {
+    planRevolve(solid.profile, solid.axisStart, solid.axisEnd, solid.angleDegrees);
+  } catch (error) {
+    throw new Error(`Solid "${solid.id}" cannot be rebuilt. ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  trustedSolids.add(solid);
+  return solid;
+}
+
 export function validateDocument(value: unknown): CadDocument {
   const data = record(value, "document");
   const version = data.version;
-  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== 17 && version !== 18 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
+  if (data.format !== "cad-studio" || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13 && version !== 14 && version !== 15 && version !== 16 && version !== 17 && version !== 18 && version !== 19 && version !== currentDocumentVersion)) throw new Error("Unsupported CAD Studio document format or version.");
   const common = ["format", "version", "name", "units", "activeLayerId", "layers", "entities"];
-  fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : [])] : common, "document");
+  fields(data, version >= 5 ? [...common, "blocks", ...(version >= 8 ? ["mirrorText"] : []), ...(version >= 9 ? ["dwgImport"] : []), ...(version >= 20 ? ["solids"] : [])] : common, "document");
   const mirrorText = version >= 8 ? boolean(data.mirrorText, "MIRRTEXT") : false;
   const name = nonempty(data.name, "drawing name");
   if (typeof data.units !== "string" || !Object.hasOwn(unitMillimetres, data.units)) throw new Error("Unsupported drawing units.");
@@ -511,10 +578,18 @@ export function validateDocument(value: unknown): CadDocument {
   const entities = data.entities.map(item => entity(item, version));
   if (new Set(entities.map(item => item.id)).size !== entities.length) throw new Error("Duplicate entity ID.");
   if (entities.some(item => !layerIds.has(item.layerId))) throw new Error("Entity refers to a missing layer.");
+  const stored = version >= 20 ? data.solids : [];
+  if (!Array.isArray(stored)) throw new Error("Invalid solid list.");
+  const solids = stored.map(solidFeature);
+  const entityIds = new Set(entities.map(item => item.id));
+  if (new Set(solids.map(item => item.id)).size !== solids.length) throw new Error("Duplicate solid ID.");
+  if (solids.some(item => entityIds.has(item.id))) throw new Error("A solid and an entity share an ID.");
+  if (solids.some(item => !layerIds.has(item.layerId))) throw new Error("Solid refers to a missing layer.");
   const document: CadDocument = Object.freeze({
     format: "cad-studio", version: currentDocumentVersion, mirrorText, name, units, activeLayerId,
     ...(data.dwgImport === undefined ? {} : { dwgImport: validateDwgReport(data.dwgImport) }),
     layers: Object.freeze(layers), blocks: Object.freeze(blocks), entities: Object.freeze(entities),
+    solids: Object.freeze(solids),
   });
   validateBlockGraph(document);
   validateBlockProjection(document, member => primitiveEntity(member, currentDocumentVersion));
@@ -564,6 +639,17 @@ function apply(document: CadDocument, command: CadCommand): CadDocument {
       const additions = command.type === "add" ? [command.entity] : command.entities;
       for (const layerId of new Set(additions.map(item => item.layerId))) requireEditable(layerId);
       return additions.length ? { ...document, entities: [...document.entities, ...additions] } : document;
+    }
+    case "add-solid":
+      requireEditable(command.solid.layerId);
+      return { ...document, solids: [...document.solids, command.solid] };
+    case "delete-solid": {
+      const ids = new Set(command.ids);
+      if (!ids.size) return document;
+      const missing = [...ids].find(id => !document.solids.some(item => item.id === id));
+      if (missing !== undefined) throw new Error(`Solid "${missing}" does not exist.`);
+      for (const item of document.solids) if (ids.has(item.id)) requireEditable(item.layerId);
+      return { ...document, solids: document.solids.filter(item => !ids.has(item.id)) };
     }
     case "edit-geometry": {
       const item = editableEntities(new Set([command.id])).get(command.id)!;

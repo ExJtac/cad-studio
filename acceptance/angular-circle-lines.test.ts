@@ -70,7 +70,7 @@ test('invalid parallel, coincident and boundary line pairs preserve history and 
 test('genuine v12 drawing and immutable DWG report migrate unchanged', () => {
   const old = JSON.parse(readFileSync('acceptance/fixtures/m24-produced-v12.cadstudio', 'utf8'));
   const drawing = parseDocument(JSON.stringify(old));
-  assert.equal(drawing.version, 19);
+  assert.equal(drawing.version, 20);
   assert.deepEqual(JSON.parse(JSON.stringify(drawing.dwgImport)), old.dwgImport);
   assert.deepEqual(drawing.entities, old.entities);
   assert.deepEqual(drawing.layers, old.layers);
