@@ -5774,5 +5774,69 @@
       }
     ],
     "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
+  },
+  "m62": {
+    "scope": "Revolved solids stored in the CAD Studio document: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, native file version 20 with save and reopen, and omission notices in DXF, SVG and PDF output.",
+    "status": "programmer_checked_independent_verification_pending",
+    "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
+    "validation": {
+      "unit": "329 default tests: 326 passed, 3 failed. The three failures are tester-owned assertions in src/polyline-width.acceptance.test.ts (two) and src/spline-fit-edit.acceptance.test.ts (one) that expect native file version 19; the version is now 20 and those files were left for the tester. Six new tests in tests/solids.test.ts cover: add, undo, redo and delete of a solid as single history steps; the stored profile as an independent copy without width or identity that survives erasing its source entity; byte-stable save and reopen of three solids with only definition fields in the file; version 19 files opening with no solids, and version 19 files carrying a solid list refused; 13 malformed, unbuildable or inconsistent solid files refused; six refused commands, including a failing batch, that leave the document and undo depth unchanged; locked-layer add and delete refused; and DXF export warnings for one and two omitted solids.",
+      "build": "Type checking and the production Vite build passed. The built kernel asset SHA-256 is unchanged from the pinned value.",
+      "browser": "Chrome and Firefox on macOS against the production build, 12 sections each. The six new sections: Add to drawing stores exactly the definition, lists the solid and is one undo/redo step with byte-identical saves on either side; View rebuilds a stored quarter bushing to 375\u03c0 within 1e-9 relative, with keyboard shortcuts blocked behind the modal window and the saved drawing unchanged, and again after the source entity is erased; DXF, SVG and PDF exports each report two omitted solids; Delete and Undo; a saved drawing reopened in a fresh page rebuilds both solids to their analytic volumes, saves back byte-identical and gives a new solid an unused ID; an unbuildable solid file and a version 19 file with solids are refused with the open drawing byte-identical afterwards, and a version 19 file without solids opens. No page errors, console errors or failed responses.",
+      "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: the M61 checks plus add, list, view (375\u03c0 within 1e-9 relative), delete and three undo steps back to an empty drawing, with no page or console errors.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519"
+    },
+    "limitations": [
+      "Not independently verified. The same person wrote the feature and its checks.",
+      "npm test exits non-zero until the three tester-owned version assertions are updated. Fifteen files under acceptance/ also assert version 19 and are outside npm test; they were not run or changed here.",
+      "Opening a file validates each stored solid analytically. The kernel rebuilds a solid only when it is viewed, so a kernel failure for a stored solid would appear at view time, not at open.",
+      "Stored solids are revolved solids only. They are not drawn in the 2D view, cannot be selected, moved, copied or edited, and have no link to their source entity. Layer visibility does not hide a solid from the Solids panel.",
+      "DXF, SVG and PDF output omit solids and say so. There is no STEP export.",
+      "Desktop native save and reopen of a drawing with solids through the real file dialog and IPC was not exercised; the desktop check covers add, view, delete and undo. Browser save uses a simulated file handle.",
+      "Playwright WebKit was not run for this slice; it failed to launch on this host in M61. Linux, Windows and native Safari are unverified.",
+      "The packaged desktop build was written to a temporary directory for this check; the retained release/ directory was not rebuilt. OCCT corresponding source is not bundled."
+    ],
+    "evidenceInterpretation": [
+      "The first run of the new unit tests failed on test faults: an import of a constant the core does not export, and a fixture that put polyline width on the entity instead of on each vertex. Both were corrected in the test.",
+      "The first full run had five failures. Two programmer-owned tests built older-version fixtures by copying a current document and now strip the new solids field. The other three are the tester-owned version assertions listed above."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m62-unit.log",
+        "bytes": 78391,
+        "sha256": "d5dac8731f4493d50d1e3b727b120456d0299eabcd217606f41ca7295c120fc6"
+      },
+      {
+        "name": "m62-build.log",
+        "bytes": 1735,
+        "sha256": "af3e384aa38b9929e968d72ca4d3aa6954800a026f972dcd54f1c64a243d190f"
+      },
+      {
+        "name": "m62-browser-chromium.log",
+        "bytes": 974,
+        "sha256": "823bafcd2bbec42785d4937c2ae0a6338e90bb0104353b3e6699e8f43f1c4a4d"
+      },
+      {
+        "name": "m62-browser-firefox.log",
+        "bytes": 973,
+        "sha256": "6389295b1ef8a8928b1e3f29ae21b4ed6d7181de8d950f472c3547452c58a7cb"
+      },
+      {
+        "name": "m62-package.log",
+        "bytes": 167,
+        "sha256": "7b1de658d7cbd120940f4e971f1186a4e769bb12438944a3b85b1dad1fd74199"
+      },
+      {
+        "name": "m62-desktop-unpackaged.log",
+        "bytes": 149,
+        "sha256": "582a1b1a0dc722b1c2eddd0d37fdd7faf40cf59637f3d02a95941d0d705f59c6"
+      },
+      {
+        "name": "m62-desktop-packaged.log",
+        "bytes": 147,
+        "sha256": "6e5dd523cc6b3221aa9be072df19f09ba47aab29545c9e0472e78aed8d7b8e76"
+      }
+    ],
+    "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
   }
 }

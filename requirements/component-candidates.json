@@ -330,22 +330,22 @@
       },
       "documentedLicense": "Wrapper/build tooling MIT OR Apache-2.0; compiled kernel LGPL-2.1 with upstream OCCT exception requiring exact distribution review",
       "artifactLicenseObservation": "Inspected npm artifact includes README license summary but no full license texts; exact upstream texts downloaded and hashed for future complete distribution notices.",
-      "integrationStatus": "integrated_m61_revolve_preview_independent_verification_pending",
+      "integrationStatus": "integrated_m62_stored_revolved_solids_independent_verification_pending",
       "applicationIntegration": {
         "since": "M61",
         "dependency": "package.json dependencies pin occt-wasm to exactly 5.18.6; package-lock.json records the registry SHA-512 above.",
         "use": "src/revolve-worker.ts loads dist/occt-wasm.js and dist/occt-wasm.wasm in an application-owned module Worker and checks the binary SHA-256 before use. The kernel wrapper class is imported from the package entry. The package's own ./worker entry and its comlink dependency are not imported and comlink is absent from the built bundle.",
         "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519",
-        "scope": "Session-only Revolve preview of one circle or closed straight-segment polyline about one line or two typed points. The solid is not stored, undoable, saved or exported.",
+        "scope": "Revolve of one circle or one closed polyline with straight or arc segments about an axis through two points. Since M62 the solid's definition can be stored in the drawing, undone, and saved in native version 20 files; the kernel rebuilds a stored solid when it is viewed. Kernel output is never written to a file.",
         "notices": "THIRD_PARTY_NOTICES.md and licenses/occt/ carry the LGPL-2.1 and Open CASCADE exception texts; vite.config.mjs copies them into each build with a hash check.",
-        "verification": "verification/status.json#m61",
+        "verification": "verification/status.json#m61, verification/status.json#m62",
         "verificationStatus": "Checked by the implementer in Chrome, Firefox and macOS Electron (unpackaged and packaged). Not run by the independent tester.",
         "open": [
-          "Independent verification of M61",
+          "Independent verification of M61 and M62",
           "Corresponding-source, rebuild and replacement instructions for the distributed LGPL binary",
           "WebKit, Linux and Windows",
           "Mid-operation cancellation and WASM trap recovery",
-          "Stored solids, STEP export and an independent STEP reader"
+          "Kernel rebuild of stored solids on open, STEP export and an independent STEP reader"
         ]
       },
       "probe": {

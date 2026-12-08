@@ -62,6 +62,9 @@
       <form id="layer-form" hidden><label for="layer-name">Layer name</label><div><input id="layer-name" required autocomplete="off"><button type="submit">Add</button><button type="button" id="cancel-layer" aria-label="Cancel layer">×</button></div></form>
     </section>
     <section class="panel"><header><h2>Properties</h2><div><button id="explode" data-testid="explode" title="Explode selected polylines and block instances" disabled>Explode</button> <button id="delete" data-testid="delete" title="Delete selection" disabled>Delete</button></div></header><div id="properties"></div></section>
+    <section class="panel" id="solids-panel"><header><h2>Solids</h2></header>
+      <div id="solids" data-testid="solids"></div>
+    </section>
     <section class="panel settings" id="blocks-panel"><header><h2>Blocks</h2></header>
       <div class="setting"><label for="block-definition">Definition</label><select id="block-definition" data-testid="block-definition"></select></div>
       <div class="setting"><label for="block-name">New name</label><input id="block-name" data-testid="block-name" autocomplete="off"></div>
@@ -97,7 +100,7 @@
       </div>
       <div id="revolve-settings" hidden>
         <div class="setting"><label for="revolve-angle">Sweep angle (°)</label><input id="revolve-angle" data-testid="revolve-angle" value="360" inputmode="decimal"></div>
-        <p class="drafting-note">Preview only. The solid is not saved, exported or undoable. Polyline width is ignored.</p>
+        <p class="drafting-note">Opens a preview. Add to drawing stores the solid. Polyline width is ignored.</p>
       </div>
       <div id="break-settings" hidden>
         <div class="setting"><button id="break-first" data-testid="break-first" type="button" disabled>Use new first point</button></div>
@@ -337,7 +340,8 @@
       <label for="solid-edges"><input id="solid-edges" data-testid="solid-edges" type="checkbox" checked> Edges</label>
     </div>
     <dl id="solid-facts" data-testid="solid-facts"></dl>
-    <p>Preview only. The solid is not stored in the drawing, cannot be undone, saved or exported, and is discarded when this window closes. Polyline width is ignored: the centerline is the profile. The amber line is the axis.</p>
+    <p id="solid-note" data-testid="solid-note"></p>
+    <footer><button type="button" id="solid-add" data-testid="solid-add" disabled>Add to drawing</button></footer>
   </form>
 </dialog>
 <dialog id="export-dialog">

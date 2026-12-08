@@ -577,6 +577,8 @@ export function writeDxf(document: CadDocument): { source: string; warnings: str
     return false;
   });
   if (omittedDimensions) warnings.add(`DXF export omitted ${omittedDimensions} dimension ${omittedDimensions === 1 ? "annotation" : "annotations"}. Native, SVG and PDF retain them.`);
+  const solids = document.solids.length;
+  if (solids) warnings.add(`DXF export omitted ${solids} stored ${solids === 1 ? "solid" : "solids"}. This export writes planar geometry only. Native save retains ${solids === 1 ? "it" : "them"}.`);
   const hasText = entities.some(item => item.kind === "text") || blocks.some(block => block.entities.some(item => item.kind === "text"));
   if (hasText) warnings.add("DXF text uses the receiver’s Standard font. Appearance can differ from Noto Sans.");
   const unit = Object.entries(units).find(([, unit]) => unit === document.units)?.[0];

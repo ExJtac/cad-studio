@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T20:56:34+00:00",
+  "updatedAt": "2026-12-08T21:23:01+00:00",
   "objective": "Open source AutoCAD replacement for desktop and browser",
   "workingName": "CAD Studio",
   "brandStatus": "provisional",
@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M61 drawing-level Revolve preview and 3D view",
+  "currentMilestone": "M62 revolved solids stored in the native document",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -268,7 +268,8 @@
     "M58 passes748 combined tests,71 independent geometry cases,11 older numerical suites, final Chrome/Firefox, original-space DXF/physical ink/gap/tangent and macOS native19 IPC/package gates.",
     "M59 finite spline-pair Trim and tangent Extend verified on Chrome, Firefox and packaged macOS arm64, with 33 independent geometry cases, 18 older numerical suites, 757 combined tests, DXF and physical output samples.",
     "M60 verifies full and partial bushing revolutions with the same pinned OCCT WASM in Chrome, Firefox and packaged macOS Electron. The runnable prototype reports solid measurements.",
-    "M61 adds a Revolve preview to the drawing application: a selected circle or closed polyline and a two-point axis produce an OCCT solid shown in an orbitable 3D view with measurements. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run."
+    "M61 adds a Revolve preview to the drawing application: a selected circle or closed polyline and a two-point axis produce an OCCT solid shown in an orbitable 3D view with measurements. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run.",
+    "M62 stores revolved solids in the drawing: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, and native file version 20 with save and reopen. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run, and three tester-owned assertions still expect file version 19."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -304,12 +305,13 @@
     "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed.",
     "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified.",
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified.",
-    "M61 Revolve is a session preview only: the solid is not stored, undoable, saved or exported. Checks were written and run by the implementer, not the independent tester. WebKit, Linux and Windows are unverified. Builds now contain the OCCT kernel binary with its license texts but without corresponding source, so they are development builds not reviewed for release. requirements/component-candidates.json still describes occt-wasm as a standalone prototype and needs the coordinator's update."
+    "M61 and M62: Revolve and stored revolved solids were written and checked by the implementer, not the independent tester. Stored solids are definitions (profile copy, axis, angle) that the kernel rebuilds when viewed; they are not drawn in the 2D view, not editable, and omitted from DXF, SVG and PDF output with a notice. There is no STEP export. npm test has three failing tester-owned assertions that expect native file version 19, and fifteen files under acceptance/ carry the same expectation. WebKit, Linux and Windows are unverified. Builds contain the OCCT kernel binary with its license texts but without corresponding source, so they are development builds not reviewed for release."
   ],
   "next": [
-    "Independent acceptance testing of the M61 Revolve preview.",
-    "Store revolved solids in the native document with undo/redo and save/reopen.",
-    "Add STEP export with an independent reader check, and complete OCCT corresponding-source packaging."
+    "Independent acceptance testing of M61 and M62, including the tester's update of the version 19 assertions in src/*.acceptance.test.ts and acceptance/.",
+    "A persistent 3D view of all stored solids, with eager kernel rebuild on open.",
+    "STEP export with an independent reader check, and OCCT corresponding-source packaging.",
+    "Extrude and wider profiles, booleans, then editable features linked to their source geometry."
   ],
   "resumeInstructions": [
     "Read AGENTS.md, progress/current.json, requirements/feature-matrix.json and latest verification reports",
@@ -320,6 +322,40 @@
   ],
   "lastCheckpoint": "cc5fb94fa848544bf021a424c9ae6698de8b5ea6",
   "activeSlice": {
+    "milestone": "M62",
+    "status": "implemented_programmer_checked_independent_verification_pending",
+    "implementationOwner": "claude-fable-5-2, acting as programmer; James approved continuing the roadmap on 2026-12-08",
+    "verificationOwner": "none yet; the independent tester has not run this slice",
+    "scope": "Revolved solids as document content: a stored definition with a stable ID and layer, transactional add and delete with undo/redo, native file version 20, validation on open, and a Solids panel that rebuilds and shows a stored solid.",
+    "contract": [
+      "A solid stores a copy of its profile, two axis points and a sweep angle. Shape, mesh and measurements are derived by the kernel and never written to the file.",
+      "Every stored solid must pass the same analytic checks as the Revolve command. A file or command with a solid that fails them is refused and the open drawing and its history are unchanged.",
+      "Solid IDs are unique among solids and entities. A solid's layer must exist, and must be visible and unlocked to add or delete the solid.",
+      "Version 19 and older files open with no solids. A solid list in a file older than version 20 is refused.",
+      "DXF, SVG and PDF output report the solids they omit. The interface states that a stored solid is rebuilt when viewed."
+    ],
+    "remainingOutsideSlice": [
+      "A persistent 3D view and eager kernel rebuild of stored solids on open",
+      "Editing a stored solid, and a link from a solid to its source entity",
+      "Selecting, moving or copying solids; drawing them in the 2D view",
+      "STEP exchange and an independent STEP reader",
+      "Extrude, other profiles, and booleans",
+      "Corresponding-source bundling and release review for the OCCT kernel binary"
+    ],
+    "verification": {
+      "record": "verification/status.json#m62",
+      "independent": false,
+      "browser": [
+        "Chrome",
+        "Firefox"
+      ],
+      "desktop": "macOS arm64 Electron, unpackaged and packaged",
+      "defaultTests": 329,
+      "defaultTestsFailing": 3,
+      "failingTestsNote": "Tester-owned assertions that expect native file version 19."
+    }
+  },
+  "previousSlice": {
     "milestone": "M61",
     "status": "implemented_programmer_checked_independent_verification_pending",
     "implementationOwner": "claude-fable-5-2, acting as programmer after James approved M61 on 2026-12-08",
@@ -347,34 +383,6 @@
       ],
       "desktop": "macOS arm64 Electron, unpackaged and packaged",
       "defaultTests": 323
-    }
-  },
-  "previousSlice": {
-    "milestone": "M60",
-    "status": "verified_development_prototype",
-    "implementationOwner": "gpt-6.2-sol",
-    "verificationOwner": "gpt-6.1-terra",
-    "scope": "Revolve a closed rectangular radial profile about the Z axis using the same pinned OCCT WebAssembly kernel in a dedicated browser worker and a macOS Electron development harness.",
-    "contract": [
-      "The 5\u201310 mm radial interval and 20 mm height yield one valid solid with volume 1500\u03c0 mm\u00b3 at 360\u00b0 and 750\u03c0 mm\u00b3 at 180\u00b0.",
-      "Check the bore and annular material independently. Exercise changed dimensions, rejected invalid input and a subsequent valid operation.",
-      "Keep the kernel proof reproducible independently of the 2D application and its native v19 documents."
-    ],
-    "remainingOutsideSlice": [
-      "Interactive drawing profile and axis selection, viewport orbit and rendering",
-      "Document solid identity, undo/redo, editable feature parameters and native save/reopen",
-      "Independent STEP reader, release packaging and native OCCT build"
-    ],
-    "verification": {
-      "record": "verification/status.json#m60",
-      "browser": [
-        "Chrome",
-        "Firefox"
-      ],
-      "desktop": "macOS arm64 Electron",
-      "geometryCasesPerRuntime": 6,
-      "invalidCasesPerRuntime": 8,
-      "defaultTests": 318
     }
   },
   "pendingPlatformGates": [
@@ -2756,5 +2764,33 @@
       "packageSha256": "24b024a071958f35bcc7128e6f509b0de59f6b07e790bd13706c0cb42d3dee62"
     },
     "publicCheckpoint": "958bd9e3ad68ed85db76916d562fb6859f2f7ee0"
+  },
+  "archivedSliceM60": {
+    "milestone": "M60",
+    "status": "verified_development_prototype",
+    "implementationOwner": "gpt-6.2-sol",
+    "verificationOwner": "gpt-6.1-terra",
+    "scope": "Revolve a closed rectangular radial profile about the Z axis using the same pinned OCCT WebAssembly kernel in a dedicated browser worker and a macOS Electron development harness.",
+    "contract": [
+      "The 5\u201310 mm radial interval and 20 mm height yield one valid solid with volume 1500\u03c0 mm\u00b3 at 360\u00b0 and 750\u03c0 mm\u00b3 at 180\u00b0.",
+      "Check the bore and annular material independently. Exercise changed dimensions, rejected invalid input and a subsequent valid operation.",
+      "Keep the kernel proof reproducible independently of the 2D application and its native v19 documents."
+    ],
+    "remainingOutsideSlice": [
+      "Interactive drawing profile and axis selection, viewport orbit and rendering",
+      "Document solid identity, undo/redo, editable feature parameters and native save/reopen",
+      "Independent STEP reader, release packaging and native OCCT build"
+    ],
+    "verification": {
+      "record": "verification/status.json#m60",
+      "browser": [
+        "Chrome",
+        "Firefox"
+      ],
+      "desktop": "macOS arm64 Electron",
+      "geometryCasesPerRuntime": 6,
+      "invalidCasesPerRuntime": 8,
+      "defaultTests": 318
+    }
   }
 }

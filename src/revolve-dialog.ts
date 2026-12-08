@@ -6,14 +6,24 @@ import { createSolidView, type SolidView } from "./solid-view.ts";
 import type { ViewName } from "./orbit.ts";
 
 export type RevolveRequest = Readonly<{
-  /** Entity ID shown in the dialog heading. */
+  /** ID shown in the dialog: the profile entity for a preview, the solid for a stored solid. */
   sourceId: string;
   shape: Shape;
   axisStart: Point;
   axisEnd: Point;
   angleDegrees: number;
   units: string;
+  /** True when the request shows a solid the drawing already stores. */
+  stored?: boolean;
+  /**
+   * Store the previewed solid in the drawing and return its ID. Offered only after the kernel has
+   * built the solid. A throw is reported in the dialog and leaves the drawing unchanged.
+   */
+  add?: () => string;
 }>;
+
+const previewNote = "Preview. Add to drawing stores the solid's profile, axis and sweep angle in the drawing; until then the drawing is unchanged. Polyline width is ignored: the centerline is the profile. The amber line is the axis.";
+const storedNote = "The drawing stores this solid's profile, axis and sweep angle. The shape and its measurements are rebuilt by the kernel each time it is viewed. Native files keep it; DXF, SVG and PDF output do not include it. The amber line is the axis.";
 
 const element = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const number = (value: number) => String(Number(value.toPrecision(10)));
@@ -41,9 +51,9 @@ function facts(solid: RevolvedSolid, plan: RevolvePlan, units: string): readonly
 }
 
 /**
- * The Revolve preview dialog. A request that passes the analytic checks opens the dialog and starts the
- * kernel worker; an invalid request throws before anything is shown. The solid is display-only: it is
- * not added to the drawing.
+ * The solid dialog. A request that passes the analytic checks opens the dialog and starts the kernel
+ * worker; an invalid request throws before anything is shown. The dialog itself never changes the
+ * drawing: a preview is stored only through the request's `add` callback.
  */
 export function createRevolveDialog() {
   const dialog = element<HTMLDialogElement>("solid-dialog");
@@ -53,6 +63,10 @@ export function createRevolveDialog() {
   const list = element("solid-facts");
   const controls = element("solid-controls");
   const edges = element<HTMLInputElement>("solid-edges");
+  const title = element("solid-title");
+  const note = element("solid-note");
+  const addButton = element<HTMLButtonElement>("solid-add");
+  let add: (() => string) | undefined;
   const service = createRevolveService();
   let view: SolidView | undefined;
   let viewTried = false;
@@ -64,6 +78,7 @@ export function createRevolveDialog() {
     dialog.dataset.state = state;
     controls.hidden = state !== "ready" || !view;
     canvas.hidden = state === "failed" || !view;
+    addButton.disabled = state !== "ready" || !add;
   }
 
   function show(solid: RevolvedSolid, plan: RevolvePlan, units: string) {
@@ -93,23 +108,48 @@ export function createRevolveDialog() {
     });
   }
   edges.addEventListener("change", () => view?.setEdges(edges.checked));
+  addButton.addEventListener("click", () => {
+    const store = add;
+    if (!store || dialog.dataset.state !== "ready") return;
+    try {
+      const id = store();
+      add = undefined;
+      addButton.disabled = true;
+      addButton.textContent = "Added";
+      dialog.dataset.solidId = id;
+      title.textContent = `Solid ${id}`;
+      note.textContent = storedNote;
+      status.textContent = `Stored in the drawing as ${id}. Undo removes it.`;
+    } catch (error) {
+      status.textContent = `The solid was not added. ${error instanceof Error ? error.message : String(error)}`;
+    }
+  });
   dialog.addEventListener("close", () => {
     serial++;
     // Stopping the worker is the only way to interrupt a kernel call in progress.
     if (building) service.close();
     building = false;
+    add = undefined;
     view?.clear();
     list.replaceChildren();
     delete dialog.dataset.volume;
     delete dialog.dataset.surfaceArea;
+    delete dialog.dataset.solidId;
   });
 
   return {
-    open({ sourceId, shape, axisStart, axisEnd, angleDegrees, units }: RevolveRequest) {
+    open({ sourceId, shape, axisStart, axisEnd, angleDegrees, units, stored = false, add: store }: RevolveRequest) {
       const plan = planRevolve(shape, axisStart, axisEnd, angleDegrees);
       if (dialog.open) dialog.close();
       const request = ++serial;
-      source.textContent = `Profile ${sourceId} · ${shape.kind === "circle" ? "circle" : "closed polyline"}`;
+      const outline = shape.kind === "circle" ? "circle" : "closed polyline";
+      add = stored ? undefined : store;
+      title.textContent = stored ? `Solid ${sourceId}` : "Revolve preview";
+      source.textContent = stored ? `Revolved ${outline} profile` : `Profile ${sourceId} · ${outline}`;
+      note.textContent = stored ? storedNote : previewNote;
+      addButton.hidden = !add;
+      addButton.textContent = "Add to drawing";
+      if (stored) dialog.dataset.solidId = sourceId;
       dialog.showModal();
       if (!viewTried) {
         viewTried = true;

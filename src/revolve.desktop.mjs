@@ -1,4 +1,4 @@
-// Desktop check for the Revolve preview: the Electron renderer loads the kernel from file://.
+// Desktop check for the Revolve preview and stored solids: the Electron renderer loads the kernel from file://.
 // Build first (npm run build), then run from the checkout:
 //   node src/revolve.desktop.mjs                         unpackaged, dist/ through `electron .`
 //   CAD_DESKTOP_PATH=/path/to/packaged/executable node src/revolve.desktop.mjs
@@ -65,13 +65,42 @@ try {
   await page.getByTestId('solid-close').click();
   await dialog.waitFor({ state: 'hidden' });
 
-  // Revolve never edits the drawing, so undoing the one rectangle leaves nothing unsaved to prompt about on close.
-  await page.getByTestId('undo').click();
+  // A preview alone never edits the drawing: the rectangle is still the only undo step.
+  const undo = page.getByTestId('undo');
+  const tally = page.locator('#entity-count');
+  assert.match(await tally.innerText(), /1 entity$/);
+
+  // Add to drawing stores the solid as one undoable step; the stored solid rebuilds when viewed.
+  await command('revolve entity-1 0,0 0,1 90');
+  await ready();
+  await page.getByTestId('solid-add').click();
+  const solid = await dialog.getAttribute('data-solid-id');
+  assert.match(solid, /^solid-\d+$/);
+  await page.getByTestId('solid-close').click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByTestId(`solid-row-${solid}`).waitFor();
+  assert.match(await tally.innerText(), /1 entity · 1 solid$/);
+  await page.getByTestId(`solid-open-${solid}`).click();
+  await ready();
+  near(Number(await dialog.getAttribute('data-volume')), 375 * Math.PI);
+  assert.equal(await page.getByTestId('solid-add').isHidden(), true);
+  if (evidence) await page.screenshot({ path: join(evidence, `solid-desktop-${packaged ? 'packaged' : 'unpackaged'}.png`) });
+  await page.getByTestId('solid-close').click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByTestId(`solid-delete-${solid}`).click();
+  await page.getByTestId(`solid-row-${solid}`).waitFor({ state: 'detached' });
+  await undo.click();
+  await page.getByTestId(`solid-row-${solid}`).waitFor();
+
+  // Undo everything so nothing is unsaved to prompt about on close: delete, add, rectangle.
+  await undo.click();
+  await page.getByTestId(`solid-row-${solid}`).waitFor({ state: 'detached' });
+  await undo.click();
   assert.equal(await page.getByTestId('entity-entity-1').count(), 0);
-  assert.equal(await page.getByTestId('undo').isDisabled(), true);
+  assert.equal(await undo.isDisabled(), true);
 
   assert.deepEqual(errors, []);
-  console.log(`PASS ${packaged ? 'packaged' : 'unpackaged'} Electron builds full and quarter bushings from file://, orbits, no page or console errors`);
+  console.log(`PASS ${packaged ? 'packaged' : 'unpackaged'} Electron builds full and quarter bushings from file://, orbits, stores, views, deletes and undoes a solid, no page or console errors`);
 } finally {
   await app.close();
 }

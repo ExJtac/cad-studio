@@ -1,4 +1,4 @@
-// Browser check for the Revolve preview. Serve a production build and run:
+// Browser check for the Revolve preview and stored solids. Serve a production build and run:
 //   CAD_BASE_URL=http://127.0.0.1:PORT/ node src/revolve.browser.mjs
 // CAD_EVIDENCE_DIR (outside the checkout) receives screenshots when set.
 import assert from 'node:assert/strict';
@@ -19,13 +19,16 @@ try {
       write: async value => { window.testSaved = value; }, close: async () => {}, abort: async () => {},
     }) });
   });
-  const page = await context.newPage();
-  page.on('pageerror', error => errors.push(String(error)));
   // The app ships no favicon; the browser's own request for one is the only tolerated failure.
   const favicon = url => new URL(url, base).pathname === '/favicon.ico';
-  page.on('console', entry => {
-    if (entry.type() === 'error' && !favicon(entry.location().url)) errors.push(`${entry.text()} [${entry.location().url}]`);
-  });
+  const watch = view => {
+    view.on('pageerror', error => errors.push(String(error)));
+    view.on('console', entry => {
+      if (entry.type() === 'error' && !favicon(entry.location().url)) errors.push(`${entry.text()} [${entry.location().url}]`);
+    });
+  };
+  const page = await context.newPage();
+  watch(page);
   context.on('response', response => {
     if (response.status() >= 400 && !favicon(response.url())) errors.push(`${response.status()} ${response.url()}`);
   });
@@ -93,7 +96,8 @@ try {
   assert.match(facts, /Centre of mass\s+0, 10, 0 mm/);
   assert.match(facts, /Extents\s+20, 20, 20 mm/);
   assert.match(facts, /4 faces/);
-  assert.match(await dialog.innerText(), /not stored in the drawing/);
+  assert.match(await page.getByTestId('solid-note').innerText(), /until then the drawing is unchanged/);
+  assert.equal(await page.getByTestId('solid-add').isEnabled(), true);
   assert.ok(Number(await canvas.getAttribute('data-triangles')) > 100);
   const shaded = await coverage();
   assert.ok(shaded > 0.08 && shaded < 0.9, `shaded fraction ${shaded}`);
@@ -212,6 +216,168 @@ try {
   near(await volume(), 2 * Math.PI ** 2 * 30 * 25);
   await close();
   console.log('PASS closing mid-build cancels; the next revolve succeeds');
+
+  // Stored solids. Add to drawing is one undoable change; the list, the file and the views follow it.
+  const add = page.getByTestId('solid-add');
+  const list = page.getByTestId('solids');
+  const tally = page.locator('#entity-count');
+  const row = id => page.getByTestId(`solid-row-${id}`);
+  const withoutSolids = await save();
+  assert.equal(JSON.parse(withoutSolids).version, 20);
+  assert.deepEqual(JSON.parse(withoutSolids).solids, []);
+  assert.match(await list.innerText(), /No solids/);
+  await command('revolve entity-1 0,0 0,1 90');
+  await ready();
+  await add.click();
+  const quarter = await dialog.getAttribute('data-solid-id');
+  assert.match(quarter, /^solid-\d+$/);
+  assert.equal(await add.isDisabled(), true);
+  assert.equal(await add.innerText(), 'Added');
+  assert.equal(await page.locator('#solid-title').innerText(), `Solid ${quarter}`);
+  assert.match(await page.getByTestId('solid-status').innerText(), new RegExp(`Stored in the drawing as ${quarter}`));
+  await close();
+  await row(quarter).waitFor();
+  assert.match(await row(quarter).innerText(), /revolve 90° · polyline/);
+  assert.match(await tally.innerText(), /3 entities · 1 solid$/);
+  const withQuarter = await save();
+  const file = JSON.parse(withQuarter);
+  assert.equal(file.entities.length, 3, 'adding a solid adds no entity');
+  assert.deepEqual(file.solids, [{
+    kind: 'revolve', id: quarter, layerId: '0',
+    profile: { kind: 'polyline', closed: true, vertices: file.entities[0].vertices.map(({ point, bulge }) => ({ point, bulge })) },
+    axisStart: { x: 0, y: 0 }, axisEnd: { x: 0, y: 1 }, angleDegrees: 90,
+  }]);
+
+  await page.getByTestId('undo').click();
+  await row(quarter).waitFor({ state: 'detached' });
+  assert.equal(await save(), withoutSolids, 'undo removes exactly the solid');
+  await page.getByTestId('redo').click();
+  await row(quarter).waitFor();
+  assert.equal(await save(), withQuarter, 'redo restores exactly the solid');
+  console.log('PASS Add to drawing stores the definition only, lists the solid, and is one undo/redo step');
+
+  // Viewing a stored solid rebuilds it from the stored definition and changes nothing.
+  await page.getByTestId(`solid-open-${quarter}`).click();
+  await ready();
+  near(await volume(), 375 * Math.PI);
+  assert.match(await page.getByTestId('solid-facts').innerText(), /6 faces/);
+  assert.equal(await add.isHidden(), true);
+  assert.equal(await dialog.getAttribute('data-solid-id'), quarter);
+  assert.match(await page.getByTestId('solid-note').innerText(), /rebuilt by the kernel each time it is viewed/);
+  // The modal dialog owns the keyboard: shortcuts do not reach the drawing behind it.
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Delete');
+  if (evidence) await page.screenshot({ path: join(evidence, 'solid-stored-quarter.png') });
+  await close();
+  assert.equal(await save(), withQuarter, 'viewing a stored solid does not change the drawing');
+
+  // The solid has its own profile: erasing the source entity leaves it intact.
+  const source = await geometry.evaluate(element => {
+    const at = element.getPointAtLength(element.getTotalLength() * 0.1);
+    const screen = new DOMPoint(at.x, at.y).matrixTransform(element.getScreenCTM());
+    return { x: screen.x, y: screen.y };
+  });
+  await page.mouse.click(source.x, source.y);
+  await page.keyboard.press('Delete');
+  await page.getByTestId('entity-entity-1').waitFor({ state: 'detached' });
+  assert.deepEqual(JSON.parse(await save()).solids, file.solids);
+  await page.getByTestId(`solid-open-${quarter}`).click();
+  await ready();
+  near(await volume(), 375 * Math.PI);
+  await close();
+  await page.getByTestId('undo').click();
+  await page.getByTestId('entity-entity-1').waitFor({ state: 'attached' });
+  console.log('PASS a stored solid rebuilds from its own definition, with or without the source entity');
+
+  await command('revolve entity-3 0,0 0,1');
+  await ready();
+  await add.click();
+  const torus = await dialog.getAttribute('data-solid-id');
+  assert.notEqual(torus, quarter);
+  await close();
+  assert.match(await row(torus).innerText(), /revolve 360° · circle/);
+  assert.match(await tally.innerText(), /3 entities · 2 solids$/);
+  const withBoth = await save();
+
+  // 2D outputs leave solids out and say so.
+  for (const [button, text] of [
+    ['export-dxf', /DXF export omitted 2 stored solids\. This export writes planar geometry only\./],
+    ['export-svg', /2 stored solids are not included in SVG output/],
+    ['export-pdf', /2 stored solids are not included in PDF output/],
+  ]) {
+    await page.locator('#export').click();
+    const download = page.waitForEvent('download');
+    await page.getByTestId(button).click();
+    await (await download).cancel();
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('status').textContent), text.source);
+    assert.equal(await status.getAttribute('data-error'), 'false');
+  }
+  console.log('PASS DXF, SVG and PDF exports report the solids they leave out');
+
+  await page.getByTestId(`solid-delete-${quarter}`).click();
+  await row(quarter).waitFor({ state: 'detached' });
+  assert.match(await status.innerText(), new RegExp(`Solid ${quarter} deleted`));
+  assert.deepEqual(JSON.parse(await save()).solids.map(item => item.id), [torus]);
+  await page.getByTestId('undo').click();
+  await row(quarter).waitFor();
+  assert.equal(await save(), withBoth, 'undo restores the deleted solid in place');
+  console.log('PASS Delete removes one solid and Undo restores it');
+
+  // Reopen the saved file in a fresh page: both solids return and rebuild to the same measurements.
+  const reopened = await context.newPage();
+  watch(reopened);
+  await reopened.goto(base);
+  await reopened.getByTestId('tool-revolve').waitFor();
+  const open = (view, name, text) => view.locator('#file-input').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
+  await open(reopened, 'solids.cadstudio', withBoth);
+  await reopened.getByText('Opened "Untitled drawing".', { exact: true }).waitFor();
+  assert.match(await reopened.locator('#entity-count').innerText(), /3 entities · 2 solids$/);
+  for (const [id, expected] of [[quarter, 375 * Math.PI], [torus, 2 * Math.PI ** 2 * 30 * 25]]) {
+    await reopened.getByTestId(`solid-open-${id}`).click();
+    await reopened.locator('#solid-dialog[data-state="ready"]').waitFor({ timeout: 30000 });
+    near(Number(await reopened.getByTestId('solid-dialog').getAttribute('data-volume')), expected);
+    await reopened.getByTestId('solid-close').click();
+    await reopened.getByTestId('solid-dialog').waitFor({ state: 'hidden' });
+  }
+  await reopened.locator('#save-native').click();
+  await reopened.getByText('Drawing saved.', { exact: true }).waitFor();
+  assert.equal(await reopened.evaluate(() => window.testSaved), withBoth, 'save, reopen, save is byte-identical');
+  // A new solid in the reopened drawing does not reuse a stored ID.
+  await reopened.locator('#command-input').fill('revolve entity-3 0,0 0,1 45');
+  await reopened.locator('#command-input').press('Enter');
+  await reopened.locator('#solid-dialog[data-state="ready"]').waitFor({ timeout: 30000 });
+  await reopened.getByTestId('solid-add').click();
+  const third = await reopened.getByTestId('solid-dialog').getAttribute('data-solid-id');
+  assert.ok(![quarter, torus, 'entity-1', 'entity-2', 'entity-3'].includes(third), third);
+  await reopened.getByTestId('solid-close').click();
+  await reopened.close();
+  console.log('PASS a saved drawing reopens with both solids, rebuilds them, and saves back byte-identical');
+
+  // A file whose solid cannot be rebuilt, or a version 19 file that carries solids, is refused whole.
+  const unbuildable = JSON.parse(withBoth);
+  unbuildable.solids[0].axisStart = { x: 7, y: 0 };
+  unbuildable.solids[0].axisEnd = { x: 7, y: 1 };
+  for (const [text, reason] of [
+    [JSON.stringify(unbuildable), new RegExp(`Solid "${quarter}" cannot be rebuilt\\..*axis crosses the profile`)],
+    [JSON.stringify({ ...JSON.parse(withBoth), version: 19 }), /Unsupported field "solids"/],
+  ]) {
+    await open(page, 'bad.cadstudio', text);
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('status').textContent), reason.source);
+    assert.equal(await status.getAttribute('data-error'), 'true');
+    assert.equal(await save(), withBoth, 'a refused file leaves the open drawing unchanged');
+  }
+  // A version 19 file without solids still opens, and saves as version 20 with an empty solid list.
+  const { solids: _solids, ...older } = JSON.parse(withBoth);
+  const legacy = await context.newPage();
+  watch(legacy);
+  await legacy.goto(base);
+  await legacy.getByTestId('tool-revolve').waitFor();
+  await open(legacy, 'older.cadstudio', JSON.stringify({ ...older, version: 19 }));
+  await legacy.getByText('Opened "Untitled drawing".', { exact: true }).waitFor();
+  assert.match(await legacy.getByTestId('solids').innerText(), /No solids/);
+  assert.match(await legacy.locator('#entity-count').innerText(), /3 entities$/);
+  await legacy.close();
+  console.log('PASS unbuildable and mis-versioned solid files are refused without changing the drawing; version 19 files open');
 
   assert.deepEqual(errors, []);
   console.log(`PASS no page or console errors (${process.env.CAD_BROWSER || 'chromium'})`);

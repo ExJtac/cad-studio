@@ -137,4 +137,11 @@ dialog p{color:var(--muted);font-size:12px}
 #solid-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:12px;margin:12px 0}
 #solid-facts dt{color:var(--muted)}
 #solid-facts dd{margin:0;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+#solid-dialog footer{display:flex;justify-content:flex-end}
+#solid-add[hidden]{display:none}
+#solids{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.solid-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;color:var(--text)}
+.solid-row span{grid-column:1/-1;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+.solid-row button:first-of-type{grid-column:2}
+.solid-row button{padding:3px 7px}
 #revolve-settings input{width:75px;padding:3px 5px}
