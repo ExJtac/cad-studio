@@ -1616,9 +1616,15 @@
         "acceptance/revolve-kernel.mjs",
         "verification/status.json#m60"
       ],
-      "implementedScope": "An isolated development harness revolves a closed radial rectangular face with a chosen angle and measures the resulting BRep. Chrome, Firefox and macOS Electron pass analytic full and partial bushing tests.",
-      "remainingScope": "Drawing-integrated profile/axis selection, 3D viewport, solid persistence, editable feature history, independent STEP exchange and the wider primitive/sweep command set.",
-      "reviewedAt": "2026-12-02T19:54:20.813406+00:00"
+      "implementerEvidence": [
+        "tests/revolve.test.ts",
+        "src/revolve.browser.mjs",
+        "src/revolve.desktop.mjs",
+        "verification/status.json#m61"
+      ],
+      "implementedScope": "M60, independently accepted: an isolated development harness revolves a closed radial rectangular face with a chosen angle and measures the resulting BRep. Chrome, Firefox and macOS Electron pass analytic full and partial bushing tests. M61, checked by the implementer only: the drawing application revolves one selected circle or closed straight-segment polyline about a selected line or two typed points through the pinned occt-wasm 5.18.6 kernel in a worker, reports volume, area, faces and edges, and shows the result in an orbitable 3D view. The M61 result is a session preview and changes nothing in the document.",
+      "remainingScope": "Independent verification of M61, solid persistence with undo and native save, a persistent 3D viewport, editable feature history, independent STEP exchange, arc-segment and nested profiles, and the wider primitive/sweep command set. WebKit, Linux and Windows are unverified for the kernel worker.",
+      "reviewedAt": "2026-12-08T21:11:56+00:00"
     },
     {
       "id": "model.booleans",
