@@ -92,15 +92,32 @@ try {
   await undo.click();
   await page.getByTestId(`solid-row-${solid}`).waitFor();
 
+  // The docked 3D view rebuilds the stored solid without a View click and follows Undo.
+  const pane = page.locator('#model-view');
+  const shown = wanted => page.waitForFunction(
+    ids => document.getElementById('model-view').dataset.shown === ids, wanted, { timeout: 30000 });
+  assert.equal(await pane.isVisible(), false);
+  await page.getByTestId('model-toggle').click();
+  await shown(solid);
+  assert.equal(await pane.getAttribute('data-state'), 'ready');
+  near(Number(await pane.getAttribute('data-volume')), 375 * Math.PI);
+  await page.waitForFunction(() => Number(document.getElementById('model-canvas').dataset.triangles) > 0);
+  assert.equal(await dialog.isVisible(), false);
+  if (evidence) await page.screenshot({ path: join(evidence, `model-view-desktop-${packaged ? 'packaged' : 'unpackaged'}.png`) });
+
   // Undo everything so nothing is unsaved to prompt about on close: delete, add, rectangle.
   await undo.click();
   await page.getByTestId(`solid-row-${solid}`).waitFor({ state: 'detached' });
+  await shown('');
+  await page.waitForFunction(() => Number(document.getElementById('model-canvas').dataset.triangles) === 0);
+  await page.getByTestId('model-close').click();
+  await pane.waitFor({ state: 'hidden' });
   await undo.click();
   assert.equal(await page.getByTestId('entity-entity-1').count(), 0);
   assert.equal(await undo.isDisabled(), true);
 
   assert.deepEqual(errors, []);
-  console.log(`PASS ${packaged ? 'packaged' : 'unpackaged'} Electron builds full and quarter bushings from file://, orbits, stores, views, deletes and undoes a solid, no page or console errors`);
+  console.log(`PASS ${packaged ? 'packaged' : 'unpackaged'} Electron builds full and quarter bushings from file://, orbits, stores, views, deletes and undoes a solid, shows it in the docked 3D view, no page or console errors`);
 } finally {
   await app.close();
 }

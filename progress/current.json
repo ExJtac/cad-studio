@@ -28,7 +28,7 @@
     "publicGithubRepository": "https://github.com/ExJtac/cad-studio",
     "publicationInstruction": "James requested latest source on public open-source GitHub; Bidlark remains private."
   },
-  "currentMilestone": "M62 revolved solids stored in the native document",
+  "currentMilestone": "M63 docked 3D view of stored solids",
   "completed": [
     "Independent project initialized",
     "Desktop 2027 and specialized-toolset public reference metadata indexed",
@@ -269,7 +269,8 @@
     "M59 finite spline-pair Trim and tangent Extend verified on Chrome, Firefox and packaged macOS arm64, with 33 independent geometry cases, 18 older numerical suites, 757 combined tests, DXF and physical output samples.",
     "M60 verifies full and partial bushing revolutions with the same pinned OCCT WASM in Chrome, Firefox and packaged macOS Electron. The runnable prototype reports solid measurements.",
     "M61 adds a Revolve preview to the drawing application: a selected circle or closed polyline and a two-point axis produce an OCCT solid shown in an orbitable 3D view with measurements. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run.",
-    "M62 stores revolved solids in the drawing: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, and native file version 20 with save and reopen. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run. The tester-owned version assertions were updated to version 20 by the programmer with James's approval."
+    "M62 stores revolved solids in the drawing: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, and native file version 20 with save and reopen. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run. The tester-owned version assertions were updated to version 20 by the programmer with James's approval.",
+    "M63 adds a docked 3D view beside the 2D drawing that shows every stored solid on a visible layer and follows edits, undo, redo and opened files, rebuilding the shown solids in the kernel while it is open. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -305,11 +306,10 @@
     "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed.",
     "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified.",
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified.",
-    "M61 and M62: Revolve and stored revolved solids were written and checked by the implementer, not the independent tester. Stored solids are definitions (profile copy, axis, angle) that the kernel rebuilds when viewed; they are not drawn in the 2D view, not editable, and omitted from DXF, SVG and PDF output with a notice. There is no STEP export. The tester-owned assertions that expected native file version 19 were updated to 20 by the programmer with James's approval on 2026-12-08; npm test and the acceptance/*.test.ts suite pass, and the tester has not reviewed that change. WebKit, Linux and Windows are unverified. Builds contain the OCCT kernel binary with its license texts but without corresponding source, so they are development builds not reviewed for release."
+    "M61, M62 and M63: Revolve, stored revolved solids and the docked 3D view were written and checked by the implementer, not the independent tester. Stored solids are definitions (profile copy, axis, angle) that the kernel rebuilds when viewed or while the 3D view is open; with the 3D view closed the kernel does not run when a file is opened. Solids are not drawn in the 2D view, not editable, not pickable in the 3D view, and omitted from DXF, SVG and PDF output with a notice. There is no STEP export. The tester-owned assertions that expected native file version 19 were updated to 20 by the programmer with James's approval on 2026-12-08; npm test and the acceptance/*.test.ts suite pass, and the tester has not reviewed that change. WebKit, Linux and Windows are unverified. Builds contain the OCCT kernel binary with its license texts but without corresponding source, so they are development builds not reviewed for release."
   ],
   "next": [
-    "Independent acceptance testing of M61 and M62, including the tester's review of the programmer's version 20 update to src/*.acceptance.test.ts and acceptance/.",
-    "A persistent 3D view of all stored solids, with eager kernel rebuild on open.",
+    "Independent acceptance testing of M61, M62 and M63, including the tester's review of the programmer's version 20 update to src/*.acceptance.test.ts and acceptance/.",
     "STEP export with an independent reader check, and OCCT corresponding-source packaging.",
     "Extrude and wider profiles, booleans, then editable features linked to their source geometry."
   ],
@@ -322,6 +322,40 @@
   ],
   "lastCheckpoint": "cc5fb94fa848544bf021a424c9ae6698de8b5ea6",
   "activeSlice": {
+    "milestone": "M63",
+    "status": "implemented_programmer_checked_independent_verification_pending",
+    "implementationOwner": "claude-fable-5-2, acting as programmer; James asked for this step on 2026-12-08",
+    "verificationOwner": "none yet; the independent tester has not run this slice",
+    "scope": "A docked 3D view of all stored solids: a pane beside the 2D drawing that shows every stored solid on a visible layer at its drawing position, rebuilt by the kernel, and follows the document.",
+    "contract": [
+      "The view is a projection of the document. It never changes the drawing, its history or the saved file, and its own state is not saved.",
+      "While the pane is open, every stored solid on a visible layer is rebuilt by the kernel as soon as the document has it, including after a file is opened, undo and redo. While it is closed, no kernel work is done for it.",
+      "Built solids are cached by definition, so undo, redo and layer visibility changes do not rebuild a solid that was already built in this pane session.",
+      "Solids are shown at their drawing coordinates in one scene. A changed scene is refitted at the current orbit angles.",
+      "The pane uses its own kernel worker, so closing or cancelling the Revolve window does not interrupt it.",
+      "A solid the kernel cannot build is named in the pane status. The interface states that nothing can be picked or edited in the view."
+    ],
+    "remainingOutsideSlice": [
+      "Picking, selecting, moving or editing solids in the 3D view; a link between 2D selection and the 3D view",
+      "Kernel rebuild on open when the pane is closed, and refusing a file whose solid the kernel cannot build",
+      "Per-layer or per-solid colour, axes, grid and 2D geometry in the 3D view; saved views",
+      "STEP exchange and an independent STEP reader",
+      "Extrude, other profiles, and booleans",
+      "Corresponding-source bundling and release review for the OCCT kernel binary"
+    ],
+    "verification": {
+      "record": "verification/status.json#m63",
+      "independent": false,
+      "browser": [
+        "Chrome",
+        "Firefox"
+      ],
+      "desktop": "macOS arm64 Electron, unpackaged and packaged",
+      "defaultTests": 334,
+      "defaultTestsFailing": 0
+    }
+  },
+  "previousSlice": {
     "milestone": "M62",
     "status": "implemented_programmer_checked_independent_verification_pending",
     "implementationOwner": "claude-fable-5-2, acting as programmer; James approved continuing the roadmap on 2026-12-08",
@@ -353,36 +387,6 @@
       "defaultTests": 329,
       "defaultTestsFailing": 0,
       "failingTestsNote": "None after the tester-owned version assertions were updated to 20 by the programmer with James's approval on 2026-12-08."
-    }
-  },
-  "previousSlice": {
-    "milestone": "M61",
-    "status": "implemented_programmer_checked_independent_verification_pending",
-    "implementationOwner": "claude-fable-5-2, acting as programmer after James approved M61 on 2026-12-08",
-    "verificationOwner": "none yet; the independent tester has not run this slice",
-    "scope": "Drawing-level Revolve preview: one selected circle or closed polyline and a two-point axis in the drawing are revolved by the pinned OCCT WebAssembly kernel in a worker and shown in an orbitable 3D view.",
-    "contract": [
-      "The profile and axis come from exact drawing coordinates. Invalid profiles, axes and angles are rejected on the main thread with a reason before the kernel is loaded, and the drawing is unchanged.",
-      "The kernel binary is used only when its SHA-256 matches the pinned value. Kernel volume and surface area are compared with Pappus centroid-theorem values computed independently from the profile.",
-      "The solid is a session preview. It is not stored in the document, has no undo, save or export, and the interface says so. Polyline width is ignored and the interface says so.",
-      "The same build serves the browser and the Electron renderer, which loads the kernel from file://."
-    ],
-    "remainingOutsideSlice": [
-      "Document solid identity, undo/redo, editable feature parameters and native save/reopen",
-      "STEP exchange and an independent STEP reader",
-      "Profiles from lines, arcs, splines, ellipses, regions with holes, or several loops; axis picked from an existing entity",
-      "Corresponding-source bundling and release review for the OCCT kernel binary; a native OCCT build",
-      "A persistent 3D model space; the preview is a modal window"
-    ],
-    "verification": {
-      "record": "verification/status.json#m61",
-      "independent": false,
-      "browser": [
-        "Chrome",
-        "Firefox"
-      ],
-      "desktop": "macOS arm64 Electron, unpackaged and packaged",
-      "defaultTests": 323
     }
   },
   "pendingPlatformGates": [

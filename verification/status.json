@@ -5849,5 +5849,77 @@
       }
     ],
     "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
+  },
+  "m63": {
+    "scope": "A docked 3D view of every stored solid on a visible layer: a pane beside the 2D drawing, opened from the Solids panel, that rebuilds the shown solids in the kernel and follows edits, undo, redo and opened files.",
+    "status": "programmer_checked_independent_verification_pending",
+    "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
+    "validation": {
+      "unit": "334 default tests, all passed, and 416 tests in acceptance/*.test.ts, all passed. Five new tests in tests/solid-scene.test.ts cover: a solid's cache key naming its definition and not its ID or layer; only solids on visible layers being shown, in document order, and returning after undo; merged solids keeping their drawing positions, triangles and edges; two solids far from the drawing origin keeping their separation after the scene is recentred; and an empty scene giving no geometry while a scene over the triangle limit is refused.",
+      "build": "Type checking and the production Vite build passed. The built kernel asset SHA-256 is unchanged from the pinned value. The build postdates every application source change in this slice.",
+      "browser": "Chrome and Firefox on macOS against the production build at 1280 by 860, 17 PASS lines each including the final no-errors line. The five new sections: the pane is closed until asked for, narrows the 2D drawing when opened and asks nothing of the kernel for an empty drawing; opening a two-solid file with the pane open rebuilds both solids without a View click to the sum of their analytic volumes (375\u03c0 plus 1500\u03c0\u00b2, within 1e-9 relative), draws them, and saves the drawing back byte-identical; delete, undo and redo change the shown set and the drawn triangle count with the build count staying at two, the orbit angles kept and zoom and pan reset; hiding the layer empties the pane with a notice while the drawing still counts two solids, and showing it restores them without a rebuild; a solid added from the Revolve preview joins the pane only after Add to drawing and leaves on Undo; closing the pane restores the 2D drawing width, and reopening rebuilds from the drawing with the saved file unchanged. No page errors, console errors or failed responses.",
+      "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: the M62 checks, then the pane opened on one stored quarter bushing shows it at 375\u03c0 within 1e-9 relative with triangles drawn and the solid window closed, empties when the add is undone, and closes. No page or console errors.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519"
+    },
+    "limitations": [
+      "Not independently verified. The same person wrote the feature and its checks.",
+      "The kernel rebuilds stored solids on open only while the 3D view is open. With the pane closed, opening a file still validates each solid analytically and does not run the kernel, as in M62. A kernel failure for a stored solid is reported in the pane and does not refuse the file.",
+      "The pane's failed-build message, its message for a browser without WebGL2, and the scene triangle limit in the running application were not exercised. The limit is covered by a unit test only.",
+      "The pane is a display. Solids are one colour; nothing can be picked, selected, measured or edited there; there is no link between a 2D selection and the 3D view, and no axes, grid or 2D geometry are drawn in it. Solids on hidden layers are left out.",
+      "The pane and its camera are not saved in the file or between sessions. Closing the pane stops its kernel worker and discards its built solids, so reopening rebuilds every shown solid.",
+      "The pane uses its own kernel worker, separate from the Revolve window's, so both can hold a loaded kernel at once. Memory use and rebuild time for many or large solids were not measured.",
+      "Displayed positions are recentred in double precision and then narrowed to single precision for drawing. This affects the picture only; stored definitions and kernel measurements are unchanged.",
+      "Layout was checked at one window size, 1280 by 860. Narrow windows were not checked.",
+      "The desktop check covers one stored solid with the pane opened after the add. Opening a saved file with the pane open was checked in the browser only, with a simulated file handle.",
+      "Playwright WebKit was not run for this slice; it failed to launch on this host in M61. Linux, Windows and native Safari are unverified.",
+      "The packaged desktop build was written to a temporary directory for this check; the retained release/ directory was not rebuilt. OCCT corresponding source is not bundled."
+    ],
+    "evidenceInterpretation": [
+      "The first two browser runs stopped before any check with syntax errors in the check script: two names in the new sections were already declared earlier in the file. The names were changed.",
+      "The third browser run failed one new assertion that read the drawn triangle count before the frame after a delete had been drawn. The canvas reports what its last frame drew, so the check now waits for that frame. Application source was not changed after the build."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m63-unit.log",
+        "bytes": 77152,
+        "sha256": "d110298cd44019851ab737b333c6fba6d5c8a0987219261e674ac2873792df10"
+      },
+      {
+        "name": "m63-acceptance.log",
+        "bytes": 92866,
+        "sha256": "4dffa7aaf908cc9835b55f751abba806b73e98c327a5982da187ebea3428d3b4"
+      },
+      {
+        "name": "m63-build.log",
+        "bytes": 1735,
+        "sha256": "6ce18e783a61f94e6c79bc487e264f2ef9b70bcd8bb3de330272318bfe877cba"
+      },
+      {
+        "name": "m63-browser-chromium.log",
+        "bytes": 1358,
+        "sha256": "9e6ae9f517f3c4760c5cb30b794ff101c3107afb005f71531f87c9fbb6eac9a1"
+      },
+      {
+        "name": "m63-browser-firefox.log",
+        "bytes": 1357,
+        "sha256": "826bc9e05e62295a2af392a7be61b232a8bc5cf1e36d47f8fa6b9a12fc00a1e9"
+      },
+      {
+        "name": "m63-package.log",
+        "bytes": 167,
+        "sha256": "d57d7976c2fe8bc52d5dfad07db07453e2cdfecc8d4c9e3a9a2607870ba6d068"
+      },
+      {
+        "name": "m63-desktop-unpackaged.log",
+        "bytes": 181,
+        "sha256": "400b205afceb1c57b6c59ffee1d42fdb2930d9a6232503157218f9e9d98dd1c0"
+      },
+      {
+        "name": "m63-desktop-packaged.log",
+        "bytes": 179,
+        "sha256": "cb6f21a54f7962c94de14f616cdee1822e249f26eb782bf3d977a9b5f9c2a290"
+      }
+    ],
+    "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
   }
 }

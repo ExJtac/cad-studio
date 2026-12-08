@@ -1619,14 +1619,16 @@
       "implementerEvidence": [
         "tests/revolve.test.ts",
         "tests/solids.test.ts",
+        "tests/solid-scene.test.ts",
         "src/revolve.browser.mjs",
         "src/revolve.desktop.mjs",
         "verification/status.json#m61",
-        "verification/status.json#m62"
+        "verification/status.json#m62",
+        "verification/status.json#m63"
       ],
-      "implementedScope": "M60, independently accepted: an isolated development harness revolves a closed radial rectangular face with a chosen angle and measures the resulting BRep. Chrome, Firefox and macOS Electron pass analytic full and partial bushing tests. M61, checked by the implementer only: the drawing application revolves one circle or one closed polyline with straight or arc segments about an axis through two points, using the pinned occt-wasm 5.18.6 kernel in a worker, reports volume, area, faces and edges, and shows the result in an orbitable 3D view. Opening the M61 window changes nothing in the document. M62, checked by the implementer only: Add to drawing stores the revolved solid's definition (profile copy, axis, sweep angle) with a stable ID and layer as one undoable change; native file version 20 saves and reopens it with analytic validation on open; a Solids panel rebuilds and shows a stored solid or deletes it; DXF, SVG and PDF output report omitted solids.",
-      "remainingScope": "Independent verification of M61 and M62, a persistent 3D viewport with rebuild on open, editable feature history, selection and transformation of solids, independent STEP exchange, spline, ellipse and nested profiles, and the wider primitive/sweep command set. WebKit, Linux and Windows are unverified for the kernel worker.",
-      "reviewedAt": "2026-12-08T21:23:01+00:00"
+      "implementedScope": "M60, independently accepted: an isolated development harness revolves a closed radial rectangular face with a chosen angle and measures the resulting BRep. Chrome, Firefox and macOS Electron pass analytic full and partial bushing tests. M61, checked by the implementer only: the drawing application revolves one circle or one closed polyline with straight or arc segments about an axis through two points, using the pinned occt-wasm 5.18.6 kernel in a worker, reports volume, area, faces and edges, and shows the result in an orbitable 3D view. Opening the M61 window changes nothing in the document. M62, checked by the implementer only: Add to drawing stores the revolved solid's definition (profile copy, axis, sweep angle) with a stable ID and layer as one undoable change; native file version 20 saves and reopens it with analytic validation on open; a Solids panel rebuilds and shows a stored solid or deletes it; DXF, SVG and PDF output report omitted solids. M63, checked by the implementer only: a docked 3D view beside the 2D drawing shows every stored solid on a visible layer at its drawing position and follows edits, undo, redo and opened files; while it is open the kernel rebuilds each shown solid, including on open. The view is a display without picking or editing and is not saved.",
+      "remainingScope": "Independent verification of M61, M62 and M63, picking and editing in the 3D view, kernel rebuild on open when the 3D view is closed, editable feature history, selection and transformation of solids, independent STEP exchange, spline, ellipse and nested profiles, and the wider primitive/sweep command set. WebKit, Linux and Windows are unverified for the kernel worker.",
+      "reviewedAt": "2026-12-08T21:49:25+00:00"
     },
     {
       "id": "model.booleans",

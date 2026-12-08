@@ -15,7 +15,8 @@ export type SolidGeometry = Readonly<{
 }>;
 
 export type SolidView = Readonly<{
-  show(geometry: SolidGeometry): void;
+  /** Show a model fitted to the canvas. `keepOrientation` keeps the current orbit angles instead of the isometric view. */
+  show(geometry: SolidGeometry, keepOrientation?: boolean): void;
   clear(): void;
   setView(name: ViewName): void;
   fit(): void;
@@ -280,11 +281,11 @@ export function createSolidView(canvas: HTMLCanvasElement): SolidView | undefine
   new ResizeObserver(schedule).observe(canvas);
 
   return {
-    show(next) {
+    show(next, keepOrientation = false) {
       sphere = modelSphere(next.positions);
       geometry = next;
       upload(next, sphere);
-      camera = viewCamera("iso");
+      camera = keepOrientation ? { ...camera, zoom: 1, panX: 0, panY: 0 } : viewCamera("iso");
       schedule();
     },
     clear() {

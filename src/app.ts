@@ -10,6 +10,7 @@ import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyl
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
+import { createModelView } from "./model-view.ts";
 import { createRevolveDialog } from "./revolve-dialog.ts";
 import { GeometryDomainError, roundLatticeRatio } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
@@ -161,6 +162,7 @@ const mirrorText = html<HTMLInputElement>("mirror-text");
 const mirrorErase = html<HTMLInputElement>("mirror-erase");
 const revolveAngle = html<HTMLInputElement>("revolve-angle");
 const revolveDialog = createRevolveDialog();
+const modelView = createModelView();
 const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
 const cornerTrim = html<HTMLInputElement>("corner-trim");
@@ -1281,6 +1283,7 @@ function render() {
   html<HTMLButtonElement>("redo").disabled = !history.canRedo;
   renderLayers();
   renderSolids();
+  modelView.sync(current);
   updateSelection();
   document.title = `${current.name} · CAD Studio`;
   if (staleOffset) message("Offset finished because the drawing changed.");

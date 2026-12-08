@@ -1,4 +1,4 @@
-// Browser check for the Revolve preview and stored solids. Serve a production build and run:
+// Browser check for the Revolve preview, stored solids and the docked 3D view. Serve a production build and run:
 //   CAD_BASE_URL=http://127.0.0.1:PORT/ node src/revolve.browser.mjs
 // CAD_EVIDENCE_DIR (outside the checkout) receives screenshots when set.
 import assert from 'node:assert/strict';
@@ -378,6 +378,145 @@ try {
   assert.match(await legacy.locator('#entity-count').innerText(), /3 entities$/);
   await legacy.close();
   console.log('PASS unbuildable and mis-versioned solid files are refused without changing the drawing; version 19 files open');
+
+  // The docked 3D view: every stored solid on a visible layer, rebuilt as soon as the drawing has it.
+  const docked = await context.newPage();
+  watch(docked);
+  docked.setDefaultTimeout(8000);
+  await docked.goto(base);
+  await docked.getByTestId('tool-revolve').waitFor();
+  const pane = docked.getByTestId('model-view');
+  const modelCanvas = docked.getByTestId('model-canvas');
+  const paneState = state => docked.locator(`#model-view[data-state="${state}"]`).waitFor({ timeout: 30000 });
+  const shownIds = async () => (await pane.getAttribute('data-shown')).split(',').filter(Boolean);
+  const shownAre = ids => docked.waitForFunction(expected => {
+    const { state, shown } = document.getElementById('model-view').dataset;
+    return state !== 'building' && shown === expected;
+  }, ids.join(','), { timeout: 30000 });
+  const paneVolume = async () => Number(await pane.getAttribute('data-volume'));
+  const builds = async () => Number(await pane.getAttribute('data-builds') ?? 0);
+  const modelCamera = async () => JSON.parse(await modelCanvas.getAttribute('data-camera'));
+  const modelTriangles = async () => Number(await modelCanvas.getAttribute('data-triangles'));
+  const modelRedrawn = async since => { await docked.waitForFunction(
+    count => Number(document.getElementById('model-canvas').dataset.frames) > count, since); };
+  const modelFrames = async () => Number(await modelCanvas.getAttribute('data-frames'));
+  // The canvas reports what its last frame drew, so wait for the frame that follows a scene change.
+  const drawnTriangles = async (least, most) => { await docked.waitForFunction(([low, high]) => {
+    const drawn = Number(document.getElementById('model-canvas').dataset.triangles);
+    return drawn >= low && drawn <= high;
+  }, [least, most]); };
+  const dockedSave = async () => {
+    await docked.locator('#save-native').click();
+    await docked.getByText('Drawing saved.', { exact: true }).waitFor();
+    return docked.evaluate(() => window.testSaved);
+  };
+  const quarterVolume = 375 * Math.PI;
+  const torusVolume = 2 * Math.PI ** 2 * 30 * 25;
+
+  assert.equal(await pane.isVisible(), false, 'the 3D view is closed until asked for');
+  const drawingWidth = (await docked.getByTestId('drawing').boundingBox()).width;
+  await docked.getByTestId('model-toggle').click();
+  await paneState('empty');
+  assert.equal(await docked.getByTestId('model-toggle').getAttribute('aria-pressed'), 'true');
+  assert.match(await docked.getByTestId('model-status').innerText(), /No solids in the drawing/);
+  assert.ok((await docked.getByTestId('drawing').boundingBox()).width < drawingWidth, 'the 2D drawing shares the workspace');
+  assert.equal(await builds(), 0, 'an empty drawing asks nothing of the kernel');
+
+  // Opening a drawing rebuilds every solid at once: no View click is needed.
+  await open(docked, 'solids.cadstudio', withBoth);
+  await docked.getByText('Opened "Untitled drawing".', { exact: true }).waitFor();
+  await shownAre([quarter, torus]);
+  await paneState('ready');
+  near(await paneVolume(), quarterVolume + torusVolume);
+  assert.equal(await builds(), 2);
+  assert.match(await docked.getByTestId('model-status').innerText(), /^2 solids shown · total volume [\d.]+ mm³\.$/);
+  assert.equal(await docked.getByTestId('solid-dialog').isVisible(), false);
+  const bothTriangles = await modelTriangles();
+  assert.ok(bothTriangles > 0);
+  const paneCoverage = () => modelCanvas.evaluate(element => {
+    const copy = document.createElement('canvas');
+    copy.width = element.width;
+    copy.height = element.height;
+    const pen = copy.getContext('2d');
+    pen.drawImage(element, 0, 0);
+    const { data } = pen.getImageData(0, 0, copy.width, copy.height);
+    let drawn = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if (Math.abs(data[index] - 16) + Math.abs(data[index + 1] - 22) + Math.abs(data[index + 2] - 24) > 24) drawn++;
+    }
+    return drawn / (data.length / 4);
+  });
+  await modelRedrawn(0);
+  assert.ok(await paneCoverage() > 0.05, 'the solids are drawn');
+  assert.equal(await dockedSave(), withBoth, 'showing the solids does not change the drawing');
+  if (evidence) await docked.screenshot({ path: join(evidence, `m63-model-view-${process.env.CAD_BROWSER || 'chromium'}.png`) });
+  console.log('PASS the 3D view rebuilds every stored solid when a drawing opens and leaves the file unchanged');
+
+  // The view follows delete, undo and redo. Orbit angles survive; a rebuilt solid comes from the cache.
+  await docked.getByTestId('model-view-top').click();
+  const startFrames = await modelFrames();
+  await modelCanvas.focus();
+  await docked.keyboard.press('ArrowLeft');
+  await modelRedrawn(startFrames);
+  const paneTurned = await modelCamera();
+  assert.equal(paneTurned.elevation, 90);
+  assert.equal(await dockedSave(), withBoth, 'orbit keys in the 3D view do not edit the drawing');
+  await docked.getByTestId(`solid-delete-${quarter}`).click();
+  await shownAre([torus]);
+  near(await paneVolume(), torusVolume);
+  await drawnTriangles(1, bothTriangles - 1);
+  assert.deepEqual(await modelCamera(), { ...paneTurned, zoom: 1, panX: 0, panY: 0 }, 'a changed scene is refitted at the same angles');
+  await docked.getByTestId('undo').click();
+  await shownAre([quarter, torus]);
+  near(await paneVolume(), quarterVolume + torusVolume);
+  await drawnTriangles(bothTriangles, bothTriangles);
+  await docked.getByTestId('redo').click();
+  await shownAre([torus]);
+  await docked.getByTestId('undo').click();
+  await shownAre([quarter, torus]);
+  assert.equal(await builds(), 2, 'undo and redo reuse the solids already built');
+  console.log('PASS the 3D view follows delete, undo and redo without rebuilding');
+
+  // A hidden layer hides its solids from the 3D view, not from the drawing.
+  await docked.getByRole('button', { name: 'Hide layer 0' }).click();
+  await paneState('empty');
+  assert.deepEqual(await shownIds(), []);
+  assert.match(await docked.getByTestId('model-status').innerText(), /No solid is on a visible layer\. 2 solids on hidden layers are not shown\./);
+  await drawnTriangles(0, 0);
+  assert.match(await docked.locator('#entity-count').innerText(), /2 solids$/);
+  await docked.getByRole('button', { name: 'Show layer 0' }).click();
+  await shownAre([quarter, torus]);
+  assert.equal(await builds(), 2);
+  console.log('PASS solids on a hidden layer leave the 3D view and return when the layer is shown');
+
+  // A solid added from the preview appears beside the others.
+  const ring = JSON.parse(withBoth).entities.find(entity => entity.kind === 'circle');
+  await docked.locator('#command-input').fill(`revolve ${ring.id} 0,0 0,1 90`);
+  await docked.locator('#command-input').press('Enter');
+  await docked.locator('#solid-dialog[data-state="ready"]').waitFor({ timeout: 30000 });
+  assert.deepEqual(await shownIds(), [quarter, torus], 'a preview is not in the 3D view');
+  await docked.getByTestId('solid-add').click();
+  const added = await docked.getByTestId('solid-dialog').getAttribute('data-solid-id');
+  await docked.getByTestId('solid-close').click();
+  await shownAre([quarter, torus, added]);
+  near(await paneVolume(), quarterVolume + torusVolume * 1.25);
+  assert.equal(await builds(), 3);
+  assert.match(await docked.getByTestId('model-status').innerText(), /^3 solids shown/);
+  await docked.getByTestId('undo').click();
+  await shownAre([quarter, torus]);
+  console.log('PASS a solid added from the preview joins the 3D view and Undo removes it');
+
+  // Closing the view gives the workspace back; reopening rebuilds from the drawing.
+  await docked.getByTestId('model-close').click();
+  await pane.waitFor({ state: 'hidden' });
+  assert.equal(await docked.getByTestId('model-toggle').getAttribute('aria-pressed'), 'false');
+  assert.equal((await docked.getByTestId('drawing').boundingBox()).width, drawingWidth);
+  await docked.getByTestId('model-toggle').click();
+  await shownAre([quarter, torus]);
+  near(await paneVolume(), quarterVolume + torusVolume);
+  assert.equal(await dockedSave(), withBoth);
+  await docked.close();
+  console.log('PASS the 3D view closes and reopens without changing the drawing');
 
   assert.deepEqual(errors, []);
   console.log(`PASS no page or console errors (${process.env.CAD_BROWSER || 'chromium'})`);
