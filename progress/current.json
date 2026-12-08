@@ -269,7 +269,7 @@
     "M59 finite spline-pair Trim and tangent Extend verified on Chrome, Firefox and packaged macOS arm64, with 33 independent geometry cases, 18 older numerical suites, 757 combined tests, DXF and physical output samples.",
     "M60 verifies full and partial bushing revolutions with the same pinned OCCT WASM in Chrome, Firefox and packaged macOS Electron. The runnable prototype reports solid measurements.",
     "M61 adds a Revolve preview to the drawing application: a selected circle or closed polyline and a two-point axis produce an OCCT solid shown in an orbitable 3D view with measurements. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run.",
-    "M62 stores revolved solids in the drawing: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, and native file version 20 with save and reopen. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run, and three tester-owned assertions still expect file version 19."
+    "M62 stores revolved solids in the drawing: Add to drawing from the Revolve window, a Solids panel with View and Delete, undo/redo, and native file version 20 with save and reopen. Programmer-run checks pass in Chrome, Firefox and macOS arm64 Electron; independent acceptance testing has not been run. The tester-owned version assertions were updated to version 20 by the programmer with James's approval."
   ],
   "limitations": [
     "Full feature parity remains unimplemented",
@@ -305,10 +305,10 @@
     "M46 generic desktop smoke once produced a one-sided plain-LINE Trim result. Cause remains unclassified; later instrumented passes including M47 do not prove it fixed.",
     "M49 planar native NURBS authoring verified on Chrome/Firefox/macOS arm64. Advanced spline editing/edge operations and DWG SPLINE mapping remain pending; fit-only DXF reconstruction is declared policy, not authored-method preservation. Current Linux/Windows/WebKit and exact reference runtime equivalence remain unverified.",
     "M50/M51 spline control/fit edits, M52 polyline conversion, M53 raw control form edits, M54 spline Break and M55 mixed Join have bounded evidence. Spline Trim/Extend/Offset/Fillet,3D,DWG SPLINE and remaining platforms/runtime parity stay open; M51 earlier Firefox click miss remains unclassified.",
-    "M61 and M62: Revolve and stored revolved solids were written and checked by the implementer, not the independent tester. Stored solids are definitions (profile copy, axis, angle) that the kernel rebuilds when viewed; they are not drawn in the 2D view, not editable, and omitted from DXF, SVG and PDF output with a notice. There is no STEP export. npm test has three failing tester-owned assertions that expect native file version 19, and fifteen files under acceptance/ carry the same expectation. WebKit, Linux and Windows are unverified. Builds contain the OCCT kernel binary with its license texts but without corresponding source, so they are development builds not reviewed for release."
+    "M61 and M62: Revolve and stored revolved solids were written and checked by the implementer, not the independent tester. Stored solids are definitions (profile copy, axis, angle) that the kernel rebuilds when viewed; they are not drawn in the 2D view, not editable, and omitted from DXF, SVG and PDF output with a notice. There is no STEP export. The tester-owned assertions that expected native file version 19 were updated to 20 by the programmer with James's approval on 2026-12-08; npm test and the acceptance/*.test.ts suite pass, and the tester has not reviewed that change. WebKit, Linux and Windows are unverified. Builds contain the OCCT kernel binary with its license texts but without corresponding source, so they are development builds not reviewed for release."
   ],
   "next": [
-    "Independent acceptance testing of M61 and M62, including the tester's update of the version 19 assertions in src/*.acceptance.test.ts and acceptance/.",
+    "Independent acceptance testing of M61 and M62, including the tester's review of the programmer's version 20 update to src/*.acceptance.test.ts and acceptance/.",
     "A persistent 3D view of all stored solids, with eager kernel rebuild on open.",
     "STEP export with an independent reader check, and OCCT corresponding-source packaging.",
     "Extrude and wider profiles, booleans, then editable features linked to their source geometry."
@@ -351,8 +351,8 @@
       ],
       "desktop": "macOS arm64 Electron, unpackaged and packaged",
       "defaultTests": 329,
-      "defaultTestsFailing": 3,
-      "failingTestsNote": "Tester-owned assertions that expect native file version 19."
+      "defaultTestsFailing": 0,
+      "failingTestsNote": "None after the tester-owned version assertions were updated to 20 by the programmer with James's approval on 2026-12-08."
     }
   },
   "previousSlice": {

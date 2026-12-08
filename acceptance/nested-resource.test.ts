@@ -8,7 +8,7 @@ const ref = (id:string,blockId:string) => ({kind:'insert',handedness:1,id,layerI
 const line = {kind:'line',id:'line',layerId:'0',start:p(0,0),end:p(2,0)};
 function source(depth:number, fanout:number) {
  const d = structuredClone(createDocument('Nested resource','mm')) as any;
- d.version = 8; d.mirrorText = false;
+ d.version = 8; d.mirrorText = false; delete d.solids;
  d.blocks = Array.from({length:depth},(_,i)=>({id:`b${i}`,name:`B${i}`,basePoint:p(0,0),entities:i===depth-1?[line]:Array.from({length:fanout},(_,j)=>ref(`r${j}`,`b${i+1}`))}));
  d.entities = [];
  return d;

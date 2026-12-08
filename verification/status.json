@@ -5780,7 +5780,7 @@
     "status": "programmer_checked_independent_verification_pending",
     "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
     "validation": {
-      "unit": "329 default tests: 326 passed, 3 failed. The three failures are tester-owned assertions in src/polyline-width.acceptance.test.ts (two) and src/spline-fit-edit.acceptance.test.ts (one) that expect native file version 19; the version is now 20 and those files were left for the tester. Six new tests in tests/solids.test.ts cover: add, undo, redo and delete of a solid as single history steps; the stored profile as an independent copy without width or identity that survives erasing its source entity; byte-stable save and reopen of three solids with only definition fields in the file; version 19 files opening with no solids, and version 19 files carrying a solid list refused; 13 malformed, unbuildable or inconsistent solid files refused; six refused commands, including a failing batch, that leave the document and undo depth unchanged; locked-layer add and delete refused; and DXF export warnings for one and two omitted solids.",
+      "unit": "329 default tests, all passed, and 416 tests in acceptance/*.test.ts, all passed, after the tester-owned version assertions were updated from 19 to 20. Before that update npm test had three failures, in src/polyline-width.acceptance.test.ts (two) and src/spline-fit-edit.acceptance.test.ts (one). Six new tests in tests/solids.test.ts cover: add, undo, redo and delete of a solid as single history steps; the stored profile as an independent copy without width or identity that survives erasing its source entity; byte-stable save and reopen of three solids with only definition fields in the file; version 19 files opening with no solids, and version 19 files carrying a solid list refused; 13 malformed, unbuildable or inconsistent solid files refused; six refused commands, including a failing batch, that leave the document and undo depth unchanged; locked-layer add and delete refused; and DXF export warnings for one and two omitted solids.",
       "build": "Type checking and the production Vite build passed. The built kernel asset SHA-256 is unchanged from the pinned value.",
       "browser": "Chrome and Firefox on macOS against the production build, 12 sections each. The six new sections: Add to drawing stores exactly the definition, lists the solid and is one undo/redo step with byte-identical saves on either side; View rebuilds a stored quarter bushing to 375\u03c0 within 1e-9 relative, with keyboard shortcuts blocked behind the modal window and the saved drawing unchanged, and again after the source entity is erased; DXF, SVG and PDF exports each report two omitted solids; Delete and Undo; a saved drawing reopened in a fresh page rebuilds both solids to their analytic volumes, saves back byte-identical and gives a new solid an unused ID; an unbuildable solid file and a version 19 file with solids are refused with the open drawing byte-identical afterwards, and a version 19 file without solids opens. No page errors, console errors or failed responses.",
       "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: the M61 checks plus add, list, view (375\u03c0 within 1e-9 relative), delete and three undo steps back to an empty drawing, with no page or console errors.",
@@ -5788,7 +5788,7 @@
     },
     "limitations": [
       "Not independently verified. The same person wrote the feature and its checks.",
-      "npm test exits non-zero until the three tester-owned version assertions are updated. Fifteen files under acceptance/ also assert version 19 and are outside npm test; they were not run or changed here.",
+      "The programmer changed tester-owned files: version assertions 19 to 20 in two src/*.acceptance.test.ts files and fifteen acceptance/*.test.ts files, the default expected version in acceptance/m39-desktop.mjs and acceptance/README.md, and two fixtures in acceptance/nested-block.test.ts and acceptance/nested-resource.test.ts that build a version 8 file from a current document and now drop the solids list. James approved the programmer updating the tester-owned files on 2026-12-08. The change is mechanical and is not independent verification. The browser and desktop scripts under acceptance/ were not run.",
       "Opening a file validates each stored solid analytically. The kernel rebuilds a solid only when it is viewed, so a kernel failure for a stored solid would appear at view time, not at open.",
       "Stored solids are revolved solids only. They are not drawn in the 2D view, cannot be selected, moved, copied or edited, and have no link to their source entity. Layer visibility does not hide a solid from the Solids panel.",
       "DXF, SVG and PDF output omit solids and say so. There is no STEP export.",
@@ -5798,9 +5798,20 @@
     ],
     "evidenceInterpretation": [
       "The first run of the new unit tests failed on test faults: an import of a constant the core does not export, and a fixture that put polyline width on the entity instead of on each vertex. Both were corrected in the test.",
-      "The first full run had five failures. Two programmer-owned tests built older-version fixtures by copying a current document and now strip the new solids field. The other three are the tester-owned version assertions listed above."
+      "The first full run had five failures. Two programmer-owned tests built older-version fixtures by copying a current document and now strip the new solids field. The other three were the tester-owned version assertions.",
+      "After the version assertions were updated, the first run of acceptance/*.test.ts had five failures with 'Unsupported field \"solids\" in document': two fixtures copied a current document and relabelled it version 8. The fixtures now drop the solids list, which a version 8 file cannot carry; the parser was not changed."
     ],
     "evidenceDigests": [
+      {
+        "name": "m62b-npm-test.log",
+        "bytes": 76150,
+        "sha256": "b982034908635c23c0408f044f5cf97452e0b07a7399fb85dd02c225d9fdf406"
+      },
+      {
+        "name": "m62b-acceptance.log",
+        "bytes": 92845,
+        "sha256": "3432302c1559bcf274fc9a942f017b3244083c5e336574127695ca5e9aa4b696"
+      },
       {
         "name": "m62-unit.log",
         "bytes": 78391,
