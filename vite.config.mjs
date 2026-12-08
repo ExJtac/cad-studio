@@ -45,6 +45,15 @@ export default defineConfig({
         const source = await readFile(new URL(fileName, import.meta.url), 'utf8');
         this.emitFile({ type: 'asset', fileName, source });
       }
+      // The build ships the Open CASCADE kernel binary, so it ships that kernel's license texts.
+      for (const [fileName, expected] of [
+        ['licenses/occt/LICENSE_LGPL_21.txt', 'e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c'],
+        ['licenses/occt/OCCT_LGPL_EXCEPTION.txt', '04580a884ea6cea294402649ff7b5cbb167d47462d1340a4ed33e550db10a81b'],
+      ]) {
+        const source = await readFile(new URL(fileName, import.meta.url));
+        if (sha256(source) !== expected) this.error(`checksum mismatch for ${fileName}`);
+        this.emitFile({ type: 'asset', fileName, source });
+      }
     },
   }],
 });

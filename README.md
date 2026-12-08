@@ -2,7 +2,7 @@
 
 An open source CAD application for browser and desktop. **Early alpha: this is not yet an AutoCAD replacement or a production-ready drafting system.** CAD Studio is a provisional project name.
 
-The current checkpoint supports precision lines, straight and curved polylines, circles, counterclockwise arcs, planar splines, rectangles, editable single-line text and basic dimensions; copy, move, rotate and positive uniform scale, planar Trim/Extend, fixed-distance and Through-point Offset, and line-pair Fillet/Chamfer; layers; basic snapping; undo/redo; native files; bounded planar DXF exchange; and vector SVG/PDF output at a chosen physical scale. Rectangles are stored as closed polylines so they remain correct when rotated.
+The current checkpoint supports precision lines, straight and curved polylines, circles, counterclockwise arcs, planar splines, rectangles, editable single-line text and basic dimensions; copy, move, rotate and positive uniform scale, planar Trim/Extend, fixed-distance and Through-point Offset, and line-pair Fillet/Chamfer; layers; basic snapping; undo/redo; native files; bounded planar DXF exchange; and vector SVG/PDF output at a chosen physical scale. Rectangles are stored as closed polylines so they remain correct when rotated. A Revolve preview builds a solid from one closed profile and shows it in a 3D view; the solid is not saved with the drawing.
 
 The browser and desktop app share the same document and geometry implementation. Current targeted workflows have coverage in Chrome and Firefox on macOS and in the packaged macOS arm64 app. Debian 12 arm64 WebKit and the Linux arm64 package under Xvfb were last verified at [M21a](progress/m21a-checkpoint.json). Later changes, including straight polyline widths, are unverified there. The Linux package tests used a test-only `--no-sandbox` flag, so normal Linux desktop integration and OS sandbox behavior remain unverified. Windows and native Safari remain unverified. DWG writing, advanced 2D workflows, 3D modeling, specialist toolsets and broad automation compatibility remain future work.
 
@@ -241,11 +241,21 @@ The DWG worker uses the capped experimental source build with a 256 MiB WebAssem
 
 Block reference cycles and missing references fail validation, including in unused definitions. Before expansion, CAD Studio counts the weighted work of all placed block occurrences, including hidden ones. The limit is 64 MiB of estimated expansion cost. It uses 8,192 units per projected leaf, 2,048 per insert occurrence, 768 per polyline vertex, 128 per glyph path command and 48 per coordinate argument. Wide polylines also reserve vector-command costs for their compound fill and an additional leaf weight for each separate zero-width edge and hit target. These are conservative proxies using the existing vector and line estimates. Dimensions reserve the cost of the longest generated label. The weights come from small retained-layout measurements and estimate expansion cost. If the drawing exceeds the limit, remove instances or simplify definitions. Undo retains source snapshots. The foreground projection and the weighted text and dimension layout caches are managed independently. Text layouts have an 8 MiB weighted cache and dimensions a 2 MiB weighted cache. [Resource measurements](progress/m19-resource-study.json)
 
+### Revolve preview
+
+Select one circle or closed polyline, choose **Revolve**, set the sweep angle, and pick two points for the axis. The command line form is `revolve [ID] P1 P2 [DEGREES]`; it uses the selection when the ID is omitted and a full 360° when the angle is omitted. The profile must be one simple loop on one side of the axis. A polyline may have vertices or one straight edge on the axis, which gives a solid with no bore there. Sweep angles run from 0.0001° to 359.9999°, or exactly 360°.
+
+The Open CASCADE kernel builds the solid in a background worker. The preview window shades it and reports volume, surface area, centre of mass, extents and face and edge counts in drawing units. Volume and area are compared with the Pappus centroid theorem, and the largest relative difference is shown. Drag to orbit, Shift-drag or right-drag to pan, and scroll to zoom. The arrow keys orbit and the plus and minus keys zoom. **Isometric**, **Top**, **Front**, **Right** and **Fit** reset the view, and **Edges** toggles the edge overlay. The 3D view is Z-up with the drawing on the XY plane.
+
+This is a preview. The solid is not stored in the drawing, so it cannot be undone, saved, exported or edited, and it is discarded when the window closes. Closing the window during a build cancels it. Polyline width is ignored: the centerline is the profile. Lines, arcs, splines, ellipses and open polylines are rejected with a reason and leave the drawing unchanged. The first build downloads a 21 MB kernel, about 7 MB compressed.
+
 ## Build and verify
 
 Run `npm test` for the self-contained producer and focused source acceptance tests. Run the independent width exchange gate with `CAD_OUTPUT_DIR=/path/to/external/fixtures npm run test:exchange` after generating the two ezdxf inputs. The [acceptance instructions](acceptance/README.md) describe the generator and external working directory for the full suite.
 
 [Independent acceptance instructions](acceptance/README.md) describe browser, packaged desktop, external DXF and physical plotting checks. [Verification status](verification/status.json) separates passed cases from unverified behavior. File chooser dialogs are simulated in automated workflows; desktop IPC and filesystem writes are real.
+
+The Revolve preview has its own checks. After `npm run build`, serve the build with `npx vite preview --host 127.0.0.1 --port 5179` and run `CAD_BASE_URL=http://127.0.0.1:5179/ node src/revolve.browser.mjs`, optionally with `CAD_BROWSER=firefox`. Run `node src/revolve.desktop.mjs` for the unpackaged Electron window, or set `CAD_DESKTOP_PATH` to a packaged executable. These checks were written and run by the programmer and have not had independent acceptance testing.
 
 ### Try the 3D revolve prototype
 
@@ -259,7 +269,7 @@ node src/kernel-proof/stage.mjs "$revolve_dir"
 
 On macOS with the project's development dependencies installed, launch the prototype window with `node_modules/.bin/electron "$revolve_dir/app"`. For the browser version, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory "$revolve_dir/app/web"` and open [the local prototype](http://127.0.0.1:8000).
 
-Click **Revolve** with an inner radius of 5 mm, outer radius of 10 mm, height of 20 mm and sweep of 360°. The bushing has one solid, four faces and a volume of about 4,712.389 mm³. Change the sweep to 180° to get six faces and half the volume. The form reports measurements and point-in-solid results. Drawing selection, 3D viewing and native solid persistence are planned separately.
+Click **Revolve** with an inner radius of 5 mm, outer radius of 10 mm, height of 20 mm and sweep of 360°. The bushing has one solid, four faces and a volume of about 4,712.389 mm³. Change the sweep to 180° to get six faces and half the volume. The form reports measurements and point-in-solid results. This prototype stays separate from the application's [Revolve preview](#revolve-preview), which takes its profile and axis from the drawing.
 
 ### DWG build inputs
 
@@ -269,6 +279,6 @@ The production build checks the decoder, runtime notices and corresponding-sourc
 
 [Feature requirements](requirements/feature-matrix.json), [behavior cases](requirements/behavior-cases.json) and [progress](progress/current.json) record the implementation backlog and tested checkpoints. The reference baseline is public [AutoCAD 2027 documentation](https://help.autodesk.com/view/ACD/2027/ENU/), supplemented by platform, toolset and developer references. Indexed topics are discovery evidence, not distinct feature counts or compatibility claims.
 
-The development sequence is usable 2D drafting, annotations and editing, dependable file/plot workflows, richer automation and platforms, then exact 3D and specialist workflows. The standalone revolve prototype exercises an open source solid-modeling kernel. Drawing-level 3D commands are planned. Each slice needs independent numeric, persistence and user-workflow evidence before its bounded requirements are marked verified.
+The development sequence is usable 2D drafting, annotations and editing, dependable file/plot workflows, richer automation and platforms, then exact 3D and specialist workflows. The Revolve preview and the standalone revolve prototype exercise an open source solid-modeling kernel. Stored solids, other 3D commands and STEP exchange are planned. Each slice needs independent numeric, persistence and user-workflow evidence before its bounded requirements are marked verified.
 
 Licensed under [GPL-3.0-or-later](LICENSE). Dependency licenses are listed in [third-party notices](THIRD_PARTY_NOTICES.md) and included in built distributions. This independent project is not affiliated with Autodesk.

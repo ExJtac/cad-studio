@@ -10,6 +10,7 @@ import { radialSourceFrame, type CurvedDimensionSource, type RadialExtensionStyl
 import type { ArcLengthSymbol } from "./arc-cap-label.ts";
 import { drawingFileLimit, dwgReportSummary, dwgWasmCeilingMiB, type DwgImportReport } from "./dwg-report.ts";
 import { readDwgFile } from "./dwg-open.ts";
+import { createRevolveDialog } from "./revolve-dialog.ts";
 import { GeometryDomainError, roundLatticeRatio } from "./analytic.ts";
 import { circleFromDiameter, circleFromDiameterEndpoints, circleFromRadius, circleThroughPoints } from "./circle.ts";
 import { arcConstruction, tangentArcFromVector, unitDirection, type ArcConstruction } from "./arc-construction.ts";
@@ -157,6 +158,8 @@ const blockRotation = html<HTMLInputElement>("block-rotation");
 const blockScale = html<HTMLInputElement>("block-scale");
 const mirrorText = html<HTMLInputElement>("mirror-text");
 const mirrorErase = html<HTMLInputElement>("mirror-erase");
+const revolveAngle = html<HTMLInputElement>("revolve-angle");
+const revolveDialog = createRevolveDialog();
 const joinClose = html<HTMLInputElement>("join-close");
 const cornerScope = html<HTMLSelectElement>("corner-scope");
 const cornerTrim = html<HTMLInputElement>("corner-trim");
@@ -194,6 +197,7 @@ const toolDefinitions = {
   offset: ["Offset", "F", "M4 16l10-10M9 20l10-10m-2-4h4v4"],
   fillet: ["Fillet", "G", "M5 19h5a9 9 0 0 0 9-9V5M4 19h1m14-15v1"],
   chamfer: ["Chamfer", "B", "M5 19h7l7-7V5"],
+  revolve: ["Revolve", "", "M12 2v20M12 6h6v12h-6M7 9c-4 2-4 5 0 7m0 0-3-.5m3 .5-1-3"],
   pan: ["Pan", "H", "M7 12V7a1.5 1.5 0 0 1 3 0v3-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1l-6-6a1.5 1.5 0 0 1 2-2l2 1"],
 } as const;
 type Tool = keyof typeof toolDefinitions;
@@ -388,6 +392,9 @@ function instructions() {
     copy: !selected.size ? "Copy · Select geometry first." : count ? "Copy · Specify destination." : "Copy · Specify base point, or type “copy dX,dY” in Command.",
     mirror: !selected.size ? "Mirror · Select geometry first." : count
       ? "Mirror · Specify the second point of the axis." : "Mirror · Specify the first point of the axis.",
+    revolve: selected.size !== 1 ? "Revolve · Select one circle or closed polyline first." : count
+      ? "Revolve · Specify the second point of the axis."
+      : "Revolve · Specify the first point of the axis. The solid opens as a preview and is not saved.",
     rotate: !selected.size ? "Rotate · Select geometry first." : count ? "Rotate · Enter degrees counterclockwise, or pick a direction from +X." : "Rotate · Specify base point.",
     scale: !selected.size ? "Scale · Select geometry first." : count ? "Scale · Enter a positive scale factor." : "Scale · Specify base point.",
     trim: selected.size ? `Trim · ${selected.size} selected boundaries. Pick the target interval to remove. Polyline cuts follow the centerline.` : "Trim · Select visible boundaries before choosing Trim.",
@@ -493,6 +500,7 @@ function setTool(next: Tool, announce = true) {
   html("ellipticalarc-settings").hidden = tool !== "ellipticalarc";
   html("mirror-settings").hidden = tool !== "mirror";
   if (tool === "mirror") mirrorErase.checked = false;
+  html("revolve-settings").hidden = tool !== "revolve";
   html("break-settings").hidden = tool !== "break";
   html("join-settings").hidden = tool !== "join";
   html("offset-settings").hidden = tool !== "offset";
@@ -753,7 +761,7 @@ function renderPreview() {
   let draft: Shape | undefined;
   if (first && cursor) {
     if (tool === "line") draft = { kind: "line", start: points.at(-1)!, end: cursor };
-    if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "mirror" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
+    if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "mirror" || tool === "revolve" || (tool === "dimension" && points.length === 1)) draft = { kind: "line", start: first, end: cursor };
     if (tool === "rectangle") {
       try { draft = rectangleAtPoint(first, cursor).polyline; }
       catch (error) {
@@ -1022,6 +1030,7 @@ function renderPreview() {
       if (tool === "arc") node.setAttribute("data-testid", draft.kind === "arc" ? "arc-preview" : "arc-guide");
       if (tool === "line" && continuationDraft?.frame.kind === "arc") node.setAttribute("data-testid", "continuation-line-preview");
       if (tool === "mirror") node.setAttribute("data-testid", "mirror-axis-preview");
+      if (tool === "revolve") node.setAttribute("data-testid", "revolve-axis-preview");
       preview.append(node);
     }
   }
@@ -2279,6 +2288,13 @@ function pointInput(position: Point) {
       return;
     }
     points = [position];
+  } else if (tool === "revolve") {
+    if (selected.size !== 1) throw new Error("Select one circle or closed polyline to revolve.");
+    if (first) {
+      revolveProfile(undefined, first, position, scalar(revolveAngle.value.trim()));
+      return;
+    }
+    points = [position];
   } else if (tool === "move" || tool === "copy" || tool === "rotate" || tool === "scale") {
     if (!selected.size) throw new Error(`Select geometry to ${tool}.`);
     if (first) {
@@ -2422,6 +2438,18 @@ function mirrorSelection(axisStart: Point, axisEnd: Point, erase: boolean) {
   }
   if (changed) setTool("select", false);
   message(changed ? "Selection mirrored." : "The selected geometry is unchanged by this mirror axis.");
+}
+
+/** Open a display-only solid preview. The drawing, its history and its files are not changed. */
+function revolveProfile(sourceId: string | undefined, axisStart: Point, axisEnd: Point, angleDegrees: number) {
+  if (sourceId === undefined && selected.size !== 1) throw new Error("Select one circle or closed polyline to revolve.");
+  const wanted = sourceId ?? [...selected][0];
+  const source = history.document.entities.find(entity => entity.id === wanted);
+  if (!source) throw new Error("Specify the ID of a circle or closed polyline in this drawing.");
+  if (source.kind !== "circle" && source.kind !== "polyline") throw new Error("Revolve needs a circle or a closed polyline as its profile.");
+  revolveDialog.open({ sourceId: source.id, shape: source, axisStart, axisEnd, angleDegrees, units: history.document.units });
+  setTool("select", false);
+  message(`Revolve preview opened for ${source.id}. The solid is not part of the drawing.`);
 }
 
 function deleteSelection() {
@@ -3458,6 +3486,16 @@ function command(source: string) {
     if (mode !== "keep" && mode !== "erase") throw new Error("Choose keep or erase for the Mirror source.");
     const [first, second] = resolvePoints(tokens.slice(0, 2).map(token => token.value));
     mirrorSelection(first, second, mode === "erase");
+    return;
+  }
+  if (keyword === "revolve" && tokens.length) {
+    const usage = "Use revolve [ID] P1 P2 [DEGREES].";
+    if (tokens.some(token => token.quoted)) throw new Error(usage);
+    const values = tokens.map(token => token.value);
+    const sourceId = isPointToken(values[0]) ? undefined : values.shift();
+    if (values.length < 2 || values.length > 3) throw new Error(usage);
+    const [first, second] = resolvePoints(values.slice(0, 2));
+    revolveProfile(sourceId, first, second, values[2] === undefined ? 360 : scalar(values[2]));
     return;
   }
   if (isBreakTool(keyword) && tokens.length) {

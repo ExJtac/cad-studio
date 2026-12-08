@@ -5711,5 +5711,68 @@
       "src/kernel-proof/style.css": "fed6d540416f422b48845d30dc06e09312dfecb772f9bffa571b8692be25058f",
       "src/kernel-proof/worker.mjs": "1445a86eac9e5819c17e13b64445c759558c245fc9abbaf092cccf8f1dd6f10b"
     }
+  },
+  "m61": {
+    "scope": "Revolve preview in the CAD Studio drawing application: profile and axis from the drawing, OCCT WASM worker, orbitable 3D view.",
+    "status": "programmer_checked_independent_verification_pending",
+    "verifiedBy": "Implementer (claude-fable-5-2). The independent tester has not run this slice.",
+    "validation": {
+      "unit": "323 default tests passed, 0 failed. Five revolve tests cover: plan volume and area against closed-form bushing, quarter bushing, sphere and torus values; independence from profile direction, axis direction and drawing position; 16 rejected profile, axis and angle inputs with reasons; eight real-kernel solids (bushing, half bushing, cylinder with an edge on the axis, sphere, torus, cone with its apex on the axis, arc-ended slot at 270\u00b0 about an offset axis, torus section at 45\u00b0 about an oblique axis) with volume and area within 1e-9 relative of the plan, face counts, mesh index and edge-range consistency and zero tracked kernel shapes after each build; bushing centre of mass and bounds, and a profile 900000 units from the origin; and orbit camera math.",
+      "build": "Type checking and the production Vite build passed. The built kernel asset is byte-identical to the pinned package binary.",
+      "browser": "Chrome and Firefox on macOS against the production build, six sections each: typed bushing with volume 1500\u03c0 and area within 1e-9 relative, displayed facts and a shaded canvas; orbit, wheel zoom, Shift-pan, Top, Fit, arrow keys and edge toggle with the saved drawing byte-identical before and after; pointer workflow with axis preview at 180\u00b0; rejected axis, angle, ID, syntax and profile followed by a quarter torus; close during build then a successful rebuild; no page errors, console errors or failed responses.",
+      "desktop": "macOS arm64 Electron 45.5.0, unpackaged and packaged (ASAR), loading from file://: full and quarter bushing volumes within 1e-9 relative, face counts, orbit redraw, no page or console errors.",
+      "wasmSha256": "a6f73558d9e7b860a344f1e9129e0473bcfc63f4c9ab9cf355d30522c3919519"
+    },
+    "limitations": [
+      "Not independently verified. The same person wrote the feature and its checks.",
+      "Preview only: no document storage, undo, save, export or STEP. No claim about general revolve coverage beyond circles and simple closed line/arc polylines on one side of the axis.",
+      "Shaded-view checks count non-background pixels and camera changes; they do not compare rendered geometry with a reference image.",
+      "Playwright WebKit fails to launch with SIGBUS on this host, as in earlier milestones. Linux, Windows and native Safari unverified.",
+      "The browser check ignores the browser's own request for /favicon.ico, which the application does not provide.",
+      "The packaged desktop build was written to a temporary directory for this check; the retained release/ directory was not rebuilt.",
+      "Tracked shape count reports kernel handles, not all memory. OCCT corresponding source is not bundled."
+    ],
+    "evidenceInterpretation": [
+      "Early browser runs failed on test faults (pan start position, zoom-induced pan, a frame-count race) that were corrected in the test, not the application.",
+      "The first desktop run passed its assertions and then failed on close because the unsaved-drawing prompt appeared; the check now undoes its one rectangle before closing."
+    ],
+    "evidenceDigests": [
+      {
+        "name": "m61/npm-test.log",
+        "bytes": 74925,
+        "sha256": "1d078d6dac9e8d3e141cd742c39b4378a1b28502bc8411d4eb6a3afc7dec27ee"
+      },
+      {
+        "name": "m61/build.log",
+        "bytes": 1735,
+        "sha256": "297343f262b03e52725d77023f02913e63b8aeb9df3966251dd7354312d13e69"
+      },
+      {
+        "name": "m61/browser-chromium.log",
+        "bytes": 478,
+        "sha256": "c6efb94af9ddd15e7a7bb24ca1b04e294da05d682bb8eaec0e7133434ae3370a"
+      },
+      {
+        "name": "m61/browser-firefox.log",
+        "bytes": 477,
+        "sha256": "9849e42ad961407911cc9b7774bc55b9670d010396417b8506dfe6b108bce54d"
+      },
+      {
+        "name": "m61/browser-webkit.log",
+        "bytes": 1474,
+        "sha256": "099c7860e078161a6796ba677765c25e96c51c7ecf93ec4da2b80631d68ac116"
+      },
+      {
+        "name": "m61/desktop-unpackaged.log",
+        "bytes": 106,
+        "sha256": "efb6a53b4641adc8df9855ef941a912c938b58b871de686a3d860019fde5ebb6"
+      },
+      {
+        "name": "m61/desktop-packaged.log",
+        "bytes": 104,
+        "sha256": "5d17353cdeabc2a2b9354f1a80e8a04b8905e40fb3567173fe9f8723a41ac453"
+      }
+    ],
+    "temporaryEvidenceStatus": "Raw logs and screenshots are in a session temporary directory outside the checkout and are not retained in the repository."
   }
 }

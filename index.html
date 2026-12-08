@@ -95,6 +95,10 @@
         <div class="setting"><label for="mirror-text">Reflect standalone text</label><input id="mirror-text" data-testid="mirror-text" type="checkbox"></div>
         <div class="setting"><label for="mirror-erase">Erase source</label><input id="mirror-erase" data-testid="mirror-erase" type="checkbox"></div>
       </div>
+      <div id="revolve-settings" hidden>
+        <div class="setting"><label for="revolve-angle">Sweep angle (°)</label><input id="revolve-angle" data-testid="revolve-angle" value="360" inputmode="decimal"></div>
+        <p class="drafting-note">Preview only. The solid is not saved, exported or undoable. Polyline width is ignored.</p>
+      </div>
       <div id="break-settings" hidden>
         <div class="setting"><button id="break-first" data-testid="break-first" type="button" disabled>Use new first point</button></div>
       </div>
@@ -316,6 +320,24 @@
       <button id="dwg-report-close" value="cancel">Close</button>
       <button id="dwg-import-confirm" data-testid="dwg-import-confirm" value="accept" hidden>Import drawing</button>
     </footer>
+  </form>
+</dialog>
+<dialog id="solid-dialog" data-testid="solid-dialog" aria-labelledby="solid-title">
+  <form method="dialog">
+    <header><h2 id="solid-title">Revolve preview</h2><button value="cancel" data-testid="solid-close" aria-label="Close solid preview">×</button></header>
+    <p id="solid-source" data-testid="solid-source"></p>
+    <p id="solid-status" data-testid="solid-status" role="status"></p>
+    <canvas id="solid-canvas" data-testid="solid-canvas" tabindex="0" aria-label="Shaded view of the revolved solid. Arrow keys orbit, plus and minus zoom."></canvas>
+    <div id="solid-controls" hidden>
+      <button type="button" data-view="iso" data-testid="solid-view-iso">Isometric</button>
+      <button type="button" data-view="top" data-testid="solid-view-top">Top</button>
+      <button type="button" data-view="front" data-testid="solid-view-front">Front</button>
+      <button type="button" data-view="right" data-testid="solid-view-right">Right</button>
+      <button type="button" data-view="fit" data-testid="solid-view-fit">Fit</button>
+      <label for="solid-edges"><input id="solid-edges" data-testid="solid-edges" type="checkbox" checked> Edges</label>
+    </div>
+    <dl id="solid-facts" data-testid="solid-facts"></dl>
+    <p>Preview only. The solid is not stored in the drawing, cannot be undone, saved or exported, and is discarded when this window closes. Polyline width is ignored: the centerline is the profile. The amber line is the axis.</p>
   </form>
 </dialog>
 <dialog id="export-dialog">
